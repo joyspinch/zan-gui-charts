@@ -69,7 +69,7 @@ public partial class Chart {
         int exp = 0;
         int sigLen = s.Length;
         if (eIdx > 0) {
-            exp = int.Parse(s.Substring(eIdx + 1));
+            int.TryParse(s.Substring(eIdx + 1), out exp);
             sigLen = eIdx;
         }
         int dot = s.IndexOf('.');
