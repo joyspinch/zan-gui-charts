@@ -1,0 +1,384 @@
+{
+  "analytics_bridge": {
+    "arc": true,
+    "out": "tests/conformance/analytics_bridge.out",
+    "src": "tests/conformance/analytics_bridge.zan"
+  },
+  "arc_gui_charts_json_reclaim": {
+    "arc": true,
+    "out": "tests/conformance/arc_gui_charts_json_reclaim.out",
+    "src": "tests/conformance/arc_gui_charts_json_reclaim.zan"
+  },
+  "chart_audit_regression": {
+    "arc": true,
+    "out": "tests/conformance/chart_audit_regression.out",
+    "src": "tests/conformance/chart_audit_regression.zan"
+  },
+  "chart_axis_breaks": {
+    "arc": true,
+    "out": "tests/conformance/chart_axis_breaks.out",
+    "src": "tests/conformance/chart_axis_breaks.zan"
+  },
+  "chart_axis_dataminmax": {
+    "arc": true,
+    "out": "tests/conformance/chart_axis_dataminmax.out",
+    "src": "tests/conformance/chart_axis_dataminmax.zan"
+  },
+  "chart_axis_extent_nopoints": {
+    "arc": true,
+    "out": "tests/conformance/chart_axis_extent_nopoints.out",
+    "src": "tests/conformance/chart_axis_extent_nopoints.zan"
+  },
+  "chart_axis_interval_align": {
+    "arc": true,
+    "out": "tests/conformance/chart_axis_interval_align.out",
+    "src": "tests/conformance/chart_axis_interval_align.zan"
+  },
+  "chart_axis_minmax": {
+    "arc": true,
+    "out": "tests/conformance/chart_axis_minmax.out",
+    "src": "tests/conformance/chart_axis_minmax.zan"
+  },
+  "chart_axis_name": {
+    "arc": true,
+    "out": "tests/conformance/chart_axis_name.out",
+    "src": "tests/conformance/chart_axis_name.zan"
+  },
+  "chart_axis_onzero": {
+    "arc": true,
+    "out": "tests/conformance/chart_axis_onzero.out",
+    "src": "tests/conformance/chart_axis_onzero.zan"
+  },
+  "chart_axis_scale": {
+    "arc": true,
+    "out": "tests/conformance/chart_axis_scale.out",
+    "src": "tests/conformance/chart_axis_scale.zan"
+  },
+  "chart_axis_scale_extent": {
+    "arc": true,
+    "out": "tests/conformance/chart_axis_scale_extent.out",
+    "src": "tests/conformance/chart_axis_scale_extent.zan"
+  },
+  "chart_axis_splitline_pointer": {
+    "arc": true,
+    "out": "tests/conformance/chart_axis_splitline_pointer.out",
+    "src": "tests/conformance/chart_axis_splitline_pointer.zan"
+  },
+  "chart_cache_fingerprint": {
+    "arc": true,
+    "out": "tests/conformance/chart_cache_fingerprint.out",
+    "src": "tests/conformance/chart_cache_fingerprint.zan"
+  },
+  "chart_cached_events": {
+    "arc": true,
+    "out": "tests/conformance/chart_cached_events.out",
+    "src": "tests/conformance/chart_cached_events.zan"
+  },
+  "chart_cat_backfill": {
+    "arc": true,
+    "out": "tests/conformance/chart_cat_backfill.out",
+    "src": "tests/conformance/chart_cat_backfill.zan"
+  },
+  "chart_chord_layout": {
+    "arc": true,
+    "out": "tests/conformance/chart_chord_layout.out",
+    "src": "tests/conformance/chart_chord_layout.zan"
+  },
+  "chart_controller": {
+    "arc": true,
+    "out": "tests/conformance/chart_controller.out",
+    "src": "tests/conformance/chart_controller.zan"
+  },
+  "chart_data_range": {
+    "arc": true,
+    "out": "tests/conformance/chart_data_range.out",
+    "src": "tests/conformance/chart_data_range.zan"
+  },
+  "chart_dataset_transform": {
+    "arc": true,
+    "out": "tests/conformance/chart_dataset_transform.out",
+    "src": "tests/conformance/chart_dataset_transform.zan"
+  },
+  "chart_datazoom": {
+    "arc": true,
+    "out": "tests/conformance/chart_datazoom.out",
+    "src": "tests/conformance/chart_datazoom.zan"
+  },
+  "chart_event_callbacks": {
+    "arc": true,
+    "out": "tests/conformance/chart_event_callbacks.out",
+    "src": "tests/conformance/chart_event_callbacks.zan"
+  },
+  "chart_event_river_layout": {
+    "arc": true,
+    "out": "tests/conformance/chart_event_river_layout.out",
+    "src": "tests/conformance/chart_event_river_layout.zan"
+  },
+  "chart_force_layout": {
+    "arc": true,
+    "out": "tests/conformance/chart_force_layout.out",
+    "src": "tests/conformance/chart_force_layout.zan"
+  },
+  "chart_force_params": {
+    "arc": true,
+    "out": "tests/conformance/chart_force_params.out",
+    "src": "tests/conformance/chart_force_params.zan"
+  },
+  "chart_gauge_entity": {
+    "arc": true,
+    "out": "tests/conformance/chart_gauge_entity.out",
+    "src": "tests/conformance/chart_gauge_entity.zan"
+  },
+  "chart_geojson": {
+    "arc": true,
+    "out": "tests/conformance/chart_geojson.out",
+    "src": "tests/conformance/chart_geojson.zan"
+  },
+  "chart_grid_rect": {
+    "arc": true,
+    "out": "tests/conformance/chart_grid_rect.out",
+    "src": "tests/conformance/chart_grid_rect.zan"
+  },
+  "chart_hit_state": {
+    "arc": true,
+    "out": "tests/conformance/chart_hit_state.out",
+    "src": "tests/conformance/chart_hit_state.zan"
+  },
+  "chart_kinds_complete": {
+    "arc": true,
+    "out": "tests/conformance/chart_kinds_complete.out",
+    "src": "tests/conformance/chart_kinds_complete.zan"
+  },
+  "chart_label_layout": {
+    "arc": true,
+    "out": "tests/conformance/chart_label_layout.out",
+    "src": "tests/conformance/chart_label_layout.zan"
+  },
+  "chart_levels": {
+    "arc": true,
+    "out": "tests/conformance/chart_levels.out",
+    "src": "tests/conformance/chart_levels.zan"
+  },
+  "chart_lifecycle": {
+    "arc": true,
+    "out": "tests/conformance/chart_lifecycle.out",
+    "src": "tests/conformance/chart_lifecycle.zan"
+  },
+  "chart_map_layout": {
+    "arc": true,
+    "out": "tests/conformance/chart_map_layout.out",
+    "src": "tests/conformance/chart_map_layout.zan"
+  },
+  "chart_map_wheel": {
+    "arc": true,
+    "out": "tests/conformance/chart_map_wheel.out",
+    "src": "tests/conformance/chart_map_wheel.zan"
+  },
+  "chart_option_behavior": {
+    "arc": true,
+    "out": "tests/conformance/chart_option_behavior.out",
+    "src": "tests/conformance/chart_option_behavior.zan"
+  },
+  "chart_option_json": {
+    "arc": true,
+    "out": "tests/conformance/chart_option_json.out",
+    "src": "tests/conformance/chart_option_json.zan"
+  },
+  "chart_option_unknown_key": {
+    "arc": true,
+    "out": "tests/conformance/chart_option_unknown_key.out",
+    "src": "tests/conformance/chart_option_unknown_key.zan"
+  },
+  "chart_pie_label": {
+    "arc": true,
+    "out": "tests/conformance/chart_pie_label.out",
+    "src": "tests/conformance/chart_pie_label.zan"
+  },
+  "chart_pie_layout": {
+    "arc": true,
+    "out": "tests/conformance/chart_pie_layout.out",
+    "src": "tests/conformance/chart_pie_layout.zan"
+  },
+  "chart_polar_bar_layout": {
+    "arc": true,
+    "out": "tests/conformance/chart_polar_bar_layout.out",
+    "src": "tests/conformance/chart_polar_bar_layout.zan"
+  },
+  "chart_radar_values": {
+    "arc": true,
+    "out": "tests/conformance/chart_radar_values.out",
+    "src": "tests/conformance/chart_radar_values.zan"
+  },
+  "chart_registry_and_context_frame": {
+    "arc": true,
+    "out": "tests/conformance/chart_registry_and_context_frame.out",
+    "src": "tests/conformance/chart_registry_and_context_frame.zan"
+  },
+  "chart_resolved": {
+    "arc": true,
+    "out": "tests/conformance/chart_resolved.out",
+    "src": "tests/conformance/chart_resolved.zan"
+  },
+  "chart_rich_text": {
+    "arc": true,
+    "out": "tests/conformance/chart_rich_text.out",
+    "src": "tests/conformance/chart_rich_text.zan"
+  },
+  "chart_scatter_domain": {
+    "arc": true,
+    "out": "tests/conformance/chart_scatter_domain.out",
+    "src": "tests/conformance/chart_scatter_domain.zan"
+  },
+  "chart_series_zorder": {
+    "arc": true,
+    "out": "tests/conformance/chart_series_zorder.out",
+    "src": "tests/conformance/chart_series_zorder.zan"
+  },
+  "chart_specialized_json": {
+    "arc": true,
+    "out": "tests/conformance/chart_specialized_json.out",
+    "src": "tests/conformance/chart_specialized_json.zan"
+  },
+  "chart_stack_strategy": {
+    "arc": true,
+    "out": "tests/conformance/chart_stack_strategy.out",
+    "src": "tests/conformance/chart_stack_strategy.zan"
+  },
+  "chart_symbol_thinning": {
+    "arc": true,
+    "out": "tests/conformance/chart_symbol_thinning.out",
+    "src": "tests/conformance/chart_symbol_thinning.zan"
+  },
+  "chart_text_border": {
+    "arc": true,
+    "out": "tests/conformance/chart_text_border.out",
+    "src": "tests/conformance/chart_text_border.zan"
+  },
+  "chart_timeline": {
+    "arc": true,
+    "out": "tests/conformance/chart_timeline.out",
+    "src": "tests/conformance/chart_timeline.zan"
+  },
+  "chart_tree_depth": {
+    "arc": true,
+    "out": "tests/conformance/chart_tree_depth.out",
+    "src": "tests/conformance/chart_tree_depth.zan"
+  },
+  "chart_venn_layout": {
+    "arc": true,
+    "out": "tests/conformance/chart_venn_layout.out",
+    "src": "tests/conformance/chart_venn_layout.zan"
+  },
+  "chart_view_api": {
+    "arc": true,
+    "out": "tests/conformance/chart_view_api.out",
+    "src": "tests/conformance/chart_view_api.zan"
+  },
+  "chart_view_lifecycle": {
+    "arc": true,
+    "out": "tests/conformance/chart_view_lifecycle.out",
+    "src": "tests/conformance/chart_view_lifecycle.zan"
+  },
+  "chart_visualmap_ramp": {
+    "arc": true,
+    "out": "tests/conformance/chart_visualmap_ramp.out",
+    "src": "tests/conformance/chart_visualmap_ramp.zan"
+  },
+  "conformance_gui_chart_background": {
+    "out": "tests/conformance/gui_chart_background.out",
+    "src": "tests/gui/chart_background_test.zan"
+  },
+  "conformance_gui_chart_barminheight": {
+    "out": "tests/conformance/gui_chart_barminheight.out",
+    "src": "tests/gui/chart_barminheight_test.zan"
+  },
+  "conformance_gui_chart_breaks": {
+    "env": {
+      "ZAN_RT_HARD": "1"
+    },
+    "flags": [
+      "-g",
+      "--strict-runtime",
+      "--check-leaks",
+      "--arc-guard"
+    ],
+    "out": "tests/conformance/gui_chart_breaks.out",
+    "src": "tests/gui/chart_breaks_test.zan"
+  },
+  "conformance_gui_chart_calendar": {
+    "args": [
+      "@root/tests/fixtures/gui_charts"
+    ],
+    "env": {
+      "ZAN_RT_HARD": "1"
+    },
+    "flags": [
+      "-g",
+      "--strict-runtime",
+      "--check-leaks",
+      "--arc-guard"
+    ],
+    "out": "tests/conformance/gui_chart_calendar.out",
+    "src": "tests/gui/chart_calendar_test.zan"
+  },
+  "conformance_gui_chart_fillaa": {
+    "out": "tests/conformance/gui_chart_fillaa.out",
+    "src": "tests/gui/chart_fillaa_test.zan"
+  },
+  "conformance_gui_chart_frame_model_reuse": {
+    "env": {
+      "ZAN_RT_HARD": "1"
+    },
+    "flags": [
+      "@root/src/Zan/Gui/Charts/Chart.zan",
+      "--subsystem",
+      "console",
+      "-g",
+      "--check-leaks",
+      "--arc-guard",
+      "--strict-runtime"
+    ],
+    "out": "tests/gui/chart_frame_model_reuse_test.out",
+    "src": "tests/gui/chart_frame_model_reuse_test.zan"
+  },
+  "conformance_gui_chart_geodispatch": {
+    "out": "tests/conformance/gui_chart_geodispatch.out",
+    "src": "tests/gui/chart_geodispatch_test.zan"
+  },
+  "conformance_gui_chart_retained_input": {
+    "env": {
+      "ZAN_RT_HARD": "1"
+    },
+    "flags": [
+      "--subsystem",
+      "console",
+      "-g",
+      "--check-leaks",
+      "--arc-guard",
+      "--strict-runtime"
+    ],
+    "out": "tests/gui/chart_retained_input_test.out",
+    "src": "tests/gui/chart_retained_input_test.zan"
+  },
+  "conformance_gui_chart_stackedarea_aa": {
+    "out": "tests/conformance/gui_chart_stackedarea_aa.out",
+    "src": "tests/gui/chart_stackedarea_aa_test.zan"
+  },
+  "conformance_gui_chart_symbol": {
+    "out": "tests/conformance/gui_chart_symbol.out",
+    "src": "tests/gui/chart_symbol_test.zan"
+  },
+  "conformance_gui_chart_theme": {
+    "env": {
+      "ZAN_RT_HARD": "1"
+    },
+    "flags": [
+      "-g",
+      "--strict-runtime",
+      "--check-leaks",
+      "--arc-guard"
+    ],
+    "out": "tests/conformance/gui_chart_theme.out",
+    "src": "tests/gui/chart_theme_test.zan"
+  }
+}
