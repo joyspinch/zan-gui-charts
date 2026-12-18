@@ -1,6 +1,6 @@
 # Zan.Gui.Charts
 
-在 Zan.Gui 窗口中用 `ChartHost` 展示图表。可以直接用 `ChartOption` 组装系列，也可以用 `ChartOption.FromJson` 载入支持的 ECharts 配置。示例库见 [gui_charts](../../examples/gui_charts/Charts.zan)。
+在 Zan.Gui 窗口中用 `ChartHost` 展示图表。可以直接用 `ChartOption` 组装系列，也可以用 `ChartOption.FromJson` 载入支持的 ECharts 配置。示例库见 `gui_charts` (`github:joyspinch/zan-lang`: `examples/gui_charts/Charts.zan`)。
 
 ## 从一张折线图开始
 
@@ -56,7 +56,7 @@ ChartOption trend = ChartOption.Sparkline(new List<int>{ 14, 18, 16, 24, 21, 29 
 ChartView view = new ChartView(trend);
 ```
 
-用 `trend.Grid(4, 4, 5, 5)` 设置绘图区的左、右、上、下像素边距。在原数据上修改数值后调用 `view.Refresh()`。[经营看板示例](../../examples/gui_charts/README.md#经营看板) 演示了怎样将 `Statistic`、迷你趋势图、区域地图和明细图组合到同一个窗口。
+用 `trend.Grid(4, 4, 5, 5)` 设置绘图区的左、右、上、下像素边距。在原数据上修改数值后调用 `view.Refresh()`。`经营看板示例` (`github:joyspinch/zan-lang`: `examples/gui_charts/README.md#经营看板`) 演示了怎样将 `Statistic`、迷你趋势图、区域地图和明细图组合到同一个窗口。
 
 ## 热力图
 
@@ -132,7 +132,7 @@ view.Refresh();
 
 `ChartOption.FromJson` 读取 `animationDuration` 作为入场毫秒数。对象 API 设置 `animMs`，设为 0 可跳过入场。对保留的 `ChartView` 调用 `ReplayIntro()` 可重播入场并保留选择与视口。`KeyedStatic` 直接使用最终帧。`animationThreshold` 限制地图顶点数和散点数，超出时直接显示最终状态。
 
-先用 `ChartMaps.Register("sales-regions", geoJsonText)` 注册一次底图，再解析[区域示例配置](../../examples/gui_charts/options/map-regions.json)。`map` 系列设置 `roam: true` 可平移缩放，设置 `selectedMode: "single"` 或 `"multiple"` 可启用区域选择。
+先用 `ChartMaps.Register("sales-regions", geoJsonText)` 注册一次底图，再解析`区域示例配置` (`github:joyspinch/zan-lang`: `examples/gui_charts/options/map-regions.json`)。`map` 系列设置 `roam: true` 可平移缩放，设置 `selectedMode: "single"` 或 `"multiple"` 可启用区域选择。
 
 - 按 `properties.name` 绑定整数值。未匹配的区域保留底图上的 `properties.value`。底图也没有数值或业务值为 `null`、`"-"` 时，`ChartMapRegion.missing` 为真，自动色域不计该区域。零值仍参与色域计算。
 - `view.On(ChartEventType.MapSelected, handler)` 接收区域名称 `dataName`、选择状态 `selected` 和数值 `value`。地图事件的 `numberValueSet` 可区分有值与缺失。`view.ResetMap()` 清空地图选择，恢复初始平移和缩放。
@@ -150,11 +150,11 @@ layer.points.Add(point);
 map.Add(layer);
 ```
 
-设置区域名称并开启底图选择后，点击气泡会发出对应区域的 `MapSelected`，原有 `Click` 事件仍提供散点的名称和数值。省略区域名称时只触发普通散点交互。`itemStyle.normal.borderColor` 与 `borderWidth` 可以为密集点增加描边。示例见[经营看板](../../examples/gui_charts/Charts.Dashboard.zan)。
+设置区域名称并开启底图选择后，点击气泡会发出对应区域的 `MapSelected`，原有 `Click` 事件仍提供散点的名称和数值。省略区域名称时只触发普通散点交互。`itemStyle.normal.borderColor` 与 `borderWidth` 可以为密集点增加描边。示例见`经营看板` (`github:joyspinch/zan-lang`: `examples/gui_charts/Charts.Dashboard.zan`)。
 
 ## 在本机测量帧耗时
 
-[帧复用测试](../../tests/gui/chart_frame_model_reuse_test.zan) 内置可选基准。单独运行编译好的测试程序时设置环境变量 `ZAN_CHART_FRAME_BENCH=1`。常规回归不需要设置该变量。
+`帧复用测试` (`github:joyspinch/zan-lang`: `tests/gui/chart_frame_model_reuse_test.zan`) 内置可选基准。单独运行编译好的测试程序时设置环境变量 `ZAN_CHART_FRAME_BENCH=1`。常规回归不需要设置该变量。
 
 - `CHART_HEAT_BENCH` 在 800 × 520 离屏画布绘制 20,301 格，预热两帧，分别测量静态数据和每帧修改一个格子。计时覆盖布局、命中准备、绘制和离屏帧结束。
 - `CHART_FRAME_BENCH` 检查整图缓存，分别统计 120 帧的缓存命中与失效次数。

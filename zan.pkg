@@ -4,12 +4,13 @@ version = "1.0.0"
 description = "Rich 2D/3D business charts & data visualization suite for Zan GUI (Line, Bar, Pie, Scatter, Heatmap, Radar, Polar)"
 author = "Zan Team"
 license = "MIT"
+capabilities = ["Clipboard", "File", "Native", "Process", "Registry"]
 
 [embed]
 chartthemes = "src/Zan/Gui/Charts/themes" if Chart_
 
 [dependencies]
-Zan.DataFrame = "^1.0.0"
-Zan.Drawing = "^1.0.0"
-Zan.Gui = "^1.0.0"
-Zan.Json = "^1.0.0"
+Zan.DataFrame = { version = "^1.0.0", source = "github:joyspinch/zan-dataframe#main" }
+Zan.Drawing = { version = "^1.0.0", source = "github:joyspinch/zan-drawing#main" }
+Zan.Gui = { version = "^1.0.0", source = "github:joyspinch/zan-gui#main" }
+Zan.Json = { version = "^1.0.0", source = "github:joyspinch/zan-json#main" }

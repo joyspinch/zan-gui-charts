@@ -145,10 +145,10 @@ public class ChartTheme {
         if (exe != "") {
             r.Add(exe + "/chartthemes");
             r.Add(exe + "/themes");
-            r.Add(exe + "/packages/Zan.Gui.Charts/src/Zan/Gui/Charts/themes");
+            r.Add(exe + "/.zan-packages/Zan.Gui.Charts/src/Zan/Gui/Charts/themes");
         }
         r.Add("chartthemes");
-        r.Add("packages/Zan.Gui.Charts/src/Zan/Gui/Charts/themes");
+        r.Add(".zan-packages/Zan.Gui.Charts/src/Zan/Gui/Charts/themes");
         return r;
     }
 }
