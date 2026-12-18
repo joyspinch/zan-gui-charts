@@ -61,6 +61,7 @@ public partial class ChartView {
         try {
             File.WriteAllBytes("chart_" + Convert.ToString(request.wid) + ".png", Png.Encode(w, h, rgba));
         } catch (Exception) {
+            // best-effort: ignore non-fatal transport send/flush failure
         }
     }
 
