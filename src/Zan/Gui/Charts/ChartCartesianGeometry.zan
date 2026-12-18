@@ -389,7 +389,7 @@ internal class ChartCartesianGeometry {
                     : "#" + Convert.ToString(chosen + 1);
                     best = ChartView.MakeDataHit(series, si, chosen, name,
                     ChartElementType.LinePoint, px, py, series.Value(chosen));
-                    if (chosen < series.points.Count) {
+                    if (best != null && chosen < series.points.Count) {
                         int pg = series.pointG > 0 ? series.pointG : 1;
                         best.xValueSet = true; best.xValue = (double)series.points[chosen].x / (double)pg;
                         best.yValueSet = true; best.yValue = (double)series.points[chosen].y / (double)pg;
@@ -485,6 +485,7 @@ internal class ChartCartesianGeometry {
         ChartHit hit = ChartView.MakeDataHit(series, si, hitIdx,
             "[" + Convert.ToString(hvx) + ", " + Convert.ToString(hvy) + "]",
             ChartElementType.Bar, px, py, hvy);
+        if (hit == null) { return null; }
         hit.xValueSet = true; hit.xValue = (double)series.points[hitIdx].x / (double)pg;
         hit.yValueSet = true; hit.yValue = (double)series.points[hitIdx].y / (double)pg;
         return hit;

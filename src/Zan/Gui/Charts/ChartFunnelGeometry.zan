@@ -111,6 +111,7 @@ internal class ChartFunnelGeometry {
             string name = stage.name.Length > 0 ? stage.name : ChartView.StageName(index);
             ChartHit hit = ChartView.MakeDataHit(series, stage.seriesIndex, stage.dataIndex, name,
             ChartElementType.FunnelStage, x, y, stage.val);
+            if (hit == null) { return null; }
             hit.dataName = name;
             return hit;
         }

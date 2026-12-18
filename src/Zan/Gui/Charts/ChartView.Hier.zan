@@ -723,7 +723,7 @@ public partial class ChartView {
                 hintFs);
             }
 
-            if (treeHover >= 0) {
+            if (treeHover >= 0 && hit != null) {
                 int mx = ChartView.PointerX(app);
                 int my = ChartView.PointerY(app);
                 int best = hit.dataIndex;

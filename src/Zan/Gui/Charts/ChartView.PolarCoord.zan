@@ -116,7 +116,7 @@ public partial class ChartView {
         int startA = ax != null ? ax.startAngle : 90;
         bool aCat = ax != null && ax.type == ChartAxisType.Category;
         bool aGap = !(ax != null && !ax.boundaryGap);
-        int aN = aCat && ax.cats.Count > 0 ? ax.cats.Count : 0;
+        int aN = aCat && ax != null && ax.cats.Count > 0 ? ax.cats.Count : 0;
         int rN = rx != null && rx.type == ChartAxisType.Category
         && rx.cats.Count > 0 ? rx.cats.Count : 0;
 
@@ -224,7 +224,7 @@ public partial class ChartView {
         while (rv2 <= rSec) {
             int ringR = R * rv2 / rSec;
             string lbl = "";
-            if (rN > 0) {
+            if (rN > 0 && rx != null) {
                 lbl = rv2 - 1 < rx.cats.Count ? rx.cats[rv2 - 1] : "";
             } else {
                 lbl = ChartView.PolarTickText(
@@ -249,7 +249,7 @@ public partial class ChartView {
                 double pos = ChartView.PolarCatFrac(lb, spokes, aGap);
                 int mathAx10 = ChartView.PolarAngleAt(startA, aSpanX1000 / 100, pos);
                 lblA = 0 - mathAx10 / 10;
-                lbl = lb < ax.cats.Count ? ax.cats[lb] : "";
+                lbl = ax != null && lb < ax.cats.Count ? ax.cats[lb] : "";
             } else {
                 double frac = (double)lb / (double)spokes;
                 int mathAx10 = ChartView.PolarAngleAt(startA, aSpanX1000 / 100, frac);

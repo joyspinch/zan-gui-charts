@@ -227,11 +227,13 @@ public partial class ChartView {
             ChartMapEntry entry = baseMap != null ? ChartMaps.Find(baseMap.mapName) : null;
             animate = baseMap != null && (entry == null || entry.svg.Length == 0);
             int vertices = 0;
-            for (int i = 0; animate && i < baseMap.regions.Count; i++) {
-                List<ChartMapRing> rings = baseMap.regions[i].rings;
-                for (int j = 0; j < rings.Count; j++) {
-                    vertices += rings[j].points.Count;
-                    if (vertices > sourceOption.animationThreshold) { animate = false; break; }
+            if (animate && baseMap != null) {
+                for (int i = 0; animate && i < baseMap.regions.Count; i++) {
+                    List<ChartMapRing> rings = baseMap.regions[i].rings;
+                    for (int j = 0; j < rings.Count; j++) {
+                        vertices += rings[j].points.Count;
+                        if (vertices > sourceOption.animationThreshold) { animate = false; break; }
+                    }
                 }
             }
         }
