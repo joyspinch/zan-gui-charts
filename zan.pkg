@@ -4,7 +4,7 @@ version = "1.0.0"
 description = "Rich 2D/3D business charts & data visualization suite for Zan GUI (Line, Bar, Pie, Scatter, Heatmap, Radar, Polar)"
 author = "Zan Team"
 license = "MIT"
-capabilities = ["Clipboard", "File", "Native", "Process", "Registry"]
+capabilities = ["Clipboard", "File", "Native"]
 
 [embed]
 chartthemes = "src/Zan/Gui/Charts/themes" if Chart_
