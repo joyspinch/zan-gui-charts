@@ -1,4 +1,5 @@
 using System;
+using System.Text;
 using Zan.Json;
 using Zan.Gui;
 
@@ -570,23 +571,24 @@ public partial class ChartView {
 
         // 剥 {styleName|content} 壳取 content；裸 {token} 原样保留。
         public static string PieStripRich(string f) {
-            string r = "";
+            if (f == null || f.Length == 0) { return ""; }
+            StringBuilder sb = new StringBuilder();
             int i = 0;
             while (i < f.Length) {
                 int ob = f.IndexOf("{", i);
-                if (ob < 0) { r = r + f.Substring(i); break; }
-                r = r + f.Substring(i, ob - i);
+                if (ob < 0) { sb.Append(f.Substring(i)); break; }
+                if (ob > i) { sb.Append(f.Substring(i, ob - i)); }
                 int cb = f.IndexOf("}", ob);
-                if (cb < 0) { r = r + f.Substring(ob); break; }
+                if (cb < 0) { sb.Append(f.Substring(ob)); break; }
                 int bar = f.IndexOf("|", ob);
                 if (bar >= 0 && bar < cb) {
-                    r = r + f.Substring(bar + 1, cb - bar - 1);
+                    sb.Append(f.Substring(bar + 1, cb - bar - 1));
                 } else {
-                    r = r + f.Substring(ob, cb - ob + 1);
+                    sb.Append(f.Substring(ob, cb - ob + 1));
                 }
                 i = cb + 1;
             }
-            return r;
+            return sb.ToString();
         }
 
         public static void DrawPieMark(App app, Canvas c, int cx, int cy, int rOuter,
