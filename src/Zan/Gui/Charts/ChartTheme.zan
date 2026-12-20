@@ -25,6 +25,8 @@ public class ChartTheme {
     // 编译进 exe 的内嵌资源 `chartthemes/<name>.css` 兜底（zanc 对用到 Chart
     // 符号的程序自动内嵌该目录；发布后的单文件程序靠它找到
     // 内建包）。
+    private const long MaxThemeBytes = 16777216L;
+
     public static string Css(string name) {
         string key = name == "default" ? "echarts6" : name;
         if (key == "") { return ""; }
@@ -33,7 +35,16 @@ public class ChartTheme {
         while (i < roots.Count) {
             string cand = roots[i] + "/" + key + ".css";
             i = i + 1;
-            if (File.Exists(cand)) { return File.ReadAllText(cand); }
+            if (File.Exists(cand)) {
+                try {
+                    long sz = File.GetSize64(cand);
+                    if (sz >= 0L && sz <= ChartTheme.MaxThemeBytes) {
+                        return File.ReadAllText(cand);
+                    }
+                } catch (Exception _ex) {
+                    // 读取失败或超限则继续尝试后续搜索路径或内嵌资源
+                }
+            }
         }
         return Skin.EmbedRead("chartthemes/" + key + ".css");
     }
