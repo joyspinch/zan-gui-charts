@@ -150,6 +150,7 @@ public partial class Chart {
         List<int> ysA = new List<int>();
         List<int> xsB = new List<int>();
         List<int> ysB = new List<int>();
+        List<ChartMapPoint> poly = new List<ChartMapPoint>();
         for (int bi = 0; bi < brks.Count; bi = bi + 1) {
             ChartBreak b = brks[bi];
             xsA.Clear();
@@ -172,7 +173,7 @@ public partial class Chart {
             Chart.BrkDashPolyline(c, xsA, ysA, bcol);
             if (grs[bi] != 0.0) {
                 Chart.BrkDashPolyline(c, xsB, ysB, bcol);
-                List<ChartMapPoint> poly = new List<ChartMapPoint>();
+                poly.Clear();
                 for (int i = 0; i < xsA.Count; i = i + 1) { poly.Add(ChartMapPoint.Of(xsA[i], ysA[i])); }
                 for (int i = xsB.Count - 1; i >= 0; i = i - 1) { poly.Add(ChartMapPoint.Of(xsB[i], ysB[i])); }
                 ChartView.FillPolygon(c, poly, ChartColor.WithAlpha(fcol, opa));
