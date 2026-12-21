@@ -192,7 +192,7 @@ internal class ChartCartesianGeometry {
         if (addedYAxis) { o.Y(ChartAxis.ValueRange(low, Chart.NiceMax(high))); }
         frame = Chart.LayoutAxesR(app, x, y, w, h - zoomHeight, top, labels, o,
         o.series, high, -1, first, last);
-        if (addedYAxis) { o.yAxes.RemoveAt(0); }
+        if (addedYAxis) { o.yAxes.Clear(); }
         barBand = ChartView.BarBandWidth(frame.plotW, labels.Count);
         List<ChartSeries> visible = new List<ChartSeries>();
         List<string> stacks = new List<string>();
@@ -517,4 +517,15 @@ internal class ChartCartesianGeometry {
     internal ChartHit Hit(App app, ChartOption o, int x, int y) {
         return this.Hit(app, o, x, y, 1000);
     }
+}
+
+internal class ChartWaterfallColumn {
+    internal int x;
+    internal int width;
+    internal int top;
+    internal int bottom;
+    internal int connectorY;
+    internal int value;
+    internal int labelValue;
+    internal bool total;
 }

@@ -68,13 +68,13 @@ public partial class ChartOption {
         int n = 0;
         int i = 0;
         while (i < s.Length && n < 6) {
-            int d = DateTime.Digit(s.Substring(i, 1));
-            if (d < 0) { i = i + 1; continue; }
+            int c0 = s[i] & 255;
+            if (c0 < 48 || c0 > 57) { i = i + 1; continue; }
             int v = 0;
             while (i < s.Length) {
-                d = DateTime.Digit(s.Substring(i, 1));
-                if (d < 0) { break; }
-                v = v * 10 + d;
+                int c1 = s[i] & 255;
+                if (c1 < 48 || c1 > 57) { break; }
+                v = v * 10 + (c1 - 48);
                 i = i + 1;
             }
             p[n] = v;

@@ -118,3 +118,10 @@ internal class ChartFunnelGeometry {
         return null;
     }
 }
+
+internal class ChartFunnelPanel {
+    internal int x; internal int y; internal int w; internal int h;
+    internal int seriesIndex;
+    internal int gapPx;
+    internal List<ChartStage> stages;
+}
