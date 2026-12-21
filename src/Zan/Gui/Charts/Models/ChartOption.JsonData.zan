@@ -86,9 +86,9 @@ public partial class ChartOption {
                 : ChartNode.Leaf(name, v0);
             n.vals = vals;
             n.id = it.Str("id", "");
-            JsonValue nis = it.Get("itemStyle");
-            if (nis != null && nis.IsObject()) {
-                n.color = ChartOption.ParseColor(nis.Get("color"), 0);
+            JsonValue nis = it["itemStyle"];
+            if (nis.IsObject()) {
+                n.color = ChartOption.ParseColor(nis["color"], 0);
             }
             // 官方 TreeSeries.ts:189-191：item.collapsed != null 时
             // isExpand = !collapsed（逐项折叠优先于全局深度）。
@@ -226,35 +226,35 @@ public partial class ChartOption {
             string cmb = it.Str("colorMappingBy", "");
             if (cmb == "value") { lv.colorMappingBy = 1; }
             else if (cmb == "id") { lv.colorMappingBy = 2; }
-            JsonValue isv = it.Get("itemStyle");
-            if (isv != null && isv.IsObject()) {
+            JsonValue isv = it["itemStyle"];
+            if (isv.IsObject()) {
                 if (isv.Has("borderWidth")) { lv.borderWidth = isv.Int("borderWidth", 0); }
                 if (isv.Has("gapWidth")) { lv.gapWidth = isv.Int("gapWidth", 0); }
-                lv.borderColor = ChartOption.ParseColor(isv.Get("borderColor"), 0);
+                lv.borderColor = ChartOption.ParseColor(isv["borderColor"], 0);
                 // 级单色（sunburst-label-rotate 的级环纯色）。
-                lv.colorOne = ChartOption.ParseColor(isv.Get("color"), 0);
-                JsonValue bcs = isv.Get("borderColorSaturation");
-                if (bcs != null && bcs.IsNumber()) {
+                lv.colorOne = ChartOption.ParseColor(isv["color"], 0);
+                JsonValue bcs = isv["borderColorSaturation"];
+                if (bcs.IsNumber()) {
                     lv.borderColorSat = (int)(bcs.AsDouble(0) * 1000);
                 }
             }
-            JsonValue ul = it.Get("upperLabel");
-            if (ul != null && ul.IsObject()) {
+            JsonValue ul = it["upperLabel"];
+            if (ul.IsObject()) {
                 lv.upperShow = ul.Bool("show", false) ? 1 : 0;
                 if (ul.Has("height")) { lv.upperHeight = ul.Int("height", 20); }
             }
-            JsonValue lbl = it.Get("label");
-            if (lbl != null && lbl.IsObject()) {
-                JsonValue rot = lbl.Get("rotate");
-                if (rot != null && rot.IsString()) {
+            JsonValue lbl = it["label"];
+            if (lbl.IsObject()) {
+                JsonValue rot = lbl["rotate"];
+                if (rot.IsString()) {
                     string rs = rot.AsString("");
                     if (rs == "radial") { lv.labelMode = 1; }
                     else if (rs == "tangential") { lv.labelMode = 2; }
-                } else if (rot != null) {
+                } else if (!rot.IsNull()) {
                     lv.labelMode = 3;
                     lv.labelRotate = rot.AsInt(0);
                 }
-                lv.labelColor = ChartOption.ParseColor(lbl.Get("color"), 0);
+                lv.labelColor = ChartOption.ParseColor(lbl["color"], 0);
             }
             // r0/r：数字 = px，字符串 = 百分比（官方 parsePercent 对
             // size/2，绘制时按 rMax 折算）。字段落两套，避免歧义。
@@ -412,7 +412,7 @@ public partial class ChartOption {
                     p.sizeSet = true;
                 }
                 if (it.Has("color")) {
-                    p.color = ChartOption.ParseColor(it.Get("color"), 0);
+                    p.color = ChartOption.ParseColor(it["color"], 0);
                 }
                 into.Add(p);
             }
@@ -441,7 +441,7 @@ public partial class ChartOption {
             int val = it.Int("value", 1);
             if (val < 0) { val = 0; }
             ChartEvent e = ChartEvent.Of(nm, st, en, val);
-            if (it.Has("color")) { e.color = ChartOption.ParseColor(it.Get("color"), 0); }
+            if (it.Has("color")) { e.color = ChartOption.ParseColor(it["color"], 0); }
             into.Add(e);
         }
     }
@@ -472,7 +472,7 @@ public partial class ChartOption {
             string nm = it.Str("name", "");
             int val = it.Int("value", 0);
             int col = 0;
-            if (it.Has("color")) { col = ChartOption.ParseColor(it.Get("color"), 0); }
+            if (it.Has("color")) { col = ChartOption.ParseColor(it["color"], 0); }
             List<ChartMapRing> rings = new List<ChartMapRing>();
             JsonValue rg = it.Get("rings");
             if (rg == null || !rg.IsArray()) {

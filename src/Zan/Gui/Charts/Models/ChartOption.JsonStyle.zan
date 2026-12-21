@@ -10,12 +10,12 @@ public partial class ChartOption {
     // 把 JSON textStyle 逐字段并入 text（缺省字段保持原值）。
     public static void ParseTextStyle(JsonValue v, ChartTextStyle text) {
         if (v == null || !v.IsObject()) { return; }
-        if (v.Has("color")) { text.color = ChartOption.ParseColor(v.Get("color"), text.color); }
+        if (v.Has("color")) { text.color = ChartOption.ParseColor(v["color"], text.color); }
         text.fontSize = v.Int("fontSize", text.fontSize);
         text.fontStyle = v.Str("fontStyle", text.fontStyle);
         text.fontWeight = v.Str("fontWeight", text.fontWeight);
         text.fontFamily = v.Str("fontFamily", text.fontFamily);
-        if (v.Has("shadowColor")) { text.shadowColor = ChartOption.ParseColor(v.Get("shadowColor"), text.shadowColor); }
+        if (v.Has("shadowColor")) { text.shadowColor = ChartOption.ParseColor(v["shadowColor"], text.shadowColor); }
         text.shadowBlur = v.Int("shadowBlur", text.shadowBlur);
         text.shadowOffsetX = v.Int("shadowOffsetX", text.shadowOffsetX);
         text.shadowOffsetY = v.Int("shadowOffsetY", text.shadowOffsetY);
@@ -24,12 +24,12 @@ public partial class ChartOption {
         text.verticalAlign = v.Str("verticalAlign", text.verticalAlign);
         // A14：label 级 textBorder*/textShadow*（ParseTextStyle 单点
         // 解析全量文本样式的既有约定）。
-        if (v.Has("textBorderColor")) { text.tbColor = ChartOption.ParseColor(v.Get("textBorderColor"), text.tbColor); }
-        JsonValue tbw2 = v.Get("textBorderWidth");
-        if (tbw2 != null && tbw2.IsNumber()) { text.tbWidth = ChartOption.RoundOff(tbw2.AsDouble(0.0)); }
-        if (v.Has("textShadowColor")) { text.tsColor = ChartOption.ParseColor(v.Get("textShadowColor"), text.tsColor); }
-        JsonValue tsb2 = v.Get("textShadowBlur");
-        if (tsb2 != null && tsb2.IsNumber()) { text.tsBlur = ChartOption.RoundOff(tsb2.AsDouble(0.0)); }
+        if (v.Has("textBorderColor")) { text.tbColor = ChartOption.ParseColor(v["textBorderColor"], text.tbColor); }
+        JsonValue tbw2 = v["textBorderWidth"];
+        if (tbw2.IsNumber()) { text.tbWidth = ChartOption.RoundOff(tbw2.AsDouble(0.0)); }
+        if (v.Has("textShadowColor")) { text.tsColor = ChartOption.ParseColor(v["textShadowColor"], text.tsColor); }
+        JsonValue tsb2 = v["textShadowBlur"];
+        if (tsb2.IsNumber()) { text.tsBlur = ChartOption.RoundOff(tsb2.AsDouble(0.0)); }
         text.tsDx = v.Int("textShadowOffsetX", text.tsDx);
         text.tsDy = v.Int("textShadowOffsetY", text.tsDy);
         text.lineHeight = v.Int("lineHeight", text.lineHeight);
@@ -44,9 +44,9 @@ public partial class ChartOption {
                 text.boxBg = ChartOption.ParseColor(bg, 0);
             }
         }
-        if (v.Has("borderColor")) { text.boxBorder = ChartOption.ParseColor(v.Get("borderColor"), text.boxBorder); }
-        JsonValue bw = v.Get("borderWidth");
-        if (bw != null && bw.IsNumber()) {
+        if (v.Has("borderColor")) { text.boxBorder = ChartOption.ParseColor(v["borderColor"], text.boxBorder); }
+        JsonValue bw = v["borderWidth"];
+        if (bw.IsNumber()) {
             text.boxBorderW = ChartOption.RoundOff(bw.AsDouble(0.0));
         }
         JsonValue br = v.Get("borderRadius");
@@ -56,8 +56,8 @@ public partial class ChartOption {
         }
         ChartOption.ParsePaddingInto(v.Get("padding"), text, null);
         // label.rich：对象键序 = 声明序（JsonValue keys 保序）。
-        JsonValue rv = v.Get("rich");
-        if (rv != null && rv.IsObject()) {
+        JsonValue rv = v["rich"];
+        if (rv.IsObject()) {
             text.rich = new List<ChartRichStyle>();
             for (int i = 0; i < rv.keys.Count; i = i + 1) {
                 ChartRichStyle rs = ChartRichStyle.Create();
@@ -111,9 +111,9 @@ public partial class ChartOption {
     // 官方也接受数字 800，gauge-car 用到）。
     public static void ParseRichStyle(JsonValue v, ChartRichStyle rs) {
         if (v == null || !v.IsObject()) { return; }
-        if (v.Has("color")) { rs.color = ChartOption.ParseColor(v.Get("color"), rs.color); }
-        JsonValue fs = v.Get("fontSize");
-        if (fs != null && fs.IsNumber()) { rs.fontSize = fs.AsInt(rs.fontSize); }
+        if (v.Has("color")) { rs.color = ChartOption.ParseColor(v["color"], rs.color); }
+        JsonValue fs = v["fontSize"];
+        if (fs.IsNumber()) { rs.fontSize = fs.AsInt(rs.fontSize); }
         JsonValue fw = v.Get("fontWeight");
         if (fw != null) {
             if (fw.IsString()) { rs.fontWeight = fw.AsString(rs.fontWeight); }
@@ -121,12 +121,12 @@ public partial class ChartOption {
         }
         rs.fontFamily = v.Str("fontFamily", rs.fontFamily);
         // 卡头白字、text-options 的 textBorder/textShadow 段）。
-        if (v.Has("textBorderColor")) { rs.tbColor = ChartOption.ParseColor(v.Get("textBorderColor"), rs.tbColor); }
-        JsonValue tbw = v.Get("textBorderWidth");
-        if (tbw != null && tbw.IsNumber()) { rs.tbWidth = ChartOption.RoundOff(tbw.AsDouble(0.0)); }
-        if (v.Has("textShadowColor")) { rs.tsColor = ChartOption.ParseColor(v.Get("textShadowColor"), rs.tsColor); }
-        JsonValue tsb = v.Get("textShadowBlur");
-        if (tsb != null && tsb.IsNumber()) { rs.tsBlur = ChartOption.RoundOff(tsb.AsDouble(0.0)); }
+        if (v.Has("textBorderColor")) { rs.tbColor = ChartOption.ParseColor(v["textBorderColor"], rs.tbColor); }
+        JsonValue tbw = v["textBorderWidth"];
+        if (tbw.IsNumber()) { rs.tbWidth = ChartOption.RoundOff(tbw.AsDouble(0.0)); }
+        if (v.Has("textShadowColor")) { rs.tsColor = ChartOption.ParseColor(v["textShadowColor"], rs.tsColor); }
+        JsonValue tsb = v["textShadowBlur"];
+        if (tsb.IsNumber()) { rs.tsBlur = ChartOption.RoundOff(tsb.AsDouble(0.0)); }
         rs.tsDx = v.Int("textShadowOffsetX", rs.tsDx);
         rs.tsDy = v.Int("textShadowOffsetY", rs.tsDy);
         string al = v.Str("align", "");
@@ -139,9 +139,9 @@ public partial class ChartOption {
             if (bg.IsObject()) { rs.bgIsImage = 1; }
             else { rs.backgroundColor = ChartOption.ParseColor(bg, rs.backgroundColor); }
         }
-        if (v.Has("borderColor")) { rs.borderColor = ChartOption.ParseColor(v.Get("borderColor"), rs.borderColor); }
-        JsonValue bw = v.Get("borderWidth");
-        if (bw != null && bw.IsNumber()) {
+        if (v.Has("borderColor")) { rs.borderColor = ChartOption.ParseColor(v["borderColor"], rs.borderColor); }
+        JsonValue bw = v["borderWidth"];
+        if (bw.IsNumber()) {
             rs.borderWidth = ChartOption.RoundOff(bw.AsDouble(0.0));
         }
         JsonValue br = v.Get("borderRadius");
@@ -230,7 +230,7 @@ public partial class ChartOption {
             if (a > 255) { a = 255; }
             line.alpha = a;
         }
-        if (v.Has("shadowColor")) { line.shadowColor = ChartOption.ParseColor(v.Get("shadowColor"), line.shadowColor); }
+        if (v.Has("shadowColor")) { line.shadowColor = ChartOption.ParseColor(v["shadowColor"], line.shadowColor); }
         line.shadowBlur = v.Int("shadowBlur", line.shadowBlur);
         line.shadowOffsetX = v.Int("shadowOffsetX", line.shadowOffsetX);
         line.shadowOffsetY = v.Int("shadowOffsetY", line.shadowOffsetY);
@@ -269,14 +269,14 @@ public partial class ChartOption {
         gauge.precision = v.Int("precision", gauge.precision);
         gauge.splitNumber = v.Int("splitNumber", gauge.splitNumber);
 
-        JsonValue axisLine = v.Get("axisLine");
-        if (axisLine != null && axisLine.IsObject()) {
+        JsonValue axisLine = v["axisLine"];
+        if (axisLine.IsObject()) {
             gauge.axisLine.show = axisLine.Bool("show", gauge.axisLine.show);
             JsonValue line = axisLine.Get("lineStyle");
             ChartOption.ParseLineStyle(line, gauge.axisLine.lineStyle);
             if (line != null && line.IsObject()) {
-                JsonValue colors = line.Get("color");
-                if (colors != null && colors.IsArray()) {
+                JsonValue colors = line["color"];
+                if (colors.IsArray()) {
                     gauge.axisLine.colors = new List<GaugeColorStop>();
                     for (int i = 0; i < colors.Count(); i = i + 1) {
                         JsonValue pair = colors.At(i);
@@ -290,75 +290,75 @@ public partial class ChartOption {
             }
         }
 
-        JsonValue tick = v.Get("axisTick");
-        if (tick != null && tick.IsObject()) {
+        JsonValue tick = v["axisTick"];
+        if (tick.IsObject()) {
             gauge.axisTick.show = tick.Bool("show", gauge.axisTick.show);
             gauge.axisTick.splitNumber = tick.Int("splitNumber", gauge.axisTick.splitNumber);
             gauge.axisTick.length = tick.Int("length", gauge.axisTick.length);
             ChartOption.ParseLineStyle(tick.Get("lineStyle"), gauge.axisTick.lineStyle);
         }
-        JsonValue label = v.Get("axisLabel");
-        if (label != null && label.IsObject()) {
+        JsonValue label = v["axisLabel"];
+        if (label.IsObject()) {
             gauge.axisLabel.show = label.Bool("show", gauge.axisLabel.show);
             gauge.axisLabel.formatter = label.Str("formatter", gauge.axisLabel.formatter);
             ChartOption.ParseTextStyle(label.Get("textStyle"), gauge.axisLabel.textStyle);
             ChartOption.ParseTextStyle(label, gauge.axisLabel.textStyle);
         }
-        JsonValue split = v.Get("splitLine");
-        if (split != null && split.IsObject()) {
+        JsonValue split = v["splitLine"];
+        if (split.IsObject()) {
             gauge.splitLine.show = split.Bool("show", gauge.splitLine.show);
             gauge.splitLine.length = split.Int("length", gauge.splitLine.length);
             ChartOption.ParseLineStyle(split.Get("lineStyle"), gauge.splitLine.lineStyle);
         }
-        JsonValue pointer = v.Get("pointer");
-        if (pointer != null && pointer.IsObject()) {
+        JsonValue pointer = v["pointer"];
+        if (pointer.IsObject()) {
             gauge.pointer.show = pointer.Bool("show", gauge.pointer.show);
-            gauge.pointer.length = ChartOption.ParseScalar(pointer.Get("length"), gauge.pointer.length);
+            gauge.pointer.length = ChartOption.ParseScalar(pointer["length"], gauge.pointer.length);
             gauge.pointer.width = pointer.Int("width", gauge.pointer.width);
             gauge.pointer.icon = pointer.Str("icon", gauge.pointer.icon);
-            if (pointer.Has("color")) { gauge.pointer.color = ChartOption.ParseColor(pointer.Get("color"), gauge.pointer.color); }
-            if (pointer.Has("shadowColor")) { gauge.pointer.shadowColor = ChartOption.ParseColor(pointer.Get("shadowColor"), gauge.pointer.shadowColor); }
+            if (pointer.Has("color")) { gauge.pointer.color = ChartOption.ParseColor(pointer["color"], gauge.pointer.color); }
+            if (pointer.Has("shadowColor")) { gauge.pointer.shadowColor = ChartOption.ParseColor(pointer["shadowColor"], gauge.pointer.shadowColor); }
             gauge.pointer.shadowBlur = pointer.Int("shadowBlur", gauge.pointer.shadowBlur);
         }
-        JsonValue prog = v.Get("progress");
-        if (prog != null && prog.IsObject()) {
+        JsonValue prog = v["progress"];
+        if (prog.IsObject()) {
             gauge.progress.show = prog.Bool("show", gauge.progress.show);
             gauge.progress.overlap = prog.Bool("overlap", gauge.progress.overlap);
             gauge.progress.width = prog.Int("width", gauge.progress.width);
             gauge.progress.roundCap = prog.Bool("roundCap", gauge.progress.roundCap);
             JsonValue pis = prog.Get("itemStyle");
             if (pis != null && pis.IsObject() && pis.Has("color")) {
-                gauge.progress.color = ChartOption.ParseColor(pis.Get("color"), gauge.progress.color);
+                gauge.progress.color = ChartOption.ParseColor(pis["color"], gauge.progress.color);
             }
         }
-        JsonValue anc = v.Get("anchor");
-        if (anc != null && anc.IsObject()) {
+        JsonValue anc = v["anchor"];
+        if (anc.IsObject()) {
             gauge.anchor.show = anc.Bool("show", gauge.anchor.show);
             gauge.anchor.showAbove = anc.Bool("showAbove", gauge.anchor.showAbove);
             gauge.anchor.size = anc.Int("size", gauge.anchor.size);
             gauge.anchor.icon = anc.Str("icon", gauge.anchor.icon);
-            JsonValue ais = anc.Get("itemStyle");
-            if (ais != null && ais.IsObject()) {
-                if (ais.Has("color")) { gauge.anchor.color = ChartOption.ParseColor(ais.Get("color"), gauge.anchor.color); }
-                if (ais.Has("borderColor")) { gauge.anchor.borderColor = ChartOption.ParseColor(ais.Get("borderColor"), gauge.anchor.borderColor); }
+            JsonValue ais = anc["itemStyle"];
+            if (ais.IsObject()) {
+                if (ais.Has("color")) { gauge.anchor.color = ChartOption.ParseColor(ais["color"], gauge.anchor.color); }
+                if (ais.Has("borderColor")) { gauge.anchor.borderColor = ChartOption.ParseColor(ais["borderColor"], gauge.anchor.borderColor); }
                 gauge.anchor.borderWidth = ais.Int("borderWidth", gauge.anchor.borderWidth);
             }
         }
-        JsonValue title = v.Get("title");
-        if (title != null && title.IsObject()) {
+        JsonValue title = v["title"];
+        if (title.IsObject()) {
             gauge.title.show = title.Bool("show", gauge.title.show);
             gauge.title.offsetCenter = ChartOption.ParsePoint(title.Get("offsetCenter"), gauge.title.offsetCenter);
             ChartOption.ParseTextStyle(title.Get("textStyle"), gauge.title.textStyle);
             ChartOption.ParseTextStyle(title, gauge.title.textStyle);
         }
-        JsonValue detail = v.Get("detail");
-        if (detail != null && detail.IsObject()) {
+        JsonValue detail = v["detail"];
+        if (detail.IsObject()) {
             gauge.precision = detail.Int("precision", gauge.precision);
             gauge.detail.show = detail.Bool("show", gauge.detail.show);
             gauge.detail.valueAnimation = detail.Bool("valueAnimation", gauge.detail.valueAnimation);
-            if (detail.Has("backgroundColor")) { gauge.detail.backgroundColor = ChartOption.ParseColor(detail.Get("backgroundColor"), gauge.detail.backgroundColor); }
+            if (detail.Has("backgroundColor")) { gauge.detail.backgroundColor = ChartOption.ParseColor(detail["backgroundColor"], gauge.detail.backgroundColor); }
             gauge.detail.borderWidth = detail.Int("borderWidth", gauge.detail.borderWidth);
-            if (detail.Has("borderColor")) { gauge.detail.borderColor = ChartOption.ParseColor(detail.Get("borderColor"), gauge.detail.borderColor); }
+            if (detail.Has("borderColor")) { gauge.detail.borderColor = ChartOption.ParseColor(detail["borderColor"], gauge.detail.borderColor); }
             gauge.detail.width = detail.Int("width", gauge.detail.width);
             gauge.detail.height = detail.Int("height", gauge.detail.height);
             gauge.detail.offsetCenter = ChartOption.ParsePoint(detail.Get("offsetCenter"), gauge.detail.offsetCenter);
@@ -378,9 +378,9 @@ public partial class ChartOption {
         if (v.Has("color")) {
             style.color = ChartOption.ParseColorOrGrad(v.Get("color"), style.color, ref style.gradStops);
         }
-        if (v.Has("color0")) { style.color0 = ChartOption.ParseColor(v.Get("color0"), style.color0); }
-        if (v.Has("borderColor")) { style.borderColor = ChartOption.ParseColor(v.Get("borderColor"), style.borderColor); }
-        if (v.Has("borderColor0")) { style.borderColor0 = ChartOption.ParseColor(v.Get("borderColor0"), style.borderColor0); }
+        if (v.Has("color0")) { style.color0 = ChartOption.ParseColor(v["color0"], style.color0); }
+        if (v.Has("borderColor")) { style.borderColor = ChartOption.ParseColor(v["borderColor"], style.borderColor); }
+        if (v.Has("borderColor0")) { style.borderColor0 = ChartOption.ParseColor(v["borderColor0"], style.borderColor0); }
         style.borderWidth = v.Int("borderWidth", style.borderWidth);
         JsonValue brad = v.Get("borderRadius");
         if (brad != null) {
@@ -417,8 +417,8 @@ public partial class ChartOption {
     public static void ParseSeriesStyle(JsonValue v, ChartSeries s) {
         if (v == null || !v.IsObject()) { return; }
         ChartOption.ParseItemStyle(v.Get("itemStyle"), s.itemStyle);
-        JsonValue emphasis = v.Get("emphasis");
-        if (emphasis != null && emphasis.IsObject()) {
+        JsonValue emphasis = v["emphasis"];
+        if (emphasis.IsObject()) {
             ChartOption.ParseItemStateStyle(emphasis.Get("itemStyle"), s.itemStyle.emphasis);
         }
         // ECharts itemStyle.normal.color = 系列主色（线/点/扇区）。
@@ -426,15 +426,15 @@ public partial class ChartOption {
             s.color = s.itemStyle.normal.color;
         }
         ChartOption.ParseLineStyle(v.Get("lineStyle"), s.itemStyle.normal.lineStyle);
-        JsonValue area = v.Get("areaStyle");
-        if (area != null && area.IsObject()) {
+        JsonValue area = v["areaStyle"];
+        if (area.IsObject()) {
             s.areaStyle = area.Bool("show", true);
             ChartOption.ParseAreaStyle(area, s.itemStyle.normal.areaStyle, true);
         } else if (area != null && area.IsBool()) {
             s.areaStyle = area.AsBool(false);
         }
-        JsonValue label = v.Get("label");
-        if (label != null && label.IsObject()) {
+        JsonValue label = v["label"];
+        if (label.IsObject()) {
             if (label.Has("show")) {
                 s.labelShowT = label.Bool("show", false) ? 1 : 0;
                 s.labelShow = s.labelShowT == 1;
@@ -466,8 +466,8 @@ public partial class ChartOption {
         }
         // labelLine 是 series 的兄弟键（PieSeries.ts:288），不是 label
         // 的子键：show 三态 + 两段长度；长度 <0 视为未声明走缺省。
-        JsonValue lln = v.Get("labelLine");
-        if (lln != null && lln.IsObject()) {
+        JsonValue lln = v["labelLine"];
+        if (lln.IsObject()) {
             if (lln.Has("show")) {
                 s.labelLineShow = lln.Bool("show", false) ? 1 : 0;
             }
@@ -477,6 +477,6 @@ public partial class ChartOption {
             if (ll2 >= 0) { s.labelLineLen2 = ll2; }
         }
         if (v.Has("show")) { s.labelShow = v.Bool("show", s.labelShow); }
-        if (v.Has("color")) { s.color = ChartOption.ParseColor(v.Get("color"), s.color); }
+        if (v.Has("color")) { s.color = ChartOption.ParseColor(v["color"], s.color); }
     }
 }

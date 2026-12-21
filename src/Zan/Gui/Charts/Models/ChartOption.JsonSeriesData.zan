@@ -325,7 +325,7 @@ public partial class ChartOption {
         if (cs.type == ChartType.Map && (vv == null || vv.IsNull() || vv.AsString("") == "-")) {
             item.gap = true;
         }
-        item.color = it.Get("color") != null ? ChartOption.ParseColor(it.Get("color"), 0) : 0;
+        item.color = it.Get("color") != null ? ChartOption.ParseColor(it["color"], 0) : 0;
         item.hidden = it.Bool("hidden", item.hidden);
         item.selected = it.Bool("selected", item.selected);
         if (timePair && cs.coordSys == "calendar" && vv != null && vv.IsArray() && vv.Count() >= 1) {
@@ -356,15 +356,15 @@ public partial class ChartOption {
             ChartOption.ParseItemStyle(it.Get("itemStyle"), item.itemStyle);
             if (item.color == 0 && item.itemStyle.normal.color != 0) { item.color = item.itemStyle.normal.color; }
         }
-        JsonValue lbl = it.Get("label");
-        if (lbl != null && lbl.IsObject()) {
+        JsonValue lbl = it["label"];
+        if (lbl.IsObject()) {
             string pos = lbl.Str("position", "");
             if (pos == "left" || pos == "insideLeft") { item.labelSide = 1; }
             else if (pos == "right" || pos == "insideRight") { item.labelSide = 2; }
-            JsonValue lsh = lbl.Get("show");
-            if (lsh != null && lsh.IsBool()) { item.labelHide = !lsh.AsBool(false); }
-            JsonValue lf = lbl.Get("formatter");
-            if (lf != null && lf.IsString()) {
+            JsonValue lsh = lbl["show"];
+            if (lsh.IsBool()) { item.labelHide = !lsh.AsBool(false); }
+            JsonValue lf = lbl["formatter"];
+            if (lf.IsString()) {
                 item.labelText = lf.AsString("");
                 item.labelFmtT = item.labelText;
             }
@@ -444,10 +444,10 @@ public partial class ChartOption {
             }
         }
         if (cs.custom == "lines") {
-            JsonValue lsty = s.Get("lineStyle");
-            if (lsty != null && lsty.IsObject()) {
-                JsonValue lcur = lsty.Get("curveness");
-                if (lcur != null && lcur.IsNumber()) { cs.forceCurveness = ChartOption.Mul1000(lcur.AsDouble(0.0)); }
+            JsonValue lsty = s["lineStyle"];
+            if (lsty.IsObject()) {
+                JsonValue lcur = lsty["curveness"];
+                if (lcur.IsNumber()) { cs.forceCurveness = ChartOption.Mul1000(lcur.AsDouble(0.0)); }
             }
         }
         if ((cs.type == ChartType.Scatter || cs.type == ChartType.Heatmap || cs.custom == "heatmap")
@@ -492,16 +492,16 @@ public partial class ChartOption {
     private static void ParseSeriesGraphData(ChartSeries cs, JsonValue s) {
         string gly = s.Str("layout", "");
         if (gly == "force" || gly == "none" || gly == "circular") { cs.graphLayout = gly; }
-        JsonValue esy = s.Get("edgeSymbol");
-        if (esy != null && esy.IsArray()) {
+        JsonValue esy = s["edgeSymbol"];
+        if (esy.IsArray()) {
             for (int ei2 = 0; ei2 < esy.Count(); ei2 = ei2 + 1) {
                 if (esy.At(ei2).AsString("") == "arrow") { cs.forceLinkSymbol = "arrow"; }
             }
         }
-        JsonValue gls = s.Get("lineStyle");
-        if (gls != null && gls.IsObject()) {
-            JsonValue gcv = gls.Get("curveness");
-            if (gcv != null && gcv.IsNumber()) { cs.forceCurveness = ChartOption.Mul1000(gcv.AsDouble(0.0)); }
+        JsonValue gls = s["lineStyle"];
+        if (gls.IsObject()) {
+            JsonValue gcv = gls["curveness"];
+            if (gcv.IsNumber()) { cs.forceCurveness = ChartOption.Mul1000(gcv.AsDouble(0.0)); }
         }
         JsonValue nds = s.Get("nodes");
         if (nds == null || !nds.IsArray()) { nds = s.Get("data"); }
@@ -517,15 +517,15 @@ public partial class ChartOption {
                     gitem = ChartData.NamedNumber(nit.Double("value", 0.0), nit.Str("name", nit.Str("id", "")));
                     if (nit.Has("symbolSize")) { gitem.size = nit.Int("symbolSize", 0); gitem.sizeSet = true; }
                     if (nit.Has("category")) { gitem.hasCat = true; gitem.cat = nit.Int("category", 0); }
-                    JsonValue glbl = nit.Get("label");
-                    if (glbl != null && glbl.IsObject()) {
+                    JsonValue glbl = nit["label"];
+                    if (glbl.IsObject()) {
                         if (!glbl.Bool("show", true)) { gitem.labelHide = true; }
                         string gpos = glbl.Str("position", "");
                         if (gpos == "right") { gitem.labelSide = 2; }
                         else if (gpos == "left") { gitem.labelSide = 1; }
                     }
-                    JsonValue gits = nit.Get("itemStyle");
-                    if (gits != null && gits.IsObject()) {
+                    JsonValue gits = nit["itemStyle"];
+                    if (gits.IsObject()) {
                         gitem.itemStyle = ChartItemStyle.Create();
                         ChartOption.ParseItemStyle(gits, gitem.itemStyle);
                         if (gitem.itemStyle.normal.color != 0) { gitem.color = gitem.itemStyle.normal.color; }
@@ -572,8 +572,8 @@ public partial class ChartOption {
             cs.links = new List<ChartLink>();
             ChartOption.ParseGraphLinks(glinks, cs.links, gnames);
         }
-        JsonValue gcats = s.Get("categories");
-        if (gcats != null && gcats.IsArray()) {
+        JsonValue gcats = s["categories"];
+        if (gcats.IsArray()) {
             for (int ci2 = 0; ci2 < gcats.Count(); ci2 = ci2 + 1) {
                 JsonValue ct = gcats.At(ci2);
                 if (ct == null) { continue; }

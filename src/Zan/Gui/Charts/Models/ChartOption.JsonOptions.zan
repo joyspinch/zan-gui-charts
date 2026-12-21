@@ -8,8 +8,8 @@ namespace Zan.Gui.Charts;
 public partial class ChartOption {
     // B-ID166(C6): 自 FromJsonValue 提取(原位顺序保留,纯搬家零逻辑改动)。
     private static void ParseTitleInto(ChartOption o, JsonValue v, JsonValue mediaOpt) {
-        JsonValue tj = v.Get("title");
-        if (tj != null && tj.IsArray()) {
+        JsonValue tj = v["title"];
+        if (tj.IsArray()) {
             // title 数组（line-gradient 双标题）：逐项位置/文本。
             for (int tji = 0; tji < tj.Count(); tji = tji + 1) {
                 JsonValue tit = tj.At(tji);
@@ -46,11 +46,11 @@ public partial class ChartOption {
             // 颜色可显式覆盖（0 = 用官方默认）。
             JsonValue ttsx = tj.Get("textStyle");
             if (ttsx != null && ttsx.IsObject() && ttsx.Has("color")) {
-                o.titleColor = ChartOption.ParseColor(ttsx.Get("color"), 0);
+                o.titleColor = ChartOption.ParseColor(ttsx["color"], 0);
             }
             JsonValue tssx = tj.Get("subtextStyle");
             if (tssx != null && tssx.IsObject() && tssx.Has("color")) {
-                o.titleSubColor = ChartOption.ParseColor(tssx.Get("color"), 0);
+                o.titleSubColor = ChartOption.ParseColor(tssx["color"], 0);
             }
         } else {
             o.title = v.Str("title", "");
@@ -61,8 +61,8 @@ public partial class ChartOption {
     private static void ParseGridMediaInto(ChartOption o, JsonValue mediaOpt) {
         if (mediaOpt != null) {
             // media 缺省项按 id 覆盖 grid coord（grid-layout 骨架）。
-            JsonValue gov = mediaOpt.Get("grid");
-            if (gov != null && gov.IsArray()) {
+            JsonValue gov = mediaOpt["grid"];
+            if (gov.IsArray()) {
                 for (int gi9 = 0; gi9 < o.grids.Count; gi9 = gi9 + 1) {
                     ChartGridSpec gs9 = o.grids[gi9];
                     if (gs9.id.Length < 1) { continue; }
@@ -85,8 +85,8 @@ public partial class ChartOption {
         // ECharts：未声明的组件不渲染。legend/tooltip 只有 JSON
         // 真的写了才出现（对象 API 保持 Create 的开箱即用默认）。
         o.showLegend = false;
-        JsonValue lg = v.Get("legend");
-        if (lg != null && lg.IsObject()) {
+        JsonValue lg = v["legend"];
+        if (lg.IsObject()) {
             o.showLegend = lg.Bool("show", true);
             string ori = lg.Str("orient", o.legendOrient);
             if (ori == "vertical") { o.legendOrient = "vertical"; }
@@ -105,8 +105,8 @@ public partial class ChartOption {
             o.legendItemWidth = lg.Int("itemWidth", o.legendItemWidth);
             o.legendItemHeight = lg.Int("itemHeight", o.legendItemHeight);
             o.legendIcon = lg.Str("icon", o.legendIcon);
-            JsonValue lgts = lg.Get("textStyle");
-            if (lgts != null && lgts.IsObject()) {
+            JsonValue lgts = lg["textStyle"];
+            if (lgts.IsObject()) {
                 o.legendTextColor = ChartOption.ParseColor(
                     lgts.Get("color"), o.legendTextColor);
             }
@@ -115,16 +115,16 @@ public partial class ChartOption {
 
     // B-ID166(C6): 自 FromJsonValue 提取(原位顺序保留,纯搬家零逻辑改动)。
     private static void ParseDataRangeInto(ChartOption o, JsonValue v) {
-        JsonValue dr = v.Get("dataRange");
-        if (dr != null && dr.IsObject()) {
+        JsonValue dr = v["dataRange"];
+        if (dr.IsObject()) {
             o.dataRangeShow = dr.Bool("show", true);
             if (dr.Has("min")) { o.dataRangeLo = dr.Int("min", o.dataRangeLo); }
             if (dr.Has("max")) { o.dataRangeHi = dr.Int("max", o.dataRangeHi); }
             o.dataRangeCalculable = dr.Bool("calculable", false);
             o.dataRangeHoverLink = dr.Bool("hoverLink", o.dataRangeHoverLink);
             o.dataRangeSplit = dr.Int("splitNumber", 0 - 1);
-            JsonValue drd = dr.Get("data");
-            if (drd != null && drd.IsArray()) {
+            JsonValue drd = dr["data"];
+            if (drd.IsArray()) {
                 for (int di2 = 0; di2 < drd.Count(); di2 = di2 + 1) {
                     JsonValue e = drd.At(di2);
                     if (!e.IsObject()) { continue; }
@@ -149,8 +149,8 @@ public partial class ChartOption {
         // ECharts：未声明 tooltip 组件就没有提示框；trigger 记下
         // 供渲染器区分 item/axis。
         o.showTooltip = false;
-        JsonValue tp = v.Get("tooltip");
-        if (tp != null && tp.IsObject()) {
+        JsonValue tp = v["tooltip"];
+        if (tp.IsObject()) {
             o.showTooltip = tp.Bool("show", true);
             o.tooltipTrigger = tp.Str("trigger", o.tooltipTrigger);
             // line-tooltip-touch）= 只由 dispatchAction 触发；引擎无
@@ -163,14 +163,14 @@ public partial class ChartOption {
             if (o.tooltipTriggerOn == "none") { o.showTooltip = false; }
             // tooltip.axisPointer.type:"cross"（line7 双数值轴、
             // line-polar 极坐标）：十字虚线 + 双轴值读数。
-            JsonValue apj = tp.Get("axisPointer");
-            if (apj != null && apj.IsObject()) {
+            JsonValue apj = tp["axisPointer"];
+            if (apj.IsObject()) {
                 if (apj.Str("type", "") == "cross") {
                     o.pointerCross = true;
                 }
                 o.pointerSnap = apj.Bool("snap", o.pointerSnap);
-                JsonValue aph = apj.Get("handle");
-                if (aph != null && aph.IsObject()) {
+                JsonValue aph = apj["handle"];
+                if (aph.IsObject()) {
                     bool aphShow = aph.Bool("show", false);
                     int aphSize = aph.Int("size", 45);
                     int aphMargin = aph.Int("margin", 50);
@@ -184,27 +184,27 @@ public partial class ChartOption {
     private static void ParseToolboxInto(ChartOption o, JsonValue v) {
         // ECharts toolbox：声明了组件才渲染，且只渲染 feature 中
         // 声明的按钮（未声明 feature = 空工具箱）。
-        JsonValue tbj = v.Get("toolbox");
-        if (tbj != null && tbj.IsObject()) {
+        JsonValue tbj = v["toolbox"];
+        if (tbj.IsObject()) {
             o.toolboxShow = tbj.Bool("show", true);
             o.toolboxDataView = false; o.toolboxMagicLine = false;
             o.toolboxMagicBar = false; o.toolboxRestore = false;
             o.toolboxSave = false; o.toolboxZoom = false;
-		            JsonValue ftr = tbj.Get("feature");
-		            if (ftr != null && ftr.IsObject()) {
+		            JsonValue ftr = tbj["feature"];
+		            if (ftr.IsObject()) {
 		                o.toolboxDataView = ftr.Has("dataView");
-		                JsonValue dvj = ftr.Get("dataView");
-		                if (dvj != null && dvj.IsObject()) {
+		                JsonValue dvj = ftr["dataView"];
+		                if (dvj.IsObject()) {
 		                    o.toolboxDataViewReadOnly = dvj.Bool("readOnly", o.toolboxDataViewReadOnly);
 		                }
 		                o.toolboxSave = ftr.Has("saveAsImage");
 	                o.toolboxRestore = ftr.Has("restore");
 	                o.toolboxZoom = ftr.Has("dataZoom");
 	                o.toolboxMark = ftr.Has("mark");
-	                JsonValue mtj = ftr.Get("magicType");
-                if (mtj != null && mtj.IsObject()) {
-                    JsonValue mta = mtj.Get("type");
-                    if (mta != null && mta.IsArray()) {
+	                JsonValue mtj = ftr["magicType"];
+                if (mtj.IsObject()) {
+                    JsonValue mta = mtj["type"];
+                    if (mta.IsArray()) {
                         for (int mti = 0; mti < mta.Count(); mti = mti + 1) {
                             string mtv = mta.At(mti).AsString("");
                             if (mtv == "line") { o.toolboxMagicLine = true; }
@@ -221,10 +221,10 @@ public partial class ChartOption {
     // B-ID166(C6): 自 FromJsonValue 提取(原位顺序保留,纯搬家零逻辑改动)。
     private static void ParseRadarInto(ChartOption o, JsonValue v) {
         // radar.indicator[].max -> radarIndicators（结构化实体解析）
-        JsonValue rj = v.Get("radar");
-        if (rj != null && rj.IsObject()) {
-            JsonValue ind = rj.Get("indicator");
-            if (ind != null && ind.IsArray()) {
+        JsonValue rj = v["radar"];
+        if (rj.IsObject()) {
+            JsonValue ind = rj["indicator"];
+            if (ind.IsArray()) {
                 for (int ri = 0; ri < ind.Count(); ri = ri + 1) {
                     JsonValue ax = ind.At(ri);
                     int amax = ax.Int("max", 0);
@@ -239,16 +239,16 @@ public partial class ChartOption {
             }
             string shp = rj.Str("shape", o.radarShape);
             if (shp == "polygon") { o.radarShape = "polygon"; }
-            JsonValue sa = rj.Get("splitArea");
-            if (sa != null && sa.IsObject()) { o.radarSplitArea = sa.Bool("show", false); }
+            JsonValue sa = rj["splitArea"];
+            if (sa.IsObject()) { o.radarSplitArea = sa.Bool("show", false); }
             else { o.radarSplitArea = rj.Bool("splitArea", o.radarSplitArea); }
             // 指示器名颜色：ECharts5/6 radar.axisName.color（旧写法
             // name.textStyle.color 同收）——radar-aqi 的金色标签。
             JsonValue an = rj.Get("axisName");
             if (an == null || !an.IsObject()) { an = rj.Get("name"); }
             if (an != null && an.IsObject()) {
-                JsonValue ants = an.Get("textStyle");
-                if (ants != null && ants.IsObject()) {
+                JsonValue ants = an["textStyle"];
+                if (ants.IsObject()) {
                     o.radarNameColor = ChartOption.ParseColor(
                         ants.Get("color"), o.radarNameColor);
                 }
@@ -278,8 +278,8 @@ public partial class ChartOption {
                 if (prad != null) {
                     p.radius = ChartOption.ParseScalar(prad, ChartScalar.Px(0));
                 }
-                JsonValue ind = rs.Get("indicator");
-                if (ind != null && ind.IsArray()) {
+                JsonValue ind = rs["indicator"];
+                if (ind.IsArray()) {
                     for (int ii = 0; ii < ind.Count(); ii = ii + 1) {
                         JsonValue ax = ind.At(ii);
                         // ECharts5 用 name，ECharts 风格用 text。
@@ -299,12 +299,12 @@ public partial class ChartOption {
                 JsonValue anm = rs.Get("axisName");
                 if (anm == null || !anm.IsObject()) { anm = rs.Get("name"); }
                 if (anm != null && anm.IsObject()) {
-                    JsonValue ants2 = anm.Get("textStyle");
-                    if (ants2 != null && ants2.IsObject()) {
+                    JsonValue ants2 = anm["textStyle"];
+                    if (ants2.IsObject()) {
                         p.nameColor = ChartOption.ParseColor(
                             ants2.Get("color"), p.nameColor);
                     }
-                    p.nameColor = ChartOption.ParseColor(anm.Get("color"), p.nameColor);
+                    p.nameColor = ChartOption.ParseColor(anm["color"], p.nameColor);
                 }
                 o.polars.Add(p);
             }
@@ -315,8 +315,8 @@ public partial class ChartOption {
     private static void ParsePolarInto(ChartOption o, JsonValue v) {
         // ECharts polar[]：多雷达坐标系。radius 数组的 [min,max]
         // 形式取外径（内环雷达不支持，与单 polar 一致）。
-        JsonValue pj = v.Get("polar");
-        if (pj != null && pj.IsArray()) {
+        JsonValue pj = v["polar"];
+        if (pj.IsArray()) {
             for (int pi = 0; pi < pj.Count(); pi = pi + 1) {
                 JsonValue ps = pj.At(pi);
                 if (ps == null || !ps.IsObject()) { continue; }
@@ -337,8 +337,8 @@ public partial class ChartOption {
                 } else if (prad != null) {
                     p.radius = ChartOption.ParseScalar(prad, ChartScalar.Px(0));
                 }
-                JsonValue ind = ps.Get("indicator");
-                if (ind != null && ind.IsArray()) {
+                JsonValue ind = ps["indicator"];
+                if (ind.IsArray()) {
                     for (int ii = 0; ii < ind.Count(); ii = ii + 1) {
                         JsonValue ax = ind.At(ii);
                         string ptext = ax.Str("text", "");
@@ -349,37 +349,37 @@ public partial class ChartOption {
                         p.indicatorMax.Add(pmax);
                     }
                 }
-                JsonValue nm = ps.Get("name");
-                if (nm != null && nm.IsObject()) {
+                JsonValue nm = ps["name"];
+                if (nm.IsObject()) {
                     string fmt = nm.Str("formatter", "");
                     if (fmt.Length > 0) { p.nameFormat = fmt; }
-                    JsonValue nts = nm.Get("textStyle");
-                    if (nts != null && nts.IsObject()) {
-                        p.nameColor = ChartOption.ParseColor(nts.Get("color"), p.nameColor);
+                    JsonValue nts = nm["textStyle"];
+                    if (nts.IsObject()) {
+                        p.nameColor = ChartOption.ParseColor(nts["color"], p.nameColor);
                     }
                 }
-                JsonValue pal = ps.Get("axisLine");
-                if (pal != null && pal.IsObject()) {
-                    JsonValue pls = pal.Get("lineStyle");
-                    if (pls != null && pls.IsObject()) {
-                        p.axisLineColor = ChartOption.ParseColor(pls.Get("color"), p.axisLineColor);
+                JsonValue pal = ps["axisLine"];
+                if (pal.IsObject()) {
+                    JsonValue pls = pal["lineStyle"];
+                    if (pls.IsObject()) {
+                        p.axisLineColor = ChartOption.ParseColor(pls["color"], p.axisLineColor);
                         p.axisLineWidth = pls.Int("width", p.axisLineWidth);
                     }
                 }
-                JsonValue psl = ps.Get("splitLine");
-                if (psl != null && psl.IsObject()) {
-                    JsonValue psls = psl.Get("lineStyle");
-                    if (psls != null && psls.IsObject()) {
-                        p.splitLineColor = ChartOption.ParseColor(psls.Get("color"), p.splitLineColor);
+                JsonValue psl = ps["splitLine"];
+                if (psl.IsObject()) {
+                    JsonValue psls = psl["lineStyle"];
+                    if (psls.IsObject()) {
+                        p.splitLineColor = ChartOption.ParseColor(psls["color"], p.splitLineColor);
                         p.splitLineWidth = psls.Int("width", p.splitLineWidth);
                     }
                 }
-                JsonValue psa = ps.Get("splitArea");
-                if (psa != null && psa.IsObject()) {
-                    JsonValue pas = psa.Get("areaStyle");
-                    if (pas != null && pas.IsObject()) {
-                        JsonValue pac = pas.Get("color");
-                        if (pac != null && pac.IsArray()) {
+                JsonValue psa = ps["splitArea"];
+                if (psa.IsObject()) {
+                    JsonValue pas = psa["areaStyle"];
+                    if (pas.IsObject()) {
+                        JsonValue pac = pas["color"];
+                        if (pac.IsArray()) {
                             for (int ci = 0; ci < pac.Count(); ci = ci + 1) {
                                 int cc = ChartOption.ParseColor(pac.At(ci), 0);
                                 if (cc != 0) { p.splitAreaColors.Add(cc); }
@@ -457,8 +457,8 @@ public partial class ChartOption {
             ds.rows = new List<int>();
             // dimensions 形态：表头来自 dimensions 数组，source 里
             // 全是数据行（无表头行）；常规形态首行是表头。
-            JsonValue dimj = dj.Get("dimensions");
-            if (dimj != null && dimj.IsArray()) {
+            JsonValue dimj = dj["dimensions"];
+            if (dimj.IsArray()) {
                 ds.dims = new List<string>();
                 for (int di2 = 0; di2 < dimj.Count(); di2 = di2 + 1) {
                     JsonValue dim = dimj.At(di2);
@@ -539,8 +539,8 @@ public partial class ChartOption {
     private static void ApplyPostSeriesFixups(ChartOption o, JsonValue v) {
         // 全局 markPoint 语义）。bool 形式仅置位标志，渲染器自动推导
         // max/min；对象形式的显式数据项优先于自动推导。
-        JsonValue mpOpt = v.Get("markPoint");
-        if (mpOpt != null && mpOpt.IsObject()) {
+        JsonValue mpOpt = v["markPoint"];
+        if (mpOpt.IsObject()) {
             for (int mi = 0; mi < o.series.Count; mi = mi + 1) {
                 ChartSeries ms = o.series[mi];
                 if (ms.type == ChartType.Line || ms.type == ChartType.Bar) {
@@ -602,35 +602,35 @@ public partial class ChartOption {
 
     // B-ID166(C6): 自 FromJsonValue 提取(原位顺序保留,纯搬家零逻辑改动)。
     private static void ParseBMapAndBrush(ChartOption o, JsonValue v) {
-        JsonValue bmv = v.Get("bmap");
-        if (bmv != null && bmv.IsObject()) {
+        JsonValue bmv = v["bmap"];
+        if (bmv.IsObject()) {
             JsonValue bmc = bmv.Get("center");
             double bmZoom = bmv.Double("zoom", 1.0);
             bool bmRoam = bmv.Bool("roam", false);
-            JsonValue bmst = bmv.Get("mapStyle");
-            if (bmst != null && bmst.IsObject()) {
+            JsonValue bmst = bmv["mapStyle"];
+            if (bmst.IsObject()) {
                 JsonValue bmsj = bmst.Get("styleJson");
             }
         }
-        JsonValue brv = v.Get("brush");
-        if (brv != null && brv.IsObject()) {
+        JsonValue brv = v["brush"];
+        if (brv.IsObject()) {
             JsonValue brTb = brv.Get("toolbox");
             JsonValue brX = brv.Get("xAxisIndex");
             JsonValue brY = brv.Get("yAxisIndex");
             JsonValue brLink = brv.Get("brushLink");
             string brType = brv.Str("brushType", "rect");
             string brMode = brv.Str("brushMode", "single");
-            JsonValue brOob = brv.Get("outOfBrush");
-            if (brOob != null && brOob.IsObject()) {
+            JsonValue brOob = brv["outOfBrush"];
+            if (brOob.IsObject()) {
                 double oobAlpha = brOob.Double("colorAlpha", 0.1);
                 if (brOob.Has("color")) {
-                    int oobCol = ChartOption.ParseColor(brOob.Get("color"), 0);
+                    int oobCol = ChartOption.ParseColor(brOob["color"], 0);
                 }
             }
-            JsonValue brIn = brv.Get("inBrush");
-            if (brIn != null && brIn.IsObject()) {
+            JsonValue brIn = brv["inBrush"];
+            if (brIn.IsObject()) {
                 if (brIn.Has("color")) {
-                    int inCol = ChartOption.ParseColor(brIn.Get("color"), 0);
+                    int inCol = ChartOption.ParseColor(brIn["color"], 0);
                 }
             }
         }
@@ -649,8 +649,8 @@ public partial class ChartOption {
                 int saBot = sa.Int("bottom", 0);
                 int saH = sa.Int("height", 0);
                 string saOr = sa.Str("orient", "horizontal");
-                JsonValue saAx = sa.Get("axisLabel");
-                if (saAx != null && saAx.IsObject()) {
+                JsonValue saAx = sa["axisLabel"];
+                if (saAx.IsObject()) {
                     bool saSh = saAx.Bool("show", true);
                     int saIv = saAx.Int("interval", 0);
                 }

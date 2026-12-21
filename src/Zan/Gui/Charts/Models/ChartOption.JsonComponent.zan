@@ -240,16 +240,16 @@ public partial class ChartOption {
         bool vmCalc = v.Bool("calculable", false);
         int vmItemW = v.Int("itemWidth", 20);
         int vmItemH = v.Int("itemHeight", 140);
-        JsonValue oor = v.Get("outOfRange");
-        if (oor != null && oor.IsObject()) {
+        JsonValue oor = v["outOfRange"];
+        if (oor.IsObject()) {
             JsonValue oorc = oor.Get("color");
             JsonValue oors = oor.Get("symbolSize");
             if (oor.Has("opacity")) {
                 double oopo = oor.Double("opacity", 1.0);
             }
         }
-        JsonValue ctrl = v.Get("controller");
-        if (ctrl != null && ctrl.IsObject()) {
+        JsonValue ctrl = v["controller"];
+        if (ctrl.IsObject()) {
             JsonValue cir = ctrl.Get("inRange");
             JsonValue coor = ctrl.Get("outOfRange");
         }
@@ -266,8 +266,8 @@ public partial class ChartOption {
             vm.maxRaw = ChartOption.RawBound(mx);
         }
         JsonValue cl = null;
-        JsonValue ir = v.Get("inRange");
-        if (ir != null && ir.IsObject()) {
+        JsonValue ir = v["inRange"];
+        if (ir.IsObject()) {
             cl = ir.Get("color");
             // inRange.opacity（0..1）按 0..1000 千分位定点记录（与
             // App.ScaleAlpha 同刻度）：官方 lunar 用 0.3 让 heatmap
@@ -304,19 +304,19 @@ public partial class ChartOption {
         }
         // piecewise 类目模式：categories + inRange.color 等长一一
         // 对应（官方 nutrients 的 25 组彩虹着色）。
-        JsonValue cjs = v.Get("categories");
-        if (cjs != null && cjs.IsArray()) {
+        JsonValue cjs = v["categories"];
+        if (cjs.IsArray()) {
             for (int i = 0; i < cjs.Count(); i = i + 1) {
                 vm.vmCats.Add(cjs.At(i).AsString(""));
             }
         }
-        JsonValue pcs = v.Get("pieces");
-        if (pcs != null && pcs.IsArray()) {
+        JsonValue pcs = v["pieces"];
+        if (pcs.IsArray()) {
             for (int i = 0; i < pcs.Count(); i = i + 1) {
                 JsonValue pi = pcs.At(i);
                 if (!pi.IsObject()) { continue; }
                 ChartVisualPiece p = ChartVisualPiece.Of();
-                p.color = ChartOption.ParseColor(pi.Get("color"), 0);
+                p.color = ChartOption.ParseColor(pi["color"], 0);
                 p.label = pi.Str("label", "");
                 if (pi.Has("gt")) { p.hasLo = true; p.lo = pi.Int("gt", 0); p.loIncl = false; }
                 if (pi.Has("gte")) { p.hasLo = true; p.lo = pi.Int("gte", 0); p.loIncl = true; }
@@ -415,7 +415,7 @@ public partial class ChartOption {
                     it.Int("yAxis", it.Int("yValue", 0)), it.Str("name", ""));
                 if (it.Has("dataIndex")) { m.dataIndex = it.Int("dataIndex", 0 - 1); }
             }
-            if (it.Has("color")) { m.color = ChartOption.ParseColor(it.Get("color"), 0); }
+            if (it.Has("color")) { m.color = ChartOption.ParseColor(it["color"], 0); }
             if (it.Has("label")) { m.label = it.Str("label", it.Str("name", "")); }
             if (it.Has("symbol")) { m.symbol = ChartKinds.SymbolSanitize(it.Str("symbol", "")); }
             if (it.Has("symbolSize")) { m.size = it.Int("symbolSize", 0); m.sizeSet = true; }

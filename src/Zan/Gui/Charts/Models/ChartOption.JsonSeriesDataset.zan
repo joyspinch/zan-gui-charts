@@ -253,8 +253,8 @@ public partial class ChartOption {
                 if (rmatIt == null) { continue; }
                 if (rmatIt.IsArray()) { rmatAny = true; break; }
                 if (rmatIt.IsObject()) {
-                    JsonValue rmatVv = rmatIt.Get("value");
-                    if (rmatVv != null && rmatVv.IsArray()) {
+                    JsonValue rmatVv = rmatIt["value"];
+                    if (rmatVv.IsArray()) {
                         rmatAny = true; break;
                     }
                 }
@@ -324,15 +324,15 @@ public partial class ChartOption {
                         if (rmatIt2.Has("symbolSize")) {
                             rmatS.symbolSize = rmatIt2.Int("symbolSize", 0);
                         }
-                        JsonValue rmatLs = rmatIt2.Get("lineStyle");
-                        if (rmatLs != null && rmatLs.IsObject()) {
+                        JsonValue rmatLs = rmatIt2["lineStyle"];
+                        if (rmatLs.IsObject()) {
                             JsonValue rmatLc = rmatLs.Get("color");
                             if (rmatLc != null) {
                                 rmatS.itemStyle.normal.lineStyle.color =
                                     ChartOption.ParseColor(rmatLc, 0);
                             }
-                            JsonValue rmatLw = rmatLs.Get("width");
-                            if (rmatLw != null && rmatLw.IsNumber()) {
+                            JsonValue rmatLw = rmatLs["width"];
+                            if (rmatLw.IsNumber()) {
                                 rmatS.itemStyle.normal.lineStyle.width =
                                     (int)rmatLw.AsDouble(0.0);
                             }
@@ -341,8 +341,8 @@ public partial class ChartOption {
                                 rmatS.itemStyle.normal.lineStyle.type = rmatLt;
                             }
                         }
-                        JsonValue rmatIs = rmatIt2.Get("itemStyle");
-                        if (rmatIs != null && rmatIs.IsObject()) {
+                        JsonValue rmatIs = rmatIt2["itemStyle"];
+                        if (rmatIs.IsObject()) {
                             ChartOption.ParseItemStyle(rmatIs, rmatS.itemStyle);
                         }
                     }
