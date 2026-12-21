@@ -235,18 +235,82 @@ public partial class ChartView {
     private static void FillUnder(Canvas c, List<int> ox, List<int> oy, int baseY,
     int color, bool gradient, int topA, int botA, int solidA) {
         int cnt = ox.Count;
-        if (cnt < 2) { return; }
-        int ii = 0;
-        for (int pxc = ox[0]; pxc <= ox[cnt - 1]; pxc = pxc + 1) {
-            while (ii + 2 < cnt) {
-                if (ox[ii + 1] > pxc) { break; }
-                ii = ii + 1;
+        if (cnt < 2 || c == null) { return; }
+        if (!gradient && c.PreservesPixelGrid()) {
+            int solidCol = RenderAA.WithAlpha(color, solidA);
+            int runX = 0; int runTop = 0; int runH = 0; int runW = 0;
+            int aaX = 0; int aaY = 0; int aaCol = 0; int aaW = 0;
+            int ii = 0;
+            int endPx = ox[cnt - 1];
+            for (int pxc = ox[0]; pxc <= endPx; pxc = pxc + 1) {
+                while (ii + 2 < cnt) {
+                    if (ox[ii + 1] > pxc) { break; }
+                    ii = ii + 1;
+                }
+                int ax0 = ox[ii];
+                int ax1 = ox[ii + 1];
+                int yyF = oy[ii] * 256;
+                if (ax1 > ax0 && pxc > ax0 && pxc < ax1) {
+                    yyF = oy[ii] * 256 + (oy[ii + 1] - oy[ii]) * (pxc - ax0) * 256 / (ax1 - ax0);
+                }
+                int iy = yyF >> 8;
+                int frac = yyF & 255;
+                int sTop = 0; int sH = 0;
+                bool hasAa = false; int curAaY = iy; int curAaCol = 0;
+                if (frac == 0) {
+                    int top = iy < baseY ? iy : baseY;
+                    int bottom = iy < baseY ? baseY : iy;
+                    sTop = top;
+                    sH = bottom - top;
+                } else if (baseY > iy) {
+                    sTop = iy + 1;
+                    sH = baseY - sTop;
+                    hasAa = true;
+                    curAaCol = RenderAA.WithAlpha(color, (solidA * (256 - frac)) >> 8);
+                } else if (baseY < iy) {
+                    sTop = baseY;
+                    sH = iy - baseY;
+                    hasAa = true;
+                    curAaCol = RenderAA.WithAlpha(color, (solidA * frac) >> 8);
+                }
+                if (sH > 0) {
+                    if (runW > 0 && pxc == runX + runW && sTop == runTop && sH == runH) {
+                        runW = runW + 1;
+                    } else {
+                        if (runW > 0) { c.FillRect(runX, runTop, runW, runH, solidCol); }
+                        runX = pxc; runTop = sTop; runH = sH; runW = 1;
+                    }
+                } else if (runW > 0) {
+                    c.FillRect(runX, runTop, runW, runH, solidCol);
+                    runW = 0;
+                }
+                if (hasAa) {
+                    if (aaW > 0 && pxc == aaX + aaW && curAaY == aaY && curAaCol == aaCol) {
+                        aaW = aaW + 1;
+                    } else {
+                        if (aaW > 0) { c.FillRect(aaX, aaY, aaW, 1, aaCol); }
+                        aaX = pxc; aaY = curAaY; aaCol = curAaCol; aaW = 1;
+                    }
+                } else if (aaW > 0) {
+                    c.FillRect(aaX, aaY, aaW, 1, aaCol);
+                    aaW = 0;
+                }
             }
-            int ax0 = ox[ii];
-            int ax1 = ox[ii + 1];
-            int yyF = oy[ii] * 256;
+            if (runW > 0) { c.FillRect(runX, runTop, runW, runH, solidCol); }
+            if (aaW > 0) { c.FillRect(aaX, aaY, aaW, 1, aaCol); }
+            return;
+        }
+        int idx = 0;
+        for (int pxc = ox[0]; pxc <= ox[cnt - 1]; pxc = pxc + 1) {
+            while (idx + 2 < cnt) {
+                if (ox[idx + 1] > pxc) { break; }
+                idx = idx + 1;
+            }
+            int ax0 = ox[idx];
+            int ax1 = ox[idx + 1];
+            int yyF = oy[idx] * 256;
             if (ax1 > ax0 && pxc > ax0 && pxc < ax1) {
-                yyF = oy[ii] * 256 + (oy[ii + 1] - oy[ii])
+                yyF = oy[idx] * 256 + (oy[idx + 1] - oy[idx])
                 * (pxc - ax0) * 256 / (ax1 - ax0);
             }
             ChartView.FillColumnAA(c, pxc, yyF, baseY, color, gradient, topA, botA, solidA);
