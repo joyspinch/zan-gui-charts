@@ -100,7 +100,8 @@ internal class ChartPreparedPanel {
         // 布局会先截获点击，丢失日内偏移、空值和休市段。
         if (kind == "scatter" || (kind == "lines" && option.XAxis0().type != ChartAxisType.Time
             && option.XCategories().Count == 0 && lead != null && lead.points.Count > 0)) {
-            panel.scatterGeometry = ChartScatterGeometry.Create(app, option, x, y, w, h);
+            panel.scatterGeometry = ChartScatterGeometry.Create(app, option, x, y, w, h,
+                previous != null ? previous.scatterGeometry : null);
             if (kind == "scatter") { panel.scatterGeometry.growth = growth; }
         }
         panel.horizontalGeometry = ChartHorizontalGeometry.Create(app, option, x, y, w, h);

@@ -13,6 +13,7 @@ public partial class ChartView {
     internal int chromeDirtyRev;
     internal bool introSkipped;
     internal int hoverLegendSeries = -1;
+    ChartOption drawOptionScratch;
     weak App chromeSnapApp;
     ChartOption chromeSnapOption;
     int chromeSnapVersion = -1;
@@ -164,8 +165,9 @@ public partial class ChartView {
             ChartOption current = controller != null ? controller.Option() : sourceOption;
             if (current != null) { sourceOption = current; }
             if (sourceOption == null) { sourceOption = ChartOption.Create(); }
-            resolved = ResolvedChart.Resolve(sourceOption, app.theme, app, wid);
-            option = resolved.DrawOption(wid, !staticFrame && resolved.animate);
+            resolved = ResolvedChart.ResolveInto(resolved, sourceOption, app.theme, app, wid);
+            drawOptionScratch = resolved.DrawOptionInto(drawOptionScratch, wid, !staticFrame && resolved.animate);
+            option = drawOptionScratch;
             if (app.StateGet(Chart.TbZoomKey(wid), 0) != 0) { option.zoom = true; }
             ChartView.ApplyMagic(option, app.StateGet(Chart.TbMagicKey(wid), 0));
             ChartView.ApplyDataLegend(app, option);
@@ -404,24 +406,24 @@ public partial class ChartView {
             this.BindAction(1, action, toolboxLayout.x + i * (toolboxLayout.button + toolboxLayout.gap),
             toolboxLayout.y, toolboxLayout.button, toolboxLayout.button, tips[action]);
         }
-            if (app.StateGet(Chart.TbViewKey(wid), 0) != 0) {
-                int pad = app.Scale(16);
-                int buttonWidth = app.Scale(76);
-                int buttonHeight = app.Scale(26);
-                int buttonY = by + bh - pad * 2 - buttonHeight;
-                this.BindAction(33, 0, bx, by, bw, bh, "");
-                this.BindAction(32, 0, bx + pad, by + pad, bw - pad * 2, bh - pad * 2, "");
-                this.BindAction(30, 0, bx + pad * 2, buttonY, buttonWidth, buttonHeight, "复制");
-                this.BindAction(31, 0, bx + pad * 2 + buttonWidth + app.Scale(8), buttonY,
-                buttonWidth, buttonHeight, "关闭");
-            }
-        }
-
-        internal ChartActionControl FindAction(int kind, int index) {
-            for (int i = 0; i < actionControls.Count; i = i + 1) {
-                ChartActionControl action = actionControls[i];
-                if (action.action == kind && action.index == index && action.StyleVisible()) { return action; }
-            }
-            return null;
+        if (app.StateGet(Chart.TbViewKey(wid), 0) != 0) {
+            int pad = app.Scale(16);
+            int buttonWidth = app.Scale(76);
+            int buttonHeight = app.Scale(26);
+            int buttonY = by + bh - pad * 2 - buttonHeight;
+            this.BindAction(33, 0, bx, by, bw, bh, "");
+            this.BindAction(32, 0, bx + pad, by + pad, bw - pad * 2, bh - pad * 2, "");
+            this.BindAction(30, 0, bx + pad * 2, buttonY, buttonWidth, buttonHeight, "复制");
+            this.BindAction(31, 0, bx + pad * 2 + buttonWidth + app.Scale(8), buttonY,
+            buttonWidth, buttonHeight, "关闭");
         }
     }
+
+    internal ChartActionControl FindAction(int kind, int index) {
+        for (int i = 0; i < actionControls.Count; i = i + 1) {
+            ChartActionControl action = actionControls[i];
+            if (action.action == kind && action.index == index && action.StyleVisible()) { return action; }
+        }
+        return null;
+    }
+}

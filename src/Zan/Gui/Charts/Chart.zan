@@ -5,6 +5,21 @@ using Zan.Gui;
 namespace Zan.Gui.Charts;
 
 public partial class Chart {
+    public const int SymCircle = 0;
+    public const int SymNone = 1;
+    public const int SymRectangle = 2;
+    public const int SymDiamond = 3;
+    public const int SymTriangle = 4;
+    public const int SymEmptyCircle = 5;
+    public const int SymStar = 6;
+    public const int SymStar6 = 7;
+    public const int SymArrow = 8;
+    public const int SymDroplet = 9;
+    public const int SymPin = 10;
+    public const int SymEmptyPin = 11;
+    public const int SymHeart = 12;
+    public const int SymEmptyHeart = 13;
+
     // 单帧上下文托管实例（支持嵌套重入的上下文池栈，异常安全收口）
     public static ChartRenderContext renderContext = new ChartRenderContext();
     private static List<ChartRenderContext> contextPool;
@@ -91,28 +106,39 @@ public partial class Chart {
     }
     public static App ActiveApp {
         get { return Chart.EnsureRenderContext().activeApp; }
-        set { Chart.EnsureRenderContext().activeApp = value; }
+        set {
+            ChartRenderContext ctx = Chart.EnsureRenderContext();
+            if (ctx.activeApp != value) {
+                ctx.activeApp = value;
+                ctx.hasPanelBg = false;
+            }
+        }
     }
 
     // 当前图表面板的不透明视觉底色（空心符号/折线图例芯自适应明暗皮肤；无 App 时兜底纯白）。
     public static int PanelSurfaceBg() {
-        App active = Chart.ActiveApp;
+        ChartRenderContext ctx = Chart.EnsureRenderContext();
+        if (ctx.hasPanelBg) { return ctx.cachedPanelBg; }
+        App active = ctx.activeApp;
+        int resolvedBg = (int)0xFFFFFFFF;
         if (active != null) {
             int bg = Style.OfRef(active, "chart", "", Style.SNormal()).BgOr(0);
             if (bg != 0) {
                 int a = (bg >> 24) & 255;
-                if (a == 255) { return bg; }
-                if (active.theme != null && active.theme.bgPrimary != 0) {
-                    return ChartColor.BlendOver(active.theme.bgPrimary, bg);
+                if (a == 255) { resolvedBg = bg; }
+                else if (active.theme != null && active.theme.bgPrimary != 0) {
+                    resolvedBg = ChartColor.BlendOver(active.theme.bgPrimary, bg);
+                } else {
+                    resolvedBg = ChartColor.WithAlpha(bg, 255);
                 }
-                return ChartColor.WithAlpha(bg, 255);
+            } else if (active.theme != null) {
+                if (active.theme.bgSecondary != 0) { resolvedBg = active.theme.bgSecondary; }
+                else if (active.theme.bgPrimary != 0) { resolvedBg = active.theme.bgPrimary; }
             }
-            if (active.theme != null) {
-                if (active.theme.bgSecondary != 0) { return active.theme.bgSecondary; }
-                if (active.theme.bgPrimary != 0) { return active.theme.bgPrimary; }
-            }
+            ctx.cachedPanelBg = resolvedBg;
+            ctx.hasPanelBg = true;
         }
-        return (int)0xFFFFFFFF;
+        return resolvedBg;
     }
 
     // 帧渲染完成后的状态收口与重置，彻底解除 static 保持根对 drawOption / App 的持有。
@@ -121,66 +147,75 @@ public partial class Chart {
         ChartColor.fadeFocusIdx = -1;
     }
 
+    // 预分类符号形状字符串为紧凑整数码，消除密集散点/折线逐点 14 次字符串比对。
+    public static int ClassifySymbol(string shape) {
+        if (shape == null || shape.Length == 0 || shape == "circle") { return Chart.SymCircle; }
+        char c0 = shape[0];
+        if (c0 == 'n') {
+            if (shape == "none") { return Chart.SymNone; }
+            return Chart.SymCircle;
+        }
+        if (c0 == 'p') {
+            if (shape == "pass") { return Chart.SymNone; }
+            if (shape == "pin") { return Chart.SymPin; }
+            return Chart.SymCircle;
+        }
+        if (c0 == 'r') {
+            if (shape == "rectangle") { return Chart.SymRectangle; }
+            return Chart.SymCircle;
+        }
+        if (c0 == 'd') {
+            if (shape == "diamond") { return Chart.SymDiamond; }
+            if (shape == "droplet") { return Chart.SymDroplet; }
+            return Chart.SymCircle;
+        }
+        if (c0 == 't') {
+            if (shape == "triangle") { return Chart.SymTriangle; }
+            return Chart.SymCircle;
+        }
+        if (c0 == 'e') {
+            if (shape == "emptyCircle") { return Chart.SymEmptyCircle; }
+            if (shape == "emptypin") { return Chart.SymEmptyPin; }
+            if (shape == "emptyheart") { return Chart.SymEmptyHeart; }
+            return Chart.SymCircle;
+        }
+        if (c0 == 's') {
+            if (shape == "star" || shape == "star5") { return Chart.SymStar; }
+            if (shape == "star6") { return Chart.SymStar6; }
+            return Chart.SymCircle;
+        }
+        if (c0 == 'a') {
+            if (shape == "arrow") { return Chart.SymArrow; }
+            return Chart.SymCircle;
+        }
+        if (c0 == 'h') {
+            if (shape == "heart") { return Chart.SymHeart; }
+            return Chart.SymCircle;
+        }
+        return Chart.SymCircle;
+    }
+
     // 符号形状族绘制（ECharts series.symbol）：shape 取
     // circle（默认实心圆）/ emptyCircle（环）/ rectangle / diamond /
     // triangle。r 为外接半径；borderWidth>0 时用 borderColor 描边。
     // 全部为不透明覆盖、无二次混合，指纹稳定。
     public static void DrawSymbol(Canvas c, int cx, int cy, int r, string shape,
                            int color, int borderColor, int borderWidth) {
-        Chart.DrawSymbolGrad(c, cx, cy, r, shape, color, borderColor, borderWidth, null);
+        Chart.DrawSymbolCode(c, cx, cy, r, Chart.ClassifySymbol(shape), color, borderColor, borderWidth, null);
     }
 
     public static void DrawSymbolGrad(Canvas c, int cx, int cy, int r, string shape,
                                int color, int borderColor, int borderWidth,
                                List<int> gradStops) {
-        if (shape == "none" || shape == "pass") { return; }
+        Chart.DrawSymbolCode(c, cx, cy, r, Chart.ClassifySymbol(shape), color, borderColor, borderWidth, gradStops);
+    }
+
+    public static void DrawSymbolCode(Canvas c, int cx, int cy, int r, int symCode,
+                               int color, int borderColor, int borderWidth,
+                               List<int> gradStops) {
+        if (symCode == Chart.SymNone) { return; }
         if (r < 1) { r = 1; }
-        if (shape == "rectangle") {
-            int d = r * 71 / 100;  // 内接正方形半边（与圆同视觉重量）
-            c.FillRect(cx - d, cy - d, d * 2 + 1, d * 2 + 1, color);
-        } else if (shape == "diamond") {
-            for (int dy = 0 - r; dy <= r; dy = dy + 1) {
-                int hw = r - (dy < 0 ? 0 - dy : dy);
-                c.FillRect(cx - hw, cy + dy, hw * 2 + 1, 1, color);
-            }
-        } else if (shape == "triangle") {
-            // 上顶点，底边在下：行 r0 距顶点 dy，半宽 = r * dy / r。
-            for (int dy = 0 - r; dy <= r; dy = dy + 1) {
-                int hw = (r * (dy + r)) / (2 * r);
-                if (hw < 0) { hw = 0; }
-                c.FillRect(cx - hw, cy + dy, hw * 2 + 1, 1, color);
-            }
-        } else if (shape == "star" || shape == "star5" || shape == "star6"
-                   || shape == "arrow"
-                   || shape == "droplet" || shape == "pin"
-                   || shape == "emptypin"
-                   || shape == "heart" || shape == "emptyheart") {
-            // ECharts 其余符号形状：顶点多边形扫描线填充
-            // （顶点表见 Chart.PolyVerts1000）。empty* 变体按原语义
-            // 画白芯（getSymbolShape：empty 符号 color='#fff' 填充、
-            // 色环即本体，环宽缺省 2）。
-            List<int> vx = null;
-            List<int> vy = null;
-            if (Chart.GetPolyVertsCached(shape, out vx, out vy) && vx != null && vy != null) {
-                Chart.FillPoly1000(c, cx, cy, r, vx, vy, color);
-            }
-            if (shape == "emptypin" || shape == "emptyheart") {
-                int ew = borderWidth > 0 ? borderWidth : 2;
-                if (r > ew) {
-                    Chart.FillPoly1000(c, cx, cy, r - ew, vx, vy, Chart.PanelSurfaceBg());
-                }
-            }
-        } else if (shape == "emptyCircle") {
-            // ECharts emptyCircle：画布底色芯 + 色环（环宽 = borderWidth，
-            // 缺省取 lineStyle.width，再缺省 2）。
-            // 填充圆在像素中心采样下 dx=r 的格点覆盖为 0（外缘半像素
-            // 落空），芯部抹掉内圈后色环缩进 1px——DrawCircle 在半径
-            // 处再描 1px 把外缘补齐，测试与视觉的环外径都回到 r。
-            int ew = borderWidth > 0 ? borderWidth : 2;
-            c.FillCircle(cx, cy, r, color);
-            if (r > ew) { c.FillCircle(cx, cy, r - ew, Chart.PanelSurfaceBg()); }
-            c.DrawCircle(cx, cy, r, color, 1);
-        } else {
+        if (symCode == Chart.SymCircle) {
             if (gradStops != null && gradStops.Count >= 2 && r > 2) {
                 int baseCol = gradStops[gradStops.Count - 1];
                 int lightCol = gradStops[0];
@@ -189,9 +224,48 @@ public partial class Chart {
             } else {
                 c.FillCircle(cx, cy, r, color);
             }
+        } else if (symCode == Chart.SymRectangle) {
+            int d = r * 71 / 100;  // 内接正方形半边（与圆同视觉重量）
+            c.FillRect(cx - d, cy - d, d * 2 + 1, d * 2 + 1, color);
+        } else if (symCode == Chart.SymDiamond) {
+            for (int dy = 0 - r; dy <= r; dy = dy + 1) {
+                int hw = r - (dy < 0 ? 0 - dy : dy);
+                c.FillRect(cx - hw, cy + dy, hw * 2 + 1, 1, color);
+            }
+        } else if (symCode == Chart.SymTriangle) {
+            // 上顶点，底边在下：行 r0 距顶点 dy，半宽 = r * dy / r。
+            for (int dy = 0 - r; dy <= r; dy = dy + 1) {
+                int hw = (r * (dy + r)) / (2 * r);
+                if (hw < 0) { hw = 0; }
+                c.FillRect(cx - hw, cy + dy, hw * 2 + 1, 1, color);
+            }
+        } else if (symCode == Chart.SymEmptyCircle) {
+            int ew = borderWidth > 0 ? borderWidth : 2;
+            c.FillCircle(cx, cy, r, color);
+            if (r > ew) { c.FillCircle(cx, cy, r - ew, Chart.PanelSurfaceBg()); }
+            c.DrawCircle(cx, cy, r, color, 1);
+        } else {
+            Chart.EnsurePolyCache();
+            List<int> vx = null;
+            List<int> vy = null;
+            if (symCode == Chart.SymStar) { vx = Chart.polyStarVx; vy = Chart.polyStarVy; }
+            else if (symCode == Chart.SymStar6) { vx = Chart.polyStar6Vx; vy = Chart.polyStar6Vy; }
+            else if (symCode == Chart.SymArrow) { vx = Chart.polyArrowVx; vy = Chart.polyArrowVy; }
+            else if (symCode == Chart.SymDroplet) { vx = Chart.polyDropletVx; vy = Chart.polyDropletVy; }
+            else if (symCode == Chart.SymPin || symCode == Chart.SymEmptyPin) { vx = Chart.polyPinVx; vy = Chart.polyPinVy; }
+            else if (symCode == Chart.SymHeart || symCode == Chart.SymEmptyHeart) { vx = Chart.polyHeartVx; vy = Chart.polyHeartVy; }
+            if (vx != null && vy != null) {
+                Chart.FillPoly1000(c, cx, cy, r, vx, vy, color);
+                if (symCode == Chart.SymEmptyPin || symCode == Chart.SymEmptyHeart) {
+                    int ew = borderWidth > 0 ? borderWidth : 2;
+                    if (r > ew) {
+                        Chart.FillPoly1000(c, cx, cy, r - ew, vx, vy, Chart.PanelSurfaceBg());
+                    }
+                }
+            }
         }
         if (borderWidth > 0 && borderColor != 0) {
-            if (shape == "rectangle" || shape == "diamond" || shape == "triangle") {
+            if (symCode >= Chart.SymRectangle && symCode <= Chart.SymTriangle) {
                 if (Chart.scratchBorderXs == null) {
                     Chart.scratchBorderXs = new List<int>();
                     Chart.scratchBorderYs = new List<int>();
@@ -199,13 +273,13 @@ public partial class Chart {
                 List<int> xs = Chart.scratchBorderXs;
                 List<int> ys = Chart.scratchBorderYs;
                 xs.Clear(); ys.Clear();
-                if (shape == "rectangle") {
+                if (symCode == Chart.SymRectangle) {
                     int d = r * 71 / 100;
                     xs.Add(cx - d); ys.Add(cy - d);
                     xs.Add(cx + d); ys.Add(cy - d);
                     xs.Add(cx + d); ys.Add(cy + d);
                     xs.Add(cx - d); ys.Add(cy + d);
-                } else if (shape == "diamond") {
+                } else if (symCode == Chart.SymDiamond) {
                     xs.Add(cx); ys.Add(cy - r);
                     xs.Add(cx + r); ys.Add(cy);
                     xs.Add(cx); ys.Add(cy + r);
@@ -217,8 +291,6 @@ public partial class Chart {
                 }
                 xs.Add(xs[0]); ys.Add(ys[0]);
                 c.DrawPolyline(xs, ys, borderColor, borderWidth);
-            } else if (shape == "emptyCircle") {
-                c.DrawCircle(cx, cy, r, borderColor, borderWidth);
             } else {
                 c.DrawCircle(cx, cy, r, borderColor, borderWidth);
             }
@@ -437,10 +509,6 @@ public partial class Chart {
         }
         bool tickX = !f.catBoundaryGap && n > 1;
         int labelRight = plotX - labelGap;
-        // 预抽稀步长（与 DrawFrameLoHiT 同一病灶）：candlestick-
-        // large 成交量面板 2.2 万条类目，逐条 Replace+MeasureText
-        // ≈ 0.7s/帧。自动间隔且不旋转时按估宽 24px 跳步，只对候
-        // 选量宽；显式 interval / 旋转标签保留原语义。
         int stride = 1;
         if (n > 1 && x0.labelRotate == 0 && x0.labelInterval < 0) {
             stride = (n * Canvas.FontHeight(fs) + f.plotW - 1) / f.plotW;
@@ -451,8 +519,6 @@ public partial class Chart {
             if (x0.labelFormatter.Length > 0) {
                 lab = x0.labelFormatter.Replace("{value}", lab);
             }
-            // 富文本轴标签量宽用剥壳文本（图标宽不进文本测量——
-            // 图标段是 backgroundColor image，本引擎退化留白）。
             if (x0.labelSt != null && x0.labelSt.rich != null) {
                 lab = Chart.RichStrip(lab);
             }

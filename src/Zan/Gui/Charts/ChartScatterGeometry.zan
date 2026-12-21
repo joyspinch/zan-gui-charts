@@ -5,6 +5,9 @@ namespace Zan.Gui.Charts;
 
 // The value-axis panel is prepared once; drawing and pointer routing share its domain and plot.
 internal class ChartScatterGeometry {
+    private const int HitBucketCount = 32;
+    private const int HitSpatialMinPoints = 128;
+
     internal int zoomH;
     internal int fullN;
     internal int i0;
@@ -50,19 +53,34 @@ internal class ChartScatterGeometry {
     internal int plotW;
     internal int plotH;
 
-    internal static ChartScatterGeometry Create(App app, ChartOption o, int x, int y, int w, int h) {
-        ChartScatterGeometry geometry = new ChartScatterGeometry();
+    // 惰性 32 列空间分桶命中索引（跨帧复用扁平整型缓冲，按 (d2, seqIdx) 决胜与顺序遍历 100% 等价）
+    private int hitIndexState;
+    private int hitIndexGrowth;
+    private int hitMaxEffR;
+    private int[] hitBucketHead;
+    private int[] hitPtNext;
+    private int[] hitPtPx;
+    private int[] hitPtPy;
+    private int[] hitPtEffR;
+    private int[] hitPtSer;
+    private int[] hitPtDataIdx;
+
+    internal static ChartScatterGeometry Create(App app, ChartOption o, int x, int y, int w, int h,
+    ChartScatterGeometry previous = null) {
+        ChartScatterGeometry geometry = previous != null ? previous : new ChartScatterGeometry();
         geometry.Build(app, o, x, y, w, h);
         return geometry;
     }
 
     void Build(App app, ChartOption o, int x, int y, int w, int h) {
+        this.growth = 1000;
+        this.xCount = 0;
+        this.yCount = 0;
+        this.hitIndexState = 0;
         int pad = app.theme.paddingMedium;
         int axisFs = ChartFonts.AxisLabel(app);
         Chart.zoomBandReserve = Chart.zoomBarHidden ? 0 : Chart.ZoomBandH(app, o, h);
         int top = Chart.PanelContentTop(app, x, y, w, o.title, o.series, o.showLegend);
-        // dataZoom：窗口索引 [i0,i1]（含端点）；范围与点绘制
-        // 都只在窗口内。点下标是各系列 points 列表的全局下标。
         zoomH = 0;
         fullN = 0;
         for (int si0 = 0; si0 < o.series.Count; si0 = si0 + 1) {
@@ -80,8 +98,6 @@ internal class ChartScatterGeometry {
             zoomH = Chart.zoomBarHidden ? 0 : Chart.ZoomBandH(app, o, h);
         }
 
-        // 定义域：ScatterRangeX/Y 一处定义（scale 语义 + 显式 min/max +
-        // 时间轴），绘制与命中检测共用，避免两套域推导漂移。
         sxa = o.XAxis0();
         sya = o.YAxis0();
         if (sxa.type == ChartAxisType.Category) { xCount = sxa.categories.Count; }
@@ -98,13 +114,9 @@ internal class ChartScatterGeometry {
         maxYN = ysp.hi;
         xTicksAuto = xsp.ticks;
         yTicksAuto = ysp.ticks;
-        // 时间轴的刻度/标签走 TimeTicks，ScatterRangeX 已把 ticks 归零。
         xTime = xTicksAuto == 0
         && o.XAxis0().type == ChartAxisType.Time;
-        // visualMap 色带：Y 值映射到颜色（与热力图同语义，通用值→色）。
         ramp = o.rampColors != null && o.rampColors.Count >= 2;
-        // 值域数据窗：色带映射与 dataRange 过滤共用（无 ramp 时
-        // 过滤仍要有定义域，否则全部点被误判为界外）。
         dLo = yLo;
         dHi = maxYN;
         if (o.rampLo != ChartOption.Auto()) { dLo = fracY ? o.rampLo * 1000 : o.rampLo; }
@@ -123,8 +135,6 @@ internal class ChartScatterGeometry {
         sxaLine = sxa.show && Chart.AxisLineDraws(sxa.axisLineShow, syaIsVL);
         sxaRidesY = Chart.CanOnZeroTo(sya, yLo, maxYN, sxa.onZero);
         syaRidesX = Chart.CanOnZeroTo(sxa, xLo, maxXN, sya.onZero);
-        // ECharts yAxis.position："right" 把 y 刻度标签挂到绘图区
-        // 右侧（dataRange1 原例）；Core/Hover 布局必须一致。
         yRight = o.yAxes.Count > 0 && o.yAxes[0].position == "right";
         yGut = Canvas.MeasureText(
         fracY ? Chart.FracText(maxYN) : Convert.ToString(maxYN), axisFs) + app.Scale(12);
@@ -137,11 +147,6 @@ internal class ChartScatterGeometry {
         leftGut = yRight ? app.Scale(6) : yGut;
         rightGut = yRight ? yGut : 0;
         botGut = Canvas.FontHeight(axisFs) + app.Scale(8);
-        // ECharts value 轴 nameLocation 缺省 'end'：x 轴名在刻度标签
-        // 下方再占一行（Core/Hover 布局必须一致，绘制侧也走同一几何）。
-        // 名字盒底相对"刻度标签行下缘"多出的部分才补进底栏。
-        // onZero 骑线时 x 轴名贴轴线走进绘图区，不再让位（官方
-        // 网格从不为轴名留白）。
         if (o.xAxes.Count > 0 && o.xAxes[0].title.Length > 0 && !sxaRidesY) {
             int xTw = Canvas.MeasureText(o.xAxes[0].title, axisFs);
             ChartNameBox xb2 = Chart.AxisNameBoxPx(o.xAxes[0], true, 0, 0, 100,
@@ -151,9 +156,6 @@ internal class ChartScatterGeometry {
             int below = xb2.bottom - Canvas.FontHeight(axisFs);
             if (below > 0) { botGut = botGut + below; }
         }
-        // y 轴名 end 态落在绘图区上方：按 Chart.AxisNameBoxPx 的实际盒顶
-        // 让出上栏（start/middle 在区内，不让）。Core 与 Hover 必须同式，
-        // 否则命中检测的绘图区与绘制的差一个 topGut。
         topGut = 0;
         if (o.yAxes.Count > 0 && o.yAxes[0].title.Length > 0) {
             int yTw = Canvas.MeasureText(o.yAxes[0].title, axisFs);
@@ -167,7 +169,6 @@ internal class ChartScatterGeometry {
         plotX = x + pad + leftGut;
         plotY = top + topGut;
         plotW = (x + w - pad - rightGut) - plotX;
-        // 底部图例（ECharts 6 默认）从绘图区底边扣除。
         plotH = (y + h - zoomH - pad - botGut - Chart.legendBottomReserve) - plotY;
         if (plotW < app.Scale(20)) { plotW = app.Scale(20); }
         if (plotH < app.Scale(20)) { plotH = app.Scale(20); }
@@ -189,7 +190,6 @@ internal class ChartScatterGeometry {
         int limit = length * 2 / (5 * n);
         if (extent > limit) { extent = limit; }
         if (extent < 1) { return center; }
-        // 混合下标的高低位，避免等间隔或周期数据在图上形成规律条纹。
         long seed = (long)index + 17123L;
         seed = ((seed ^ (seed >> 16)) * 73244475L) & 2147483647L;
         seed = ((seed ^ (seed >> 16)) * 73244475L) & 2147483647L;
@@ -258,55 +258,270 @@ internal class ChartScatterGeometry {
         return app.Scale(size > 30 ? 30 : size);
     }
 
+    private void EnsureHitIndex(App app, ChartOption o) {
+        if (this.hitIndexState != 0 && this.hitIndexGrowth == this.growth) { return; }
+        this.hitIndexGrowth = this.growth;
+        int totalPts = 0;
+        for (int r2 = 0; r2 < o.series.Count; r2 = r2 + 1) {
+            ChartSeries s2 = o.series[r2];
+            if (s2.hidden || s2.silent) { continue; }
+            int ptCount = s2.points.Count;
+            if (ptCount == 0) { continue; }
+            int end = i1 < ptCount ? i1 : ptCount - 1;
+            if (i0 <= end) { totalPts = totalPts + (end - i0 + 1); }
+        }
+        if (totalPts < HitSpatialMinPoints || plotW <= 0) {
+            this.hitIndexState = -1;
+            return;
+        }
+
+        if (this.hitBucketHead == null) {
+            this.hitBucketHead = new int[HitBucketCount];
+        }
+        int[] bktHead = this.hitBucketHead;
+        for (int b = 0; b < HitBucketCount; b = b + 1) { bktHead[b] = -1; }
+
+        if (this.hitPtNext == null || this.hitPtNext.Length < totalPts) {
+            int cap = this.hitPtNext != null ? this.hitPtNext.Length : 256;
+            while (cap < totalPts) { cap = cap * 2; }
+            this.hitPtNext = new int[cap];
+            this.hitPtPx = new int[cap];
+            this.hitPtPy = new int[cap];
+            this.hitPtEffR = new int[cap];
+            this.hitPtSer = new int[cap];
+            this.hitPtDataIdx = new int[cap];
+        }
+
+        int[] ptNext = this.hitPtNext;
+        int[] ptPx = this.hitPtPx;
+        int[] ptPy = this.hitPtPy;
+        int[] ptEffR = this.hitPtEffR;
+        int[] ptSer = this.hitPtSer;
+        int[] ptDataIdx = this.hitPtDataIdx;
+
+        int padHit = app.Scale(2);
+        int defRad = app.Scale(4);
+        bool fastX = (xCount == 0);
+        bool fastY = (yCount == 0);
+        long plotWL = (long)plotW;
+        long plotHL = (long)plotH;
+        int plotBottom = plotY + plotH;
+        int maxEffR = 0;
+        int k = 0;
+
+        for (int r2 = 0; r2 < o.series.Count; r2 = r2 + 1) {
+            ChartSeries s2 = o.series[r2];
+            if (s2.hidden || s2.silent) { continue; }
+            List<ChartPoint> pts = s2.points;
+            int ptCount = pts.Count;
+            if (ptCount == 0) { continue; }
+            int end = i1 < ptCount ? i1 : ptCount - 1;
+            if (i0 > end) { continue; }
+
+            int baseR = s2.symbolSize > 0
+                ? app.Scale(Chart.SymbolRadius(s2.symbolSize, 0))
+                : defRad;
+            bool noSizeFn = (s2.symbolSizeFn.Length == 0);
+            bool hasExplicitSymSize = (s2.symbolSize > 0);
+            int baseUniformR = baseR < 1 ? 1 : baseR;
+            int uniformHitR = (growth >= 1000 || baseUniformR <= 0)
+                ? baseUniformR
+                : (int)(((long)baseUniformR * (long)growth + 500L) / 1000L);
+            int uniformEffR = uniformHitR + padHit;
+
+            long xMult = (fracX || s2.pointG <= 1) ? 1L : (long)s2.pointG;
+            long xLoMult = (long)xLo * xMult;
+            long xDen = ((long)maxXN - (long)xLo) * xMult;
+            if (xDen < 1L) { xDen = 1L; }
+            long yMult = (fracY || s2.pointG <= 1) ? 1L : (long)s2.pointG;
+            long yLoMult = (long)yLo * yMult;
+            long yDen = ((long)maxYN - (long)yLo) * yMult;
+            if (yDen < 1L) { yDen = 1L; }
+
+            for (int j2 = i0; j2 <= end; j2 = j2 + 1) {
+                ChartPoint pt2 = pts[j2];
+                int hitR;
+                int effR;
+                if (noSizeFn && !pt2.sizeSet && (hasExplicitSymSize || pt2.z <= 0)) {
+                    hitR = uniformHitR;
+                    effR = uniformEffR;
+                } else {
+                    hitR = Radius(app, s2, pt2, baseR);
+                    if (hitR <= 0) { continue; }
+                    effR = hitR + padHit;
+                }
+                if (hitR <= 0) { continue; }
+                int px2 = fastX
+                    ? (plotX + (int)(((long)pt2.x - xLoMult) * plotWL / xDen))
+                    : PointX(pt2, s2.pointG, j2);
+                int py2 = fastY
+                    ? (plotBottom - (int)(((long)pt2.y - yLoMult) * plotHL / yDen))
+                    : PointY(pt2, s2.pointG, j2);
+                if (effR > maxEffR) { maxEffR = effR; }
+                int b = (int)(((long)(px2 - plotX) * (long)HitBucketCount) / plotWL);
+                if (b < 0) { b = 0; }
+                else if (b >= HitBucketCount) { b = HitBucketCount - 1; }
+                ptPx[k] = px2;
+                ptPy[k] = py2;
+                ptEffR[k] = effR;
+                ptSer[k] = r2;
+                ptDataIdx[k] = j2;
+                ptNext[k] = bktHead[b];
+                bktHead[b] = k;
+                k = k + 1;
+            }
+        }
+        this.hitMaxEffR = maxEffR;
+        this.hitIndexState = 1;
+    }
+
+    private ChartHit MakeScatterHit(ChartOption o, int bestS, int bestJ, int bestPx, int bestPy) {
+        ChartSeries bs = o.series[bestS];
+        ChartPoint bp = bs.points[bestJ];
+        ChartElementType pointType = bs.type == ChartType.Line
+            ? ChartElementType.LinePoint : ChartElementType.ScatterPoint;
+        string pointName = bp.name.Length > 0 ? bp.name : "#" + Convert.ToString(bestJ + 1);
+        ChartHit sh = ChartHit.Of(pointType,
+            bestS, bs.name, bestJ, pointName,
+            Chart.PointV(bp.y, bs.pointG), bestPx, bestPy);
+        sh.xValueSet = true;
+        sh.xValue = (double)bp.x / (double)bs.pointG;
+        sh.yValueSet = true;
+        sh.yValue = (double)bp.y / (double)bs.pointG;
+        sh.axisIndex = bs.axisIndex;
+        return sh;
+    }
+
     internal ChartHit Hit(App app, ChartOption o, int mx, int my) {
-        if (mx >= plotX && mx < plotX + plotW
-        && my >= plotY && my < plotY + plotH) {
-            int bestS = 0 - 1;
-            int bestJ = 0;
-            long bestD = 0L;
-            int padHit = app.Scale(2);
-            for (int r2 = 0; r2 < o.series.Count; r2 = r2 + 1) {
-                ChartSeries s2 = o.series[r2];
-                if (!s2.hidden && !s2.silent) {
-                    int j2 = i0;
-                    int baseR = s2.symbolSize > 0
-                        ? app.Scale(Chart.SymbolRadius(s2.symbolSize, 0))
-                        : app.Scale(4);
-                    while (j2 <= i1 && j2 < s2.points.Count) {
-                        ChartPoint pt2 = s2.points[j2];
-                        int px2 = PointX(pt2, s2.pointG, j2);
-                        int py2 = PointY(pt2, s2.pointG, j2);
-                        int hitR = Radius(app, s2, pt2, baseR);
-                        if (hitR <= 0) { j2 = j2 + 1; continue; }
-                        int effR = hitR + padHit;
-                        long ddx = (long)(mx - px2);
-                        long ddy = (long)(my - py2);
-                        long d2 = ddx * ddx + ddy * ddy;
-                        if (d2 <= (long)effR * (long)effR && (bestS < 0 || d2 < bestD)) {
-                            bestS = r2; bestJ = j2; bestD = d2;
+        if (mx < plotX || mx >= plotX + plotW || my < plotY || my >= plotY + plotH) {
+            return null;
+        }
+        this.EnsureHitIndex(app, o);
+        if (this.hitIndexState == 1) {
+            int maxR = this.hitMaxEffR;
+            long pwL = (long)plotW;
+            int b0 = (int)(((long)(mx - maxR - plotX) * (long)HitBucketCount) / pwL);
+            if (b0 < 0) { b0 = 0; }
+            else if (b0 >= HitBucketCount) { b0 = HitBucketCount - 1; }
+            int b1 = (int)(((long)(mx + maxR - plotX) * (long)HitBucketCount) / pwL);
+            if (b1 < 0) { b1 = 0; }
+            else if (b1 >= HitBucketCount) { b1 = HitBucketCount - 1; }
+
+            int[] bktHead = this.hitBucketHead;
+            int[] ptNext = this.hitPtNext;
+            int[] ptPx = this.hitPtPx;
+            int[] ptPy = this.hitPtPy;
+            int[] ptEffR = this.hitPtEffR;
+
+            int bestK = -1;
+            long bestD2 = 0L;
+            for (int b = b0; b <= b1; b = b + 1) {
+                int k = bktHead[b];
+                while (k >= 0) {
+                    int effR = ptEffR[k];
+                    int dxPx = mx - ptPx[k];
+                    if (dxPx <= effR && dxPx >= -effR) {
+                        int dyPx = my - ptPy[k];
+                        if (dyPx <= effR && dyPx >= -effR) {
+                            long d2 = (long)dxPx * (long)dxPx + (long)dyPx * (long)dyPx;
+                            if (d2 <= (long)effR * (long)effR
+                                && (bestK < 0 || d2 < bestD2 || (d2 == bestD2 && k < bestK))) {
+                                bestK = k;
+                                bestD2 = d2;
+                            }
                         }
-                        j2 = j2 + 1;
                     }
+                    k = ptNext[k];
                 }
             }
-            if (bestS >= 0) {
-                ChartSeries bs = o.series[bestS];
-                ChartPoint bp = bs.points[bestJ];
-                int pxHit = PointX(bp, bs.pointG, bestJ);
-                int pyHit = PointY(bp, bs.pointG, bestJ);
-                ChartElementType pointType = bs.type == ChartType.Line
-                ? ChartElementType.LinePoint : ChartElementType.ScatterPoint;
-                string pointName = bp.name.Length > 0 ? bp.name : "#" + Convert.ToString(bestJ + 1);
-                ChartHit sh = ChartHit.Of(pointType,
-                bestS, bs.name, bestJ, pointName,
-                Chart.PointV(bp.y, bs.pointG), pxHit, pyHit);
-                sh.xValueSet = true;
-                sh.xValue = (double)bp.x / (double)bs.pointG;
-                sh.yValueSet = true;
-                sh.yValue = (double)bp.y / (double)bs.pointG;
-                sh.axisIndex = bs.axisIndex;
-                return sh;
+            if (bestK >= 0) {
+                return this.MakeScatterHit(o, this.hitPtSer[bestK], this.hitPtDataIdx[bestK],
+                    ptPx[bestK], ptPy[bestK]);
             }
+            return null;
+        }
+
+        int bestS = -1;
+        int bestJ = 0;
+        long bestD = 0L;
+        int bestPx = 0;
+        int bestPy = 0;
+        int padHit = app.Scale(2);
+        int defRad = app.Scale(4);
+        bool fastX = (xCount == 0);
+        bool fastY = (yCount == 0);
+        long plotWL = (long)plotW;
+        long plotHL = (long)plotH;
+        int plotBottom = plotY + plotH;
+
+        for (int r2 = 0; r2 < o.series.Count; r2 = r2 + 1) {
+            ChartSeries s2 = o.series[r2];
+            if (s2.hidden || s2.silent) { continue; }
+            List<ChartPoint> pts = s2.points;
+            int ptCount = pts.Count;
+            if (ptCount == 0) { continue; }
+            int end = i1 < ptCount ? i1 : ptCount - 1;
+            if (i0 > end) { continue; }
+
+            int baseR = s2.symbolSize > 0
+                ? app.Scale(Chart.SymbolRadius(s2.symbolSize, 0))
+                : defRad;
+            bool noSizeFn = (s2.symbolSizeFn.Length == 0);
+            bool hasExplicitSymSize = (s2.symbolSize > 0);
+            int baseUniformR = baseR < 1 ? 1 : baseR;
+            int uniformHitR = (growth >= 1000 || baseUniformR <= 0)
+                ? baseUniformR
+                : (int)(((long)baseUniformR * (long)growth + 500L) / 1000L);
+            int uniformEffR = uniformHitR + padHit;
+            long uniformEffRSq = (long)uniformEffR * (long)uniformEffR;
+
+            long xMult = (fracX || s2.pointG <= 1) ? 1L : (long)s2.pointG;
+            long xLoMult = (long)xLo * xMult;
+            long xDen = ((long)maxXN - (long)xLo) * xMult;
+            if (xDen < 1L) { xDen = 1L; }
+            long yMult = (fracY || s2.pointG <= 1) ? 1L : (long)s2.pointG;
+            long yLoMult = (long)yLo * yMult;
+            long yDen = ((long)maxYN - (long)yLo) * yMult;
+            if (yDen < 1L) { yDen = 1L; }
+
+            for (int j2 = i0; j2 <= end; j2 = j2 + 1) {
+                ChartPoint pt2 = pts[j2];
+                int px2 = fastX
+                    ? (plotX + (int)(((long)pt2.x - xLoMult) * plotWL / xDen))
+                    : PointX(pt2, s2.pointG, j2);
+                int hitR;
+                int effR;
+                long effRSq;
+                if (noSizeFn && !pt2.sizeSet && (hasExplicitSymSize || pt2.z <= 0)) {
+                    hitR = uniformHitR;
+                    effR = uniformEffR;
+                    effRSq = uniformEffRSq;
+                } else {
+                    hitR = Radius(app, s2, pt2, baseR);
+                    if (hitR <= 0) { continue; }
+                    effR = hitR + padHit;
+                    effRSq = (long)effR * (long)effR;
+                }
+                if (hitR <= 0) { continue; }
+                int dxPx = mx - px2;
+                if (dxPx > effR || dxPx < -effR) { continue; }
+                int py2 = fastY
+                    ? (plotBottom - (int)(((long)pt2.y - yLoMult) * plotHL / yDen))
+                    : PointY(pt2, s2.pointG, j2);
+                int dyPx = my - py2;
+                if (dyPx > effR || dyPx < -effR) { continue; }
+                long d2 = (long)dxPx * (long)dxPx + (long)dyPx * (long)dyPx;
+                if (d2 <= effRSq && (bestS < 0 || d2 < bestD)) {
+                    bestS = r2;
+                    bestJ = j2;
+                    bestD = d2;
+                    bestPx = px2;
+                    bestPy = py2;
+                }
+            }
+        }
+        if (bestS >= 0) {
+            return this.MakeScatterHit(o, bestS, bestJ, bestPx, bestPy);
         }
         return null;
     }

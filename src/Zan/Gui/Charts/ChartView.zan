@@ -535,6 +535,9 @@ public partial class ChartView : Control {
             actionControls.Clear();
         }
         if (preparedPanel != null) { preparedPanel.Release(this.App); preparedPanel = null; }
+        this.resolved = null;
+        this.drawOptionScratch = null;
+        this.chromeSnapOption = null;
         this.disposed = true;
         this.directStatus = "disposed"; this.directStatusMessage = "";
         this.currentHit = null;

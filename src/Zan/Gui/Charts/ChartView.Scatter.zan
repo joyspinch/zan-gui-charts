@@ -5,13 +5,7 @@ using Zan.Gui;
 namespace Zan.Gui.Charts;
 
 public partial class ChartView {
-    // 可见散点在闭区间窗口内的原始值域；无有效点时四端均为 0。
-    // fMnX..fMxY 四端为 ×1000 定点（F）值域：raw×1000/pointG 精确
-    // 换算、不过 PointV 取整——frac 域管线（NiceRange/映射 g=1 同
-    // 单位式）必须吃 0.03..0.99 这类亚单位真值。
-    // 绘制主体与悬停命中共用此 seam，避免两套域推导漂移。
-    // 单遍融合散点值域与双轴小数判定：一次遍历同时计算窗口极值（整数与 ×1000 定点）及 X/Y 轴是否存在小数坐标，
-    // 消除大数据散点图在 ChartScatterGeometry.Build 中对 10 万点执行 3 遍独立扫描。
+    // 单遍融合散点值域与双轴小数判定：一次遍历同时计算窗口极值（整数与 ×1000 定点）及 X/Y 轴是否存在小数坐标。
     internal static void ScatterSpanAndFrac(List<ChartSeries> series, int i0, int i1,
     bool checkFracX, bool checkFracY,
     out int minX, out int maxX, out int minY, out int maxY,
@@ -58,20 +52,22 @@ public partial class ChartView {
                     ChartPoint point = pts[j];
                     int pxv = point.x;
                     int pyv = point.y;
-                    int fpx = pxv * 1000;
-                    int fpy = pyv * 1000;
                     if (!seen) {
                         minX = pxv; maxX = pxv; minY = pyv; maxY = pyv;
-                        fMnX = fpx; fMxX = fpx; fMnY = fpy; fMxY = fpy; seen = true;
+                        fMnX = pxv * 1000; fMxX = fMnX; fMnY = pyv * 1000; fMxY = fMnY;
+                        seen = true;
                     } else {
-                        if (pxv < minX) { minX = pxv; fMnX = fpx; }
-                        else if (pxv > maxX) { maxX = pxv; fMxX = fpx; }
-                        if (pyv < minY) { minY = pyv; fMnY = fpy; }
-                        else if (pyv > maxY) { maxY = pyv; fMxY = fpy; }
+                        if (pxv < minX) { minX = pxv; fMnX = pxv * 1000; }
+                        else if (pxv > maxX) { maxX = pxv; fMxX = pxv * 1000; }
+                        if (pyv < minY) { minY = pyv; fMnY = pyv * 1000; }
+                        else if (pyv > maxY) { maxY = pyv; fMxY = pyv * 1000; }
                     }
                 }
             } else {
                 long pgL = (long)pg;
+                int halfPg = pg / 2;
+                int rawMinX = 0; int rawMaxX = 0; int rawMinY = 0; int rawMaxY = 0;
+                bool seenSeries = false;
                 for (int j = j0; j <= end; j = j + 1) {
                     ChartPoint point = pts[j];
                     int rx = point.x;
@@ -80,22 +76,36 @@ public partial class ChartView {
                         if (checkFracX && !fracX && rx % pg != 0) { fracX = true; }
                         if (checkFracY && !fracY && ry % pg != 0) { fracY = true; }
                     }
-                    int pxv = Chart.PointV(rx, pg);
-                    int pyv = Chart.PointV(ry, pg);
-                    int fpx = (int)((long)rx * 1000L / pgL);
-                    int fpy = (int)((long)ry * 1000L / pgL);
-                    if (!seen) {
-                        minX = pxv; maxX = pxv; minY = pyv; maxY = pyv;
-                        fMnX = fpx; fMxX = fpx; fMnY = fpy; fMxY = fpy; seen = true;
+                    if (!seenSeries) {
+                        rawMinX = rx; rawMaxX = rx; rawMinY = ry; rawMaxY = ry;
+                        seenSeries = true;
                     } else {
-                        if (pxv < minX) { minX = pxv; }
-                        if (pxv > maxX) { maxX = pxv; }
-                        if (pyv < minY) { minY = pyv; }
-                        if (pyv > maxY) { maxY = pyv; }
-                        if (fpx < fMnX) { fMnX = fpx; }
-                        if (fpx > fMxX) { fMxX = fpx; }
-                        if (fpy < fMnY) { fMnY = fpy; }
-                        if (fpy > fMxY) { fMxY = fpy; }
+                        if (rx < rawMinX) { rawMinX = rx; } else if (rx > rawMaxX) { rawMaxX = rx; }
+                        if (ry < rawMinY) { rawMinY = ry; } else if (ry > rawMaxY) { rawMaxY = ry; }
+                    }
+                }
+                if (seenSeries) {
+                    int pxMin = (int)(((long)rawMinX + (rawMinX >= 0 ? halfPg : -halfPg)) / pgL);
+                    int pxMax = (int)(((long)rawMaxX + (rawMaxX >= 0 ? halfPg : -halfPg)) / pgL);
+                    int pyMin = (int)(((long)rawMinY + (rawMinY >= 0 ? halfPg : -halfPg)) / pgL);
+                    int pyMax = (int)(((long)rawMaxY + (rawMaxY >= 0 ? halfPg : -halfPg)) / pgL);
+                    int fxMin = (int)((long)rawMinX * 1000L / pgL);
+                    int fxMax = (int)((long)rawMaxX * 1000L / pgL);
+                    int fyMin = (int)((long)rawMinY * 1000L / pgL);
+                    int fyMax = (int)((long)rawMaxY * 1000L / pgL);
+                    if (!seen) {
+                        minX = pxMin; maxX = pxMax; minY = pyMin; maxY = pyMax;
+                        fMnX = fxMin; fMxX = fxMax; fMnY = fyMin; fMxY = fyMax;
+                        seen = true;
+                    } else {
+                        if (pxMin < minX) { minX = pxMin; }
+                        if (pxMax > maxX) { maxX = pxMax; }
+                        if (pyMin < minY) { minY = pyMin; }
+                        if (pyMax > maxY) { maxY = pyMax; }
+                        if (fxMin < fMnX) { fMnX = fxMin; }
+                        if (fxMax > fMxX) { fMxX = fxMax; }
+                        if (fyMin < fMnY) { fMnY = fyMin; }
+                        if (fyMax > fMxY) { fMxY = fyMax; }
                     }
                 }
                 if (canFrac && ((checkFracX && !fracX) || (checkFracY && !fracY)) && (j0 > 0 || end < pCnt - 1)) {
@@ -125,11 +135,6 @@ public partial class ChartView {
             out fx, out fy);
     }
 
-    // 把轴声明的 min/max 钉回小数域的精确定点值（fixMM 语义）。
-    // NiceRange 只负责自动端的 nice 包络；声明端一旦被它取整就
-    // 违背官方语义（scatter-polynomial-regression 的 yAxis.min=-40
-    // 官方与整数路都是 -40，nice 后变 -200）。整数路由
-    // AxisLo/AxisHi 直接采用固定值，此处对齐同一约定。
     public static void PinDeclaredF(ChartAxis ax, ChartSpan sp) {
         if (sp == null) { return; }
         if (!ChartOption.IsAutoD(ax.minD)) {
@@ -142,12 +147,6 @@ public partial class ChartView {
         }
     }
 
-    // ---- 散点图（双数值轴） ----
-
-    // X 定义域（含 nice 包络与显式 min/max 覆盖）：数据极值 → axis.scale
-    // 语义（缺省并入 0，ECharts 单侧、固定端不并入）→ nice 步长包络。
-    // 时间轴不做包络（数据域即定义域，刻度走 TimeTicks）。
-    // 绘制主体与悬停命中**共用**此定义——保证两处数值严格一致。
     public static ChartSpan ScatterRangeX(ChartOption o, List<ChartSeries> series, int i0, int i1) {
         int mn = 0; int mx = 0; int my = 0; int mY = 0;
         int fMnX = 0; int fMxX = 0; int fMnY = 0; int fMxY = 0;
@@ -165,11 +164,6 @@ public partial class ChartView {
             s.lo = mn; s.hi = mx; s.ticks = 0;
             return s;
         }
-        // 小数 X（B18）：与 ScatterRangeY 同一条 F 域管线——
-        // scatter-linear-regression 0.03..0.99、scatter-nutrients 等
-        // 亚单位横坐标经整数路（PointV 取整 + SmartForInteger）会
-        // 坍缩成 0..5 的假刻度。定点界取 ScatterSpan 的 F 极值
-        // （不用 FracAxisLoF/HiF：那是 Y 列扫描器，且过 PointV 取整）。
         if (fractional) {
             int loF;
             if (!ChartOption.IsAutoD(ax.minD)) {
@@ -204,7 +198,6 @@ public partial class ChartView {
         return s;
     }
 
-    // Y 定义域：同 ScatterRangeX（散点 Y 轴没有时间形态）。
     public static ChartSpan ScatterRangeY(ChartOption o, List<ChartSeries> series, int i0, int i1) {
         int mn = 0; int mx = 0; int my = 0; int mY = 0;
         int fMnX = 0; int fMxX = 0; int fMnY = 0; int fMxY = 0;
@@ -217,8 +210,6 @@ public partial class ChartView {
     }
 
     internal static ChartSpan ScatterDomainY(ChartAxis ax, int my, int mY, int fMnY, int fMxY, bool fractional) {
-        // 小数 Y（B18）：同 ScatterRangeX 的 F 域管线（bubble-gradient
-        // 6.58..9.4、scatter-simple 全小数云）；整数路原样。
         if (fractional) {
             int loF;
             if (!ChartOption.IsAutoD(ax.minD)) {
@@ -254,29 +245,20 @@ public partial class ChartView {
         return s;
     }
 
-    // 散点图入口：同帧先画主体 DrawScatterCore，再画悬停
-    // 覆盖层 ScatterHover（Core 可被缓存，命中提示始终实时）。
     public static void DrawScatter(App app, int x, int y, int w, int h,
     ChartOption o, int g) {
         ChartView.DrawScatterCore(app, x, y, w, h, o, g);
         ChartView.ScatterHover(app, x, y, w, h, o);
     }
 
-    // 仅散点图主体（面板、坐标轴、点）—— 不含悬停覆盖层，
-    // 可由 RenderCached 缓存（2000 点的散点云每帧只需一次像素
-    // 拷贝），命中后指针反馈再绘制于其上。
     public static void DrawScatterCore(App app, int x, int y, int w, int h,
     ChartOption o, int g) {
         Canvas c = app.canvas;
         Theme t = app.theme;
-        int pad = t.paddingMedium;
         int axisFs = ChartFonts.AxisLabel(app);
 
-        // 面板头走 DrawPanelI：与柱状/极坐标同一条路——标题 +
-        // 图例色块（可点击切换系列显隐，放不下自动换行避让标题）。
-        // dataZoom 滑条预留带先于面板头声明：底部图例锚点据此上移。
         Chart.zoomBandReserve = Chart.zoomBarHidden ? 0 : Chart.ZoomBandH(app, o, h);
-        int top = Chart.DrawPanelI(app, x, y, w, h, o.legendTextColor, o.title, o.series,
+        Chart.DrawPanelI(app, x, y, w, h, o.legendTextColor, o.title, o.series,
         o.iwid, o.showLegend);
 
         ChartPreparedPanel panel = ChartView.PaintPanel(o, x, y, w, h);
@@ -462,90 +444,165 @@ public partial class ChartView {
     List<int> llPX, List<int> llPY, List<int> llPR, List<int> llLN, List<ChartTextStyle> llSt) {
         int plotX = geometry.plotX; int plotY = geometry.plotY;
         int plotW = geometry.plotW; int plotH = geometry.plotH;
+        int plotRight = plotX + plotW;
+        int plotBottom = plotY + plotH;
+        long plotWL = (long)plotW;
+        long plotHL = (long)plotH;
+        bool fastX = (geometry.xCount == 0);
+        bool fastY = (geometry.yCount == 0);
         int i0 = geometry.i0; int i1 = geometry.i1;
         int dLo = geometry.dLo; int dHi = geometry.dHi;
+        int scale1 = app.Scale(1);
+        int scale3 = app.Scale(3);
+        int scale4 = app.Scale(4);
+        int mutedOutRangeCol = ChartColor.WithAlpha(sAxis.FgOr(ChartColor.Rgb(160, 165, 175)), 70);
         bool llShiftX = false;
 
         for (int r = 0; r < o.series.Count; r = r + 1) {
             ChartSeries s = o.series[r];
             if (s.hidden) { continue; }
+            List<ChartPoint> pts = s.points;
+            int ptCount = pts.Count;
+            if (ptCount == 0) { continue; }
             string shape = s.symbol;
+            int symCode = Chart.ClassifySymbol(shape);
             int sRad = s.symbolSize > 0 ? app.Scale(Chart.SymbolRadius(s.symbolSize, 0)) : rad;
             int bCol = s.itemStyle.normal.borderColor;
             int bW = s.itemStyle.normal.borderWidth > 0 ? app.Scale(s.itemStyle.normal.borderWidth) : 0;
-            if (s.type == ChartType.Line && s.points.Count > 1) {
+
+            long xMult = (geometry.fracX || s.pointG <= 1) ? 1L : (long)s.pointG;
+            long xLoMult = (long)geometry.xLo * xMult;
+            long xDen = ((long)geometry.maxXN - (long)geometry.xLo) * xMult;
+            if (xDen < 1L) { xDen = 1L; }
+            long yMult = (geometry.fracY || s.pointG <= 1) ? 1L : (long)s.pointG;
+            long yLoMult = (long)geometry.yLo * yMult;
+            long yDen = ((long)geometry.maxYN - (long)geometry.yLo) * yMult;
+            if (yDen < 1L) { yDen = 1L; }
+
+            if (s.type == ChartType.Line && ptCount > 1) {
                 List<int> lx = Chart.renderContext.pooledPx; lx.Clear();
                 List<int> ly = Chart.renderContext.pooledPy; ly.Clear();
-                for (int j0 = i0; j0 <= i1 && j0 < s.points.Count; j0 = j0 + 1) {
-                    lx.Add(geometry.PointX(s.points[j0], s.pointG, j0));
-                    ly.Add(geometry.PointY(s.points[j0], s.pointG, j0));
+                int lineEnd = i1 < ptCount ? i1 : ptCount - 1;
+                for (int j0 = i0; j0 <= lineEnd; j0 = j0 + 1) {
+                    ChartPoint lpt = pts[j0];
+                    int lpx = fastX
+                        ? (plotX + (int)(((long)lpt.x - xLoMult) * plotWL / xDen))
+                        : geometry.PointX(lpt, s.pointG, j0);
+                    int lpy = fastY
+                        ? (plotBottom - (int)(((long)lpt.y - yLoMult) * plotHL / yDen))
+                        : geometry.PointY(lpt, s.pointG, j0);
+                    lx.Add(lpx);
+                    ly.Add(lpy);
                 }
                 c.DrawPolyline(lx, ly, ChartColor.FadeFocusColor(r, s.color), app.Scale(2));
                 continue;
             }
-            bool simpleDot = (shape == "circle" || shape.Length == 0) && bW == 0 && !s.labelShow
-                && !s.llDeclared && s.itemStyle.normal.gradStops == null && s.data.Count == 0
-                && !o.dataRangeShow && !geometry.ramp && ((s.color >> 24) & 255) < 255;
-            int end = i1 < s.points.Count ? i1 : s.points.Count - 1;
+
+            bool noSizeFn = (s.symbolSizeFn.Length == 0);
+            bool hasExplicitSymSize = (s.symbolSize > 0);
+            int baseUniformR = sRad < 1 ? 1 : sRad;
+            int uniformRad = (geometry.growth >= 1000 || baseUniformR <= 0)
+                ? baseUniformR
+                : (int)(((long)baseUniformR * (long)geometry.growth + 500L) / 1000L);
+
+            List<int> seriesGrad = s.itemStyle.normal.gradStops;
+            bool hasSeriesData = (s.data.Count > 0);
+            bool hasLabels = (s.labelShow || s.llDeclared);
+            bool uniformColorAndStyle = (!geometry.ramp && !o.dataRangeShow && seriesGrad == null && !hasSeriesData);
+            int baseFadeCol = ChartColor.FadeFocusColor(r, s.color);
+            int baseDrawCol = baseFadeCol;
+            int baseDrawBCol = bCol;
+            int baseDrawBW = bW;
+            if (bW == 0 && (((baseDrawCol >> 24) & 255) == 255)) {
+                baseDrawCol = ChartColor.WithAlpha(baseDrawCol, 210);
+                baseDrawBCol = baseFadeCol;
+                baseDrawBW = scale1;
+            }
+
+            int end = i1 < ptCount ? i1 : ptCount - 1;
             for (int j = i0; j <= end; j = j + 1) {
-                ChartPoint point = s.points[j];
-                int px = geometry.PointX(point, s.pointG, j);
-                int py = geometry.PointY(point, s.pointG, j);
-                int jr = geometry.Radius(app, s, point, sRad);
+                ChartPoint point = pts[j];
+                int px = fastX
+                    ? (plotX + (int)(((long)point.x - xLoMult) * plotWL / xDen))
+                    : geometry.PointX(point, s.pointG, j);
+                int py = fastY
+                    ? (plotBottom - (int)(((long)point.y - yLoMult) * plotHL / yDen))
+                    : geometry.PointY(point, s.pointG, j);
+                int jr = (noSizeFn && !point.sizeSet && (hasExplicitSymSize || point.z <= 0))
+                    ? uniformRad
+                    : geometry.Radius(app, s, point, sRad);
                 if (jr <= 0) { continue; }
-                if (px < plotX - jr || px > plotX + plotW + jr
-                    || py < plotY - jr || py > plotY + plotH + jr) {
+                if (px < plotX - jr || px > plotRight + jr
+                    || py < plotY - jr || py > plotBottom + jr) {
                     continue;
                 }
-                if (simpleDot && point.color == 0 && point.labelItem == null) {
-                    c.FillCircle(px, py, jr, ChartColor.FadeFocusColor(r, s.color));
+                if (uniformColorAndStyle && !hasLabels && point.color == 0 && point.labelItem == null) {
+                    if (symCode == Chart.SymCircle) {
+                        c.FillCircle(px, py, jr, baseDrawCol);
+                        if (baseDrawBW > 0 && baseDrawBCol != 0) {
+                            c.DrawCircle(px, py, jr, baseDrawBCol, baseDrawBW);
+                        }
+                    } else {
+                        Chart.DrawSymbolCode(c, px, py, jr, symCode, baseDrawCol, baseDrawBCol, baseDrawBW, null);
+                    }
                     continue;
                 }
-                int dvRaw = geometry.ColorValue(s, point);
-                int col = geometry.PointColor(o, point, s.color, dvRaw);
-                col = ChartColor.FadeFocusColor(r, col);
-                if (!Chart.DRangeOk(app, o, o.iwid, dLo, dHi, dvRaw)) {
-                    col = ChartColor.WithAlpha(sAxis.FgOr(ChartColor.Rgb(160, 165, 175)), 70);
+                int drawCol;
+                int drawBCol;
+                int drawBW;
+                List<int> sGrad = seriesGrad;
+                if (uniformColorAndStyle && point.color == 0) {
+                    drawCol = baseDrawCol;
+                    drawBCol = baseDrawBCol;
+                    drawBW = baseDrawBW;
+                } else {
+                    int dvRaw = geometry.ColorValue(s, point);
+                    int col = (point.color == 0 && !geometry.ramp)
+                        ? baseFadeCol
+                        : ChartColor.FadeFocusColor(r, geometry.PointColor(o, point, s.color, dvRaw));
+                    if (o.dataRangeShow && !Chart.DRangeOk(app, o, o.iwid, dLo, dHi, dvRaw)) {
+                        col = mutedOutRangeCol;
+                    }
+                    if (hasSeriesData && j < s.data.Count && s.data[j].itemStyle != null
+                        && s.data[j].itemStyle.normal.gradStops != null
+                        && s.data[j].itemStyle.normal.gradStops.Count >= 2) {
+                        sGrad = s.data[j].itemStyle.normal.gradStops;
+                    }
+                    drawCol = col;
+                    drawBCol = bCol;
+                    drawBW = bW;
+                    if (sGrad == null && bW == 0 && (((drawCol >> 24) & 255) == 255)) {
+                        drawCol = ChartColor.WithAlpha(drawCol, 210);
+                        drawBCol = col;
+                        drawBW = scale1;
+                    }
                 }
-                List<int> sGrad = s.itemStyle.normal.gradStops;
-                if (j < s.data.Count && s.data[j].itemStyle != null
-                    && s.data[j].itemStyle.normal.gradStops != null
-                    && s.data[j].itemStyle.normal.gradStops.Count >= 2) {
-                    sGrad = s.data[j].itemStyle.normal.gradStops;
-                }
-                int drawCol = col;
-                int drawBCol = bCol;
-                int drawBW = bW;
-                if (sGrad == null && bW == 0 && (((drawCol >> 24) & 255) == 255)) {
-                    drawCol = ChartColor.WithAlpha(drawCol, 210);
-                    drawBCol = col;
-                    drawBW = app.Scale(1);
-                }
-                Chart.DrawSymbolGrad(c, px, py, jr, shape, drawCol, drawBCol, drawBW, sGrad);
+                Chart.DrawSymbolCode(c, px, py, jr, symCode, drawCol, drawBCol, drawBW, sGrad);
                 ChartData item = point.labelItem;
+                if (!hasLabels && item == null) { continue; }
                 if (item != null && item.labelHide) { continue; }
                 string fmt = item != null && item.labelText.Length > 0 ? item.labelText : s.labelFmt;
                 if (!s.llDeclared && (s.labelShow || item != null) && fmt.Length > 0) {
                     ChartTextStyle st = item != null && item.dlabel != null ? item.dlabel : s.label;
                     int fs = st.fontSize > 0 ? app.Scale(st.fontSize) : axisFs;
-                    string value = s.pointG > 1 ? Chart.FracText(s.points[j].y) : Convert.ToString(s.points[j].y);
-                    string raw = fmt.Replace("{a}", s.name).Replace("{b}", s.points[j].name).Replace("{c}", value);
+                    string value = s.pointG > 1 ? Chart.FracText(point.y) : Convert.ToString(point.y);
+                    string raw = fmt.Replace("{a}", s.name).Replace("{b}", point.name).Replace("{c}", value);
                     RichBlock block = ChartView.RichLayout(app, Chart.RichTokenize(raw, st), st, fs);
                     int tx = px - block.w / 2;
                     int ty = py - block.h / 2;
-                    if (s.labelPos == "top") { ty = py - jr - app.Scale(4) - block.h; }
-                    else if (s.labelPos == "bottom") { ty = py + jr + app.Scale(4); }
-                    else if (s.labelPos == "left") { tx = px - jr - app.Scale(4) - block.w; }
-                    else if (s.labelPos == "right") { tx = px + jr + app.Scale(4); }
-                    if (tx + block.w > plotX + plotW) { tx = plotX + plotW - block.w; }
-                    if (ty + block.h > plotY + plotH) { ty = plotY + plotH - block.h; }
+                    if (s.labelPos == "top") { ty = py - jr - scale4 - block.h; }
+                    else if (s.labelPos == "bottom") { ty = py + jr + scale4; }
+                    else if (s.labelPos == "left") { tx = px - jr - scale4 - block.w; }
+                    else if (s.labelPos == "right") { tx = px + jr + scale4; }
+                    if (tx + block.w > plotRight) { tx = plotRight - block.w; }
+                    if (ty + block.h > plotBottom) { ty = plotBottom - block.h; }
                     if (tx < plotX) { tx = plotX; }
                     if (ty < plotY) { ty = plotY; }
                     ChartView.RichDraw(app, c, tx, ty, block, st.color != 0 ? st.color : sAxis.FgOr(0));
                 } else if (s.labelShow && s.llDeclared) {
                     string lbt = s.labelFmt.Length > 0
-                        ? ChartView.LabelText(s, j, s.points[j].name, s.points[j].y)
-                        : (s.pointG > 1 ? Chart.FracText(s.points[j].y) : Chart.Commas(s.points[j].y));
+                        ? ChartView.LabelText(s, j, point.name, point.y)
+                        : (s.pointG > 1 ? Chart.FracText(point.y) : Chart.Commas(point.y));
                     int lbx = s.llX != ChartSeries.LL_UNSET ? x + s.llX + app.Scale(s.llDx) : px + app.Scale(s.llDx);
                     int lby = s.llY != ChartSeries.LL_UNSET ? y + s.llY + app.Scale(s.llDy) : py + app.Scale(s.llDy);
                     int lbw = Canvas.MeasureText(lbt, axisFs);
@@ -557,9 +614,9 @@ public partial class ChartView {
                     llLN.Add(s.llY != ChartSeries.LL_UNSET ? 1 : 0);
                     llSt.Add(s.label);
                     if (s.llMove == "shiftX") { llShiftX = true; }
-                } else if (s.labelShow && s.points[j].name.Length > 0) {
-                    c.DrawText(px + jr + app.Scale(3), Canvas.CenterTextYAt(py, axisFs),
-                        s.points[j].name, sAxis.FgOr(0), axisFs);
+                } else if (s.labelShow && point.name.Length > 0) {
+                    c.DrawText(px + jr + scale3, Canvas.CenterTextYAt(py, axisFs),
+                        point.name, sAxis.FgOr(0), axisFs);
                 }
             }
         }
@@ -668,12 +725,7 @@ public partial class ChartView {
         }
     }
 
-    // 散点图悬停覆盖层：在命中半径内查找最近点
-    // 并显示其坐标。在 DrawScatterCore（或
-    // RenderCached 恢复）之后绘制，使缓存的密集点云仍有实时提示。
-    // 窗口与 DrawScatterCore 锁定同一 [i0,i1]。
     public static void ScatterHover(App app, int x, int y, int w, int h, ChartOption o) {
-        ChartView view = ChartView.activeEventView;
         ChartPreparedPanel panel = ChartView.PaintPanel(o, x, y, w, h);
         ChartScatterGeometry geometry = panel != null ? panel.scatterGeometry : null;
         if (geometry == null) { return; }
@@ -684,7 +736,6 @@ public partial class ChartView {
         ChartSeries series = o.series[hit.seriesIndex];
         if (hit.dataIndex < 0 || hit.dataIndex >= series.points.Count) { return; }
         ChartPoint point = series.points[hit.dataIndex];
-        // 散点悬停柔光外环 + 清晰焦点圈（即时覆盖于缓存点云之上）。
         int ptCol = geometry.PointColor(o, point, ChartColor.SeriesPaintColor(series, app.theme, hit.seriesIndex),
             geometry.ColorValue(series, point));
         int hRad = geometry.Radius(app, series, point, app.Scale(Chart.SymbolRadius(series.symbolSize, 4)));
@@ -711,5 +762,5 @@ public partial class ChartView {
             rows.Add(TooltipRow.KeyVal(ptCol, "Y", yt));
         }
         ChartView.TooltipCard(app, mx, my, geometry.plotX + geometry.plotW, rows);
-        }
     }
+}
