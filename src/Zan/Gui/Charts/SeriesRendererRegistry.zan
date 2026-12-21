@@ -12,17 +12,9 @@ namespace Zan.Gui.Charts;
 // - 全部内置系列类型通过 EnsureBuiltins() 统一注册至 O(1) 哈希表，
 //   彻底消除 DispatchBuiltin 的 33 分支字符串硬编码梯子。
 public class SeriesRendererRegistry {
-    static List<ISeriesRenderer> renderers;
     static Dict<string, SeriesRenderHandler> customKinds;
     static Dict<string, SeriesRenderHandler> builtins;
 
-    public static void Register(ISeriesRenderer renderer) {
-        if (renderer == null) { return; }
-        if (SeriesRendererRegistry.renderers == null) {
-            SeriesRendererRegistry.renderers = new List<ISeriesRenderer>();
-        }
-        SeriesRendererRegistry.renderers.Insert(0, renderer);
-    }
 
     public static void RegisterKind(string kind, SeriesRenderHandler handler) {
         if (kind == null || kind.Length == 0 || handler == null) { return; }
@@ -32,16 +24,6 @@ public class SeriesRendererRegistry {
         SeriesRendererRegistry.customKinds[kind] = handler;
     }
 
-    public static ISeriesRenderer Find(string kind) {
-        if (SeriesRendererRegistry.renderers == null) { return null; }
-        for (int i = 0; i < SeriesRendererRegistry.renderers.Count; i = i + 1) {
-            ISeriesRenderer r = SeriesRendererRegistry.renderers[i];
-            if (r != null && r.CanRender(kind)) {
-                return r;
-            }
-        }
-        return null;
-    }
 
     public static void EnsureBuiltins() {
         if (SeriesRendererRegistry.builtins != null) { return; }
@@ -120,11 +102,6 @@ public class SeriesRendererRegistry {
 
     public static bool Dispatch(string kind, App app, int x, int y, int w, int h,
                                 ChartOption option, int g) {
-        ISeriesRenderer renderer = SeriesRendererRegistry.Find(kind);
-        if (renderer != null) {
-            renderer.Render(app, x, y, w, h, option, g);
-            return true;
-        }
         if (SeriesRendererRegistry.customKinds != null && kind != null) {
             SeriesRenderHandler custom;
             if (SeriesRendererRegistry.customKinds.TryGetValue(kind, out custom) && custom != null) {
@@ -137,7 +114,6 @@ public class SeriesRendererRegistry {
 
     public static bool HasKind(string kind) {
         if (kind == null || kind.Length == 0) { return false; }
-        if (SeriesRendererRegistry.Find(kind) != null) { return true; }
         if (SeriesRendererRegistry.customKinds != null && SeriesRendererRegistry.customKinds.ContainsKey(kind)) {
             return true;
         }
