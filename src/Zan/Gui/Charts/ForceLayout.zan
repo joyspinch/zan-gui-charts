@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Zan.Json;
 using Zan.Gui;
 
@@ -12,21 +13,72 @@ public class ForceLayout {
     public List<ForceNode> nodes;
     public List<ForceEdge> edges;
     public int iterations;  // 实际执行轮数
-    // 入场动画补间的初始位（圆周初值的快照，与 nodes 同序）；
-    // iterations==0（单节点/退化）或模拟后为空时为 null。
     public List<ChartNodeCoord> startCoords;  // 初始位强类型实体列表（主表示）
     public List<int> startX;  // 初始 X 坐标投影列表
     public List<int> startY;  // 初始 Y 坐标投影列表
+    internal int[] nodeSlots;
+    internal int nodeMask;
+    internal int indexedCount;
 
-    // 在**局部坐标**里模拟：绘图区左上角为原点，中心在
-    // (w/2, h/2)，钳制到 [0..w]×[0..h]。调用方绘制时再平移到
-    // 屏幕位置。这样布局只取决于数据与盒子尺寸——卡片滚动
-    // 时形状不变，逐帧缓存也能跨滚动位置命中。
-    // scaling / gravity（百分比，100 = 现状逐像素一致）：
-    // 分别缩放弹簧斥力/边吸引与中心引力（ECharts force.scaling /
-    // force.gravity）。
-    // repulsion（%，100 = 缺省力）与 edgeLength（px，0 = 未声明）
-    // 的全参形态：ECharts 5 force.repulsion/edgeLength。
+    internal int LookupNodeIndex(string name) {
+        if (name == null || this.nodes == null) { return 0 - 1; }
+        int cnt = this.nodes.Count;
+        if (this.nodeSlots != null && this.indexedCount == cnt && cnt > 0) {
+            int mask = this.nodeMask;
+            int h = (name.GetHashCode() & 0x7FFFFFFF) & mask;
+            int probes = 0;
+            while (probes <= mask) {
+                int s1 = this.nodeSlots[h];
+                if (s1 == 0) { return 0 - 1; }
+                int idx = s1 - 1;
+                if (idx >= 0 && idx < cnt && this.nodes[idx].name == name) {
+                    return idx;
+                }
+                h = (h + 1) & mask;
+                probes = probes + 1;
+            }
+        }
+        return ForceLayout.NodeIndex(this.nodes, name);
+    }
+
+    private static int[] RehashNodes(List<ForceNode> nodes, int newTabSize) {
+        int[] slots = new int[newTabSize];
+        int mask = newTabSize - 1;
+        int n = nodes.Count;
+        for (int i = 0; i < n; i = i + 1) {
+            string nm = nodes[i].name;
+            int h = (nm.GetHashCode() & 0x7FFFFFFF) & mask;
+            while (slots[h] != 0) {
+                h = (h + 1) & mask;
+            }
+            slots[h] = i + 1;
+        }
+        return slots;
+    }
+
+    private static int FindOrAddNode(List<ForceNode> nodes, ref int[] nSlots, ref int nTabSize, ref int nMask, string nm) {
+        if (nodes.Count * 4 >= nTabSize * 3) {
+            nTabSize = nTabSize << 1;
+            nMask = nTabSize - 1;
+            nSlots = ForceLayout.RehashNodes(nodes, nTabSize);
+        }
+        int h = (nm.GetHashCode() & 0x7FFFFFFF) & nMask;
+        while (true) {
+            int s1 = nSlots[h];
+            if (s1 == 0) {
+                int idx = nodes.Count;
+                nSlots[h] = idx + 1;
+                nodes.Add(ForceNode.Of(nm, 0, 0, 0));
+                return idx;
+            }
+            int existing = s1 - 1;
+            if (nodes[existing].name == nm) {
+                return existing;
+            }
+            h = (h + 1) & nMask;
+        }
+    }
+
     public static ForceLayout Of(List<ChartLink> links, int r, int w, int h,
                                  int scaling, int gravity) {
         return ForceLayout.OfK(links, r, w, h, scaling, gravity, 100, 0);
@@ -48,7 +100,6 @@ public class ForceLayout {
         int n = links.Count;
         if (n < 1) { l.iterations = 0; return l; }
 
-        // 初始位置：圆周。
         int cx = w / 2;
         int cy = h / 2;
         int rad = r;
@@ -58,15 +109,15 @@ public class ForceLayout {
             l.nodes[i].x = cx + rad * ChartView.CosDeg(ang) / 1000;
             l.nodes[i].y = cy + rad * ChartView.SinDeg(ang) / 1000;
         }
-        // 圆周初值快照：入场补间从这份坐标出发按进度插值到终态，
-        // 复刻 ECharts force「节点自初始位收敛」的入场观感。
-        l.startCoords = new List<ChartNodeCoord>();
-        l.startX = new List<int>();
-        l.startY = new List<int>();
+        l.startCoords = new List<ChartNodeCoord>(nn);
+        l.startX = new List<int>(nn);
+        l.startY = new List<int>(nn);
         for (int i = 0; i < nn; i = i + 1) {
-            l.startCoords.Add(new ChartNodeCoord(l.nodes[i].x, l.nodes[i].y));
-            l.startX.Add(l.nodes[i].x);
-            l.startY.Add(l.nodes[i].y);
+            int sx = l.nodes[i].x;
+            int sy = l.nodes[i].y;
+            l.startCoords.Add(new ChartNodeCoord(sx, sy));
+            l.startX.Add(sx);
+            l.startY.Add(sy);
         }
 
         if (nn < 2) {
@@ -76,25 +127,17 @@ public class ForceLayout {
             return l;
         }
 
-        // 固定轮数的弹簧模拟（整数定点，每轮施加后钳制）。
         int iters = 60;
         if (nn > 60) { iters = 30; }
         l.iterations = iters;
         int k = rad;
         if (k < 8) { k = 8; }
-        // edgeLength 声明即边静长（官方 d = edgeLength 线性映射，
-        // 语料无 value 漂移→常量边长）；否则按 rad/2 旧行为。
         int rest = rad / 2;
         if (edgeLength > 0) { rest = edgeLength; }
         if (rest < 1) { rest = 1; }
         int maxDisp = rad * 4;
         if (maxDisp < 8) { maxDisp = 8; }
-        // 模拟热循环跑在原生 int[] 上（坐标 xs/ys + CSR 邻接）。
-        // 开方绝不能走 ChartView.ISqrt：那是初值 r=v 的牛顿迭代，
-        // 大坐标要 ~17 次带 long 除法的收敛才到 √v，30 轮 × nn²
-        // 的内循环曾被它拖到单帧 8s（graph-webkit-dep nn=513）。
-        // Math.Sqrt 是硬件 sqrt；斥力侧另有 d²≥k² 剪枝（d≥k 本来
-        // 就不施力）。结果与原牛顿版一致（⌊√v⌋），布局逐位不变。
+
         int[] xs = new int[nn];
         int[] ys = new int[nn];
         for (int i = 0; i < nn; i = i + 1) {
@@ -102,81 +145,158 @@ public class ForceLayout {
             ys[i] = l.nodes[i].y;
         }
         int en = l.edges.Count;
-        // CSR 邻接表：attraction 从逐节点全边扫描 O(n·en) 降 O(度)。
         int[] adjStart = new int[nn + 1];
-        int[] ea = new int[en];
-        int[] eb = new int[en];
         for (int ei = 0; ei < en; ei = ei + 1) {
-            ea[ei] = l.edges[ei].a;
-            eb[ei] = l.edges[ei].b;
-            adjStart[ea[ei] + 1] = adjStart[ea[ei] + 1] + 1;
-            adjStart[eb[ei] + 1] = adjStart[eb[ei] + 1] + 1;
+            ForceEdge fe = l.edges[ei];
+            adjStart[fe.a + 1] = adjStart[fe.a + 1] + 1;
+            adjStart[fe.b + 1] = adjStart[fe.b + 1] + 1;
         }
         for (int i = 0; i < nn; i = i + 1) {
             adjStart[i + 1] = adjStart[i + 1] + adjStart[i];
         }
-        int[] adjFill = new int[nn];
-        for (int i = 0; i < nn; i = i + 1) { adjFill[i] = adjStart[i]; }
         int[] adjList = new int[2 * en];
         for (int ei = 0; ei < en; ei = ei + 1) {
-            int pa = adjFill[ea[ei]];
-            adjList[pa] = eb[ei];
-            adjFill[ea[ei]] = pa + 1;
-            int pb = adjFill[eb[ei]];
-            adjList[pb] = ea[ei];
-            adjFill[eb[ei]] = pb + 1;
+            ForceEdge fe = l.edges[ei];
+            int a = fe.a;
+            int b = fe.b;
+            int pa = adjStart[a];
+            adjList[pa] = b;
+            adjStart[a] = pa + 1;
+            int pb = adjStart[b];
+            adjList[pb] = a;
+            adjStart[b] = pb + 1;
         }
+        for (int i = nn; i > 0; i = i - 1) {
+            adjStart[i] = adjStart[i - 1];
+        }
+        adjStart[0] = 0;
+
         long k2 = (long)k * (long)k;
-        for (int it = 0; it < iters; it = it + 1) {
-            for (int i = 0; i < nn; i = i + 1) {
-                int xi = xs[i];
-                int yi = ys[i];
-                int dx = 0;
-                int dy = 0;
-                // 斥力：近距离成对推开（方向归一化，量级 ∝ (k-d)）。
-                for (int j = 0; j < nn; j = j + 1) {
-                    if (j == i) { continue; }
-                    int dijx = xs[j] - xi;
-                    int dijy = ys[j] - yi;
-                    if (dijx == 0 && dijy == 0) { dijx = 1; dijy = 0; }
-                    long d2 = (long)dijx * (long)dijx + (long)dijy * (long)dijy;
-                    // d ≥ k 原本就不施力，平方域直接剪掉，免开方。
-                    if (d2 >= k2) { continue; }
-                    int d = (int)Math.Sqrt((double)d2);
-                    if (d < 8) { d = 8; }
-                    long fr = (long)(k - d) * 4L * (long)scaling * (long)repulsion / 100000L;
-                    dx = dx - (int)((long)dijx * fr / (long)d);
-                    dy = dy - (int)((long)dijy * fr / (long)d);
+        int negK = 0 - k;
+        long frScale = 4L * (long)scaling * (long)repulsion;
+        long faScale = 2L * (long)scaling;
+        bool useRecip40 = false;
+        long[] fmRecip40 = null;
+        if (k <= 32767 && frScale >= 0L) {
+            long maxFr0 = (long)(k - 8) * frScale / 100000L;
+            if (maxFr0 >= 0L && (long)k * maxFr0 < 33554431L) {
+                useRecip40 = true;
+                fmRecip40 = new long[k];
+                long one40 = 1L << 40;
+                for (int d = 0; d < k; d = d + 1) {
+                    int ed = d < 8 ? 8 : d;
+                    long fr = (long)(k - ed) * frScale / 100000L;
+                    long m40 = (one40 + (long)ed - 1L) / (long)ed;
+                    fmRecip40[d] = fr * m40;
                 }
-                // 边吸引：拉向对方（拉伸时吸引，压缩时推开；
-                // 方向归一化，量级 ∝ (d-rest)）。
-                for (int ai = adjStart[i]; ai < adjStart[i + 1]; ai = ai + 1) {
-                    int j = adjList[ai];
-                    int dijx = xs[j] - xi;
-                    int dijy = ys[j] - yi;
-                    if (dijx == 0 && dijy == 0) { dijx = 1; dijy = 0; }
-                    long d2 = (long)dijx * (long)dijx + (long)dijy * (long)dijy;
-                    int d = (int)Math.Sqrt((double)d2);
-                    if (d < 8) { d = 8; }
-                    long fa = (long)(d - rest) * 2L * (long)scaling / 1000L;
-                    dx = dx + (int)((long)dijx * fa / (long)d);
-                    dy = dy + (int)((long)dijy * fa / (long)d);
+            }
+        }
+
+        if (useRecip40) {
+            int k2i = k * k;
+            for (int it = 0; it < iters; it = it + 1) {
+                for (int i = 0; i < nn; i = i + 1) {
+                    int xi = xs[i];
+                    int yi = ys[i];
+                    int dx = 0;
+                    int dy = 0;
+                    for (int j = 0; j < nn; j = j + 1) {
+                        if (j == i) { continue; }
+                        int dijx = xs[j] - xi;
+                        if (dijx >= k || dijx <= negK) { continue; }
+                        int dijy = ys[j] - yi;
+                        if (dijy >= k || dijy <= negK) { continue; }
+                        if (dijx == 0 && dijy == 0) { dijx = 1; dijy = 0; }
+                        int d2 = dijx * dijx + dijy * dijy;
+                        if (d2 >= k2i) { continue; }
+                        int d = (int)Math.Sqrt((double)d2);
+                        long fm = fmRecip40[d];
+                        if (fm != 0L) {
+                            if (dijx >= 0) { dx = dx - (int)(((long)dijx * fm) >> 40); }
+                            else { dx = dx + (int)(((long)(0 - dijx) * fm) >> 40); }
+                            if (dijy >= 0) { dy = dy - (int)(((long)dijy * fm) >> 40); }
+                            else { dy = dy + (int)(((long)(0 - dijy) * fm) >> 40); }
+                        }
+                    }
+                    int aEnd = adjStart[i + 1];
+                    for (int ai = adjStart[i]; ai < aEnd; ai = ai + 1) {
+                        int j = adjList[ai];
+                        int dijx = xs[j] - xi;
+                        int dijy = ys[j] - yi;
+                        if (dijx == 0 && dijy == 0) { dijx = 1; dijy = 0; }
+                        long d2 = (long)dijx * (long)dijx + (long)dijy * (long)dijy;
+                        int d = (int)Math.Sqrt((double)d2);
+                        if (d < 8) { d = 8; }
+                        long fa = (long)(d - rest) * faScale / 1000L;
+                        dx = dx + (int)((long)dijx * fa / (long)d);
+                        dy = dy + (int)((long)dijy * fa / (long)d);
+                    }
+                    if (dx > maxDisp) { dx = maxDisp; }
+                    if (dx < 0 - maxDisp) { dx = 0 - maxDisp; }
+                    if (dy > maxDisp) { dy = maxDisp; }
+                    if (dy < 0 - maxDisp) { dy = 0 - maxDisp; }
+                    int nx = xi + dx * 3 / 8;
+                    int ny = yi + dy * 3 / 8;
+                    nx = nx + (cx - nx) * gravity / 3200;
+                    ny = ny + (cy - ny) * gravity / 3200;
+                    if (nx < 0) { nx = 0; }
+                    if (nx > w) { nx = w; }
+                    if (ny < 0) { ny = 0; }
+                    if (ny > h) { ny = h; }
+                    xs[i] = nx;
+                    ys[i] = ny;
                 }
-                if (dx > maxDisp) { dx = maxDisp; }
-                if (dx < 0 - maxDisp) { dx = 0 - maxDisp; }
-                if (dy > maxDisp) { dy = maxDisp; }
-                if (dy < 0 - maxDisp) { dy = 0 - maxDisp; }
-                int nx = xi + dx * 3 / 8;
-                int ny = yi + dy * 3 / 8;
-                // 中心引力 + 边界钳制。
-                nx = nx + (cx - nx) * gravity / 3200;
-                ny = ny + (cy - ny) * gravity / 3200;
-                if (nx < 0) { nx = 0; }
-                if (nx > w) { nx = w; }
-                if (ny < 0) { ny = 0; }
-                if (ny > h) { ny = h; }
-                xs[i] = nx;
-                ys[i] = ny;
+            }
+        } else {
+            for (int it = 0; it < iters; it = it + 1) {
+                for (int i = 0; i < nn; i = i + 1) {
+                    int xi = xs[i];
+                    int yi = ys[i];
+                    int dx = 0;
+                    int dy = 0;
+                    for (int j = 0; j < nn; j = j + 1) {
+                        if (j == i) { continue; }
+                        int dijx = xs[j] - xi;
+                        if (dijx >= k || dijx <= negK) { continue; }
+                        int dijy = ys[j] - yi;
+                        if (dijy >= k || dijy <= negK) { continue; }
+                        if (dijx == 0 && dijy == 0) { dijx = 1; dijy = 0; }
+                        long d2 = (long)dijx * (long)dijx + (long)dijy * (long)dijy;
+                        if (d2 >= k2) { continue; }
+                        int d = (int)Math.Sqrt((double)d2);
+                        if (d < 8) { d = 8; }
+                        long fr = (long)(k - d) * frScale / 100000L;
+                        dx = dx - (int)((long)dijx * fr / (long)d);
+                        dy = dy - (int)((long)dijy * fr / (long)d);
+                    }
+                    int aEnd = adjStart[i + 1];
+                    for (int ai = adjStart[i]; ai < aEnd; ai = ai + 1) {
+                        int j = adjList[ai];
+                        int dijx = xs[j] - xi;
+                        int dijy = ys[j] - yi;
+                        if (dijx == 0 && dijy == 0) { dijx = 1; dijy = 0; }
+                        long d2 = (long)dijx * (long)dijx + (long)dijy * (long)dijy;
+                        int d = (int)Math.Sqrt((double)d2);
+                        if (d < 8) { d = 8; }
+                        long fa = (long)(d - rest) * faScale / 1000L;
+                        dx = dx + (int)((long)dijx * fa / (long)d);
+                        dy = dy + (int)((long)dijy * fa / (long)d);
+                    }
+                    if (dx > maxDisp) { dx = maxDisp; }
+                    if (dx < 0 - maxDisp) { dx = 0 - maxDisp; }
+                    if (dy > maxDisp) { dy = maxDisp; }
+                    if (dy < 0 - maxDisp) { dy = 0 - maxDisp; }
+                    int nx = xi + dx * 3 / 8;
+                    int ny = yi + dy * 3 / 8;
+                    nx = nx + (cx - nx) * gravity / 3200;
+                    ny = ny + (cy - ny) * gravity / 3200;
+                    if (nx < 0) { nx = 0; }
+                    if (nx > w) { nx = w; }
+                    if (ny < 0) { ny = 0; }
+                    if (ny > h) { ny = h; }
+                    xs[i] = nx;
+                    ys[i] = ny;
+                }
             }
         }
         for (int i = 0; i < nn; i = i + 1) {
@@ -186,7 +306,6 @@ public class ForceLayout {
         return l;
     }
 
-    // 按名查节点下标，无则 -1。
     public static int NodeIndex(List<ForceNode> nodes, string name) {
         for (int i = 0; i < nodes.Count; i = i + 1) {
             if (nodes[i].name == name) { return i; }
@@ -194,56 +313,125 @@ public class ForceLayout {
         return 0 - 1;
     }
 
-    // 节点/权重/边骨架（布局共有前置）：显式节点名（graph 的
-    // data/nodes 即节点，可能没有任何 link 引用）先行，links 里
-    // 新出现的名字按首现序补齐；权重 = 入 + 出；边去自环、同
-    // 无向对累加。不设坐标、不模拟。
     public static ForceLayout Build(List<ChartLink> links, List<string> nodeNames) {
         ForceLayout l = new ForceLayout();
-        l.edges = new List<ForceEdge>();
-        l.nodes = new List<ForceNode>();
+        int nameHint = nodeNames != null ? nodeNames.Count : 0;
+        int linkCnt = links != null ? links.Count : 0;
+        int nodeCap = nameHint > 8 ? nameHint : (linkCnt > 32 ? (linkCnt / 3 + 16) : 16);
+        l.nodes = new List<ForceNode>(nodeCap);
+        l.edges = new List<ForceEdge>(linkCnt > 8 ? linkCnt : 8);
+
+        int nTabSize = 16;
+        int minNTab = nodeCap + (nodeCap >> 1) + 4;
+        while (nTabSize < minNTab) { nTabSize = nTabSize << 1; }
+        int[] nSlots = new int[nTabSize];
+        int nMask = nTabSize - 1;
+
         if (nodeNames != null) {
-            for (int i = 0; i < nodeNames.Count; i = i + 1) {
-                if (nodeNames[i].Length > 0
-                    && ForceLayout.NodeIndex(l.nodes, nodeNames[i]) < 0) {
-                    l.nodes.Add(ForceNode.Of(nodeNames[i], 0, 0, 0));
+            for (int i = 0; i < nameHint; i = i + 1) {
+                string nm = nodeNames[i];
+                if (nm != null && nm.Length > 0) {
+                    ForceLayout.FindOrAddNode(l.nodes, ref nSlots, ref nTabSize, ref nMask, nm);
                 }
             }
         }
-        for (int li = 0; li < links.Count; li = li + 1) {
-            ChartLink lk = links[li];
-            if (ForceLayout.NodeIndex(l.nodes, lk.from) < 0) {
-                l.nodes.Add(ForceNode.Of(lk.from, 0, 0, 0));
-            }
-            if (ForceLayout.NodeIndex(l.nodes, lk.to) < 0) {
-                l.nodes.Add(ForceNode.Of(lk.to, 0, 0, 0));
-            }
+
+        if (linkCnt == 0) {
+            l.nodeSlots = nSlots;
+            l.nodeMask = nMask;
+            l.indexedCount = l.nodes.Count;
+            l.iterations = 0;
+            return l;
         }
-        for (int li = 0; li < links.Count; li = li + 1) {
+
+        int eTabSize = 16;
+        int minTab = linkCnt + (linkCnt >> 1) + 4;
+        while (eTabSize < minTab) { eTabSize = eTabSize << 1; }
+        int eMask = eTabSize - 1;
+
+        if (linkCnt < 1024 && nodeCap < 1024) {
+            int[] eTab32 = new int[eTabSize];
+            bool overflow32 = false;
+            for (int li = 0; li < linkCnt; li = li + 1) {
+                ChartLink lk = links[li];
+                string fn = lk.from != null ? lk.from : "";
+                int fi = ForceLayout.FindOrAddNode(l.nodes, ref nSlots, ref nTabSize, ref nMask, fn);
+                string tn = lk.to != null ? lk.to : "";
+                int ti = ForceLayout.FindOrAddNode(l.nodes, ref nSlots, ref nTabSize, ref nMask, tn);
+                l.nodes[fi].weight = l.nodes[fi].weight + lk.val;
+                l.nodes[ti].weight = l.nodes[ti].weight + lk.val;
+                if (fi == ti) { continue; }
+                int a = fi < ti ? fi : ti;
+                int b = fi < ti ? ti : fi;
+                if (!overflow32 && a < 1024 && b < 1024 && l.edges.Count < 2046) {
+                    int pairBits = (a << 21) | (b << 11);
+                    int h = ((a * 73856093) ^ (b * 19349663)) & eMask;
+                    while (true) {
+                        int cur = eTab32[h];
+                        if (cur == 0) {
+                            int slot1 = l.edges.Count + 1;
+                            eTab32[h] = pairBits | slot1;
+                            l.edges.Add(ForceEdge.Of(a, b, lk.val));
+                            break;
+                        }
+                        if ((cur & (~2047)) == pairBits) {
+                            int ei = (cur & 2047) - 1;
+                            l.edges[ei].val = l.edges[ei].val + lk.val;
+                            break;
+                        }
+                        h = (h + 1) & eMask;
+                    }
+                } else {
+                    overflow32 = true;
+                    int ei = ForceLayout.EdgeIndex(l.edges, a, b);
+                    if (ei < 0) { l.edges.Add(ForceEdge.Of(a, b, lk.val)); }
+                    else { l.edges[ei].val = l.edges[ei].val + lk.val; }
+                }
+            }
+            l.nodeSlots = nSlots;
+            l.nodeMask = nMask;
+            l.indexedCount = l.nodes.Count;
+            l.iterations = 0;
+            return l;
+        }
+
+        long[] eTab64 = new long[eTabSize];
+        for (int li = 0; li < linkCnt; li = li + 1) {
             ChartLink lk = links[li];
-            int fi = ForceLayout.NodeIndex(l.nodes, lk.from);
-            int ti = ForceLayout.NodeIndex(l.nodes, lk.to);
+            string fn = lk.from != null ? lk.from : "";
+            int fi = ForceLayout.FindOrAddNode(l.nodes, ref nSlots, ref nTabSize, ref nMask, fn);
+            string tn = lk.to != null ? lk.to : "";
+            int ti = ForceLayout.FindOrAddNode(l.nodes, ref nSlots, ref nTabSize, ref nMask, tn);
             l.nodes[fi].weight = l.nodes[fi].weight + lk.val;
             l.nodes[ti].weight = l.nodes[ti].weight + lk.val;
-        }
-        for (int li = 0; li < links.Count; li = li + 1) {
-            ChartLink lk = links[li];
-            int fi = ForceLayout.NodeIndex(l.nodes, lk.from);
-            int ti = ForceLayout.NodeIndex(l.nodes, lk.to);
             if (fi == ti) { continue; }
-            int a = fi;
-            int b = ti;
-            if (b < a) { int sw = a; a = b; b = sw; }
-            int ei = ForceLayout.EdgeIndex(l.edges, a, b);
-            if (ei < 0) { l.edges.Add(ForceEdge.Of(a, b, lk.val)); }
-            else { l.edges[ei].val = l.edges[ei].val + lk.val; }
+            int a = fi < ti ? fi : ti;
+            int b = fi < ti ? ti : fi;
+            long pairBits = ((long)a << 42) | ((long)b << 21);
+            int h = ((a * 73856093) ^ (b * 19349663)) & eMask;
+            while (true) {
+                long cur = eTab64[h];
+                if (cur == 0L) {
+                    long slot1 = (long)(l.edges.Count + 1);
+                    eTab64[h] = pairBits | slot1;
+                    l.edges.Add(ForceEdge.Of(a, b, lk.val));
+                    break;
+                }
+                if ((cur & (~2097151L)) == pairBits) {
+                    int ei = (int)(cur & 2097151L) - 1;
+                    l.edges[ei].val = l.edges[ei].val + lk.val;
+                    break;
+                }
+                h = (h + 1) & eMask;
+            }
         }
+        l.nodeSlots = nSlots;
+        l.nodeMask = nMask;
+        l.indexedCount = l.nodes.Count;
         l.iterations = 0;
         return l;
     }
 
-    // 环形布局（ECharts graph layout:'circular'）：节点按声明
-    // 序均匀落在圆周；无模拟、无入场补间（startX 保持 null）。
     public static ForceLayout CircularOf(List<ChartLink> links,
                                   List<string> nodeNames, int w, int h) {
         ForceLayout l = ForceLayout.Build(links, nodeNames);
@@ -262,8 +450,6 @@ public class ForceLayout {
         return l;
     }
 
-    // 固定坐标布局（ECharts graph layout:'none'）：按强类型
-    // 坐标实体列表 coords[i] 映射进绘图区（优先使用）。
     public static ForceLayout FixedOfCoords(List<ChartLink> links, List<string> nodeNames,
                                      List<ChartNodeCoord> coords, int w, int h) {
         ForceLayout l = ForceLayout.Build(links, nodeNames);
@@ -310,38 +496,32 @@ public class ForceLayout {
         return l;
     }
 
-    // ECharts force 的 symbol/symbolSize 是**逐节点**声明：调用方把
-    // 节点形状放在 series.tree（ChartNode.Shaped 叶），布局仍由 links
-    // 推导，这里按名匹配把 symbol/size 抄到 ForceNode 上。未匹配的
-    // 节点保持圆 + 自动尺寸。
-    // minR/maxR（ECharts force.minSize/maxSize，像素，0 = 关闭）：
-    // 无显式 size 的节点直径按权重在两者间线性插值；显式 size 仍
-    // 优先。绘制端用 size/2 当半径。
     public static void ApplyShapes(ForceLayout l, List<ChartNode> shapes,
                             int minR, int maxR) {
         int maxW = 1;
         for (int i = 0; i < l.nodes.Count; i = i + 1) {
             if (l.nodes[i].weight > maxW) { maxW = l.nodes[i].weight; }
         }
-        for (int i = 0; i < l.nodes.Count; i = i + 1) {
-            ForceNode nd = l.nodes[i];
-            if (minR > 0) {
-                int hi = maxR > 0 ? maxR : minR;
-                if (hi < minR) { hi = minR; }
-                nd.size = 2 * (minR + (hi - minR) * nd.weight / maxW);
+        if (minR > 0) {
+            int hi = maxR > 0 ? maxR : minR;
+            if (hi < minR) { hi = minR; }
+            int span = hi - minR;
+            for (int i = 0; i < l.nodes.Count; i = i + 1) {
+                ForceNode nd = l.nodes[i];
+                nd.size = 2 * (minR + span * nd.weight / maxW);
             }
         }
         if (shapes == null) { return; }
         for (int si = 0; si < shapes.Count; si = si + 1) {
-            int idx = ForceLayout.NodeIndex(l.nodes, shapes[si].name);
+            ChartNode sh = shapes[si];
+            int idx = l.LookupNodeIndex(sh.name);
             if (idx >= 0) {
-                l.nodes[idx].symbol = shapes[si].symbol;
-                if (shapes[si].size > 0) { l.nodes[idx].size = shapes[si].size; }
+                l.nodes[idx].symbol = sh.symbol;
+                if (sh.size > 0) { l.nodes[idx].size = sh.size; }
             }
         }
     }
 
-    // 查无向对 (a,b)（调用方保证小端在前）的边下标，无则 -1。
     public static int EdgeIndex(List<ForceEdge> edges, int a, int b) {
         for (int i = 0; i < edges.Count; i = i + 1) {
             if (edges[i].a == a && edges[i].b == b) { return i; }
