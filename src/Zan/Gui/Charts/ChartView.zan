@@ -1,5 +1,4 @@
 using System;
-using Zan.Json;
 using Zan.Gui;
 
 namespace Zan.Gui.Charts;
@@ -88,9 +87,7 @@ public partial class ChartView : Control {
                     s.data[di].selected = app.StateGet(
                     Chart.PieSelKey(o.iwid, si, di), sel0) == 1;
                 }
-            } else {
-                s.hidden = app.StateGet(Chart.LegendKey(o.iwid, si), s.hidden ? 1 : 0) == 1;
-            }
+            } else { s.hidden = app.StateGet(Chart.LegendKey(o.iwid, si), s.hidden ? 1 : 0) == 1; }
         }
     }
 
@@ -123,13 +120,9 @@ public partial class ChartView : Control {
 
     ChartView(bool uninitialized) { }
 
-    public ChartView() {
-        this.InitWithOption(null, WidgetId.Next(), false);
-    }
+    public ChartView() { this.InitWithOption(null, WidgetId.Next(), false); }
 
-    public ChartView(ChartOption o) {
-        this.InitWithOption(o, WidgetId.Next(), false);
-    }
+    public ChartView(ChartOption o) { this.InitWithOption(o, WidgetId.Next(), false); }
 
     public ChartOption Option {
         get { return this.controller != null ? this.controller.Option() : this.sourceOption; }
@@ -161,9 +154,7 @@ public partial class ChartView : Control {
 
     // 绑定一个选项（内部深复制为 initialOption 供 Restore 用），
     // 动画/交互键取新 WidgetId。
-    public static ChartView Of(ChartOption o) {
-        return new ChartView(o);
-    }
+    public static ChartView Of(ChartOption o) { return new ChartView(o); }
 
     // 绑定一个选项及调用方所有的稳定动画键。
     public static ChartView Keyed(ChartOption o, int key) {
@@ -225,9 +216,7 @@ public partial class ChartView : Control {
         if (this.disposed || eventArgs == null) { return; }
         this.eventHub.Raise(eventArgs);
         if (this.controller != null
-        && eventArgs.type != ChartEventType.DataChanged) {
-            this.controller.RaiseEvent(eventArgs);
-        }
+        && eventArgs.type != ChartEventType.DataChanged) { this.controller.RaiseEvent(eventArgs); }
     }
 
     // 只派发给自身 eventHub，不转发 controller（本地回声用）。
@@ -239,9 +228,7 @@ public partial class ChartView : Control {
     // 渲染器侧事件出口：转发给当前帧的 activeEventView
     // （即时模式渲染器没有 view 引用时使用）。
     public static void RaiseActive(ChartInteractionEvent eventArgs) {
-        if (ChartView.activeEventView != null) {
-            ChartView.activeEventView.RaiseInteraction(eventArgs);
-        }
+        if (ChartView.activeEventView != null) { ChartView.activeEventView.RaiseInteraction(eventArgs); }
     }
 
     // 构造仅带类型/wid/像素坐标的图表级事件载荷。
@@ -290,9 +277,7 @@ public partial class ChartView : Control {
         if (s == null) { return null; }
         string dataName = fallbackName;
         if (dataIndex >= 0 && dataIndex < s.data.Count
-        && s.data[dataIndex].name.Length > 0) {
-            dataName = s.data[dataIndex].name;
-        }
+        && s.data[dataIndex].name.Length > 0) { dataName = s.data[dataIndex].name; }
         ChartHit h = ChartHit.Of(elementType, seriesIndex, s.name,
         dataIndex, dataName, value, px, py);
         h.axisIndex = s.axisIndex;
@@ -349,18 +334,13 @@ public partial class ChartView : Control {
     string statusNow) {
         bool over = statusNow == "ready" && this.pointerInside && this.pointerBody;
         ChartHit hit = over ? this.currentHit : null;
-        if (hit != null) {
-            hit.pixelX = this.pointerX;
-            hit.pixelY = this.pointerY;
-        }
+        if (hit != null) { hit.pixelX = this.pointerX; hit.pixelY = this.pointerY; }
         bool wasOver = this.lastHoverOver;
         ChartHit prevHit = this.lastHoverHit;
         bool entered = over && !wasOver;
         bool left = !over && wasOver;
         bool hitChanged = !ChartHit.Same(prevHit, hit);
-        if (hitChanged || entered || left) {
-            app.needsRedraw = true;
-        }
+        if (hitChanged || entered || left) { app.needsRedraw = true; }
         if ((hitChanged || left) && prevHit != null) {
             ChartInteractionEvent me = ChartView.EventFromHit(
             ChartEventType.MouseOut, this.wid, prevHit);
@@ -384,29 +364,17 @@ public partial class ChartView : Control {
     }
 
     // 按事件类型注册交互处理器（Click/Hover/LegendSelected/…）。
-    public void OnClick(ChartInteractionHandler handler) {
-        this.On(ChartEventType.Click, handler);
-    }
+    public void OnClick(ChartInteractionHandler handler) { this.On(ChartEventType.Click, handler); }
     // 注册 DoubleClick 交互事件：双击时派发，命中元素或整图坐标。
-    public void OnDoubleClick(ChartInteractionHandler handler) {
-        this.On(ChartEventType.DoubleClick, handler);
-    }
+    public void OnDoubleClick(ChartInteractionHandler handler) { this.On(ChartEventType.DoubleClick, handler); }
     // 注册 LegendSelected 交互事件：图例项被选中。
-    public void OnLegendSelected(ChartInteractionHandler handler) {
-        this.On(ChartEventType.LegendSelected, handler);
-    }
+    public void OnLegendSelected(ChartInteractionHandler handler) { this.On(ChartEventType.LegendSelected, handler); }
     // 注册 Refresh 交互事件。
-    public void OnRefresh(ChartInteractionHandler handler) {
-        this.On(ChartEventType.Refresh, handler);
-    }
+    public void OnRefresh(ChartInteractionHandler handler) { this.On(ChartEventType.Refresh, handler); }
     // 注册 Restore 交互事件：还原初始 option 时派发。
-    public void OnRestore(ChartInteractionHandler handler) {
-        this.On(ChartEventType.Restore, handler);
-    }
+    public void OnRestore(ChartInteractionHandler handler) { this.On(ChartEventType.Restore, handler); }
     // 注册 DataChanged 交互事件：option/数据版本变化时派发。
-    public void OnDataChanged(ChartInteractionHandler handler) {
-        this.On(ChartEventType.DataChanged, handler);
-    }
+    public void OnDataChanged(ChartInteractionHandler handler) { this.On(ChartEventType.DataChanged, handler); }
 
     // 返回 option 快照；controller 绑定和直接 option 两种模式都不暴露
     // 内部可变对象。
@@ -524,14 +492,9 @@ public partial class ChartView : Control {
     // controller 的生命周期由创建它的调用方拥有，view 不会替其 Dispose。
     public void Dispose() {
         if (this.disposed) { return; }
-        if (preparationRegistration != null) {
-            preparationRegistration.Invalidate();
-            preparationRegistration = null;
-        }
+        if (preparationRegistration != null) { preparationRegistration.Invalidate(); preparationRegistration = null; }
         if (actionControls != null) {
-            for (int i = actionControls.Count - 1; i >= 0; i = i - 1) {
-                this.Remove(actionControls[i]);
-            }
+            for (int i = actionControls.Count - 1; i >= 0; i = i - 1) { this.Remove(actionControls[i]); }
             actionControls.Clear();
         }
         if (preparedPanel != null) { preparedPanel.Release(this.App); preparedPanel = null; }

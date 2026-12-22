@@ -73,10 +73,7 @@ public partial class ChartView {
                         && pointerY >= shg.plotY && pointerY < shg.plotY + shg.plotH
                         && shg.rowH > 0 && shg.labels.Count > 0) {
                             int rowIdx = (pointerY - shg.plotY) / shg.rowH;
-                            if (rowIdx >= 0 && rowIdx < shg.labels.Count) {
-                                axisHoverIndex = rowIdx;
-                                break;
-                            }
+                            if (rowIdx >= 0 && rowIdx < shg.labels.Count) { axisHoverIndex = rowIdx; break; }
                         }
                     }
                 }
@@ -84,9 +81,7 @@ public partial class ChartView {
         }
         int key = option != null && option.connectGroup != 0 ? Chart.ConnectHoverKey(option.iwid) : 0;
         if (publishedHoverKey != 0 && (key != publishedHoverKey || axisHoverIndex < 0)
-        && app.StateGet(publishedHoverKey, -1) == publishedHoverIndex) {
-            app.StateSet(publishedHoverKey, -1);
-        }
+        && app.StateGet(publishedHoverKey, -1) == publishedHoverIndex) { app.StateSet(publishedHoverKey, -1); }
         publishedHoverKey = 0; publishedHoverIndex = -1;
         if (key != 0 && axisHoverIndex >= 0) {
             app.StateSet(key, axisHoverIndex);

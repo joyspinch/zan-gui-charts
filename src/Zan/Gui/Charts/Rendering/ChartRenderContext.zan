@@ -1,5 +1,4 @@
 using System;
-using Zan.Json;
 using Zan.Gui;
 
 namespace Zan.Gui.Charts;
@@ -46,9 +45,7 @@ public class ChartRenderContext {
     public List<ChartSeries> scratchSer1;
     public List<ChartMapPoint> scratchPoly1;
 
-    public ChartRenderContext() {
-        this.EnsureScratch();
-    }
+    public ChartRenderContext() { this.EnsureScratch(); }
 
     public void EnsureScratch() {
         if (this.pooledPx == null) { this.pooledPx = new List<int>(); }

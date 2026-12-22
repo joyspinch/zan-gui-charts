@@ -1,5 +1,4 @@
 using Zan.Gui;
-using Zan.Json;
 using System.Text;
 using System;
 
@@ -25,9 +24,7 @@ public class BoxItem {
     }
 
     // 面向对象深复制实例方法。
-    public BoxItem Clone() {
-        return BoxItem.Of(this.label, this.lo, this.q1, this.med, this.q3, this.hi);
-    }
+    public BoxItem Clone() { return BoxItem.Of(this.label, this.lo, this.q1, this.med, this.q3, this.hi); }
 
     // 深复制；src 为 null 时返回 null。
 }

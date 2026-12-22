@@ -1,5 +1,4 @@
 using System;
-using Zan.Json;
 using Zan.Gui;
 
 namespace Zan.Gui.Charts;
@@ -119,9 +118,7 @@ public partial class Chart {
                     // 面多边形：曲线 + 条底线闭合（官方 scaleY -1 翻转后
                     // otherCoord 0 贴条底）。
                     List<ChartMapPoint> poly = Chart.scratchZoomPoly; poly.Clear();
-                    for (int pi = 0; pi < xs.Count; pi = pi + 1) {
-                        poly.Add(ChartMapPoint.Of(xs[pi], ys[pi]));
-                    }
+                    for (int pi = 0; pi < xs.Count; pi = pi + 1) { poly.Add(ChartMapPoint.Of(xs[pi], ys[pi])); }
                     poly.Add(ChartMapPoint.Of(barX + barW, barY + barH));
                     poly.Add(ChartMapPoint.Of(barX, barY + barH));
                     ChartView.FillPolygon(c, poly, ChartColor.WithAlpha(colDbArea, 51));
@@ -157,10 +154,7 @@ public partial class Chart {
         if (hw > 0) {
             int hH = hw;
             int hTop = barY;
-            if (hw > barH) {
-                hH = hw;
-                hTop = barY - (hw - barH) / 2;
-            }
+            if (hw > barH) { hH = hw; hTop = barY - (hw - barH) / 2; }
             int gripW = hH / 5;
             int minGrip = app.Scale(5);
             if (gripW < minGrip) { gripW = minGrip; }
@@ -196,7 +190,6 @@ public partial class Chart {
                 c.FillRect(bx, icy, px1, ic, gripCol);
             }
         }
-
     }
 
     // 首个可见 slider 组件（show!=false 的 x 靶向组件）；
@@ -239,9 +232,7 @@ public partial class Chart {
     }
 
     public static int ZoomShadowV(ChartSeries s, int i) {
-        if (s.type == ChartType.K && i >= 0 && i < s.candles.Count) {
-            return s.candles[i].close;
-        }
+        if (s.type == ChartType.K && i >= 0 && i < s.candles.Count) { return s.candles[i].close; }
         if (s.points.Count > 0 && i >= 0 && i < s.points.Count && s.data.Count == 0) {
             return Chart.PointV(s.points[i].y, s.pointG);
         }
@@ -260,9 +251,7 @@ public partial class Chart {
             ChartSeries s = o.series[i];
             if (s.hidden) { continue; }
             if (s.type == ChartType.Line || s.type == ChartType.Bar
-            || s.type == ChartType.K || s.type == ChartType.Scatter) {
-                return s;
-            }
+            || s.type == ChartType.K || s.type == ChartType.Scatter) { return s; }
         }
         return null;
     }

@@ -1,6 +1,5 @@
 using Zan.Gui;
 using System.Collections.Generic;
-using Zan.Json;
 using System.Text;
 using System;
 
@@ -39,5 +38,4 @@ public static class ChartFonts {
     // 标题与副标题字号。官方 18 / 12。
     public static int Title(App app) { return app.Scale(18); }
     public static int SubTitle(App app) { return app.Scale(12); }
-
 }

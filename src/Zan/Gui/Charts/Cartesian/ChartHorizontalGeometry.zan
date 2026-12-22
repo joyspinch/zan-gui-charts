@@ -58,16 +58,12 @@ internal class ChartHorizontalGeometry {
         int wid = o.iwid;
         int plotTop = Chart.PanelContentTop(app, x, y, w, o.title, o.series, o.showLegend);
         // 外部卡片提供标题时不再预留一行空白，命中与绘制沿用同一个 plotTop。
-        if (o.title.Length == 0 && !o.showLegend && !o.toolboxShow && o.titles.Count == 0) {
-            plotTop = y + pad;
-        }
+        if (o.title.Length == 0 && !o.showLegend && !o.toolboxShow && o.titles.Count == 0) { plotTop = y + pad; }
         // 剔除隐藏序列，使槽位布局只按可见序列分配；事件 payload
         // 仍通过原始 option 回查系列下标。Zero-Alloc 池化复用。
         List<ChartSeries> visSeries = new List<ChartSeries>();
         for (int hi2 = 0; hi2 < series.Count; hi2 = hi2 + 1) {
-            if (!series[hi2].hidden) {
-                visSeries.Add(series[hi2]);
-            }
+            if (!series[hi2].hidden) { visSeries.Add(series[hi2]); }
         }
         if (visSeries.Count > 0) { series = visSeries; }
         ns = series.Count;

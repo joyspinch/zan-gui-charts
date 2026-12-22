@@ -1,5 +1,4 @@
 using System;
-using Zan.Json;
 using Zan.Gui;
 
 namespace Zan.Gui.Charts;
@@ -25,9 +24,7 @@ internal class SeriesListSource : ChartSource {
         ChartSeries item = this.series[s];
         if (item.color != 0) { return item.color; }
         if (item.itemStyle != null && item.itemStyle.normal != null
-            && item.itemStyle.normal.color != 0) {
-            return item.itemStyle.normal.color;
-        }
+            && item.itemStyle.normal.color != 0) { return item.itemStyle.normal.color; }
         return 0;
     }
     // 系列 s 的数据点数。

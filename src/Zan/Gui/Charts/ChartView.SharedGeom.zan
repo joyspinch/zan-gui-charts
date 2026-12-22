@@ -1,5 +1,4 @@
 using System;
-using Zan.Json;
 using Zan.Gui;
 using Zan.Gui.Backend;
 
@@ -101,9 +100,7 @@ public partial class ChartView {
     // 会让雷达斜边成整列硬跳的阶梯。顶点数少（雷达 ≤ 十几轴），
     // O(高×边) 足够。
     public static void FillPolyAlpha(Canvas c, List<int> px, List<int> py,
-    int color, int alpha) {
-        FillPolyScan(c, px, py, color, alpha, false);
-    }
+    int color, int alpha) { FillPolyScan(c, px, py, color, alpha, false); }
 
     // 一条水平段的亚像素填充：两端以 1/256 px 给定，首末列按
     // 小数覆盖率混合，中间整列一次 FillRect 实铺。
@@ -115,30 +112,20 @@ public partial class ChartView {
         if (x0 > x1) { return; }
         if (x0 == x1) {
             int cov = xF1 - xF0;
-            if (cov > 0) {
-                c.FillRect(x0, y, 1, 1, ChartColor.WithAlpha(color, alpha * cov / 256));
-            }
+            if (cov > 0) { c.FillRect(x0, y, 1, 1, ChartColor.WithAlpha(color, alpha * cov / 256)); }
             return;
         }
         int cov0 = 256 - (xF0 - x0 * 256);
-        if (cov0 > 0) {
-            c.FillRect(x0, y, 1, 1, ChartColor.WithAlpha(color, alpha * cov0 / 256));
-        }
+        if (cov0 > 0) { c.FillRect(x0, y, 1, 1, ChartColor.WithAlpha(color, alpha * cov0 / 256)); }
         int midW = x1 - x0 - 1;
-        if (midW > 0) {
-            c.FillRect(x0 + 1, y, midW, 1, ChartColor.WithAlpha(color, alpha));
-        }
+        if (midW > 0) { c.FillRect(x0 + 1, y, midW, 1, ChartColor.WithAlpha(color, alpha)); }
         int cov1 = xF1 - x1 * 256;
-        if (cov1 > 0) {
-            c.FillRect(x1, y, 1, 1, ChartColor.WithAlpha(color, alpha * cov1 / 256));
-        }
+        if (cov1 > 0) { c.FillRect(x1, y, 1, 1, ChartColor.WithAlpha(color, alpha * cov1 / 256)); }
     }
 
     // 非零环绕填充：弦图缎带过圆心自交，偶奇规则会挖空。
     public static void FillPolyWinding(Canvas c, List<int> px, List<int> py,
-    int color, int alpha) {
-        FillPolyScan(c, px, py, color, alpha, true);
-    }
+    int color, int alpha) { FillPolyScan(c, px, py, color, alpha, true); }
 
     private static void FillPolyScan(Canvas c, List<int> px, List<int> py,
     int color, int alpha, bool winding) {
@@ -190,14 +177,10 @@ public partial class ChartView {
                 int wind = 0;
                 for (int k = 0; k + 1 < xs.Count; k = k + 1) {
                     wind = wind + ds[k];
-                    if (wind != 0) {
-                        FillSpanAlpha(c, xs[k], xs[k + 1], y, color, alpha);
-                    }
+                    if (wind != 0) { FillSpanAlpha(c, xs[k], xs[k + 1], y, color, alpha); }
                 }
             } else {
-                for (int k = 0; k + 1 < xs.Count; k = k + 2) {
-                    FillSpanAlpha(c, xs[k], xs[k + 1], y, color, alpha);
-                }
+                for (int k = 0; k + 1 < xs.Count; k = k + 2) { FillSpanAlpha(c, xs[k], xs[k + 1], y, color, alpha); }
             }
         }
     }
@@ -248,10 +231,7 @@ public partial class ChartView {
         List<int> fy = rctx.scratchI6;
         fx.Clear();
         fy.Clear();
-        for (int i = 0; i < n; i = i + 1) {
-            fx.Add(px[i] * 256);
-            fy.Add(py[i] * 256);
-        }
+        for (int i = 0; i < n; i = i + 1) { fx.Add(px[i] * 256); fy.Add(py[i] * 256); }
         fx.Add(px[0] * 256);
         fy.Add(py[0] * 256);
         c.DrawPolylineFx(fx, fy, color, th);
@@ -263,13 +243,9 @@ public partial class ChartView {
     // 同 FillDx，屏幕 y 方向分量。
     public static int FillDy(int a) { return ChartView.SinDeg(a + 270); }
     // 圆心 cx + 半径 r + FillSector 角 a -> 屏幕 x。
-    public static int FillX(int cx, int r, int a) {
-        return cx + ChartView.FillDx(a) * r / 1000;
-    }
+    public static int FillX(int cx, int r, int a) { return cx + ChartView.FillDx(a) * r / 1000; }
     // 同 FillX，屏幕 y。
-    public static int FillY(int cy, int r, int a) {
-        return cy + ChartView.FillDy(a) * r / 1000;
-    }
+    public static int FillY(int cy, int r, int a) { return cy + ChartView.FillDy(a) * r / 1000; }
 
     // 把系列图形裁进坐标网格，避免圆点/折线/柱帽画出轴线。
     public static void PushPlotClip(App app, int plotX, int plotY, int plotW, int plotH) {
@@ -312,9 +288,7 @@ public partial class ChartView {
     }
 
     // 环形轮廓：一圈 1px 细圆（仪表盘/水球图的底环描边）。
-    public static void RingOutline(Canvas c, int cx, int cy, int r, int color) {
-        c.DrawCircle(cx, cy, r, color, 1);
-    }
+    public static void RingOutline(Canvas c, int cx, int cy, int r, int color) { c.DrawCircle(cx, cy, r, color, 1); }
 
     // visualMap 取色带与值域推导（直角热力图 / 矩阵图共用车道）：
     // 全局 o.rampColors（显式 continuous 已接线）优先，否则第一条
@@ -326,22 +300,14 @@ public partial class ChartView {
         ChartVisualMap vm = o.visualMaps.Count > 0 ? o.visualMaps[0] : null;
         r.ramp = o.rampColors;
         if (vm != null) {
-            if (r.ramp == null || r.ramp.Count < 2) {
-                r.ramp = vm.rangeColors;
-            }
-            if (vm.type == 1) {
-                r.split = vm.splitNumber > 0 ? vm.splitNumber : 5;
-            }
+            if (r.ramp == null || r.ramp.Count < 2) { r.ramp = vm.rangeColors; }
+            if (vm.type == 1) { r.split = vm.splitNumber > 0 ? vm.splitNumber : 5; }
         }
         r.dLo = eLo;
         r.dHi = eHi;
         if (vm != null) {
-            if (vm.hasMin && vm.minRaw != ChartOption.Auto()) {
-                r.dLo = (double)vm.minRaw;
-            }
-            if (vm.hasMax && vm.maxRaw != ChartOption.Auto()) {
-                r.dHi = (double)vm.maxRaw;
-            }
+            if (vm.hasMin && vm.minRaw != ChartOption.Auto()) { r.dLo = (double)vm.minRaw; }
+            if (vm.hasMax && vm.maxRaw != ChartOption.Auto()) { r.dHi = (double)vm.maxRaw; }
         }
         // 程序化 VisualRange 与 JSON 投影使用同一组原值边界。
         if (o.rampLo != ChartOption.Auto()) { r.dLo = (double)o.rampLo; }
@@ -400,18 +366,14 @@ public partial class ChartView {
     public static int VisualInputFold(int f, ChartOption o) {
         long fl = ChartView.FoldHash(ChartView.FoldHash(f, o.rampLo), o.rampHi);
         if (o.rampColors != null) {
-            for (int i = 0; i < o.rampColors.Count; i = i + 1) {
-                fl = (fl * 31L + (long)o.rampColors[i]) % 2000000000L;
-            }
+            for (int i = 0; i < o.rampColors.Count; i = i + 1) { fl = (fl * 31L + (long)o.rampColors[i]) % 2000000000L; }
         }
         if (o.visualMaps.Count > 0) {
             ChartVisualMap vm = o.visualMaps[0];
             fl = (fl * 31L + (long)vm.type * 3L + (long)vm.splitNumber * 5L
             + (long)vm.minRaw * 7L + (long)vm.maxRaw * 11L
             + (long)((vm.hasMin ? 1 : 0) + (vm.hasMax ? 2 : 0))) % 2000000000L;
-            for (int i = 0; i < vm.rangeColors.Count; i = i + 1) {
-                fl = (fl * 31L + (long)vm.rangeColors[i]) % 2000000000L;
-            }
+            for (int i = 0; i < vm.rangeColors.Count; i = i + 1) { fl = (fl * 31L + (long)vm.rangeColors[i]) % 2000000000L; }
         }
         return (int)fl;
     }

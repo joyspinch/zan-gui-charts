@@ -1,5 +1,4 @@
 using Zan.Gui;
-using Zan.Json;
 using System.Text;
 using System;
 
@@ -22,10 +21,7 @@ internal class ChartSvgCursor {
     }
 
     // 是否还有非分隔符字符可读。
-    public bool HasMore() {
-        this.SkipSep();
-        return this.i < this.to;
-    }
+    public bool HasMore() { this.SkipSep(); return this.i < this.to; }
 
     // 越过空白/逗号后返回下一个字符（到尾返回 0），不推进。
     public int Peek() {
@@ -41,31 +37,18 @@ internal class ChartSvgCursor {
         this.any = false;
         int n = this.to;
         int start = this.i;
-        if (this.i < n && (this.s[this.i] == 43 || this.s[this.i] == 45)) {
-            this.i = this.i + 1;
-        }
-        while (this.i < n && this.s[this.i] >= 48 && this.s[this.i] <= 57) {
-            this.i = this.i + 1;
-            this.any = true;
-        }
+        if (this.i < n && (this.s[this.i] == 43 || this.s[this.i] == 45)) { this.i = this.i + 1; }
+        while (this.i < n && this.s[this.i] >= 48 && this.s[this.i] <= 57) { this.i = this.i + 1; this.any = true; }
         if (this.i < n && this.s[this.i] == 46) {
             this.i = this.i + 1;
-            while (this.i < n && this.s[this.i] >= 48 && this.s[this.i] <= 57) {
-                this.i = this.i + 1;
-                this.any = true;
-            }
+            while (this.i < n && this.s[this.i] >= 48 && this.s[this.i] <= 57) { this.i = this.i + 1; this.any = true; }
         }
         if (this.any && this.i < n && (this.s[this.i] == 101 || this.s[this.i] == 69)) {
             int save = this.i;
             this.i = this.i + 1;
-            if (this.i < n && (this.s[this.i] == 43 || this.s[this.i] == 45)) {
-                this.i = this.i + 1;
-            }
+            if (this.i < n && (this.s[this.i] == 43 || this.s[this.i] == 45)) { this.i = this.i + 1; }
             bool expAny = false;
-            while (this.i < n && this.s[this.i] >= 48 && this.s[this.i] <= 57) {
-                this.i = this.i + 1;
-                expAny = true;
-            }
+            while (this.i < n && this.s[this.i] >= 48 && this.s[this.i] <= 57) { this.i = this.i + 1; expAny = true; }
             if (!expAny) { this.i = save; }
         }
         if (!this.any) { return 0.0; }
@@ -75,10 +58,7 @@ internal class ChartSvgCursor {
     public void SkipSep() {
         while (this.i < this.to) {
             int ch = this.s[this.i];
-            if (ch == 32 || ch == 44 || ch == 9 || ch == 10 || ch == 13) {
-                this.i = this.i + 1;
-                continue;
-            }
+            if (ch == 32 || ch == 44 || ch == 9 || ch == 10 || ch == 13) { this.i = this.i + 1; continue; }
             break;
         }
     }
@@ -90,10 +70,7 @@ internal class ChartSvgCursor {
         int i = start;
         bool neg = false;
         if (i < end && (s[i] == 43 || s[i] == 45)) { neg = s[i] == 45; i = i + 1; }
-        while (i < end && s[i] >= 48 && s[i] <= 57) {
-            ip = ip * 10 + (s[i] - 48);
-            i = i + 1;
-        }
+        while (i < end && s[i] >= 48 && s[i] <= 57) { ip = ip * 10 + (s[i] - 48); i = i + 1; }
         double frac = 0.0;
         double scale = 1.0;
         if (i < end && s[i] == 46) {
@@ -110,10 +87,7 @@ internal class ChartSvgCursor {
             bool eneg = false;
             if (i < end && (s[i] == 43 || s[i] == 45)) { eneg = s[i] == 45; i = i + 1; }
             int ex = 0;
-            while (i < end && s[i] >= 48 && s[i] <= 57) {
-                ex = ex * 10 + (s[i] - 48);
-                i = i + 1;
-            }
+            while (i < end && s[i] >= 48 && s[i] <= 57) { ex = ex * 10 + (s[i] - 48); i = i + 1; }
             if (ex > 300) { ex = 300; }
             double m = 1.0;
             for (int k = 0; k < ex; k = k + 1) { m = m * 10.0; }

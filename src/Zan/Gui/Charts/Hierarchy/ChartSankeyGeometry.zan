@@ -40,12 +40,8 @@ internal class ChartSankeyGeometry {
         li = 0;
         for (; li < links.Count; li = li + 1) {
             ChartLink lk = links[li];
-            if (ChartView.SankeyIndexOf(nodes, lk.from) < 0) {
-                nodes.Add(SankeyNodeLayout.Of(lk.from));
-            }
-            if (ChartView.SankeyIndexOf(nodes, lk.to) < 0) {
-                nodes.Add(SankeyNodeLayout.Of(lk.to));
-            }
+            if (ChartView.SankeyIndexOf(nodes, lk.from) < 0) { nodes.Add(SankeyNodeLayout.Of(lk.from)); }
+            if (ChartView.SankeyIndexOf(nodes, lk.to) < 0) { nodes.Add(SankeyNodeLayout.Of(lk.to)); }
         }
         // 最长路径分层：layer(to) >= layer(from) + 1。循环图会让
         // 朴素松弛永不收敛，因此最多跑（节点数-1）轮——简单
@@ -60,10 +56,7 @@ internal class ChartSankeyGeometry {
                 ChartLink lk = links[li];
                 int fi = ChartView.SankeyIndexOf(nodes, lk.from);
                 int ti = ChartView.SankeyIndexOf(nodes, lk.to);
-                if (nodes[ti].layer < nodes[fi].layer + 1) {
-                    nodes[ti].layer = nodes[fi].layer + 1;
-                    changed = true;
-                }
+                if (nodes[ti].layer < nodes[fi].layer + 1) { nodes[ti].layer = nodes[fi].layer + 1; changed = true; }
                 li = li + 1;
             }
             if (!changed) { break; }
@@ -76,9 +69,7 @@ internal class ChartSankeyGeometry {
             ChartLink lk = links[li];
             int fi = ChartView.SankeyIndexOf(nodes, lk.from);
             int ti = ChartView.SankeyIndexOf(nodes, lk.to);
-            if (nodes[ti].layer < nodes[fi].layer) {
-                nodes[ti].layer = nodes[fi].layer;
-            }
+            if (nodes[ti].layer < nodes[fi].layer) { nodes[ti].layer = nodes[fi].layer; }
             li = li + 1;
         }
         maxLayer = 0;
@@ -115,10 +106,7 @@ internal class ChartSankeyGeometry {
 
         // 每列流量合计，用于垂直堆叠。
         ChartRenderContext ctx = Chart.renderContext;
-        if (ctx == null) {
-            Chart.renderContext = new ChartRenderContext();
-            ctx = Chart.renderContext;
-        }
+        if (ctx == null) { Chart.renderContext = new ChartRenderContext(); ctx = Chart.renderContext; }
         ctx.EnsureScratch();
         List<long> colTotal = new List<long>();
         List<int> colCum = new List<int>();
@@ -191,10 +179,7 @@ internal class ChartSankeyGeometry {
                 int th = (int)((long)maxTh * (long)lk.val / (long)maxFlow);
                 if (th < app.Scale(2)) { th = app.Scale(2); }
                 int linkR = th / 2 + app.Scale(1);
-                if (d <= linkR && (bestL < 0 || d < bestD)) {
-                    bestL = li;
-                    bestD = d;
-                }
+                if (d <= linkR && (bestL < 0 || d < bestD)) { bestL = li; bestD = d; }
                 li = li + 1;
             }
         }

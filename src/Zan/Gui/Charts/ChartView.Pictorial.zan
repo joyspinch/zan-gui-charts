@@ -1,5 +1,4 @@
 using System;
-using Zan.Json;
 using Zan.Gui;
 
 namespace Zan.Gui.Charts;
@@ -23,7 +22,6 @@ namespace Zan.Gui.Charts;
 // 运行时 mem 图像缓存（同 IconSvg 契约：探测→缺失重注册）。
 
 public partial class ChartView {
-
     public static void DrawPictorialBar(App app, int x, int y, int w, int h,
     ChartOption o, int g) {
         Canvas c = app.canvas;
@@ -45,9 +43,7 @@ public partial class ChartView {
         // 可见 pictorialBar 系列占槽（同类目带内并排，同柱状族）。
         int nsVis = 0;
         for (int si = 0; si < series.Count; si = si + 1) {
-            if (!series[si].hidden && series[si].custom == "pictorialBar") {
-                nsVis = nsVis + 1;
-            }
+            if (!series[si].hidden && series[si].custom == "pictorialBar") { nsVis = nsVis + 1; }
         }
         if (nsVis < 1) { nsVis = 1; }
         ChartHit picHit = ChartView.PaintHit(app, ChartElementType.Bar);
@@ -305,9 +301,7 @@ public partial class ChartView {
         int h = data.Length;
         int step = data.Length / 32 + 1;
         unchecked {
-            for (int i = 0; i < data.Length; i = i + step) {
-                h = h * 31 + data[i];
-            }
+            for (int i = 0; i < data.Length; i = i + step) { h = h * 31 + data[i]; }
         }
         return h;
     }

@@ -3,7 +3,6 @@ using System;
 namespace Zan.Gui.Charts;
 
 internal class ChartSvgMap {
-
     // 扫描入口：填充 entry 的 viewBox 与 regions（幂等）。
     public static void Scan(ChartMapEntry e) {
         if (e.scanned) { return; }
@@ -47,12 +46,8 @@ internal class ChartSvgMap {
                 if (e.regions[r].name == sh.name) { dst = r; break; }
             }
             if (dst >= 0) {
-                for (int k = 0; k < sh.rings.Count; k = k + 1) {
-                    e.regions[dst].rings.Add(sh.rings[k]);
-                }
-            } else {
-                e.regions.Add(ChartMapRegion.Of(sh.name, 0, sh.rings));
-            }
+                for (int k = 0; k < sh.rings.Count; k = k + 1) { e.regions[dst].rings.Add(sh.rings[k]); }
+            } else { e.regions.Add(ChartMapRegion.Of(sh.name, 0, sh.rings)); }
         }
     }
 
@@ -109,12 +104,8 @@ internal class ChartSvgMap {
             if (name == "g" && tf.Count > 6) {
                 for (int k = 0; k < 6; k = k + 1) { tf.RemoveAt(tf.Count - 1); }
             }
-            if (name == "g" && gnames.Count > 1) {
-                gnames.RemoveAt(gnames.Count - 1);
-            }
-            if (skip.Count > 0 && skip[skip.Count - 1] == name) {
-                skip.RemoveAt(skip.Count - 1);
-            }
+            if (name == "g" && gnames.Count > 1) { gnames.RemoveAt(gnames.Count - 1); }
+            if (skip.Count > 0 && skip[skip.Count - 1] == name) { skip.RemoveAt(skip.Count - 1); }
             return;
         }
         // g 一律压栈（无 transform 就复制当前层），保证闭标签
@@ -158,9 +149,7 @@ internal class ChartSvgMap {
             if (nm.Length == 0) { nm = ChartSvgMap.Attr(svg, name1, gt, "id"); }
             List<ChartMapRing> rings = ChartSvgMap.ShapeRings(
                 name, svg, name1, gt, a, b, c, d, ee, f);
-            if (rings.Count > 0 && !ChartSvgMap.NoFill(svg, name1, gt)) {
-                shapes.Add(ChartSvgShape.Of(nm, rings));
-            }
+            if (rings.Count > 0 && !ChartSvgMap.NoFill(svg, name1, gt)) { shapes.Add(ChartSvgShape.Of(nm, rings)); }
         }
     }
 
@@ -199,9 +188,7 @@ internal class ChartSvgMap {
         List<ChartMapRing> rings = new List<ChartMapRing>();
         if (name == "path") {
             string dd = ChartSvgMap.Attr(svg, from, to, "d");
-            if (dd.Length > 0) {
-                rings = ChartSvgMap.PathRings(dd, a, b, c, d, ee, f);
-            }
+            if (dd.Length > 0) { rings = ChartSvgMap.PathRings(dd, a, b, c, d, ee, f); }
         } else if (name == "rect") {
             double x = ChartSvgMap.UnitNum(ChartSvgMap.Attr(svg, from, to, "x"));
             double y = ChartSvgMap.UnitNum(ChartSvgMap.Attr(svg, from, to, "y"));
@@ -266,10 +253,7 @@ internal class ChartSvgMap {
         while (true) {
             int ch = cs.Peek();
             if (ch == 0) { break; }
-            if ((ch >= 65 && ch <= 90) || (ch >= 97 && ch <= 122)) {
-                cmd = ch;
-                cs.i = cs.i + 1;
-            }
+            if ((ch >= 65 && ch <= 90) || (ch >= 97 && ch <= 122)) { cmd = ch; cs.i = cs.i + 1; }
             if (cmd == 0) { break; }
             int up = cmd >= 97 ? cmd - 32 : cmd;
             bool rel = cmd >= 97;
@@ -343,9 +327,7 @@ internal class ChartSvgMap {
     // 落环：子路径 1..n 的首点在第 0 条子路径内 → hole。
     public static void Finish(List<ChartMapRing> rings, List<ChartMapPoint> cur) {
         bool hole = false;
-        if (rings.Count > 0 && cur.Count > 0) {
-            hole = Chart.PointInPoly(rings[0].points, cur[0].x, cur[0].y);
-        }
+        if (rings.Count > 0 && cur.Count > 0) { hole = Chart.PointInPoly(rings[0].points, cur[0].x, cur[0].y); }
         rings.Add(ChartMapRing.Of(cur, hole));
     }
 
@@ -464,7 +446,5 @@ internal class ChartSvgMap {
     }
 
     public static void Push(List<double> tf, double a, double b, double c,
-                     double d, double ee, double f) {
-        tf.Add(a); tf.Add(b); tf.Add(c); tf.Add(d); tf.Add(ee); tf.Add(f);
-    }
+                     double d, double ee, double f) { tf.Add(a); tf.Add(b); tf.Add(c); tf.Add(d); tf.Add(ee); tf.Add(f); }
 }

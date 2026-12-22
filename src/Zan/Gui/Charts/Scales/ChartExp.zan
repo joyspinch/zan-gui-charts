@@ -1,5 +1,4 @@
 using System;
-using Zan.Json;
 using Zan.Gui;
 
 namespace Zan.Gui.Charts;
@@ -26,10 +25,7 @@ public class ChartExp {
         this.e = refx.e;
         if (delta < 0) {
             this.c = this.c * Chart.Pow10(0 - delta);
-        } else {
-            int q = Chart.Pow10(delta);
-            this.c = byFloor ? Chart.FloorDivQ(this.c, q) : Chart.CeilDivQ(this.c, q);
-        }
+        } else { int q = Chart.Pow10(delta); this.c = byFloor ? Chart.FloorDivQ(this.c, q) : Chart.CeilDivQ(this.c, q); }
     }
 
     // c × 10^e 的整数还原（e < 0 时 c 必是 10^-e 的倍数）。

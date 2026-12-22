@@ -1,6 +1,5 @@
 // Chart.Extent.zan - 系列数据量程（轴 min/max 极值扫描、堆叠和、×1000 定点对偶、零锚定）
 using System;
-using Zan.Json;
 using Zan.Gui;
 
 namespace Zan.Gui.Charts;
@@ -43,10 +42,7 @@ public partial class Chart {
         for (int i = 0; i < series.Count; i = i + 1) {
             ChartSeries s = series[i];
             if (!Chart.SeriesMatchesAxis(s, axisIndex, hasRight)) { continue; }
-            if (s.ranges != null && s.ranges.Count > 0) {
-                hasRanges = true;
-                fracAny = true;
-            }
+            if (s.ranges != null && s.ranges.Count > 0) { hasRanges = true; fracAny = true; }
             List<ChartData> data = s.data;
             int dCnt = data.Count;
             if (dCnt > 0) {
@@ -221,9 +217,7 @@ public partial class Chart {
                     if (fixed1000) {
                         double dv = s.Number(j);
                         v = (int)(dv * 1000 + (dv >= 0 ? 0.5 : 0 - 0.5));
-                    } else {
-                        v = s.Value(j);
-                    }
+                    } else { v = s.Value(j); }
                     if (!any || (wantMax ? v > acc : v < acc)) { acc = v; any = true; }
                 }
             }
@@ -366,9 +360,7 @@ public partial class Chart {
                 ChartSeries cs5 = series[s4];
                 if (cs5.hidden || !Chart.SeriesMatchesAxis(cs5, axisIndex, hasRight)
                     || !ChartView.IsLineFamily(cs5.type)
-                    || (cs5.stackName.Length == 0 && cs5.stack == 0)) {
-                    continue;
-                }
+                    || (cs5.stackName.Length == 0 && cs5.stack == 0)) { continue; }
                 if (i3 >= cs5.Count()) { continue; }
                 double dv2 = cs5.Number(i3);
                 accL = accL + (int)(dv2 * 1000.0 + (dv2 >= 0 ? 0.5 : 0 - 0.5));
@@ -388,9 +380,7 @@ public partial class Chart {
     // 职责，valueAxis._calculateValue 语义）。堆叠柱并入类目堆叠
     // 和的负向极值。i0/i1 窗口语义同 AxisMaxFor。
     public static int FracAxisLoF(int fixedLo, List<ChartSeries> series, int axisIndex, int i0, int i1,
-                           bool scale) {
-        return Chart.FracAxisLoF(fixedLo, series, axisIndex, i0, i1, scale, true);
-    }
+                           bool scale) { return Chart.FracAxisLoF(fixedLo, series, axisIndex, i0, i1, scale, true); }
 
     public static int FracAxisLoF(int fixedLo, List<ChartSeries> series, int axisIndex, int i0, int i1,
                            bool scale, bool hasRight) {
@@ -407,9 +397,7 @@ public partial class Chart {
     // 原始数据上界直传。堆叠柱并入类目堆叠和的正向极值。
     // i0/i1 窗口语义同 AxisMaxFor。
     public static int FracAxisHiF(int fixedHi, List<ChartSeries> series, int axisIndex, int i0, int i1,
-                           bool scale) {
-        return Chart.FracAxisHiF(fixedHi, series, axisIndex, i0, i1, scale, true);
-    }
+                           bool scale) { return Chart.FracAxisHiF(fixedHi, series, axisIndex, i0, i1, scale, true); }
 
     public static int FracAxisHiF(int fixedHi, List<ChartSeries> series, int axisIndex, int i0, int i1,
                            bool scale, bool hasRight) {
@@ -500,9 +488,7 @@ public partial class Chart {
     // 堆叠感知的窗口最大值：逐 stackName 组累计组顶，未堆叠
     // 系列（stack=0）只按绝对值计入（ECharts 轴量程覆盖组顶与
     // 绝对值的最大者，绝对值不进累加和——多级控制混合图）。
-    public static int MaxStackGroupsW(List<ChartSeries> series, int n, int i0) {
-        return Chart.MaxBarStackGroupsW(series, n, i0);
-    }
+    public static int MaxStackGroupsW(List<ChartSeries> series, int n, int i0) { return Chart.MaxBarStackGroupsW(series, n, i0); }
 
     private static int BarStackGroupsExtentW(List<ChartSeries> series, int n, int i0, bool wantMax) {
         int acc = 0;
@@ -569,15 +555,11 @@ public partial class Chart {
                 hi = lo + 1;
             } else if (lo > 0) {
                 lo = 0;
-            } else {
-                hi = 0;
-            }
+            } else { hi = 0; }
         }
         if (lo == hi) { hi = lo + 1; }
         int span = hi - lo;
-        if (span < 5) {
-            return Chart.SmartForInteger(lo, hi, 0);
-        }
+        if (span < 5) { return Chart.SmartForInteger(lo, hi, 0); }
         int avg = span / 5;
         if (span % 5 > 0) { avg = avg + 1; }
         int step = Chart.NiceStepUp(avg);
@@ -727,17 +709,11 @@ public partial class Chart {
     }
 
     // 横条值轴 'dataMin'/'dataMax' 的原始极值（不零锚、不 nice）。
-    public static int BarDataMinRaw(List<ChartSeries> series) {
-        return Chart.BarDataRawExtent(series, false);
-    }
+    public static int BarDataMinRaw(List<ChartSeries> series) { return Chart.BarDataRawExtent(series, false); }
 
-    public static int BarDataMaxRaw(List<ChartSeries> series) {
-        return Chart.BarDataRawExtent(series, true);
-    }
+    public static int BarDataMaxRaw(List<ChartSeries> series) { return Chart.BarDataRawExtent(series, true); }
 
-    public static int AxisLo(int fixedLo, int dataMin) {
-        return Chart.AxisLo(fixedLo, dataMin, false);
-    }
+    public static int AxisLo(int fixedLo, int dataMin) { return Chart.AxisLo(fixedLo, dataMin, false); }
     // scale 版：axis.scale:true 时不做同号归零（原始数据下界直传，
     // 取整交给 NiceRange/smartSteps）。出处 ECharts
     // 才 `_min = 0`。
@@ -761,5 +737,4 @@ public partial class Chart {
         if (hi <= lo) { hi = lo + 1; }
         return hi;
     }
-
 }

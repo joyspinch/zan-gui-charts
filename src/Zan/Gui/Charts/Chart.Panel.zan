@@ -1,5 +1,4 @@
 using System;
-using Zan.Json;
 using Zan.Gui;
 
 namespace Zan.Gui.Charts;
@@ -145,10 +144,7 @@ public partial class Chart {
             if (n.anchor == 2) { l = n.ax - tw; }
             b.left = l; b.right = l + tw;
             b.top = n.ay; b.bottom = n.ay + fh;
-        } else {
-            b.left = n.ax; b.right = n.ax + fh;
-            b.top = n.ay - tw / 2; b.bottom = n.ay + tw / 2;
-        }
+        } else { b.left = n.ax; b.right = n.ax + fh; b.top = n.ay - tw / 2; b.bottom = n.ay + tw / 2; }
         return b;
     }
 
@@ -184,24 +180,18 @@ public partial class Chart {
         int col = a.nameColor != 0 ? a.nameColor : sTitle.FgOr(0);
         if (n.rot == 0) {
             c.DrawText(ax, ay, a.title, col, nfs);
-        } else {
-            c.DrawTextRot(ax, ay, a.title, col, nfs, n.rot);
-        }
+        } else { c.DrawTextRot(ax, ay, a.title, col, nfs, n.rot); }
     }
 
     // 右侧竖排图例的起始 y（官方盒模型）：先按 legend.top/bottom 锚
     // （未声明时官方默认 bottom 15）算贴底位置，再受工具箱避让约束
     // 下移。rowsH 为图例整列高度；<= 0 时退化为仅工具箱避让。
-    public static int LegendStartY(App app, int y, int proposed) {
-        return Chart.LegendStartYRows(app, y, proposed, 0, 0, 0);
-    }
+    public static int LegendStartY(App app, int y, int proposed) { return Chart.LegendStartYRows(app, y, proposed, 0, 0, 0); }
 
     // 带容器尺寸的版本：h/rowsH 给出时按官方 bottom 锚贴底。
     public static int LegendStartYRows(App app, int y, int proposed, int h, int rowsH, int pad) {
         int startY = proposed;
-        if (h > 0 && rowsH > 0) {
-            startY = Chart.LegendFloatTop(app, y, h, rowsH, pad);
-        }
+        if (h > 0 && rowsH > 0) { startY = Chart.LegendFloatTop(app, y, h, rowsH, pad); }
         if (Chart.toolReserve < 1) { return startY; }
         int bandBot = y + app.theme.paddingMedium
         + ChartToolbox.Height(app) + app.Scale(4);
@@ -232,9 +222,7 @@ public partial class Chart {
         ChartType leadT = series.Count > 0 ? series[0].type : ChartType.Line;
         if (lo != null && lo.series.Count > 0) {
             leadT = lo.series[0].type;
-            if (leadT == ChartType.Pie && lo.series[0].piePerPoint) {
-                leadT = ChartType.Scatter;
-            }
+            if (leadT == ChartType.Pie && lo.series[0].piePerPoint) { leadT = ChartType.Scatter; }
         }
         for (int ui = 0; ui < series.Count; ui = ui + 1) {
             ChartSeries cs = series[ui];
@@ -278,10 +266,7 @@ public partial class Chart {
             for (int pi = 0; pi < prim.Count; pi = pi + 1) {
                 int chipW = sw + iconGap
                 + Canvas.MeasureText(Chart.LegendLabel(fmt, series[prim[pi]].name), lgFs);
-                if (xCur > x + pad && xCur + chipW > maxX) {
-                    extra = extra + 1;
-                    xCur = x + pad;
-                }
+                if (xCur > x + pad && xCur + chipW > maxX) { extra = extra + 1; xCur = x + pad; }
                 xCur = xCur + chipW + itemGap;
             }
             return extra;
@@ -356,9 +341,7 @@ public partial class Chart {
         int pad = t.paddingMedium;
 
         StyleBox sPanel = Style.FullRef(app, "chart", "", "", Style.SNormal());
-        if (!Chart.gridPanelSub) {
-            Chart.PaintPanelSurface(app, x, y, w, h, sPanel);
-        }
+        if (!Chart.gridPanelSub) { Chart.PaintPanelSurface(app, x, y, w, h, sPanel); }
 
         int top = y + pad;
         // color tokens.color.quaternary(#86878c)。按官方 px 值缩放，不跟随
@@ -367,9 +350,7 @@ public partial class Chart {
         int titleSubFs = ChartFonts.SubTitle(app);
         int titleH = Canvas.FontHeight(titleFs);
         string titleSub = Chart.TitleSubText();
-        if (title.Length > 0 && titleSub.Length > 0) {
-            titleH = titleH + Canvas.FontHeight(titleSubFs) + app.Scale(2);
-        }
+        if (title.Length > 0 && titleSub.Length > 0) { titleH = titleH + Canvas.FontHeight(titleSubFs) + app.Scale(2); }
         int titleMax = x + w - pad - Chart.toolReserve - (x + pad) - app.Scale(8);
         if (title.Length > 0 && titleMax > 0) {
             int tW = Canvas.MeasureText(title, titleFs);
@@ -474,10 +455,7 @@ public partial class Chart {
         ChartView.RaiseActive(le);
         if (nv == 0 && mode == 1) {
             for (int oi = 0; oi < series.Count; oi = oi + 1) {
-                if (oi != si) {
-                    app.StateSet(Chart.LegendKey(wid, oi), 1);
-                    series[oi].hidden = true;
-                }
+                if (oi != si) { app.StateSet(Chart.LegendKey(wid, oi), 1); series[oi].hidden = true; }
             }
         }
         app.RequestRedraw();
@@ -525,9 +503,7 @@ public partial class Chart {
             ChartRangeSplit sp = o.dataRangeList[bi];
             if ((sp.lo == ChartOption.Auto() || v >= sp.lo)
             && (sp.hi == ChartOption.Auto() || v <= sp.hi)) {
-                if (wid != 0 && app.StateGet(Chart.DRangeBandKey(wid, bi), 0) != 0) {
-                    return false;
-                }
+                if (wid != 0 && app.StateGet(Chart.DRangeBandKey(wid, bi), 0) != 0) { return false; }
                 return true;
             }
         }
@@ -751,10 +727,7 @@ public partial class Chart {
                 int cellW = plotX + (ci + 1) * plotW / n - cxs;
                 int labelLeft = cxs + (cellW - labelW) / 2;
                 if (labelLeft < cxs) { labelLeft = cxs; }
-                if (labelLeft >= labelRight + labelGap) {
-                    shown.Add(ci);
-                    labelRight = labelLeft + labelW;
-                }
+                if (labelLeft >= labelRight + labelGap) { shown.Add(ci); labelRight = labelLeft + labelW; }
             }
             for (int si = 0; si < shown.Count; si = si + 1) {
                 int ci = shown[si];

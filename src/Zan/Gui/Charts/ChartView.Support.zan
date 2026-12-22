@@ -2,7 +2,6 @@ using Zan.Gui;
 using System.Collections.Generic;
 using Zan.Drawing.Imaging;
 using System.IO;
-using Zan.Json;
 using System;
 
 namespace Zan.Gui.Charts;
@@ -10,9 +9,7 @@ namespace Zan.Gui.Charts;
 public partial class ChartView {
     static List<ChartToolboxSave> toolboxSaves;
 
-    internal static void EnsurePresentTail() {
-        App.AddPresentTail(ChartView.FlushPresentation);
-    }
+    internal static void EnsurePresentTail() { App.AddPresentTail(ChartView.FlushPresentation); }
 
     static void FlushPresentation(App app) {
         ChartParallelGeometry.Flush(app);
@@ -28,9 +25,7 @@ public partial class ChartView {
             if (ChartView.toolboxSaves.Count == 0) { ChartView.toolboxSaves = null; }
         }
         if (ChartParallelGeometry.pending == null
-        && ChartView.toolboxSaves == null) {
-            App.RemovePresentTail(ChartView.FlushPresentation);
-        }
+        && ChartView.toolboxSaves == null) { App.RemovePresentTail(ChartView.FlushPresentation); }
     }
 
     static void SaveToolboxImage(App app, ChartToolboxSave request) {
@@ -45,9 +40,7 @@ public partial class ChartView {
         int w = x1 - x0;
         int h = y1 - y0;
         if (w <= 0 || h <= 0 || (long)w * h > int.MaxValue / 4
-        || (long)w * h * 4 + h > int.MaxValue) {
-            return;
-        }
+        || (long)w * h * 4 + h > int.MaxValue) { return; }
         byte[] rgba = new byte[w * h * 4];
         int at = 0;
         for (int py = 0; py < h; py = py + 1) {

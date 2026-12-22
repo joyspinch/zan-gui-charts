@@ -1,5 +1,4 @@
 using Zan.Gui;
-using Zan.Json;
 using System.Text;
 using System;
 
@@ -78,5 +77,4 @@ public class ChartLevel {
         lv.labelColor = this.labelColor;
         return lv;
     }
-
 }

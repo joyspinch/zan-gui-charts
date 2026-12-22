@@ -196,9 +196,7 @@ public partial class ChartView {
                     if (vFrac) {
                         double dvH = sc.Number(sdi);
                         v = (int)((long)(int)(dvH * 1000.0 + (dvH >= 0 ? 0.5 : 0 - 0.5)) * g / 1000L);
-                    } else {
-                        v = (int)((long)sc.Value(sdi) * g / 1000L);
-                    }
+                    } else { v = (int)((long)sc.Value(sdi) * g / 1000L); }
                 }
                 double baseRaw = ChartView.StackBaseAt(series, si, sdi);
                 long baseF = vFrac
@@ -226,16 +224,12 @@ public partial class ChartView {
                     fill = sc.itemStyle.emphasis.color != 0
                         ? sc.itemStyle.emphasis.color : ChartColor.HoverTint(fill, app.HostIsDark());
                 }
-                if (segW > 0) {
-                    c.FillRoundRect(drawX, by, segW, barH, segRad, fill);
-                }
+                if (segW > 0) { c.FillRoundRect(drawX, by, segW, barH, segRad, fill); }
                 int hBcol = hov && sc.itemStyle.emphasis.borderColor != 0
                     ? sc.itemStyle.emphasis.borderColor : sc.itemStyle.normal.borderColor;
                 int hBwid = hov && sc.itemStyle.emphasis.borderWidth > 0
                     ? sc.itemStyle.emphasis.borderWidth : sc.itemStyle.normal.borderWidth;
-                if (hBwid > 0 && segW > 0) {
-                    ChartView.StrokeRect(c, drawX, by, segW, barH, hBcol, app.Scale(hBwid));
-                }
+                if (hBwid > 0 && segW > 0) { ChartView.StrokeRect(c, drawX, by, segW, barH, hBcol, app.Scale(hBwid)); }
                 if ((o.showValues || sc.labelShow) && segW > 0) {
                     int scFs = sc.label.fontSize > 0 ? sc.label.fontSize : Style.FontFallback(app, "medium");
                     int scFh = Canvas.FontHeight(scFs);
@@ -249,9 +243,7 @@ public partial class ChartView {
                             string sp = sc.labelPos;
                             if (sp == "left" || sp == "insideLeft") {
                                 lx2 = drawX + app.Scale(3);
-                            } else if (sp == "right" || sp == "insideRight") {
-                                lx2 = drawX + segW - lw - app.Scale(3);
-                            }
+                            } else if (sp == "right" || sp == "insideRight") { lx2 = drawX + segW - lw - app.Scale(3); }
                             c.DrawText(lx2, by + (barH - scFh) / 2, lbl, scCol, scFs);
                         }
                     }
@@ -274,16 +266,12 @@ public partial class ChartView {
             if (!pc2.hidden) {
                 showBg2 = pc2.showBackground;
                 bgCol2 = pc2.backgroundColor;
-                if (pc2.itemStyle.normal.borderRadius.Count > 0) {
-                    barRad2 = pc2.itemStyle.normal.borderRadius;
-                }
+                if (pc2.itemStyle.normal.borderRadius.Count > 0) { barRad2 = pc2.itemStyle.normal.borderRadius; }
                 break;
             }
         }
         int bgInk2 = 0;
-        if (showBg2 && bgCol2 == 0) {
-            bgInk2 = Style.Part(app, "chart", "grid", "", "", "", Style.SNormal()).BgOr(0);
-        }
+        if (showBg2 && bgCol2 == 0) { bgInk2 = Style.Part(app, "chart", "grid", "", "", "", Style.SNormal()).BgOr(0); }
 
         int x0 = Chart.ValueX(plotX, plotW, lo, hi, 0);
         for (int i = 0; i < n; i = i + 1) {
@@ -295,9 +283,7 @@ public partial class ChartView {
                     if (vFrac) {
                         double dvHG = series[si].Number(ndi);
                         v = (int)((long)(int)(dvHG * 1000.0 + (dvHG >= 0 ? 0.5 : 0 - 0.5)) * g / 1000L);
-                    } else {
-                        v = (int)((long)series[si].Value(ndi) * g / 1000L);
-                    }
+                    } else { v = (int)((long)series[si].Value(ndi) * g / 1000L); }
                 }
                 int x1 = Chart.ValueX(plotX, plotW, lo, hi, v);
                 int sw = x1 - x0;
@@ -305,9 +291,7 @@ public partial class ChartView {
                     int mhH = app.Scale(series[si].barMinHeight);
                     if (sw < 0) {
                         if (0 - sw < mhH) { sw = 0 - mhH; }
-                    } else if (sw < mhH) {
-                        sw = mhH;
-                    }
+                    } else if (sw < mhH) { sw = mhH; }
                 }
                 int bx = sw < 0 ? x0 + sw : x0;
                 int bw = sw < 0 ? 0 - sw : sw;
@@ -328,9 +312,7 @@ public partial class ChartView {
                 int origSi = ChartView.SeriesIndexOf(o, series[si]);
                 bool hov = hbarHit != null && hbarHit.seriesIndex == origSi && hbarHit.dataIndex == ndi;
                 int baseCol = ChartColor.SeriesPaintColor(series[si], t, origSi >= 0 ? origSi : si);
-                if (ndi < series[si].data.Count && series[si].data[ndi].color != 0) {
-                    baseCol = series[si].data[ndi].color;
-                }
+                if (ndi < series[si].data.Count && series[si].data[ndi].color != 0) { baseCol = series[si].data[ndi].color; }
                 int fill = ChartColor.FadeFocusColor(origSi >= 0 ? origSi : si, baseCol);
                 if (hov) {
                     fill = series[si].itemStyle.emphasis.color != 0
@@ -369,9 +351,7 @@ public partial class ChartView {
                     bool clampedInside = false;
                     if (tx < plotX) { tx = plotX + app.Scale(2); clampedInside = true; }
                     if (tx + lw > plotX + plotW) { tx = plotX + plotW - lw - app.Scale(2); clampedInside = true; }
-                    if (clampedInside && tx + lw / 2 >= bx && tx + lw / 2 <= bx + bw) {
-                        hbCol = ChartColor.ContrastFg(fill);
-                    }
+                    if (clampedInside && tx + lw / 2 >= bx && tx + lw / 2 <= bx + bw) { hbCol = ChartColor.ContrastFg(fill); }
                     if (series[si].label.color != 0) { hbCol = series[si].label.color; }
                     c.DrawText(tx, by + (barH - hbFh) / 2, lbl, hbCol, hbFs);
                 }
@@ -416,9 +396,7 @@ public partial class ChartView {
                         if (ts.SeriesFrac(tdi)) {
                             double dn = ts.Number(tdi);
                             valStr = Chart.FracText((int)(dn * 1000.0 + (dn >= 0 ? 0.5 : -0.5)));
-                        } else {
-                            valStr = Chart.Commas(ts.Value(tdi));
-                        }
+                        } else { valStr = Chart.Commas(ts.Value(tdi)); }
                     }
                     rows.Add(TooltipRow.KeyVal(ts.color, ts.name, valStr));
                 }
@@ -446,9 +424,7 @@ public partial class ChartView {
         ChartFrame f = geometry.frame;
         Chart.DrawPanelI(app, x, y, w, h, o.legendTextColor, o.title, series, o.iwid, o.showLegend);
         Chart.DrawAxes(app, f, o, winLabels);
-        if (geometry.zoomHeight > 0) {
-            Chart.DrawZoomBar(app, o, f.plotX, f.plotW, x, y, w, h, o.iwid, geometry.fullCount);
-        }
+        if (geometry.zoomHeight > 0) { Chart.DrawZoomBar(app, o, f.plotX, f.plotW, x, y, w, h, o.iwid, geometry.fullCount); }
         int rad = app.Scale(o.rounded ? 3 : 1);
 
         StyleBox sAccent = Style.Part(app, "chart", "accent", "", "", "",
@@ -479,10 +455,7 @@ public partial class ChartView {
             int yTop = column.top;
             int yBot = column.bottom;
             int barH = yBot - yTop;
-            if (barH < app.Scale(2)) {
-                barH = app.Scale(2);
-                yTop = yBot - barH;
-            }
+            if (barH < app.Scale(2)) { barH = app.Scale(2); yTop = yBot - barH; }
             int col = s.color;
             if (col == 0) { col = ChartColor.Palette(t, 0); }
             if (isTotal) { col = sAccent.BgOr(0); }
@@ -526,10 +499,7 @@ public partial class ChartView {
                 // 数值底边离柱顶留缝（按实测字高）；顶格柱翻进柱内。
                 int ly2 = yTop - wfFh - app.Scale(2);
                 int wfInk = wfCol;
-                if (ly2 < f.plotY) {
-                    ly2 = yTop + app.Scale(2);
-                    wfInk = ChartColor.ContrastFg(col);
-                }
+                if (ly2 < f.plotY) { ly2 = yTop + app.Scale(2); wfInk = ChartColor.ContrastFg(col); }
                 c.DrawText(lx2, ly2, lbl, wfInk, wfFs);
             }
         }

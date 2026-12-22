@@ -8,9 +8,7 @@ public partial class ChartOption {
 
     // Borrowed frame shell: no default lists are allocated and discarded.
     // Every field crosses this single boundary; copy policies replace writable containers.
-    public ChartOption(ChartOption source) {
-        this.CopyScalarAndBorrowedFieldsFrom(source);
-    }
+    public ChartOption(ChartOption source) { this.CopyScalarAndBorrowedFieldsFrom(source); }
 
     internal void CopyScalarAndBorrowedFieldsFrom(ChartOption source) {
         this.title = source.title;
@@ -169,15 +167,11 @@ public partial class ChartOption {
     // Snapshot policy: isolate mutable axes/styles/series and list containers.
     // Dataset/title/grid/markArea/calendar/graphic entries and matrix remain borrowed
     // specifications, matching their existing no-Clone contract.
-    public ChartOption Clone() {
-        return this.CopyContainers(false);
-    }
+    public ChartOption Clone() { return this.CopyContainers(false); }
 
     // Frame policy: series are materialized by ResolvedChart; zoom specifications
     // and read-only data remain borrowed for the duration of this render only.
-    public ChartOption CopyFrame() {
-        return this.CopyContainers(true);
-    }
+    public ChartOption CopyFrame() { return this.CopyContainers(true); }
 
     internal ChartOption CopyFrameInto(ChartOption dst) {
         if (dst == null || dst == this) { return this.CopyFrame(); }
@@ -254,9 +248,7 @@ public partial class ChartOption {
                     slot = ax.Clone(true);
                     if (i < dst.xAxisPool.Count) { dst.xAxisPool[i] = slot; }
                     else { dst.xAxisPool.Add(slot); }
-                } else {
-                    slot.CopyFrameFrom(ax);
-                }
+                } else { slot.CopyFrameFrom(ax); }
                 xa.Add(slot);
             }
         }
@@ -309,9 +301,7 @@ public partial class ChartOption {
                     slot = ay.Clone(true);
                     if (i < dst.yAxisPool.Count) { dst.yAxisPool[i] = slot; }
                     else { dst.yAxisPool.Add(slot); }
-                } else {
-                    slot.CopyFrameFrom(ay);
-                }
+                } else { slot.CopyFrameFrom(ay); }
                 ya.Add(slot);
             }
         }
@@ -518,9 +508,7 @@ public partial class ChartOption {
         if (!frame || this.calendars == null || this.calendars.Count > 0) {
             o.calendars = new List<ChartCalendarSpec>();
             if (this.calendars != null) {
-                for (int cai = 0; cai < this.calendars.Count; cai = cai + 1) {
-                    o.calendars.Add(this.calendars[cai]);
-                }
+                for (int cai = 0; cai < this.calendars.Count; cai = cai + 1) { o.calendars.Add(this.calendars[cai]); }
             }
         }
         if (!frame || this.parAxes == null || this.parAxes.Count > 0) {
@@ -562,9 +550,7 @@ public partial class ChartOption {
         if (!frame || this.graphics == null || this.graphics.Count > 0) {
             o.graphics = new List<ChartGraphic>();
             if (this.graphics != null) {
-                for (int i = 0; i < this.graphics.Count; i = i + 1) {
-                    o.graphics.Add(this.graphics[i]);
-                }
+                for (int i = 0; i < this.graphics.Count; i = i + 1) { o.graphics.Add(this.graphics[i]); }
             }
         }
         if (!frame) {

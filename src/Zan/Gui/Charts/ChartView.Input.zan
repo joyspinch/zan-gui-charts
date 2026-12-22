@@ -100,10 +100,7 @@ public partial class ChartView {
                 return;
             }
         }
-        if (this.zoomLayout != null && this.zoomLayout.w > 0) {
-            rx = this.zoomLayout.x;
-            rw = this.zoomLayout.w;
-        }
+        if (this.zoomLayout != null && this.zoomLayout.w > 0) { rx = this.zoomLayout.x; rw = this.zoomLayout.w; }
     }
 
     bool ApplyZoomWindow(App app, ChartOption o, int nextLo, int nextHi, int ex, int ey) {
@@ -155,9 +152,7 @@ public partial class ChartView {
         if (nextLo < 0) { nextLo = 0; }
         int nextHi = nextLo + nextSpan;
         if (nextHi > 1000) { nextHi = 1000; nextLo = nextHi - nextSpan; }
-        if (this.ApplyZoomWindow(app, o, nextLo, nextHi, e.x, e.y)) {
-            e.Handle();
-        }
+        if (this.ApplyZoomWindow(app, o, nextLo, nextHi, e.x, e.y)) { e.Handle(); }
     }
 
     public override void OnPointerDown(RoutedEventArgs e) {
@@ -210,9 +205,7 @@ public partial class ChartView {
         if (!this.plotDragging) { return; }
         this.plotDragging = false;
         App app = this.App;
-        if (app != null && app.GetCapturedPointer() == this) {
-            app.ReleasePointerCapture();
-        }
+        if (app != null && app.GetCapturedPointer() == this) { app.ReleasePointerCapture(); }
         bool stillIn = this.ContainsPoint(e.x, e.y);
         this.SetRoutedPointer(e.x, e.y, stillIn, stillIn);
         if (this.plotDragMoved) { e.Handle(); }
@@ -234,9 +227,7 @@ public partial class ChartView {
                 return;
             }
             if (this.PlotZoomEnabled(o)
-            && this.ApplyZoomWindow(app, o, 0, 1000, this.bx + this.bw / 2, this.by + this.bh / 2)) {
-                e.Handle();
-            }
+            && this.ApplyZoomWindow(app, o, 0, 1000, this.bx + this.bw / 2, this.by + this.bh / 2)) { e.Handle(); }
             return;
         }
         if (!this.PlotZoomEnabled(o)) { return; }
@@ -250,9 +241,7 @@ public partial class ChartView {
             int nextLo = kc == 37 ? lo - step : lo + step;
             if (nextLo < 0) { nextLo = 0; }
             if (nextLo + span > 1000) { nextLo = 1000 - span; }
-            if (this.ApplyZoomWindow(app, o, nextLo, nextLo + span, this.bx + this.bw / 2, this.by + this.bh / 2)) {
-                e.Handle();
-            }
+            if (this.ApplyZoomWindow(app, o, nextLo, nextLo + span, this.bx + this.bw / 2, this.by + this.bh / 2)) { e.Handle(); }
         } else if (kc == 187 || kc == 107 || kc == 189 || kc == 109) {
             ChartZoom comp = this.ActiveZoomComp(o);
             if (comp != null && comp.zoomLock) { return; }
@@ -268,9 +257,7 @@ public partial class ChartView {
             if (nextLo < 0) { nextLo = 0; }
             int nextHi = nextLo + nextSpan;
             if (nextHi > 1000) { nextHi = 1000; nextLo = nextHi - nextSpan; }
-            if (this.ApplyZoomWindow(app, o, nextLo, nextHi, this.bx + this.bw / 2, this.by + this.bh / 2)) {
-                e.Handle();
-            }
+            if (this.ApplyZoomWindow(app, o, nextLo, nextHi, this.bx + this.bw / 2, this.by + this.bh / 2)) { e.Handle(); }
         }
     }
 
@@ -287,9 +274,7 @@ public partial class ChartView {
         if (app != null) { this.RenderFrame(app, this.bx, this.by, this.bw, this.bh); }
     }
 
-    void SetRoutedPointer(int x, int y, bool inside) {
-        this.SetRoutedPointer(x, y, inside, true);
-    }
+    void SetRoutedPointer(int x, int y, bool inside) { this.SetRoutedPointer(x, y, inside, true); }
 
     void SetRoutedPointer(int x, int y, bool inside, bool body) {
         bool changed = pointerX != x || pointerY != y || pointerInside != inside || pointerBody != body;
@@ -372,9 +357,7 @@ public partial class ChartView {
             ChartOption o = this.option;
             int lo = app.StateGet(Chart.ZoomLoKey(o.iwid), o.zoomStart * 10);
             int hi = app.StateGet(Chart.ZoomHiKey(o.iwid), o.zoomEnd * 10);
-            if (lo > 0 || hi < 1000) {
-                this.ApplyZoomWindow(app, o, 0, 1000, x, y);
-            }
+            if (lo > 0 || hi < 1000) { this.ApplyZoomWindow(app, o, 0, 1000, x, y); }
         }
         this.SelectPreparedHit(app, hit);
         this.MarkChromeDirty();
@@ -436,9 +419,7 @@ public partial class ChartView {
         for (int i = 0; i < this.actionControls.Count; i = i + 1) {
             ChartActionControl item = this.actionControls[i];
             if (item.stamp != this.actionFrame) {
-                if (item.action == 2 && this.hoverLegendSeries == item.index) {
-                    this.hoverLegendSeries = -1;
-                }
+                if (item.action == 2 && this.hoverLegendSeries == item.index) { this.hoverLegendSeries = -1; }
                 item.Visible = false;
                 item.hot = false;
             }
@@ -449,20 +430,12 @@ public partial class ChartView {
         if (action == null) { return; }
         if (action.action == 2) {
             if (entered) {
-                if (this.hoverLegendSeries != action.index) {
-                    this.hoverLegendSeries = action.index;
-                    this.Invalidate();
-                }
-            } else if (this.hoverLegendSeries == action.index) {
-                this.hoverLegendSeries = -1;
-                this.Invalidate();
-            }
+                if (this.hoverLegendSeries != action.index) { this.hoverLegendSeries = action.index; this.Invalidate(); }
+            } else if (this.hoverLegendSeries == action.index) { this.hoverLegendSeries = -1; this.Invalidate(); }
         } else if (action.action == 1 || action.action == 3
         || action.action == 10 || action.action == 11 || action.action == 12
         || action.action == 20 || action.action == 21
-        || action.action == 30 || action.action == 31) {
-            this.Invalidate();
-        }
+        || action.action == 30 || action.action == 31) { this.Invalidate(); }
     }
 
     void UpdateActionPointer(ChartActionControl action, RoutedEventArgs e) {
@@ -546,9 +519,7 @@ public partial class ChartView {
                 if (lo < 0) { lo = 0; }
                 if (lo + width > 1000) { lo = 1000 - width; }
                 hi = lo + width;
-            } else {
-                return;
-            }
+            } else { return; }
             if (oldLo != lo || oldHi != hi) {
                 app.StateSet(Chart.ZoomLoKey(o.iwid), lo);
                 app.StateSet(Chart.ZoomHiKey(o.iwid), hi);
@@ -698,9 +669,7 @@ public partial class ChartView {
             bool hid = app.StateGet(Chart.LegendKey(o.iwid, si), o.series[si].hidden ? 1 : 0) == 1;
             hid = Chart.LegendClick(app, o.iwid, o.series, si, hid, action.p0);
             for (int i = 0; i < o.series.Count; i = i + 1) {
-                if (i != si && o.series[i].name == o.series[si].name) {
-                    app.StateSet(Chart.LegendKey(o.iwid, i), hid ? 1 : 0);
-                }
+                if (i != si && o.series[i].name == o.series[si].name) { app.StateSet(Chart.LegendKey(o.iwid, i), hid ? 1 : 0); }
             }
             return;
         }
@@ -733,12 +702,8 @@ public partial class ChartView {
             this.Invalidate();
             return;
         }
-        if (kind == 32) {
-            return;
-        }
-        if (kind == 40 || kind == 41) {
-            this.RouteChartClick(e.x, e.y, e.isDoubleClick);
-        }
+        if (kind == 32) { return; }
+        if (kind == 40 || kind == 41) { this.RouteChartClick(e.x, e.y, e.isDoubleClick); }
     }
 
     static int WheelTicksDelta(int delta) {

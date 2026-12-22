@@ -1,6 +1,5 @@
 // Chart.Label.zan - 标签与图例（饼标签矩阵、富文本、legend/title 帧内访问器、数值文本格式化）
 using System;
-using Zan.Json;
 using Zan.Gui;
 
 namespace Zan.Gui.Charts;
@@ -11,30 +10,22 @@ public partial class Chart {
 
     // label.show 三态 → 画不画：饼缺省 true（PieSeries.ts:269）。
     // 线柱缺省 false，走 labelShow 布尔不经此函数。
-    public static bool PieLabelShows(int showT) {
-        return showT != 0;
-    }
+    public static bool PieLabelShows(int showT) { return showT != 0; }
 
     // position 属内位（不出引线）：'inside'/'inner'（同义，
     // PieSeries.ts:285 注）/ 'center'。
-    public static bool PieLabelInside(string pos) {
-        return pos == "inside" || pos == "inner" || pos == "center";
-    }
+    public static bool PieLabelInside(string pos) { return pos == "inside" || pos == "inner" || pos == "center"; }
 
     // labelLine.show 三态 → 画不画引线：缺省 true（PieSeries.ts:289）；
     // false 只藏线，文本仍落在 x3（labelLayout.ts:226 只判 linePoints）。
-    public static bool PieLeaderDraws(int lineShowT) {
-        return lineShowT != 0;
-    }
+    public static bool PieLeaderDraws(int lineShowT) { return lineShowT != 0; }
 
     // alignTo:'edge' 时水平段终点 x3（labelLayout.ts:236-243）：
     // 左半球 = 视口左缘 + edgeDistance + 文本宽 + 文距，右半球镜像
     // （百分比 edgeDistance 按 viewWidth 折算后传入 px）。
     public static int PieEdgeX3(bool rightSide, int viewL, int viewW, int edgeDist,
     int textW, int dist) {
-        if (rightSide) {
-            return viewL + viewW - edgeDist - textW - dist;
-        }
+        if (rightSide) { return viewL + viewW - edgeDist - textW - dist; }
         return viewL + edgeDist + textW + dist;
     }
 
@@ -178,9 +169,7 @@ public partial class Chart {
         if (f.IndexOf("{") < 0) { return f; }
         List<RichSeg> segs = Chart.RichTokenize(f, null);
         string r = "";
-        for (int i = 0; i < segs.Count; i = i + 1) {
-            r = r + segs[i].text;
-        }
+        for (int i = 0; i < segs.Count; i = i + 1) { r = r + segs[i].text; }
         return r;
     }
 
@@ -235,9 +224,7 @@ public partial class Chart {
         int rad = sPanel.radius > 0 ? sPanel.radius : app.theme.borderRadiusMedium;
         int bw = sPanel.borderW > 0 ? sPanel.borderW : app.Scale(1);
         if (lo != null && lo.backgroundGradStops != null && lo.backgroundGradStops.Count >= 2) {
-            if (sPanel.BorderOr(0) != 0) {
-                app.canvas.DrawRoundRect(x, y, w, h, rad, sPanel.BorderOr(0), bw);
-            }
+            if (sPanel.BorderOr(0) != 0) { app.canvas.DrawRoundRect(x, y, w, h, rad, sPanel.BorderOr(0), bw); }
             return;
         }
         if (lo != null && lo.backgroundColor != 0) {
@@ -284,9 +271,7 @@ public partial class Chart {
         return Chart.TitleNeutral(0x86, 0x87, 0x8c);
     }
     // 打包 RGB 为不透明 ARGB（alpha 0 在 DrawText 里视为不透明）。
-    public static int TitleNeutral(int r, int g, int b) {
-        return (r << 16) | (g << 8) | b;
-    }
+    public static int TitleNeutral(int r, int g, int b) { return (r << 16) | (g << 8) | b; }
     // legend.left/right 的等效水平对齐（官方盒模型）：显式
     // left/right/center 关键字直接返回；数值/百分比锚返回 ""（走 px
     // 通路）；两锚都未声明时返回官方默认 "center"。
@@ -377,9 +362,7 @@ public partial class Chart {
         string lax = Chart.LegendBoxAlignX();
         if (lax == "left") { return x0; }
         if (lax == "right") { return maxX - contentW; }
-        if (contentW > 0 && contentW <= maxX - x0) {
-            return x0 + (maxX - x0 - contentW) / 2;
-        }
+        if (contentW > 0 && contentW <= maxX - x0) { return x0 + (maxX - x0 - contentW) / 2; }
         return x0;
     }
 
@@ -423,9 +406,7 @@ public partial class Chart {
             }
         }
         int toolboxH = 0;
-        if (Chart.toolReserve > 0) {
-            toolboxH = ChartToolbox.Height(app);
-        }
+        if (Chart.toolReserve > 0) { toolboxH = ChartToolbox.Height(app); }
         return Chart.HeadBandBottomValues(y, pad, titleH, toolboxH,
         app.Scale(4));
     }
@@ -514,10 +495,7 @@ public partial class Chart {
             }
             int idx = v - Chart.SmallIntCommasMin;
             string cached = tab[idx];
-            if (cached == null) {
-                cached = Chart.FormatCommasUncached(v);
-                tab[idx] = cached;
-            }
+            if (cached == null) { cached = Chart.FormatCommasUncached(v); tab[idx] = cached; }
             return cached;
         }
         return Chart.FormatCommasUncached(v);
@@ -533,15 +511,10 @@ public partial class Chart {
         int ip = (int)(av / 1000L);
         int fr = (int)((av - (long)ip * 1000L + 5L) / 10L);
         if (fr >= 100) { ip = ip + 1; fr = fr - 100; }
-        if (fr == 0) {
-            string whole = Convert.ToString(ip);
-            return neg ? "-" + whole : whole;
-        }
+        if (fr == 0) { string whole = Convert.ToString(ip); return neg ? "-" + whole : whole; }
         string fs = Convert.ToString(fr);
         if (fs.Length < 2) { fs = "0" + fs; }
-        while (fs.Length > 1 && (fs[fs.Length - 1] & 255) == 48) {
-            fs = fs.Substring(0, fs.Length - 1);
-        }
+        while (fs.Length > 1 && (fs[fs.Length - 1] & 255) == 48) { fs = fs.Substring(0, fs.Length - 1); }
         string o = Convert.ToString(ip) + "." + fs;
         return neg ? "-" + o : o;
     }
@@ -572,10 +545,7 @@ public partial class Chart {
     }
 
     public static string SeriesNumText(ChartSeries s, int i) {
-        if (s.SeriesFrac(i)) {
-            double dn = s.Number(i);
-            return Chart.FracText((int)(dn * 1000 + (dn >= 0 ? 0.5 : 0 - 0.5)));
-        }
+        if (s.SeriesFrac(i)) { double dn = s.Number(i); return Chart.FracText((int)(dn * 1000 + (dn >= 0 ? 0.5 : 0 - 0.5))); }
         return Chart.Commas(s.Value(i));
     }
 
@@ -605,5 +575,4 @@ public partial class Chart {
         }
         return wmax;
     }
-
 }

@@ -1,5 +1,4 @@
 using System;
-using Zan.Json;
 using Zan.Gui;
 
 namespace Zan.Gui.Charts;
@@ -160,25 +159,18 @@ public partial class ChartView {
 
     internal static ChartSpan ScatterDomainX(ChartAxis ax, int mn, int mx, int fMnX, int fMxX, bool fractional) {
         ChartSpan s = new ChartSpan();
-        if (ax.type == ChartAxisType.Time) {
-            s.lo = mn; s.hi = mx; s.ticks = 0;
-            return s;
-        }
+        if (ax.type == ChartAxisType.Time) { s.lo = mn; s.hi = mx; s.ticks = 0; return s; }
         if (fractional) {
             int loF;
             if (!ChartOption.IsAutoD(ax.minD)) {
                 loF = (int)(ax.minD >= 0.0 ? ax.minD * 1000.0 + 0.5
                 : ax.minD * 1000.0 - 0.5);
-            } else {
-                loF = fMnX;
-            }
+            } else { loF = fMnX; }
             int hiF;
             if (!ChartOption.IsAutoD(ax.maxD)) {
                 hiF = (int)(ax.maxD >= 0.0 ? ax.maxD * 1000.0 + 0.5
                 : ax.maxD * 1000.0 - 0.5);
-            } else {
-                hiF = fMxX;
-            }
+            } else { hiF = fMxX; }
             if (!ChartOption.IsAutoD(ax.minD) && !ChartOption.IsAutoD(ax.maxD)) {
                 ChartSpan fs2 = new ChartSpan();
                 fs2.lo = loF; fs2.hi = hiF;
@@ -215,16 +207,12 @@ public partial class ChartView {
             if (!ChartOption.IsAutoD(ax.minD)) {
                 loF = (int)(ax.minD >= 0.0 ? ax.minD * 1000.0 + 0.5
                 : ax.minD * 1000.0 - 0.5);
-            } else {
-                loF = fMnY;
-            }
+            } else { loF = fMnY; }
             int hiF;
             if (!ChartOption.IsAutoD(ax.maxD)) {
                 hiF = (int)(ax.maxD >= 0.0 ? ax.maxD * 1000.0 + 0.5
                 : ax.maxD * 1000.0 - 0.5);
-            } else {
-                hiF = fMxY;
-            }
+            } else { hiF = fMxY; }
             if (!ChartOption.IsAutoD(ax.minD) && !ChartOption.IsAutoD(ax.maxD)) {
                 ChartSpan fs2 = new ChartSpan();
                 fs2.lo = loF; fs2.hi = hiF;
@@ -246,10 +234,7 @@ public partial class ChartView {
     }
 
     public static void DrawScatter(App app, int x, int y, int w, int h,
-    ChartOption o, int g) {
-        ChartView.DrawScatterCore(app, x, y, w, h, o, g);
-        ChartView.ScatterHover(app, x, y, w, h, o);
-    }
+    ChartOption o, int g) { ChartView.DrawScatterCore(app, x, y, w, h, o, g); ChartView.ScatterHover(app, x, y, w, h, o); }
 
     public static void DrawScatterCore(App app, int x, int y, int w, int h,
     ChartOption o, int g) {
@@ -350,20 +335,14 @@ public partial class ChartView {
         int yTicks = geometry.yTicksAuto;
         if (o.yAxes.Count > 0 && o.yAxes[0].ticks > 0) { yTicks = o.yAxes[0].ticks; }
         if (o.yAxes.Count > 0 && o.yAxes[0].ticks <= 0
-            && (o.yAxes[0].max != ChartOption.Auto() || o.yAxes[0].min != ChartOption.Auto())) {
-            yTicks = 5;
-        }
+            && (o.yAxes[0].max != ChartOption.Auto() || o.yAxes[0].min != ChartOption.Auto())) { yTicks = 5; }
         int xTicks = geometry.xTicksAuto;
         if (o.xAxes.Count > 0 && o.xAxes[0].ticks > 0) { xTicks = o.xAxes[0].ticks; }
         if (o.xAxes.Count > 0 && o.xAxes[0].ticks <= 0
-            && (o.xAxes[0].max != ChartOption.Auto() || o.xAxes[0].min != ChartOption.Auto())) {
-            xTicks = 5;
-        }
+            && (o.xAxes[0].max != ChartOption.Auto() || o.xAxes[0].min != ChartOption.Auto())) { xTicks = 5; }
         if (yTicks < 1) { yTicks = 1; }
         if (xTicks < 1) { xTicks = 1; }
-        if (geometry.yCount > 0) {
-            DrawScatterCategories(app, c, geometry, false, sGrid, sAxis, axisFs);
-        }
+        if (geometry.yCount > 0) { DrawScatterCategories(app, c, geometry, false, sGrid, sAxis, axisFs); }
         for (int k = 0; geometry.yCount == 0 && k <= yTicks; k = k + 1) {
             int gy = plotY + plotH - (k * plotH / yTicks);
             if (yGrid) { c.FillRect(plotX, gy, plotW, 1, sGrid.BgOr(0)); }
@@ -376,9 +355,7 @@ public partial class ChartView {
             int vw = Canvas.MeasureText(vs, axisFs);
             if (yRight) {
                 c.DrawText(plotX + plotW + app.Scale(6), Canvas.CenterTextYAt(gy, axisFs), vs, sAxis.FgOr(0), axisFs);
-            } else {
-                c.DrawText(plotX - app.Scale(6) - vw, Canvas.CenterTextYAt(gy, axisFs), vs, sAxis.FgOr(0), axisFs);
-            }
+            } else { c.DrawText(plotX - app.Scale(6) - vw, Canvas.CenterTextYAt(gy, axisFs), vs, sAxis.FgOr(0), axisFs); }
         }
         int xDiv = maxXN - xLo;
         if (xDiv < 1) { xDiv = 1; }
@@ -433,9 +410,7 @@ public partial class ChartView {
         if (o.yAxes.Count > 0) {
             Chart.DrawAxisNameAt(app, c, o.yAxes[0], false, plotX, plotY, plotW, plotH, yRight, sAxis, axisFs, yaxX);
         }
-        if (geometry.zoomH > 0) {
-            Chart.DrawZoomBar(app, o, plotX, plotW, x, y, w, h, o.iwid, geometry.fullN);
-        }
+        if (geometry.zoomH > 0) { Chart.DrawZoomBar(app, o, plotX, plotW, x, y, w, h, o.iwid, geometry.fullN); }
     }
 
     private static bool DrawScatterSeriesPoints(App app, Canvas c, ChartOption o, ChartScatterGeometry geometry,
@@ -533,18 +508,12 @@ public partial class ChartView {
                     : geometry.Radius(app, s, point, sRad);
                 if (jr <= 0) { continue; }
                 if (px < plotX - jr || px > plotRight + jr
-                    || py < plotY - jr || py > plotBottom + jr) {
-                    continue;
-                }
+                    || py < plotY - jr || py > plotBottom + jr) { continue; }
                 if (uniformColorAndStyle && !hasLabels && point.color == 0 && point.labelItem == null) {
                     if (symCode == Chart.SymCircle) {
                         c.FillCircle(px, py, jr, baseDrawCol);
-                        if (baseDrawBW > 0 && baseDrawBCol != 0) {
-                            c.DrawCircle(px, py, jr, baseDrawBCol, baseDrawBW);
-                        }
-                    } else {
-                        Chart.DrawSymbolCode(c, px, py, jr, symCode, baseDrawCol, baseDrawBCol, baseDrawBW, null);
-                    }
+                        if (baseDrawBW > 0 && baseDrawBCol != 0) { c.DrawCircle(px, py, jr, baseDrawBCol, baseDrawBW); }
+                    } else { Chart.DrawSymbolCode(c, px, py, jr, symCode, baseDrawCol, baseDrawBCol, baseDrawBW, null); }
                     continue;
                 }
                 int drawCol;
@@ -560,14 +529,10 @@ public partial class ChartView {
                     int col = (point.color == 0 && !geometry.ramp)
                         ? baseFadeCol
                         : ChartColor.FadeFocusColor(r, geometry.PointColor(o, point, s.color, dvRaw));
-                    if (o.dataRangeShow && !Chart.DRangeOk(app, o, o.iwid, dLo, dHi, dvRaw)) {
-                        col = mutedOutRangeCol;
-                    }
+                    if (o.dataRangeShow && !Chart.DRangeOk(app, o, o.iwid, dLo, dHi, dvRaw)) { col = mutedOutRangeCol; }
                     if (hasSeriesData && j < s.data.Count && s.data[j].itemStyle != null
                         && s.data[j].itemStyle.normal.gradStops != null
-                        && s.data[j].itemStyle.normal.gradStops.Count >= 2) {
-                        sGrad = s.data[j].itemStyle.normal.gradStops;
-                    }
+                        && s.data[j].itemStyle.normal.gradStops.Count >= 2) { sGrad = s.data[j].itemStyle.normal.gradStops; }
                     drawCol = col;
                     drawBCol = bCol;
                     drawBW = bW;
@@ -665,9 +630,7 @@ public partial class ChartView {
                 List<int> llPos = Chart.renderContext.pooledPx; llPos.Clear();
                 List<int> llSz = Chart.renderContext.pooledPy; llSz.Clear();
                 List<int> llOrd = Chart.renderContext.scratchI8; llOrd.Clear();
-                for (int li = 0; li < llBT.Count; li = li + 1) {
-                    llPos.Add(llBX[li]); llSz.Add(llBW[li]); llOrd.Add(li);
-                }
+                for (int li = 0; li < llBT.Count; li = li + 1) { llPos.Add(llBX[li]); llSz.Add(llBW[li]); llOrd.Add(li); }
                 for (int li = 1; li < llOrd.Count; li = li + 1) {
                     int lj = li;
                     while (lj > 0 && llPos[lj] < llPos[lj - 1]) {
@@ -678,17 +641,13 @@ public partial class ChartView {
                     }
                 }
                 Chart.LlShift1DInPlace(llPos, llSz, app.Scale(4));
-                for (int li = 0; li < llOrd.Count; li = li + 1) {
-                    llBX[llOrd[li]] = llPos[li];
-                }
+                for (int li = 0; li < llOrd.Count; li = li + 1) { llBX[llOrd[li]] = llPos[li]; }
             }
             for (int li = 0; li < llBT.Count; li = li + 1) {
                 bool overlaid = false;
                 for (int lk = 0; lk < li; lk = lk + 1) {
                     if (llBX[lk] < llBX[li] + llBW[li] && llBX[li] < llBX[lk] + llBW[lk]
-                        && llBY[lk] < llBY[li] + llfh && llBY[li] < llBY[lk] + llfh) {
-                        overlaid = true; break;
-                    }
+                        && llBY[lk] < llBY[li] + llfh && llBY[li] < llBY[lk] + llfh) { overlaid = true; break; }
                 }
                 if (overlaid) { continue; }
                 if (llLN[li] != 0) {
@@ -701,9 +660,7 @@ public partial class ChartView {
         }
         bool anyMarks = false;
         for (int r2 = 0; r2 < o.series.Count; r2 = r2 + 1) {
-            if (o.series[r2].marks.Count > 0 || o.series[r2].markLines.Count > 0) {
-                anyMarks = true; break;
-            }
+            if (o.series[r2].marks.Count > 0 || o.series[r2].markLines.Count > 0) { anyMarks = true; break; }
         }
         if (anyMarks) {
             c.PushClip(geometry.plotX, geometry.plotY, geometry.plotW, geometry.plotH);

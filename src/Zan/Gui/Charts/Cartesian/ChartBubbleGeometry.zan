@@ -25,9 +25,7 @@ internal class ChartBubbleGeometry {
         int plotTop = Chart.PanelContentTop(app, x, y, w, o.title, o.series, o.showLegend);
         int fullN = 0;
         for (int si0 = 0; si0 < o.series.Count; si0 = si0 + 1) {
-            if (o.series[si0].bubbles.Count > fullN) {
-                fullN = o.series[si0].bubbles.Count;
-            }
+            if (o.series[si0].bubbles.Count > fullN) { fullN = o.series[si0].bubbles.Count; }
         }
         if (fullN < 1) { return null; }
 
@@ -63,18 +61,10 @@ internal class ChartBubbleGeometry {
         int maxYN = Chart.NiceMax(maxY);
         int xLo = minX < 0 ? 0 - Chart.NiceMax(0 - minX) : 0;
         int yLo = minY < 0 ? 0 - Chart.NiceMax(0 - minY) : 0;
-        if (o.xAxes.Count > 0 && o.xAxes[0].min != ChartOption.Auto()) {
-            xLo = o.xAxes[0].min;
-        }
-        if (o.yAxes.Count > 0 && o.yAxes[0].min != ChartOption.Auto()) {
-            yLo = o.yAxes[0].min;
-        }
-        if (o.xAxes.Count > 0 && o.xAxes[0].max != ChartOption.Auto()) {
-            maxXN = o.xAxes[0].max;
-        }
-        if (o.yAxes.Count > 0 && o.yAxes[0].max != ChartOption.Auto()) {
-            maxYN = o.yAxes[0].max;
-        }
+        if (o.xAxes.Count > 0 && o.xAxes[0].min != ChartOption.Auto()) { xLo = o.xAxes[0].min; }
+        if (o.yAxes.Count > 0 && o.yAxes[0].min != ChartOption.Auto()) { yLo = o.yAxes[0].min; }
+        if (o.xAxes.Count > 0 && o.xAxes[0].max != ChartOption.Auto()) { maxXN = o.xAxes[0].max; }
+        if (o.yAxes.Count > 0 && o.yAxes[0].max != ChartOption.Auto()) { maxYN = o.yAxes[0].max; }
         int gutMaxW = Canvas.MeasureText(Convert.ToString(maxYN), axisFs);
         int gutMinW = Canvas.MeasureText(Convert.ToString(yLo), axisFs);
         int leftGut = (gutMinW > gutMaxW ? gutMinW : gutMaxW) + app.Scale(12);

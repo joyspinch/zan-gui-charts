@@ -46,12 +46,8 @@ public class ChartGeoJson {
         JsonValue features = v.Get("features");
         if (features != null && features.IsArray()) {
             int count = features.Count();
-            for (int i = 0; i < count; i++) {
-                ChartGeoJson.Feature(features.At(i), encoded, scale, outp);
-            }
-        } else if (v.Str("type", "") == "Feature") {
-            ChartGeoJson.Feature(v, encoded, scale, outp);
-        }
+            for (int i = 0; i < count; i++) { ChartGeoJson.Feature(features.At(i), encoded, scale, outp); }
+        } else if (v.Str("type", "") == "Feature") { ChartGeoJson.Feature(v, encoded, scale, outp); }
         return outp;
     }
 
@@ -67,10 +63,7 @@ public class ChartGeoJson {
         string name = "";
         int val = 0;
         JsonValue props = f.Get("properties");
-        if (props != null && props.IsObject()) {
-            name = props.Str("name", "");
-            val = props.Int("value", 0);
-        }
+        if (props != null && props.IsObject()) { name = props.Str("name", ""); val = props.Int("value", 0); }
         List<ChartMapRing> rings = new List<ChartMapRing>();
         JsonValue offs = geo.Get("encodeOffsets");
         if (type == "Polygon") {
@@ -135,10 +128,7 @@ public class ChartGeoJson {
     }
 
     // echarts zigzag：delta 编码（码点-64）还原成有符号数。
-    public static int Zig(int c) {
-        c = c - 64;
-        return (c >> 1) ^ (0 - (c & 1));
-    }
+    public static int Zig(int c) { c = c - 64; return (c >> 1) ^ (0 - (c & 1)); }
 
     // 0.01° 粒度下编码串常产生与上一点重合的量化点，直接丢掉，
     // 免得留 <3 点的退化环和零长边。
@@ -179,10 +169,7 @@ public class ChartGeoJson {
             else if (b >= 224) { cp = b & 15; extra = 2; }
             else if (b >= 192) { cp = b & 31; extra = 1; }
             i = i + 1;
-            for (int k = 0; k < extra && i < n; k = k + 1) {
-                cp = (cp << 6) | (s[i] & 63);
-                i = i + 1;
-            }
+            for (int k = 0; k < extra && i < n; k = k + 1) { cp = (cp << 6) | (s[i] & 63); i = i + 1; }
             if (cp > 0) { cps.Add(cp); }
         }
         return cps;

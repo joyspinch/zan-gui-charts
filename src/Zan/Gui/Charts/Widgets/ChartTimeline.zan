@@ -63,13 +63,9 @@ public partial class ChartTimeline : Control {
         return this.frames[index];
     }
 
-    public ChartOption Current(int index) {
-        return this.FrameAt(ChartTimeline.Clamp(index, this.frames.Count));
-    }
+    public ChartOption Current(int index) { return this.FrameAt(ChartTimeline.Clamp(index, this.frames.Count)); }
 
-    public int CurrentIndex() {
-        return ChartTimeline.TimelineIdxOf(this.App, this.WidgetId(), this.frames.Count);
-    }
+    public int CurrentIndex() { return ChartTimeline.TimelineIdxOf(this.App, this.WidgetId(), this.frames.Count); }
 
     public static int TimelineIdxOf(App app, int wid, int count) {
         if (app == null || count < 1) { return 0; }
@@ -82,33 +78,23 @@ public partial class ChartTimeline : Control {
             bool autoPlay = timeline.Has("autoPlay")
                 ? timeline.Bool("autoPlay", false)
                 : timeline.Has("playInterval");
-            if (autoPlay) {
-                result.intervalMs = timeline.Int("playInterval", 1000);
-            }
+            if (autoPlay) { result.intervalMs = timeline.Int("playInterval", 1000); }
             JsonValue data = timeline.Get("data");
             if (data != null && data.IsArray()) {
-                for (int i = 0; i < data.Count(); i = i + 1) {
-                    result.labels.Add(data.At(i).AsString(""));
-                }
+                for (int i = 0; i < data.Count(); i = i + 1) { result.labels.Add(data.At(i).AsString("")); }
             }
         }
         if (options != null && options.IsArray()) {
-            for (int i = 0; i < options.Count(); i = i + 1) {
-                result.frames.Add(ChartOption.FromJsonValue(options.At(i)));
-            }
+            for (int i = 0; i < options.Count(); i = i + 1) { result.frames.Add(ChartOption.FromJsonValue(options.At(i))); }
         }
         return result;
     }
 
     public string LabelAt(int index) {
         if (index < 0) { return ""; }
-        if (index < this.labels.Count && this.labels[index].Length > 0) {
-            return this.labels[index];
-        }
+        if (index < this.labels.Count && this.labels[index].Length > 0) { return this.labels[index]; }
         if (index < this.frames.Count && this.frames[index] != null
-            && this.frames[index].title.Length > 0) {
-            return this.frames[index].title;
-        }
+            && this.frames[index].title.Length > 0) { return this.frames[index].title; }
         return Convert.ToString(index + 1);
     }
 
@@ -139,9 +125,7 @@ public partial class ChartTimeline : Control {
                 for (int j = 0; j < result.series.Count; j = j + 1) {
                     if (result.series[j].name == source.name) { found = j; break; }
                 }
-            } else if (i < result.series.Count) {
-                found = i;
-            }
+            } else if (i < result.series.Count) { found = i; }
             if (found < 0) { result.series.Add(copy); }
             else { result.series[found] = copy; }
         }
@@ -166,9 +150,7 @@ public partial class ChartTimeline : Control {
         int btnFg = Style.Part(app, "chart", "timeline-btn", "", "", "", Style.SNormal()).FgOr(0);
         int foreground = btnFg != 0 ? btnFg : hintFg;
         int trackCol = Style.Part(app, "chart", "timeline-track", "", "", "", Style.SNormal()).BgOr(0);
-        if (trackCol == 0) {
-            trackCol = Style.Part(app, "chart", "zoom-track", "", "", "", Style.SNormal()).BgOr(0);
-        }
+        if (trackCol == 0) { trackCol = Style.Part(app, "chart", "zoom-track", "", "", "", Style.SNormal()).BgOr(0); }
         int nodeCol = Style.Part(app, "chart", "timeline-node", "", "", "", Style.SNormal()).BgOr(0);
         int dotBackground = nodeCol != 0 ? nodeCol : trackCol;
         int actCol = Style.Part(app, "chart", "timeline-active", "", "", "", Style.SNormal()).BgOr(0);
@@ -196,9 +178,7 @@ public partial class ChartTimeline : Control {
             Rect dot = layout.dots[i];
             int center = dot.x + dot.width / 2;
             bool dotHot = actionControls != null && i + 3 < actionControls.Count && actionControls[i + 3].hot;
-            if (dotHot) {
-                canvas.FillCircle(center, layout.dotY, layout.dotRadius + app.Scale(3), hoverPill);
-            }
+            if (dotHot) { canvas.FillCircle(center, layout.dotY, layout.dotRadius + app.Scale(3), hoverPill); }
             int dr = i == index ? layout.dotRadius + app.Scale(1) : (dotHot ? layout.dotRadius + app.Scale(1) : layout.dotRadius);
             int dc = i == index ? dotActive : (dotHot ? ChartColor.HoverTint(dotActive, tlDark) : dotBackground);
             canvas.FillCircle(center, layout.dotY, dr, dc);

@@ -1,5 +1,4 @@
 using System;
-using Zan.Json;
 using System.Text;
 using Zan.Gui;
 namespace Zan.Gui.Charts;
@@ -316,22 +315,15 @@ public partial class ChartSeries {
             || boxTop != null || boxBottom != null || boxHeight != null;
     }
 
-    public ChartSeries() {
-        this.InitDefaults("", ChartType.Line);
-    }
+    public ChartSeries() { this.InitDefaults("", ChartType.Line); }
 
     // 显式名称与类型构造
-    public ChartSeries(string name, ChartType type) {
-        this.InitDefaults(name, type);
-    }
+    public ChartSeries(string name, ChartType type) { this.InitDefaults(name, type); }
 
     internal ChartSeries(string name, ChartType type, bool initCollections) {
         if (initCollections) {
             this.InitDefaults(name, type);
-        } else {
-            this.name = name;
-            this.type = type;
-        }
+        } else { this.name = name; this.type = type; }
     }
 
     // 显式名称与 ECharts 字符串类型构造（支持 'line'/'bar'/'pie'/...）
@@ -339,9 +331,7 @@ public partial class ChartSeries {
         ChartType t = ChartKinds.TypeOf(typeName);
         this.InitDefaults(name, t);
         this.typeName = typeName;
-        if (t == ChartType.Custom && typeName != null && typeName.Length > 0) {
-            this.custom = ChartKinds.CustomOf(typeName);
-        }
+        if (t == ChartType.Custom && typeName != null && typeName.Length > 0) { this.custom = ChartKinds.CustomOf(typeName); }
     }
 
     public void InitDefaults(string name, ChartType type) {
@@ -623,16 +613,10 @@ public class ChartLabelCache {
         texts.Clear();
         widths.Clear();
         if (hiIdx != null) {
-            for (int i = 0; i < hiIdx.Length; i = i + 1) {
-                hiIdx[i] = 0 - 1;
-                hiTexts[i] = null;
-            }
+            for (int i = 0; i < hiIdx.Length; i = i + 1) { hiIdx[i] = 0 - 1; hiTexts[i] = null; }
         }
         if (valTexts != null) {
-            for (int i = 0; i < valTexts.Length; i = i + 1) {
-                valKeys[i] = 0L;
-                valTexts[i] = null;
-            }
+            for (int i = 0; i < valTexts.Length; i = i + 1) { valKeys[i] = 0L; valTexts[i] = null; }
         }
     }
 
@@ -654,16 +638,10 @@ public class ChartLabelCache {
         if (valTexts == null) { return null; }
         int slot = ChartLabelCache.HashValueKey(key);
         string hit = valTexts[slot];
-        if (hit != null && valKeys[slot] == key) {
-            width = valWidths[slot];
-            return hit;
-        }
+        if (hit != null && valKeys[slot] == key) { width = valWidths[slot]; return hit; }
         int slot2 = (slot + 1) & ChartLabelCache.HashMask;
         hit = valTexts[slot2];
-        if (hit != null && valKeys[slot2] == key) {
-            width = valWidths[slot2];
-            return hit;
-        }
+        if (hit != null && valKeys[slot2] == key) { width = valWidths[slot2]; return hit; }
         return null;
     }
 
@@ -705,9 +683,7 @@ public class ChartLabelCache {
     }
 
     internal int Width(int index) {
-        if (index >= 0 && index < ChartLabelCache.DenseLimit && index < widths.Count) {
-            return widths[index];
-        }
+        if (index >= 0 && index < ChartLabelCache.DenseLimit && index < widths.Count) { return widths[index]; }
         return lastWidth;
     }
 

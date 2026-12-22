@@ -1,5 +1,4 @@
 using System;
-using Zan.Json;
 using Zan.Gui;
 
 namespace Zan.Gui.Charts;
@@ -130,9 +129,7 @@ public partial class Chart {
         f.leftMin = leftLo; f.leftMax = leftHi; f.leftMinF = leftLoF; f.leftMaxF = leftHiF;
         // 子网格的系列保留全局轴下标。无右轴时不能把占位范围 0..1 写进
         // ChartFrame，否则 IsRight(1) 把成交量映射到占位轴并溢出像素坐标。
-        if (hasRight) {
-            f.rightMin = rightLo; f.rightMax = rightHi; f.rightMinF = rightLoF; f.rightMaxF = rightHiF;
-        }
+        if (hasRight) { f.rightMin = rightLo; f.rightMax = rightHi; f.rightMinF = rightLoF; f.rightMaxF = rightHiF; }
         f.hasRight = hasRight;
         f.reversed = y0.reversed; f.rightReversed = y1.reversed;
         f.leftLog = leftLog; f.rightLog = rightLog;
@@ -179,16 +176,12 @@ public partial class Chart {
                 leftLoF = (int)(y0.minD >= 0.0 ? y0.minD * 1000.0 + 0.5 : y0.minD * 1000.0 - 0.5);
             } else if (y0.minDataB) {
                 leftLoF = Chart.AxisMinForF(series, 0, zI0, zI1, true, hasRight);
-            } else {
-                leftLoF = Chart.FracAxisLoF(y0.min, series, 0, zI0, zI1, y0.scale, hasRight);
-            }
+            } else { leftLoF = Chart.FracAxisLoF(y0.min, series, 0, zI0, zI1, y0.scale, hasRight); }
             if (!ChartOption.IsAutoD(y0.maxD)) {
                 leftHiF = (int)(y0.maxD >= 0.0 ? y0.maxD * 1000.0 + 0.5 : y0.maxD * 1000.0 - 0.5);
             } else if (y0.maxDataB) {
                 leftHiF = Chart.AxisMaxForF(series, 0, zI0, zI1, true, hasRight);
-            } else {
-                leftHiF = Chart.FracAxisHiF(y0.max, series, 0, zI0, zI1, y0.scale, hasRight);
-            }
+            } else { leftHiF = Chart.FracAxisHiF(y0.max, series, 0, zI0, zI1, y0.scale, hasRight); }
             if (!ChartOption.IsAutoD(y0.minD) && !ChartOption.IsAutoD(y0.maxD)) {
                 if (leftHiF <= leftLoF) { leftHiF = leftLoF + 1000; }
                 leftLo = leftLoF / 1000;
@@ -287,14 +280,10 @@ public partial class Chart {
         if (rightFrac) {
             if (!ChartOption.IsAutoD(y1.minD)) {
                 rightLoF = (int)(y1.minD >= 0.0 ? y1.minD * 1000.0 + 0.5 : y1.minD * 1000.0 - 0.5);
-            } else {
-                rightLoF = Chart.FracAxisLoF(y1.min, series, 1, zI0, zI1, y1.scale, true);
-            }
+            } else { rightLoF = Chart.FracAxisLoF(y1.min, series, 1, zI0, zI1, y1.scale, true); }
             if (!ChartOption.IsAutoD(y1.maxD)) {
                 rightHiF = (int)(y1.maxD >= 0.0 ? y1.maxD * 1000.0 + 0.5 : y1.maxD * 1000.0 - 0.5);
-            } else {
-                rightHiF = Chart.FracAxisHiF(y1.max, series, 1, zI0, zI1, y1.scale, true);
-            }
+            } else { rightHiF = Chart.FracAxisHiF(y1.max, series, 1, zI0, zI1, y1.scale, true); }
             rRawLo = (double)rightLoF; rRawHi = (double)rightHiF;
             if (!ChartOption.IsAutoD(y1.minD) && !ChartOption.IsAutoD(y1.maxD)) {
                 if (rightHiF <= rightLoF) { rightHiF = rightLoF + 1000; }
@@ -341,9 +330,7 @@ public partial class Chart {
         if (isTime) {
             int fullN = 0;
             for (int fni = 0; fni < series.Count; fni = fni + 1) {
-                if (!series[fni].hidden && series[fni].points.Count > fullN) {
-                    fullN = series[fni].points.Count;
-                }
+                if (!series[fni].hidden && series[fni].points.Count > fullN) { fullN = series[fni].points.Count; }
             }
             int w0 = 0;
             int w1 = fullN - 1;
@@ -425,9 +412,7 @@ public partial class Chart {
             int lDataMin = Chart.AxisMinFor(series, 0, zI0, zI1, y0.scale);
             if (lpad > 0) {
                 if (leftHi - lData < lpad) { leftHi = lData + lpad; }
-                if (leftLo != 0 && lDataMin > leftLo && lDataMin - leftLo < lpad) {
-                    leftLo = lDataMin - lpad;
-                }
+                if (leftLo != 0 && lDataMin > leftLo && lDataMin - leftLo < lpad) { leftLo = lDataMin - lpad; }
             }
         }
         if (anyYMark1 && hasRight && !rightLog && y1.min == ChartOption.Auto()
@@ -437,9 +422,7 @@ public partial class Chart {
             int rDataMin = Chart.AxisMinFor(series, 1, zI0, zI1, y1.scale);
             if (rpad > 0) {
                 if (rightHi - rDataMax < rpad) { rightHi = rDataMax + rpad; }
-                if (rightLo != 0 && rDataMin > rightLo && rDataMin - rightLo < rpad) {
-                    rightLo = rDataMin - rpad;
-                }
+                if (rightLo != 0 && rDataMin > rightLo && rDataMin - rightLo < rpad) { rightLo = rDataMin - rpad; }
             }
         }
         if (anyXMark && xValue && !isTime && x0.min == ChartOption.Auto()
@@ -449,9 +432,7 @@ public partial class Chart {
             int xDataMax = Chart.XMaxFor(series, catY, x0.scale);
             if (xpad > 0) {
                 if (xHi - xDataMax < xpad) { xHi = xDataMax + xpad; }
-                if (xLo != 0 && xDataMin > xLo && xDataMin - xLo < xpad) {
-                    xLo = xDataMin - xpad;
-                }
+                if (xLo != 0 && xDataMin > xLo && xDataMin - xLo < xpad) { xLo = xDataMin - xpad; }
                 if (xHi <= xLo) { xHi = xLo + 1; }
             }
         }

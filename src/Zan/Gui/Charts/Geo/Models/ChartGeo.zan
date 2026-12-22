@@ -1,5 +1,4 @@
 using Zan.Gui;
-using Zan.Json;
 using System.Text;
 using System;
 
@@ -74,5 +73,4 @@ public class ChartGeo {
         }
         return g;
     }
-
 }

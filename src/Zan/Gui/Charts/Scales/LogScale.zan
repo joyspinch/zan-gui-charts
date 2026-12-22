@@ -18,10 +18,7 @@ public class LogScale : IChartScale {
 
     public LogScale(double lo, double hi) : this(lo, hi, 10.0) { }
 
-    private double LogB(double v) {
-        double safe = v > 1e-12 ? v : 1e-12;
-        return Math.Log(safe) / Math.Log(this.logBase);
-    }
+    private double LogB(double v) { double safe = v > 1e-12 ? v : 1e-12; return Math.Log(safe) / Math.Log(this.logBase); }
 
     public double DomainMin() { return this.minVal; }
     public double DomainMax() { return this.maxVal; }
@@ -45,10 +42,7 @@ public class LogScale : IChartScale {
         int e0 = (int)Math.Floor(this.LogB(this.minVal));
         int e1 = (int)Math.Ceiling(this.LogB(this.maxVal));
         int guard = 0;
-        for (int e = e0; e <= e1 && guard < 64; e = e + 1) {
-            outp.Add(Math.Pow(this.logBase, (double)e));
-            guard = guard + 1;
-        }
+        for (int e = e0; e <= e1 && guard < 64; e = e + 1) { outp.Add(Math.Pow(this.logBase, (double)e)); guard = guard + 1; }
         return outp;
     }
 }

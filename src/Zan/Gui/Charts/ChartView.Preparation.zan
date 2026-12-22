@@ -61,9 +61,7 @@ public partial class ChartView {
         h = (h * 31L + app.StateGet(Chart.TreePanXKey(iw), 0)) % mod;
         h = (h * 31L + app.StateGet(Chart.TreePanYKey(iw), 0)) % mod;
         if (opt != null) {
-            if (opt.connectGroup != 0) {
-                h = (h * 31L + app.StateGet(Chart.ConnectHoverKey(iw), -1)) % mod;
-            }
+            if (opt.connectGroup != 0) { h = (h * 31L + app.StateGet(Chart.ConnectHoverKey(iw), -1)) % mod; }
             for (int bi = 0; bi < opt.dataRangeList.Count; bi = bi + 1) {
                 h = (h * 31L + app.StateGet(Chart.DRangeBandKey(iw, bi), 0)) % mod;
             }
@@ -148,9 +146,7 @@ public partial class ChartView {
                 try {
                     Chart.ActiveApp = app;
                     preparedPanel.BeforePaint(app);
-                } finally {
-                    Chart.PopFrame(prevReuse);
-                }
+                } finally { Chart.PopFrame(prevReuse); }
             }
             this.RefreshPreparedPointer(app);
             return;
@@ -248,10 +244,7 @@ public partial class ChartView {
     }
 
     internal void FinishIntroAnim() {
-        if (!introSkipped && preparedGrowth < 1000) {
-            introSkipped = true;
-            preparedGrowth = 1000;
-        }
+        if (!introSkipped && preparedGrowth < 1000) { introSkipped = true; preparedGrowth = 1000; }
     }
 
     void PrepareLifecycle() {
@@ -263,10 +256,7 @@ public partial class ChartView {
         if (controller != null) { lastControllerVersion = controller.Version(); }
         else { lastDirectVersion = directVersion; }
         hasRendered = true;
-        if (resized) {
-            Resized.Raise();
-            this.RaiseInteraction(ChartView.EventAt(ChartEventType.Resize, wid, bw, bh));
-        }
+        if (resized) { Resized.Raise(); this.RaiseInteraction(ChartView.EventAt(ChartEventType.Resize, wid, bw, bh)); }
         if (updated && !disposed) {
             Updated.Raise();
             ChartInteractionEvent eventArgs = ChartInteractionEvent.Of(ChartEventType.DataChanged, wid);
@@ -373,9 +363,7 @@ public partial class ChartView {
         lo.p0 = z.x; lo.p1 = z.w; lo.p2 = z.minGap;
         hi.p0 = z.x; hi.p1 = z.w; hi.p2 = z.minGap;
         band.p0 = z.x; band.p1 = z.w; band.p2 = z.minGap;
-        if (locked) {
-            lo.Visible = false; hi.Visible = false; band.p3 = 1;
-        }
+        if (locked) { lo.Visible = false; hi.Visible = false; band.p3 = 1; }
     }
 
     void PrepareRange(App app, int height) {
@@ -437,15 +425,11 @@ public partial class ChartView {
         public void BeforeInput(App app, int kind) { this.Prepare(app); }
         public void BeforePaint(App app, int sequence) {
             ChartView view = owner;
-            if (view != null && !view.disposed && view.StyleVisible()) {
-                view.PrepareChrome(app, true);
-            }
+            if (view != null && !view.disposed && view.StyleVisible()) { view.PrepareChrome(app, true); }
         }
 
         void Prepare(App app) {
             ChartView view = owner;
-            if (view != null && !view.disposed && view.StyleVisible()) {
-                view.PrepareChrome(app);
-            }
+            if (view != null && !view.disposed && view.StyleVisible()) { view.PrepareChrome(app); }
         }
     }

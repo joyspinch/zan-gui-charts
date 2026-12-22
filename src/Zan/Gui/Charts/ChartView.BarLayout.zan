@@ -30,10 +30,7 @@ public partial class ChartView {
     public static bool PercentOf(string raw, double baseW, out double outV) {
         outV = 0.0;
         if (raw == null || raw.Length < 1) { return false; }
-        if (raw.EndsWith("%")) {
-            outV = baseW * raw.Substring(0, raw.Length - 1).ToDouble() / 100.0;
-            return true;
-        }
+        if (raw.EndsWith("%")) { outV = baseW * raw.Substring(0, raw.Length - 1).ToDouble() / 100.0; return true; }
         outV = raw.ToDouble();
         return true;
     }
@@ -99,9 +96,7 @@ public partial class ChartView {
                 }
             }
             double mxV = 0.0;
-            if (ChartView.PercentOf(s.barMaxWidthRaw, bandW, out mxV) && mxV != 0.0) {
-                stackMax[gi] = mxV;
-            }
+            if (ChartView.PercentOf(s.barMaxWidthRaw, bandW, out mxV) && mxV != 0.0) { stackMax[gi] = mxV; }
             double mnV = 0.0;
             if (ChartView.PercentOf(s.barMinWidthRaw, bandW, out mnV) && mnV != 0.0) {
                 stackMin[gi] = mnV;
@@ -131,9 +126,7 @@ public partial class ChartView {
             double fw = 0.0;
             if (stackW[i] == 0.0) {
                 fw = autoW;
-                if (stackMax[i] > 0.0 && stackMax[i] < fw) {
-                    fw = stackMax[i] < remained ? stackMax[i] : remained;
-                }
+                if (stackMax[i] > 0.0 && stackMax[i] < fw) { fw = stackMax[i] < remained ? stackMax[i] : remained; }
                 if (stackMin[i] > 0.0 && stackMin[i] > fw) { fw = stackMin[i]; }
                 if (fw != autoW) {
                     stackW[i] = fw;
@@ -159,10 +152,7 @@ public partial class ChartView {
             byStack.Add(ChartBarCol.Of(off, stackW[i]));
             off = off + stackW[i] * (1.0 + gapPct);
         }
-        for (int i = 0; i < nb; i = i + 1) {
-            int gi = ChartView.GroupIndex(stackList, stackIds[i]);
-            cols.Add(byStack[gi]);
-        }
+        for (int i = 0; i < nb; i = i + 1) { int gi = ChartView.GroupIndex(stackList, stackIds[i]); cols.Add(byStack[gi]); }
         return cols;
     }
 

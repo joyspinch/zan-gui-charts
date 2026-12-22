@@ -27,14 +27,9 @@ public partial class ChartTimeline {
         if (this.disposed) { return; }
         this.disposed = true;
         this.playbackDeadline = -1;
-        if (this.playbackRegistration != null) {
-            this.playbackRegistration.Invalidate();
-            this.playbackRegistration = null;
-        }
+        if (this.playbackRegistration != null) { this.playbackRegistration.Invalidate(); this.playbackRegistration = null; }
         if (this.actionControls != null) {
-            for (int i = this.actionControls.Count - 1; i >= 0; i = i - 1) {
-                this.Remove(this.actionControls[i]);
-            }
+            for (int i = this.actionControls.Count - 1; i >= 0; i = i - 1) { this.Remove(this.actionControls[i]); }
             this.actionControls.Clear();
         }
         this.inputLayout = null;
@@ -88,9 +83,7 @@ public partial class ChartTimeline {
             this.BindAction(50, 0, inputLayout.play, "播放/暂停");
             this.BindAction(51, 0, inputLayout.previous, "前一帧");
             this.BindAction(53, 0, inputLayout.next, "后一帧");
-            for (int i = 0; i < count; i = i + 1) {
-                this.BindAction(52, i, inputLayout.dots[i], this.LabelAt(i));
-            }
+            for (int i = 0; i < count; i = i + 1) { this.BindAction(52, i, inputLayout.dots[i], this.LabelAt(i)); }
             int key = ChartTimeline.TlIdxKey(this.WidgetId());
             int index = app.StateGet(key, -1);
             int current = ChartTimeline.Clamp(index, count);
@@ -140,9 +133,7 @@ public partial class ChartTimeline {
         }
     }
 
-    internal int PlaybackDeadline() {
-        return this.PlaybackEligible(this.App) ? playbackDeadline : -1;
-    }
+    internal int PlaybackDeadline() { return this.PlaybackEligible(this.App) ? playbackDeadline : -1; }
 
     internal void TickPlayback(App app, int now) {
         if (playbackRegistration == null || !playbackRegistration.active
@@ -164,12 +155,8 @@ public partial class ChartTimeline {
         }
     }
 
-    void UpdateActionPointer(ChartActionControl action, RoutedEventArgs e) {
-        this.Invalidate();
-    }
-    void LeaveActionPointer(ChartActionControl action, RoutedEventArgs e) {
-        this.Invalidate();
-    }
+    void UpdateActionPointer(ChartActionControl action, RoutedEventArgs e) { this.Invalidate(); }
+    void LeaveActionPointer(ChartActionControl action, RoutedEventArgs e) { this.Invalidate(); }
     bool ActionPointerDown(ChartActionControl action, RoutedEventArgs e) { return false; }
     void ActionPointerMove(ChartActionControl action, RoutedEventArgs e) { }
     void ActionPointerUp(ChartActionControl action, RoutedEventArgs e) { }
@@ -249,10 +236,7 @@ internal class ChartTimelinePlayback : AppLoopParticipant, AppPreparationPartici
 
     internal ChartTimelinePlayback(ChartTimeline timeline) { owner = timeline; }
 
-    public int NextDeadline() {
-        ChartTimeline timeline = owner;
-        return timeline != null ? timeline.PlaybackDeadline() : -1;
-    }
+    public int NextDeadline() { ChartTimeline timeline = owner; return timeline != null ? timeline.PlaybackDeadline() : -1; }
 
     public void Tick(App app, int now) {
         ChartTimeline timeline = owner;

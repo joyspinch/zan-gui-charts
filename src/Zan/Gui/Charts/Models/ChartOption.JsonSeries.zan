@@ -8,9 +8,7 @@ namespace Zan.Gui.Charts;
 // ChartOption 分部：系列外壳遍历、通用配置与底图合成
 public partial class ChartOption {
     // 解析 series 数组，调度属性设置与专用数据反序列化。
-    public static void ParseSeriesInto(ChartOption o, JsonValue v) {
-        ChartOption.ParseSeriesInto(o, v, null);
-    }
+    public static void ParseSeriesInto(ChartOption o, JsonValue v) { ChartOption.ParseSeriesInto(o, v, null); }
 
     private static void ParseSeriesInto(ChartOption o, JsonValue v, ChartOptionTape tape) {
         JsonValue series = v.Get("series");
@@ -61,20 +59,14 @@ public partial class ChartOption {
         if (cs.mapName.Length == 0) { cs.mapName = s.Str("mapType", ""); }
         cs.geoIndex = s.Int("geoIndex", 0);
         if (cs.type == ChartType.Map && s.Has("geoIndex")
-            && cs.geoIndex >= 0 && o.geos.Count > cs.geoIndex) {
-            cs.mapName = o.geos[cs.geoIndex].map;
-        }
+            && cs.geoIndex >= 0 && o.geos.Count > cs.geoIndex) { cs.mapName = o.geos[cs.geoIndex].map; }
         if (cs.type == ChartType.Map) {
             if (s.Bool("roam", false)) { o.roam = true; }
             string mode = s.Str("selectedMode", "");
-            if (mode == "single" || mode == "multiple" || s.Bool("selectedMode", false)) {
-                o.mapSelect = true;
-            }
+            if (mode == "single" || mode == "multiple" || s.Bool("selectedMode", false)) { o.mapSelect = true; }
             JsonValue mits = s["itemStyle"];
             if (mits.IsObject()) {
-                if (mits.Has("borderColor")) {
-                    cs.mapBorderC = ChartOption.ParseColor(mits["borderColor"], 0);
-                }
+                if (mits.Has("borderColor")) { cs.mapBorderC = ChartOption.ParseColor(mits["borderColor"], 0); }
                 double mbw = mits.Double("borderWidth", -1.0);
                 if (mbw != -1.0) { cs.mapBorderW = (int)(mbw + 0.5); }
             }
@@ -86,9 +78,7 @@ public partial class ChartOption {
         }
         string csys = s.Str("coordinateSystem", "");
         if (csys == "geo" || csys == "bmap" || csys == "gaode" || csys == "amap"
-            || csys == "matrix" || csys == "polar") {
-            cs.coordSys = csys;
-        }
+            || csys == "matrix" || csys == "polar") { cs.coordSys = csys; }
         if (cs.custom == "lines" && csys.Length == 0 && o.geos.Count > 0) { cs.coordSys = "geo"; }
         if (csys == "calendar") {
             cs.coordSys = "calendar";
@@ -107,9 +97,7 @@ public partial class ChartOption {
             if (mctr != null && mctr.IsArray() && mctr.Count() >= 2) {
                 cs.matCX = mctr.At(0).AsString("");
                 cs.matCY = mctr.At(1).AsString("");
-            } else if (mctr != null && mctr.IsString()) {
-                cs.matCX = mctr.AsString("");
-            }
+            } else if (mctr != null && mctr.IsString()) { cs.matCX = mctr.AsString(""); }
         }
         if (cs.custom == "pictorialBar") {
             JsonValue psm = s["symbol"];
@@ -135,10 +123,7 @@ public partial class ChartOption {
                 else if (h0.IsString() && h0.AsString("").EndsWith("%")) {
                     cs.picHPct = ChartOption.ParsePercentInt(h0.AsString(""), cs.picHPct);
                 }
-            } else if (psz != null && psz.IsNumber()) {
-                cs.picW = psz.AsInt(0);
-                cs.picH = cs.picW;
-            }
+            } else if (psz != null && psz.IsNumber()) { cs.picW = psz.AsInt(0); cs.picH = cs.picW; }
             JsonValue pso = s.Get("symbolOffset");
             if (pso != null && pso.IsArray() && pso.Count() >= 2) {
                 cs.picOffSet = true;
@@ -183,10 +168,7 @@ public partial class ChartOption {
                             }
                         }
                     }
-                    if (nums.Count > 0) {
-                        cs.parallelRows.Add(ChartParallelRow.Of(nums));
-                        cs.parRows.Add(nums);
-                    }
+                    if (nums.Count > 0) { cs.parallelRows.Add(ChartParallelRow.Of(nums)); cs.parRows.Add(nums); }
                 }
             }
         }
@@ -235,9 +217,7 @@ public partial class ChartOption {
         if (stk.IsString()) {
             cs.stackName = stk.AsString("");
             cs.stack = ChartOption.StackIdFor(cs.stackName);
-        } else {
-            cs.stack = s.Int("stack", 0);
-        }
+        } else { cs.stack = s.Int("stack", 0); }
         string sst = s.Str("stackStrategy", "");
         if (sst == "all") { cs.stackStrategy = 1; }
         else if (sst == "positive") { cs.stackStrategy = 2; }
@@ -246,9 +226,7 @@ public partial class ChartOption {
         cs.areaStyle = s.Bool("areaStyle", cs.areaStyle);
         cs.step = s.Str("step", cs.step);
         JsonValue emphF = s["emphasis"];
-        if (emphF.IsObject()) {
-            cs.emphasisFocus = emphF.Str("focus", cs.emphasisFocus);
-        }
+        if (emphF.IsObject()) { cs.emphasisFocus = emphF.Str("focus", cs.emphasisFocus); }
         cs.sort = s.Str("sort", cs.sort);
         cs.roseType = s.Str("roseType", cs.roseType);
         cs.clockWise = s.Bool("clockWise", cs.clockWise);
@@ -260,9 +238,7 @@ public partial class ChartOption {
         if (pieR != null && pieR.IsArray() && pieR.Count() >= 2) {
             cs.radiusInner = ChartOption.ParseScalar(pieR.At(0), cs.radiusInner);
             cs.radius = ChartOption.ParseScalar(pieR.At(1), cs.radius);
-        } else if (pieR != null) {
-            cs.radius = ChartOption.ParseScalar(pieR, cs.radius);
-        }
+        } else if (pieR != null) { cs.radius = ChartOption.ParseScalar(pieR, cs.radius); }
         cs.startAngle = s.Int("startAngle", cs.startAngle);
         if (cs.type == ChartType.Pie && s.Has("endAngle") && s.Get("endAngle").IsNumber()) {
             cs.endAngle = s.Int("endAngle", ChartOption.Auto());
@@ -272,9 +248,7 @@ public partial class ChartOption {
         JsonValue bwp = s.Get("barWidth");
         if (bwp != null && bwp.IsString() && bwp.AsString("").EndsWith("%")) {
             cs.barWidthPct = ChartOption.ParsePercentInt(bwp.AsString(""), cs.barWidthPct);
-        } else {
-            cs.barWidth = s.Int("barWidth", cs.barWidth);
-        }
+        } else { cs.barWidth = s.Int("barWidth", cs.barWidth); }
         cs.barHeight = s.Int("barHeight", cs.barHeight);
         cs.barMinHeight = s.Int("barMinHeight", cs.barMinHeight);
         cs.barMinAngle = s.Int("barMinAngle", cs.barMinAngle);
@@ -290,9 +264,7 @@ public partial class ChartOption {
         JsonValue bgp = s.Get("barGap");
         if (bgp != null && bgp.IsString() && bgp.AsString("").EndsWith("%")) {
             cs.barGapPct = ChartOption.ParsePercentInt(bgp.AsString(""), cs.barGapPct);
-        } else {
-            cs.barGapPct = s.Int("barGap", cs.barGapPct);
-        }
+        } else { cs.barGapPct = s.Int("barGap", cs.barGapPct); }
         JsonValue smt = s["smooth"];
         if (smt.IsBool()) { cs.smooth = smt.AsBool(false) ? 1 : 0; }
         else if (smt != null && smt.IsNumber()) { cs.smooth = smt.AsDouble(0.0) != 0.0 ? 1 : 0; }
@@ -337,25 +309,17 @@ public partial class ChartOption {
             JsonValue repj = fc.Get("repulsion");
             if (repj != null && repj.IsArray() && repj.Count() >= 2) {
                 cs.forceRepulsion = (repj.At(0).AsInt(100) + repj.At(1).AsInt(100)) / 2;
-            } else {
-                cs.forceRepulsion = repj == null ? cs.forceRepulsion : repj.AsInt(cs.forceRepulsion);
-            }
+            } else { cs.forceRepulsion = repj == null ? cs.forceRepulsion : repj.AsInt(cs.forceRepulsion); }
             JsonValue elj = fc.Get("edgeLength");
             if (elj != null && elj.IsArray() && elj.Count() >= 2) {
                 cs.forceEdgeLength = (elj.At(0).AsInt(30) + elj.At(1).AsInt(30)) / 2;
-            } else {
-                cs.forceEdgeLength = elj == null ? cs.forceEdgeLength : elj.AsInt(cs.forceEdgeLength);
-            }
+            } else { cs.forceEdgeLength = elj == null ? cs.forceEdgeLength : elj.AsInt(cs.forceEdgeLength); }
             cs.forceMinRadius = fc.Int("minRadius", cs.forceMinRadius);
             cs.forceMaxRadius = fc.Int("maxRadius", cs.forceMaxRadius);
             JsonValue fns = fc["nodeStyle"];
-            if (fns.IsObject()) {
-                cs.forceNodeColor = ChartOption.ParseColor(fns["color"], cs.forceNodeColor);
-            }
+            if (fns.IsObject()) { cs.forceNodeColor = ChartOption.ParseColor(fns["color"], cs.forceNodeColor); }
             JsonValue fls = fc["linkStyle"];
-            if (fls.IsObject()) {
-                cs.forceLinkColor = ChartOption.ParseColor(fls["color"], cs.forceLinkColor);
-            }
+            if (fls.IsObject()) { cs.forceLinkColor = ChartOption.ParseColor(fls["color"], cs.forceLinkColor); }
         }
         JsonValue ch = s["chord"];
         if (ch.IsObject()) {
@@ -440,9 +404,7 @@ public partial class ChartOption {
             } else if (cs.radiusInner != null && cs.radius != null
                 && cs.radiusInner.percent == cs.radius.percent
                 && cs.radius.amount > 0 && cs.radiusInner.amount >= 0
-                && cs.radiusInner.amount <= cs.radius.amount) {
-                cs.innerPct = cs.radiusInner.amount * 100 / cs.radius.amount;
-            }
+                && cs.radiusInner.amount <= cs.radius.amount) { cs.innerPct = cs.radiusInner.amount * 100 / cs.radius.amount; }
         }
         ChartOption.ParseLinks(s.Get("links"), cs.links);
         ChartOption.ParseCandles(s.Get("candles"), cs.candles);
@@ -491,10 +453,7 @@ public partial class ChartOption {
                 string sbRs = sbRot.AsString("");
                 if (sbRs == "radial") { cs.sunLabelMode = 1; }
                 else if (sbRs == "tangential") { cs.sunLabelMode = 2; }
-            } else if (!sbRot.IsNull()) {
-                cs.sunLabelMode = 3;
-                cs.sunLabelRotate = sbRot.AsInt(0);
-            }
+            } else if (!sbRot.IsNull()) { cs.sunLabelMode = 3; cs.sunLabelRotate = sbRot.AsInt(0); }
             cs.sunLabelColor = ChartOption.ParseColor(sbLbl["color"], 0);
         }
         ChartOption.ParseMarks(s.Get("markPoint"), cs.marks);
@@ -566,25 +525,18 @@ public partial class ChartOption {
                 // -1（未声明）与显式 0（关边框）都原样传，渲染端分得。
                 if (g.borderColor != 0) { gs.mapBorderC = g.borderColor; }
                 if (g.borderWidth >= 0) { gs.mapBorderW = g.borderWidth; }
-                for (int ri = 0; ri < g.regions.Count; ri = ri + 1) {
-                    gs.regions.Add(ChartMapRegion.Clone(g.regions[ri]));
-                }
+                for (int ri = 0; ri < g.regions.Count; ri = ri + 1) { gs.regions.Add(ChartMapRegion.Clone(g.regions[ri])); }
                 if (g.areaColor != 0) {
                     // itemStyle.areaColor：覆盖前先记成区域显式色。
-                    for (int ri2 = 0; ri2 < gs.regions.Count; ri2 = ri2 + 1) {
-                        gs.regions[ri2].color = g.areaColor;
-                    }
+                    for (int ri2 = 0; ri2 < gs.regions.Count; ri2 = ri2 + 1) { gs.regions[ri2].color = g.areaColor; }
                 }
                 ChartMaps.BindSeries(gs);
                 if (g.areaColor != 0) {
-                    for (int ri3 = 0; ri3 < gs.regions.Count; ri3 = ri3 + 1) {
-                        gs.regions[ri3].color = g.areaColor;
-                    }
+                    for (int ri3 = 0; ri3 < gs.regions.Count; ri3 = ri3 + 1) { gs.regions[ri3].color = g.areaColor; }
                 }
                 if (!HasUserMapSeries(o)) { o.series.Insert(0, gs); }
                 else { o.series.Add(gs); }
             }
         }
     }
-
 }

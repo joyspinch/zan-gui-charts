@@ -1,5 +1,4 @@
 using Zan.Gui;
-using Zan.Json;
 using System;
 
 namespace Zan.Gui.Charts;
@@ -74,9 +73,7 @@ public partial class Chart {
     // 地图单选（selectedMode ""/"single"）选中区域下标（-1 = 无）。
     public static int MapSelKey(int wid) { return IdHash.HashInt(wid, 86); }
     // selectedMode="multiple"：按区域持久化选中位。
-    public static int MapRegionSelKey(int wid, int region) {
-        return IdHash.HashInt(wid, 2048 + region);
-    }
+    public static int MapRegionSelKey(int wid, int region) { return IdHash.HashInt(wid, 2048 + region); }
     // 地图拖拽进行中标志（1 = 按下未释放；释放帧清零，作用域 Hash 派生）。
     public static int MapDragKey(int wid) { return IdHash.HashInt(wid, 118); }
     // 地图拖拽中最近一次指针 X。
@@ -100,5 +97,4 @@ public partial class Chart {
     // wid 上）：组内图指针在绘图区内时写入自己的类别下标，
     // 其余图同帧读它对齐十字线；组长登记时初始化为 -1（无悬停）。
     public static int ConnectHoverKey(int wid) { return IdHash.HashInt(wid, 125); }
-
 }

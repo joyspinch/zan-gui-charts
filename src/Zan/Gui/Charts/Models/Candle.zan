@@ -1,5 +1,4 @@
 using Zan.Gui;
-using Zan.Json;
 using System.Text;
 using System;
 
@@ -30,5 +29,4 @@ public class Candle {
         c.itemStyle = this.itemStyle != null ? this.itemStyle.Clone() : null;
         return c;
     }
-
 }

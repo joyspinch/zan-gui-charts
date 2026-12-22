@@ -1,5 +1,4 @@
 using Zan.Gui;
-using Zan.Json;
 using System.Text;
 using System;
 
@@ -9,26 +8,17 @@ namespace Zan.Gui.Charts;
 public class ChartParallelRow {
     public List<int> values;
 
-    public ChartParallelRow() {
-        this.values = new List<int>();
-    }
+    public ChartParallelRow() { this.values = new List<int>(); }
 
-    public ChartParallelRow(List<int> values) {
-        this.values = values != null ? values : new List<int>();
-    }
+    public ChartParallelRow(List<int> values) { this.values = values != null ? values : new List<int>(); }
 
-    public static ChartParallelRow Of(List<int> values) {
-        return new ChartParallelRow(values);
-    }
+    public static ChartParallelRow Of(List<int> values) { return new ChartParallelRow(values); }
 
     public ChartParallelRow Clone() {
         List<int> cp = new List<int>();
         if (this.values != null) {
-            for (int i = 0; i < this.values.Count; i = i + 1) {
-                cp.Add(this.values[i]);
-            }
+            for (int i = 0; i < this.values.Count; i = i + 1) { cp.Add(this.values[i]); }
         }
         return new ChartParallelRow(cp);
     }
-
 }

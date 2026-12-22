@@ -1,5 +1,4 @@
 using System;
-using Zan.Json;
 using Zan.Gui;
 
 namespace Zan.Gui.Charts;
@@ -68,9 +67,7 @@ public class PieLayout {
                 origIdx.Add(i);
                 // 任一系列自带 center/radius（ECharts 多饼/多环布局）
                 // 即按逐环独立几何走环模式。
-                if (s.center != null || s.radius != null || s.radiusInner != null || s.HasPieBox()) {
-                    ringGeo = true;
-                }
+                if (s.center != null || s.radius != null || s.radiusInner != null || s.HasPieBox()) { ringGeo = true; }
             }
         }
         if (pies.Count < 1) { return l; }
@@ -97,9 +94,7 @@ public class PieLayout {
                 if (inner > 95) { inner = 95; }
                 long rt = 0;
                 for (int di = 0; di < s.Count(); di = di + 1) {
-                    if (!s.data[di].hidden && s.Value(di) > 0) {
-                        rt = rt + s.Value(di);
-                    }
+                    if (!s.data[di].hidden && s.Value(di) > 0) { rt = rt + s.Value(di); }
                 }
                 PieRingMeta rm = new PieRingMeta();
                 rm.seriesIndex = origIdx[si];
@@ -126,9 +121,7 @@ public class PieLayout {
                 List<int> order = null;
                 if (s.roseType.Length > 0 && s.sort == "ascending") {
                     order = new List<int>();
-                    for (int di4 = 0; di4 < sCount; di4 = di4 + 1) {
-                        order.Add(di4);
-                    }
+                    for (int di4 = 0; di4 < sCount; di4 = di4 + 1) { order.Add(di4); }
                     for (int oi = 0; oi < sCount; oi = oi + 1) {
                         for (int oj = oi + 1; oj < sCount; oj = oj + 1) {
                             if (s.Value(order[oj]) < s.Value(order[oi])) {
@@ -167,10 +160,7 @@ public class PieLayout {
                         // 面积模式等角：可见片均分指定弧。
                         a0 = visIdx * sweep / roseVis;
                         a1 = (visIdx + 1) * sweep / roseVis;
-                    } else {
-                        a0 = (int)(acc * sweep / rt);
-                        a1 = (int)((acc + v) * sweep / rt);
-                    }
+                    } else { a0 = (int)(acc * sweep / rt); a1 = (int)((acc + v) * sweep / rt); }
                     visIdx = visIdx + 1;
                     // clockWise=false：逆时针铺扇区——把顺时针弧
                     // [a0,a1] 镜像为 [360-a1, 360-a0]，几何消费端
@@ -218,9 +208,7 @@ public class PieLayout {
         for (int p = 0; p < pies.Count; p = p + 1) {
             ChartSeries s = pies[p];
             for (int di = 0; di < s.Count(); di = di + 1) {
-                if (!s.data[di].hidden && s.Value(di) > 0) {
-                    total = total + s.Value(di);
-                }
+                if (!s.data[di].hidden && s.Value(di) > 0) { total = total + s.Value(di); }
             }
         }
         PieRingMeta rm0 = new PieRingMeta();
@@ -337,9 +325,7 @@ public class PieLayout {
 
     // 扇区名：数据项名优先，其次系列名，最后回退到序号。
     public static string SliceName(ChartSeries s, int di) {
-        if (di >= 0 && di < s.data.Count && s.data[di].name.Length > 0) {
-            return s.data[di].name;
-        }
+        if (di >= 0 && di < s.data.Count && s.data[di].name.Length > 0) { return s.data[di].name; }
         if (s.name.Length > 0) { return s.name; }
         return "Item " + Convert.ToString(di + 1);
     }

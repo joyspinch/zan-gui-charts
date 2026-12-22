@@ -238,7 +238,6 @@ internal class ChartPreparedPanel {
         if (cartesianGeometry != null) { return cartesianGeometry.Hit(app, option, x, y, growth); }
         return null;
     }
-
 }
 
 internal class ChartPreparedText {

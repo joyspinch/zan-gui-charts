@@ -8,18 +8,14 @@ namespace Zan.Gui.Charts;
 // ChartOption 分部：日历、视觉映射、标题、图例、提示框、数据集与单轴解析
 public partial class ChartOption {
     // 实例方法：解析 calendar 到本选项
-    public void ParseCalendar(JsonValue v) {
-        ChartOption.ParseCalendar(v, this);
-    }
+    public void ParseCalendar(JsonValue v) { ChartOption.ParseCalendar(v, this); }
 
     // 解析 calendar（对象或数组，逐项调 ParseCalendarOne）。
     public static void ParseCalendar(JsonValue v, ChartOption o) {
         if (v == null) { return; }
         if (v.IsArray()) {
             for (int i = 0; i < v.Count(); i = i + 1) {
-                if (v.At(i) != null && v.At(i).IsObject()) {
-                    o.calendars.Add(ChartOption.ParseCalendarOne(v.At(i)));
-                }
+                if (v.At(i) != null && v.At(i).IsObject()) { o.calendars.Add(ChartOption.ParseCalendarOne(v.At(i))); }
             }
             return;
         }
@@ -88,9 +84,7 @@ public partial class ChartOption {
         } else {
             string ms = s.Substring(rest, dash2 - rest);
             string ds = s.Substring(dash2 + 1);
-            if (ms.Length > 4 || ds.Length > 4 || !ChartOption.AllDigits(ms) || !ChartOption.AllDigits(ds)) {
-                return dflt;
-            }
+            if (ms.Length > 4 || ds.Length > 4 || !ChartOption.AllDigits(ms) || !ChartOption.AllDigits(ds)) { return dflt; }
             mo = Convert.ToInt(ms);
             da = Convert.ToInt(ds);
         }
@@ -133,14 +127,10 @@ public partial class ChartOption {
     // 走 raw），外加原始声明供 GridRawRect 精确解算（A16）。
     // media.option 里的组件数组（title/grid）按 id 找项。
     public static JsonValue MediaEntryById(JsonValue arr, string id) {
-        if (arr == null || !arr.IsArray() || id == null || id.Length < 1) {
-            return null;
-        }
+        if (arr == null || !arr.IsArray() || id == null || id.Length < 1) { return null; }
         for (int i = 0; i < arr.Count(); i = i + 1) {
             JsonValue it = arr.At(i);
-            if (it != null && it.IsObject() && it.Str("id", "") == id) {
-                return it;
-            }
+            if (it != null && it.IsObject() && it.Str("id", "") == id) { return it; }
         }
         return null;
     }
@@ -165,9 +155,7 @@ public partial class ChartOption {
         return x0 <= o.matrix.xLeaves - 1 && y0 <= o.matrix.yLeaves - 1;
     }
 
-    public static ChartGridSpec ParseGridOne(JsonValue it) {
-        return ChartOption.ParseGridOne(it, null);
-    }
+    public static ChartGridSpec ParseGridOne(JsonValue it) { return ChartOption.ParseGridOne(it, null); }
 
     public static ChartGridSpec ParseGridOne(JsonValue it, ChartOption o) {
         ChartGridSpec gs = ChartGridSpec.Of();
@@ -217,9 +205,7 @@ public partial class ChartOption {
     public static void ParseVisualMap(JsonValue v, List<ChartVisualMap> into) {
         if (v == null) { return; }
         if (v.IsArray()) {
-            for (int i = 0; i < v.Count(); i = i + 1) {
-                ChartOption.ParseVisualMapOne(v.At(i), into);
-            }
+            for (int i = 0; i < v.Count(); i = i + 1) { ChartOption.ParseVisualMapOne(v.At(i), into); }
             return;
         }
         ChartOption.ParseVisualMapOne(v, into);
@@ -244,15 +230,10 @@ public partial class ChartOption {
         if (oor.IsObject()) {
             JsonValue oorc = oor.Get("color");
             JsonValue oors = oor.Get("symbolSize");
-            if (oor.Has("opacity")) {
-                double oopo = oor.Double("opacity", 1.0);
-            }
+            if (oor.Has("opacity")) { double oopo = oor.Double("opacity", 1.0); }
         }
         JsonValue ctrl = v["controller"];
-        if (ctrl.IsObject()) {
-            JsonValue cir = ctrl.Get("inRange");
-            JsonValue coor = ctrl.Get("outOfRange");
-        }
+        if (ctrl.IsObject()) { JsonValue cir = ctrl.Get("inRange"); JsonValue coor = ctrl.Get("outOfRange"); }
         if (v.Has("min")) {
             vm.hasMin = true;
             double mn = v.Double("min", 0.0);
@@ -284,9 +265,7 @@ public partial class ChartOption {
                 vm.hasSize = true;
                 vm.sizeLo = (int)(szj.At(0).AsDouble(0.0) + 0.5);
                 vm.sizeHi = (int)(szj.At(1).AsDouble(0.0) + 0.5);
-                if (vm.sizeHi < vm.sizeLo) {
-                    int szt = vm.sizeLo; vm.sizeLo = vm.sizeHi; vm.sizeHi = szt;
-                }
+                if (vm.sizeHi < vm.sizeLo) { int szt = vm.sizeLo; vm.sizeLo = vm.sizeHi; vm.sizeHi = szt; }
             } else if (szj != null && szj.IsNumber()) {
                 vm.hasSize = true;
                 vm.sizeLo = (int)(szj.AsDouble(0.0) + 0.5);
@@ -296,19 +275,13 @@ public partial class ChartOption {
         if (cl == null) { cl = v.Get("color"); }  // 视同直接声明 color 属性
         if (cl != null) { vm.colorsExplicit = true; }
         if (cl != null && cl.IsArray()) {
-            for (int i = 0; i < cl.Count(); i = i + 1) {
-                vm.rangeColors.Add(ChartOption.ParseColor(cl.At(i), 0));
-            }
-        } else if (cl != null) {
-            vm.rangeColors.Add(ChartOption.ParseColor(cl, 0));
-        }
+            for (int i = 0; i < cl.Count(); i = i + 1) { vm.rangeColors.Add(ChartOption.ParseColor(cl.At(i), 0)); }
+        } else if (cl != null) { vm.rangeColors.Add(ChartOption.ParseColor(cl, 0)); }
         // piecewise 类目模式：categories + inRange.color 等长一一
         // 对应（官方 nutrients 的 25 组彩虹着色）。
         JsonValue cjs = v["categories"];
         if (cjs.IsArray()) {
-            for (int i = 0; i < cjs.Count(); i = i + 1) {
-                vm.vmCats.Add(cjs.At(i).AsString(""));
-            }
+            for (int i = 0; i < cjs.Count(); i = i + 1) { vm.vmCats.Add(cjs.At(i).AsString("")); }
         }
         JsonValue pcs = v["pieces"];
         if (pcs.IsArray()) {
@@ -332,17 +305,13 @@ public partial class ChartOption {
             string[] ramp = new string[] { "#313695", "#4575b4", "#74add1",
                 "#abd9e9", "#e0f3f8", "#ffffbf", "#fee090", "#fdae61",
                 "#f46d43", "#d73027", "#a50026" };
-            for (int ri3 = 0; ri3 < ramp.Length; ri3 = ri3 + 1) {
-                vm.rangeColors.Add(StyleSheet.ParseColor(ramp[ri3]));
-            }
+            for (int ri3 = 0; ri3 < ramp.Length; ri3 = ri3 + 1) { vm.rangeColors.Add(StyleSheet.ParseColor(ramp[ri3])); }
         }
         into.Add(vm);
     }
 
     // 两色中点插值（tF 0..1000）。
-    public static int Lerp2(int a, int b, int tF) {
-        return ColorMath.LerpColor(a, b, tF);
-    }
+    public static int Lerp2(int a, int b, int tF) { return ColorMath.LerpColor(a, b, tF); }
 
     // dimension 0（类目序号域）上子段区间 [k0,k1] 与 piece 区间
     // 的重叠命中——ECharts 的 piece 是 x 域范围而非逐点判定，
@@ -462,9 +431,7 @@ public partial class ChartOption {
     // 用户声明的 map 系列是否存在（geo 合成载体系列不算）。
     public static bool HasUserMapSeries(ChartOption o) {
         for (int i = 0; i < o.series.Count; i = i + 1) {
-            if (o.series[i].type == ChartType.Map && !o.series[i].isGeoBase) {
-                return true;
-            }
+            if (o.series[i].type == ChartType.Map && !o.series[i].isGeoBase) { return true; }
         }
         return false;
     }

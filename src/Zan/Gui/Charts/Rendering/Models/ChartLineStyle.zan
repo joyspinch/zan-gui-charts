@@ -1,6 +1,5 @@
 using Zan.Gui;
 using System.Collections.Generic;
-using Zan.Json;
 using System.Text;
 using System;
 
@@ -38,9 +37,7 @@ public class ChartLineStyle {
         ls.shadowOffsetY = this.shadowOffsetY;
         if (this.gradStops != null) {
             ls.gradStops = new List<int>();
-            for (int i = 0; i < this.gradStops.Count; i = i + 1) {
-                ls.gradStops.Add(this.gradStops[i]);
-            }
+            for (int i = 0; i < this.gradStops.Count; i = i + 1) { ls.gradStops.Add(this.gradStops[i]); }
         }
         return ls;
     }
@@ -62,15 +59,8 @@ public class ChartLineStyle {
         if (src.gradStops != null) {
             if (this.gradStops == null || this.gradStops == src.gradStops) {
                 this.gradStops = new List<int>();
-            } else {
-                this.gradStops.Clear();
-            }
-            for (int i = 0; i < src.gradStops.Count; i = i + 1) {
-                this.gradStops.Add(src.gradStops[i]);
-            }
-        } else {
-            this.gradStops = null;
-        }
+            } else { this.gradStops.Clear(); }
+            for (int i = 0; i < src.gradStops.Count; i = i + 1) { this.gradStops.Add(src.gradStops[i]); }
+        } else { this.gradStops = null; }
     }
-
 }

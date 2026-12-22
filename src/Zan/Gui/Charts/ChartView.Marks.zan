@@ -112,14 +112,8 @@ public partial class ChartView {
     // 返回 Auto() 哨兵 = 不画。
     public static int MarkLineValue(ChartMarkLine m, ChartSeries s, int i0, int i1) {
         if (m.kind == "average") { return ChartView.SeriesAverage(s, i0, i1); }
-        if (m.kind == "max") {
-            int mi = ChartView.SeriesMaxIndex(s, i0, i1);
-            return mi < 0 ? ChartOption.Auto() : s.Value(mi);
-        }
-        if (m.kind == "min") {
-            int mi = ChartView.SeriesMinIndex(s, i0, i1);
-            return mi < 0 ? ChartOption.Auto() : s.Value(mi);
-        }
+        if (m.kind == "max") { int mi = ChartView.SeriesMaxIndex(s, i0, i1); return mi < 0 ? ChartOption.Auto() : s.Value(mi); }
+        if (m.kind == "min") { int mi = ChartView.SeriesMinIndex(s, i0, i1); return mi < 0 ? ChartOption.Auto() : s.Value(mi); }
         return m.yValue;
     }
 
@@ -165,15 +159,10 @@ public partial class ChartView {
                     int q = diff >= 0 ? (diff + den / 2) / den
                     : 0 - ((0 - diff + den / 2) / den);
                     lx = x0v + q;
-                } else {
-                    long denL = (long)cnt * (long)(s.pointG > 1 ? s.pointG : 1);
-                    lx = f.XOfValue((int)(sum / denL));
-                }
+                } else { long denL = (long)cnt * (long)(s.pointG > 1 ? s.pointG : 1); lx = f.XOfValue((int)(sum / denL)); }
             } else if (s.points.Count > 0) {
                 lx = f.XOfValue(Chart.PointV(vx, s.pointG));
-            } else {
-                lx = f.CatX(m.xValue - i0, nCat);
-            }
+            } else { lx = f.CatX(m.xValue - i0, nCat); }
             // ECharts markLine 默认跟随系列色（#1e90ff 是旧参考站
             // 特例，官方画廊一律系列色）。
             int col = m.color != 0 ? m.color : s.color;
@@ -201,9 +190,7 @@ public partial class ChartView {
                         int g = s.pointG > 1 ? s.pointG : 1;
                         lbl = ChartView.Avg1000Text(
                         (int)((sum * 1000L) / ((long)cnt * (long)g)));
-                    } else {
-                        lbl = Chart.PointText(vx, s.pointG);
-                    }
+                    } else { lbl = Chart.PointText(vx, s.pointG); }
                 } else {
                     lbl = lbl.Replace("{value}", Chart.PointText(vx, s.pointG));
                 }
@@ -213,9 +200,7 @@ public partial class ChartView {
                 if (tx + lw > f.plotX + f.plotW) { tx = f.plotX + f.plotW - lw; }
                 c.DrawText(tx, f.plotY + app.Scale(1), lbl, col, fs);
             }
-            if (m.endArrow) {
-                ChartView.DrawMarkArrow(app, c, lx, f.plotY + f.plotH, col, false);
-            }
+            if (m.endArrow) { ChartView.DrawMarkArrow(app, c, lx, f.plotY + f.plotH, col, false); }
         }
     }
 
@@ -284,10 +269,7 @@ public partial class ChartView {
             for (int j = i0; j <= i1 && j < s.points.Count; j = j + 1) {
                 int v = Chart.PointV(onX ? s.points[j].x : s.points[j].y,
                 s.pointG);
-                if ((m.kind == "min" && v < ext) || (m.kind == "max" && v > ext)) {
-                    ext = v;
-                    found = j;
-                }
+                if ((m.kind == "min" && v < ext) || (m.kind == "max" && v > ext)) { ext = v; found = j; }
             }
             if (found < 0) { continue; }
             int lx = f.XOfValue(Chart.PointV(s.points[found].x, s.pointG));
@@ -298,10 +280,7 @@ public partial class ChartView {
             string sym = m.symbol.Length > 0 ? m.symbol : "";
             if (sym.Length > 0) {
                 Chart.DrawSymbol(c, lx, ly, rad, sym, col, 0, 0);
-            } else {
-                c.FillCircle(lx, ly, rad, col);
-                ChartView.RingOutline(c, lx, ly, rad, Chart.PanelSurfaceBg());
-            }
+            } else { c.FillCircle(lx, ly, rad, col); ChartView.RingOutline(c, lx, ly, rad, Chart.PanelSurfaceBg()); }
             // 值对/points 系列的标注：默认 "max/min" 字样补上数值
             // （ECharts markPoint.label 默认 {c}）；显式 label 组合
             // "name: value"（与类目系 DrawSeriesMarks 同形，bar13
@@ -311,9 +290,7 @@ public partial class ChartView {
                 lbl = m.kind + ": " + Chart.PointText(ext, s.pointG);
             } else if (lbl.IndexOf("{value}") >= 0) {
                 lbl = lbl.Replace("{value}", Chart.PointText(ext, s.pointG));
-            } else {
-                lbl = lbl + ": " + Chart.PointText(ext, s.pointG);
-            }
+            } else { lbl = lbl + ": " + Chart.PointText(ext, s.pointG); }
             int fs = ChartFonts.SeriesLabel(app);
             int lw = Canvas.MeasureText(lbl, fs);
             int tx = lx - lw / 2;
@@ -323,9 +300,7 @@ public partial class ChartView {
                 if (m.kind == "max") { tx = lx + rad + app.Scale(2); }
                 else { tx = lx - rad - app.Scale(2) - lw; }
                 ty = ly - Canvas.FontHeight(fs) / 2;
-            } else if (m.kind == "min") {
-                ty = ly + rad + app.Scale(2);
-            }
+            } else if (m.kind == "min") { ty = ly + rad + app.Scale(2); }
             if (tx < f.plotX) { tx = f.plotX; }
             if (tx + lw > f.plotX + f.plotW) { tx = f.plotX + f.plotW - lw; }
             c.DrawText(tx, ty, lbl,
@@ -341,9 +316,7 @@ public partial class ChartView {
     // 剥壳——壳是样式标记，直接 DrawText 会把花括号画出来；壳内
     // 样式为空（rich 声明 `{}`）时官方渲染与本引擎 plain 同像素。
     public static string LabelText(ChartSeries s, int di, string cat, int v) {
-        if (di >= 0 && di < s.data.Count && s.data[di].labelText.Length > 0) {
-            return Chart.RichStrip(s.data[di].labelText);
-        }
+        if (di >= 0 && di < s.data.Count && s.data[di].labelText.Length > 0) { return Chart.RichStrip(s.data[di].labelText); }
         string value = Convert.ToString(v);
         if (di >= 0 && di < s.data.Count && s.data[di].numberSet && s.Value(di) == v) {
             double raw = s.data[di].number;
@@ -419,9 +392,7 @@ public partial class ChartView {
                     if (tx < f.plotX) { tx = f.plotX; }
                     if (tx + tw > f.plotX + f.plotW) { tx = f.plotX + f.plotW - tw; }
                     int ty = my + app.Scale(10);
-                    if (my - f.plotY > app.Scale(50)) {
-                        ty = my - app.Scale(10) - fh;
-                    }
+                    if (my - f.plotY > app.Scale(50)) { ty = my - app.Scale(10) - fh; }
                     if (ty < f.plotY) { ty = f.plotY; }
                     if (ty + fh > f.plotY + f.plotH) { ty = f.plotY + f.plotH - fh; }
                     int labelFg = Style.Part(app, "chart", "crosshair-label", "", "",

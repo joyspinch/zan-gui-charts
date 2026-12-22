@@ -1,5 +1,4 @@
 using System;
-using Zan.Json;
 using Zan.Gui;
 
 namespace Zan.Gui.Charts;
@@ -18,10 +17,7 @@ public partial class Chart {
         int plotW = f.plotW;
         int plotH = f.plotH;
         ChartRenderContext ctx = Chart.renderContext;
-        if (ctx == null) {
-            Chart.renderContext = new ChartRenderContext();
-            ctx = Chart.renderContext;
-        }
+        if (ctx == null) { Chart.renderContext = new ChartRenderContext(); ctx = Chart.renderContext; }
         ctx.EnsureScratch();
         List<double> mts = ctx.scratchD1;
 
@@ -62,9 +58,7 @@ public partial class Chart {
         int yLineX = plotX;
         if (y0.offset != 0) {
             yLineX = y0.position == "right" ? plotX + plotW + app.Scale(y0.offset) : plotX - app.Scale(y0.offset);
-        } else if (y0RidesX0) {
-            yLineX = f.ZeroLineX();
-        }
+        } else if (y0RidesX0) { yLineX = f.ZeroLineX(); }
         int y1LineX = plotX + plotW;
         if (y1.offset != 0) { y1LineX = plotX + plotW + app.Scale(y1.offset); }
         else if (y1RidesX0) { y1LineX = f.ZeroLineX(); }
@@ -72,9 +66,7 @@ public partial class Chart {
         Chart.DrawAxesSplitArea(app, c, f, y0, grid, gridColY, ticks);
         Chart.DrawAxesLeftY(app, c, f, y0, grid, gridColY, sAxis, fs, fh, px1, ticks, yMargL);
         Chart.DrawAxesMinorSplitLines(app, c, f, y0, y1, grid, sGrid, px1, ticks, rt, mts);
-        if (hasRight) {
-            Chart.DrawAxesRightY(app, c, f, y1, sAxis, fs, fh, rt, yMargR, y1LineX);
-        }
+        if (hasRight) { Chart.DrawAxesRightY(app, c, f, y1, sAxis, fs, fh, rt, yMargR, y1LineX); }
         Chart.DrawAxesLinesAndTicks(app, c, f, x0, y0, y1, sAxis, px1, ticks, rt,
             x0Line, y0Line, y1Line, xLineY, yLineX, y1LineX);
         Chart.DrawAxesStaticPointer(app, c, f, x0, sAxis, fs, fh, px1);
@@ -124,9 +116,7 @@ public partial class Chart {
         // 引擎字段随现代标准默认 false，按轴显式配置打开。
         if (!grid || !y0.splitArea || f.catY || f.leftLog
             || y0.type != ChartAxisType.Value
-            || f.plotW <= 0 || f.plotH <= 0 || ticks <= 0) {
-            return;
-        }
+            || f.plotW <= 0 || f.plotH <= 0 || ticks <= 0) { return; }
         int splitCol = Style.PartRef(app, "chart", "split-area", "", "", "",
             Style.SNormal()).BgOr(0);
         if (splitCol == 0) { splitCol = gridColY; }
@@ -251,9 +241,7 @@ public partial class Chart {
     private static void DrawAxesMinorSplitLines(App app, Canvas c, ChartFrame f,
     ChartAxis y0, ChartAxis y1, bool grid, StyleBox sGrid, int px1, int ticks, int rt,
     List<double> mts) {
-        if (!grid || !(y0.minorSplitLineShow || (f.hasRight && y1.minorSplitLineShow))) {
-            return;
-        }
+        if (!grid || !(y0.minorSplitLineShow || (f.hasRight && y1.minorSplitLineShow))) { return; }
         StyleBox sMinor = Style.PartRef(app, "chart", "minor-grid", "", "", "", Style.SNormal());
         int mcol = sMinor.BgOr(0) != 0 ? sMinor.BgOr(0) : sGrid.BgOr(0);
         int plotX = f.plotX;
@@ -399,9 +387,7 @@ public partial class Chart {
             if (f.BrkHas(0)) {
                 Chart.DrawAxisLineBands(c, yLineX, f.plotY, f.plotH, true,
                     px1, ylcol, Chart.BrkPixelBands(f, 0));
-            } else {
-                c.FillRect(yLineX, f.plotY, px1, f.plotH, ylcol);
-            }
+            } else { c.FillRect(yLineX, f.plotY, px1, f.plotH, ylcol); }
         }
         if (y0.axisTickShow && y0.show && !f.catY) {
             int ytlen = y0.axisTickLength > 0 ? app.Scale(y0.axisTickLength) : app.Scale(5);
@@ -419,18 +405,14 @@ public partial class Chart {
             if (f.brkX != null && f.brkX.Count > 0) {
                 Chart.DrawAxisLineBands(c, f.plotX, xLineY, f.plotW, false,
                     px1, x0col, Chart.BrkPixelBands(f, 2));
-            } else {
-                c.FillRect(f.plotX, xLineY, f.plotW, px1, x0col);
-            }
+            } else { c.FillRect(f.plotX, xLineY, f.plotW, px1, x0col); }
         }
         if (y1Line) {
             int y1col = y1.axisLineColor != 0 ? y1.axisLineColor : sAxis.BgOr(0);
             if (f.BrkHas(1)) {
                 Chart.DrawAxisLineBands(c, y1LineX, f.plotY, f.plotH, true, px1,
                     y1col, Chart.BrkPixelBands(f, 1));
-            } else {
-                c.FillRect(y1LineX, f.plotY, px1, f.plotH, y1col);
-            }
+            } else { c.FillRect(y1LineX, f.plotY, px1, f.plotH, y1col); }
         }
         if (f.hasRight && y1.axisTickShow && y1.show) {
             int y1tlen = y1.axisTickLength > 0 ? app.Scale(y1.axisTickLength) : app.Scale(5);
@@ -447,9 +429,7 @@ public partial class Chart {
 
     private static void DrawAxesStaticPointer(App app, Canvas c, ChartFrame f,
     ChartAxis x0, StyleBox sAxis, int fs, int fh, int px1) {
-        if (x0.axisPointerShow == 0 || !x0.apValueSet || f.plotW <= 0 || f.plotH <= 0) {
-            return;
-        }
+        if (x0.axisPointerShow == 0 || !x0.apValueSet || f.plotW <= 0 || f.plotH <= 0) { return; }
         int apx = f.isTime ? f.XOfTime((int)x0.apValue)
             : f.XOfValue((int)(x0.apValue + (x0.apValue >= 0 ? 0.5 : 0 - 0.5)));
         int apCol = x0.apColor != 0 ? x0.apColor : sAxis.BgOr(0);
@@ -497,9 +477,7 @@ public partial class Chart {
                     x0.minorTickSplitNumber, mts);
                 for (int miX = 0; miX < mts.Count; miX = miX + 1) {
                     int gmx = f.XOfValue((int)(mts[miX] + 0.5));
-                    if (gmx > plotX && gmx < plotX + plotW) {
-                        c.FillRect(gmx, plotY, px1, plotH, mcolX);
-                    }
+                    if (gmx > plotX && gmx < plotX + plotW) { c.FillRect(gmx, plotY, px1, plotH, mcolX); }
                 }
             }
             for (int k = 0; k <= xt; k = k + 1) {
@@ -531,9 +509,7 @@ public partial class Chart {
             int timeGap = app.Scale(6);
             for (int ti = 0; ti < timeCount; ti = ti + 1) {
                 int tx = f.clock != null ? f.clock.Pixel(f.clock.ticks[ti], plotX, plotW) : f.XOfTime(tts[ti]);
-                if (timeGridX && tx > plotX && tx < plotX + plotW) {
-                    c.FillRect(tx, plotY, px1, plotH, gridColX);
-                }
+                if (timeGridX && tx > plotX && tx < plotX + plotW) { c.FillRect(tx, plotY, px1, plotH, gridColX); }
                 if (x0.axisTickShow) {
                     int xtlen = x0.axisTickLength > 0 ? app.Scale(x0.axisTickLength) : app.Scale(5);
                     int xtw = x0.axisTickWidth > 0 ? app.Scale(x0.axisTickWidth) : px1;
@@ -563,9 +539,7 @@ public partial class Chart {
                     int gvi = tickShown[si3];
                     if (!tickX && gvi == 0) { continue; }
                     int gvx = tickX ? f.CatX(gvi, n) : f.CatLeft(gvi, n);
-                    if (gvx > plotX && gvx < plotX + plotW) {
-                        c.FillRect(gvx, plotY, px1, plotH, gridColX);
-                    }
+                    if (gvx > plotX && gvx < plotX + plotW) { c.FillRect(gvx, plotY, px1, plotH, gridColX); }
                 }
             }
             if (x0.axisTickShow) {
@@ -618,9 +592,7 @@ public partial class Chart {
                     c.DrawTextRot(ax, rotY, labm, x0Col, fs, rot);
                 } else if (tickX) {
                     Chart.DrawAxisLabel(app, c, x0, lab, cxs - labelW / 2, xly, x0Col, fs);
-                } else {
-                    Chart.DrawAxisLabelCentered(app, c, x0, lab, cxs, xly, cellW, fh, x0Col, fs);
-                }
+                } else { Chart.DrawAxisLabelCentered(app, c, x0, lab, cxs, xly, cellW, fh, x0Col, fs); }
             }
         }
     }

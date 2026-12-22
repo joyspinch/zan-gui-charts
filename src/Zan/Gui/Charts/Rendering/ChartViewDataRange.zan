@@ -100,10 +100,7 @@ public class ChartViewDataRange {
         int fs = ChartFonts.SeriesLabel(app);
         int fg = Style.Part(app, "chart", "axis", "", "", "",
         Style.SNormal()).FgOr(0);
-        if (o.dataRangeList.Count > 0) {
-            ChartViewDataRange.DrawSplits(app, c, x, y, w, o, fs, fg);
-            return;
-        }
+        if (o.dataRangeList.Count > 0) { ChartViewDataRange.DrawSplits(app, c, x, y, w, o, fs, fg); return; }
         ChartView view = ChartView.activeEventView;
         ChartDataRangeLayout layout = view != null && view.option == o ? view.rangeLayout : null;
         if (layout == null) { layout = ChartDataRangeLayout.Create(app, o, x, y, w, h); }
@@ -180,9 +177,7 @@ public class ChartViewDataRange {
     ChartOption o, int fs, int fg) {
         ChartView view = ChartView.activeEventView;
         ChartDataRangeLayout layout = view != null && view.option == o ? view.rangeLayout : null;
-        if (layout == null) {
-            layout = ChartDataRangeLayout.Create(app, o, x, y, w, ChartViewDataRange.Height(app, o));
-        }
+        if (layout == null) { layout = ChartDataRangeLayout.Create(app, o, x, y, w, ChartViewDataRange.Height(app, o)); }
         if (layout == null) { return; }
         int sw = app.Scale(10);
         int n = layout.splits.Count;

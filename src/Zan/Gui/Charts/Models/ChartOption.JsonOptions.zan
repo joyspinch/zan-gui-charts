@@ -45,16 +45,12 @@ public partial class ChartOption {
             // 官方 title 字号/字重/颜色在 textStyle/subtextStyle 下；
             // 颜色可显式覆盖（0 = 用官方默认）。
             JsonValue ttsx = tj.Get("textStyle");
-            if (ttsx != null && ttsx.IsObject() && ttsx.Has("color")) {
-                o.titleColor = ChartOption.ParseColor(ttsx["color"], 0);
-            }
+            if (ttsx != null && ttsx.IsObject() && ttsx.Has("color")) { o.titleColor = ChartOption.ParseColor(ttsx["color"], 0); }
             JsonValue tssx = tj.Get("subtextStyle");
             if (tssx != null && tssx.IsObject() && tssx.Has("color")) {
                 o.titleSubColor = ChartOption.ParseColor(tssx["color"], 0);
             }
-        } else {
-            o.title = v.Str("title", "");
-        }
+        } else { o.title = v.Str("title", ""); }
     }
 
     // B-ID166(C6): 自 FromJsonValue 提取(原位顺序保留,纯搬家零逻辑改动)。
@@ -165,9 +161,7 @@ public partial class ChartOption {
             // line-polar 极坐标）：十字虚线 + 双轴值读数。
             JsonValue apj = tp["axisPointer"];
             if (apj.IsObject()) {
-                if (apj.Str("type", "") == "cross") {
-                    o.pointerCross = true;
-                }
+                if (apj.Str("type", "") == "cross") { o.pointerCross = true; }
                 o.pointerSnap = apj.Bool("snap", o.pointerSnap);
                 JsonValue aph = apj["handle"];
                 if (aph.IsObject()) {
@@ -194,9 +188,7 @@ public partial class ChartOption {
 		            if (ftr.IsObject()) {
 		                o.toolboxDataView = ftr.Has("dataView");
 		                JsonValue dvj = ftr["dataView"];
-		                if (dvj.IsObject()) {
-		                    o.toolboxDataViewReadOnly = dvj.Bool("readOnly", o.toolboxDataViewReadOnly);
-		                }
+		                if (dvj.IsObject()) { o.toolboxDataViewReadOnly = dvj.Bool("readOnly", o.toolboxDataViewReadOnly); }
 		                o.toolboxSave = ftr.Has("saveAsImage");
 	                o.toolboxRestore = ftr.Has("restore");
 	                o.toolboxZoom = ftr.Has("dataZoom");
@@ -210,9 +202,7 @@ public partial class ChartOption {
                             if (mtv == "line") { o.toolboxMagicLine = true; }
                             if (mtv == "bar") { o.toolboxMagicBar = true; }
                         }
-                    } else {
-                        o.toolboxMagicLine = true; o.toolboxMagicBar = true;
-                    }
+                    } else { o.toolboxMagicLine = true; o.toolboxMagicBar = true; }
                 }
             }
         }
@@ -275,9 +265,7 @@ public partial class ChartOption {
                         ChartPosition.Of(ChartScalar.Pct(50), ChartScalar.Pct(50)));
                 }
                 JsonValue prad = rs.Get("radius");
-                if (prad != null) {
-                    p.radius = ChartOption.ParseScalar(prad, ChartScalar.Px(0));
-                }
+                if (prad != null) { p.radius = ChartOption.ParseScalar(prad, ChartScalar.Px(0)); }
                 JsonValue ind = rs["indicator"];
                 if (ind.IsArray()) {
                     for (int ii = 0; ii < ind.Count(); ii = ii + 1) {
@@ -334,9 +322,7 @@ public partial class ChartOption {
                 if (prad != null && prad.IsArray() && prad.Count() >= 2) {
                     p.radiusInner = ChartOption.ParseScalar(prad.At(0), ChartScalar.Px(0));
                     p.radius = ChartOption.ParseScalar(prad.At(1), ChartScalar.Px(0));
-                } else if (prad != null) {
-                    p.radius = ChartOption.ParseScalar(prad, ChartScalar.Px(0));
-                }
+                } else if (prad != null) { p.radius = ChartOption.ParseScalar(prad, ChartScalar.Px(0)); }
                 JsonValue ind = ps["indicator"];
                 if (ind.IsArray()) {
                     for (int ii = 0; ii < ind.Count(); ii = ii + 1) {
@@ -354,9 +340,7 @@ public partial class ChartOption {
                     string fmt = nm.Str("formatter", "");
                     if (fmt.Length > 0) { p.nameFormat = fmt; }
                     JsonValue nts = nm["textStyle"];
-                    if (nts.IsObject()) {
-                        p.nameColor = ChartOption.ParseColor(nts["color"], p.nameColor);
-                    }
+                    if (nts.IsObject()) { p.nameColor = ChartOption.ParseColor(nts["color"], p.nameColor); }
                 }
                 JsonValue pal = ps["axisLine"];
                 if (pal.IsObject()) {
@@ -407,9 +391,7 @@ public partial class ChartOption {
                 // bar-polar-label-* 的外径塌成 30px、内径丢失。
                 p.radiusInner = ChartOption.ParseScalar(prad.At(0), ChartScalar.Px(0));
                 p.radius = ChartOption.ParseScalar(prad.At(1), ChartScalar.Px(0));
-            } else if (prad != null) {
-                p.radius = ChartOption.ParseScalar(prad, ChartScalar.Px(0));
-            }
+            } else if (prad != null) { p.radius = ChartOption.ParseScalar(prad, ChartScalar.Px(0)); }
             o.polars.Add(p);
         }
     }
@@ -430,9 +412,7 @@ public partial class ChartOption {
                 ChartVisualMap vm = o.visualMaps[vmi];
                 if (vm.type != 0 || !vm.colorsExplicit
                     || vm.rangeColors.Count < 2) { continue; }
-                for (int ci = 0; ci < vm.rangeColors.Count; ci = ci + 1) {
-                    o.rampColors.Add(vm.rangeColors[ci]);
-                }
+                for (int ci = 0; ci < vm.rangeColors.Count; ci = ci + 1) { o.rampColors.Add(vm.rangeColors[ci]); }
                 if (vm.hasMin && vm.minRaw != ChartOption.Auto()) { o.rampLo = vm.minRaw; }
                 if (vm.hasMax && vm.maxRaw != ChartOption.Auto()) { o.rampHi = vm.maxRaw; }
                 break;
@@ -487,9 +467,7 @@ public partial class ChartOption {
                     from = ChartJsonDataset.ById(o.datasets, dj.Str("fromDatasetId", ""));
                 } else if (dj.Has("fromDatasetIndex")) {
                     from = ChartJsonDataset.At(o.datasets, dj.Int("fromDatasetIndex", 0));
-                } else {
-                    from = ChartJsonDataset.At(o.datasets, 0);
-                }
+                } else { from = ChartJsonDataset.At(o.datasets, 0); }
                 if (from != null) {
                     if (trj.IsObject()) {
                         ChartJsonDataset.Transform(from, ds, trj);
@@ -517,17 +495,12 @@ public partial class ChartOption {
                     from2 = ChartJsonDataset.ById(o.datasets, dj.Str("fromDatasetId", ""));
                 } else if (dj.Has("fromDatasetIndex")) {
                     from2 = ChartJsonDataset.At(o.datasets, dj.Int("fromDatasetIndex", 0));
-                } else {
-                    from2 = ChartJsonDataset.At(o.datasets, 0);
-                }
+                } else { from2 = ChartJsonDataset.At(o.datasets, 0); }
                 if (from2 != null) {
                     if (dj.Int("fromTransformResult", 0) == 1 && from2.source1 != null) {
                         ds.source = from2.source1;
                         ds.rows = from2.rows1;
-                    } else {
-                        ds.source = from2.source;
-                        ds.rows = from2.rows;
-                    }
+                    } else { ds.source = from2.source; ds.rows = from2.rows; }
                     ds.dims = from2.dims;
                 }
             }
@@ -543,10 +516,7 @@ public partial class ChartOption {
         if (mpOpt.IsObject()) {
             for (int mi = 0; mi < o.series.Count; mi = mi + 1) {
                 ChartSeries ms = o.series[mi];
-                if (ms.type == ChartType.Line || ms.type == ChartType.Bar) {
-                    ChartOption.ParseMarks(mpOpt, ms.marks);
-                    break;
-                }
+                if (ms.type == ChartType.Line || ms.type == ChartType.Bar) { ChartOption.ParseMarks(mpOpt, ms.marks); break; }
             }
         }
 
@@ -608,9 +578,7 @@ public partial class ChartOption {
             double bmZoom = bmv.Double("zoom", 1.0);
             bool bmRoam = bmv.Bool("roam", false);
             JsonValue bmst = bmv["mapStyle"];
-            if (bmst.IsObject()) {
-                JsonValue bmsj = bmst.Get("styleJson");
-            }
+            if (bmst.IsObject()) { JsonValue bmsj = bmst.Get("styleJson"); }
         }
         JsonValue brv = v["brush"];
         if (brv.IsObject()) {
@@ -623,15 +591,11 @@ public partial class ChartOption {
             JsonValue brOob = brv["outOfBrush"];
             if (brOob.IsObject()) {
                 double oobAlpha = brOob.Double("colorAlpha", 0.1);
-                if (brOob.Has("color")) {
-                    int oobCol = ChartOption.ParseColor(brOob["color"], 0);
-                }
+                if (brOob.Has("color")) { int oobCol = ChartOption.ParseColor(brOob["color"], 0); }
             }
             JsonValue brIn = brv["inBrush"];
             if (brIn.IsObject()) {
-                if (brIn.Has("color")) {
-                    int inCol = ChartOption.ParseColor(brIn["color"], 0);
-                }
+                if (brIn.Has("color")) { int inCol = ChartOption.ParseColor(brIn["color"], 0); }
             }
         }
     }
@@ -650,13 +614,8 @@ public partial class ChartOption {
                 int saH = sa.Int("height", 0);
                 string saOr = sa.Str("orient", "horizontal");
                 JsonValue saAx = sa["axisLabel"];
-                if (saAx.IsObject()) {
-                    bool saSh = saAx.Bool("show", true);
-                    int saIv = saAx.Int("interval", 0);
-                }
+                if (saAx.IsObject()) { bool saSh = saAx.Bool("show", true); int saIv = saAx.Int("interval", 0); }
             }
         }
     }
-
-
 }

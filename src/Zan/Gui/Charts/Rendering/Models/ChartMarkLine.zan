@@ -1,5 +1,4 @@
 using Zan.Gui;
-using Zan.Json;
 using System.Text;
 using System;
 
@@ -24,9 +23,7 @@ public class ChartMarkLine {
     // 按 kind 构造阈值线（"average"/"min"/"max" 或 "" = 显式线）。
     public int valueIndex;  // ECharts valueIndex：-1 = 值轴(y 水平线)，0 = x 轴(竖线)
 
-    public static ChartMarkLine Of(string kind) {
-        return ChartMarkLine.Of(kind, "");
-    }
+    public static ChartMarkLine Of(string kind) { return ChartMarkLine.Of(kind, ""); }
     // 带 name 的版本（ECharts data 项 {type:'average', name:'平均值'}）。
     public static ChartMarkLine Of(string kind, string name) {
         return new ChartMarkLine { kind = kind, name = name, xValue = 0, yValue = 0,
@@ -62,5 +59,4 @@ public class ChartMarkLine {
         m.hasEnd = this.hasEnd; m.x2Value = this.x2Value; m.y2Value = this.y2Value;
         return m;
     }
-
 }

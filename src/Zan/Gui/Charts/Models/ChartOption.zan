@@ -1,5 +1,4 @@
 using System;
-using Zan.Json;
 using System.Text;
 using Zan.Gui;
 namespace Zan.Gui.Charts;
@@ -224,9 +223,7 @@ public partial class ChartOption {
     // 声明本图加入 connect 组（ECharts connect：多图共享交互态）。
     // 组内所有图传同一个 groupId（任意稳定 int，通常用组长图的
     // wid）。组内图共享：dataZoom 窗口、图例开关、十字线悬停类别。
-    public void ConnectGroup(int groupId) {
-        this.connectGroup = groupId;
-    }
+    public void ConnectGroup(int groupId) { this.connectGroup = groupId; }
 
     public static ChartOption Clone(ChartOption src) {
         if (src == null) { return null; }
@@ -239,16 +236,12 @@ public partial class ChartOption {
         set {
             if (this.xAxes != null && this.xAxes.Count > 0) {
                 this.xAxes[0].categories = value != null ? value : new List<string>();
-            } else {
-                this.Categories(value);
-            }
+            } else { this.Categories(value); }
         }
     }
 
     // 无参构造：自动初始化全部安全非空集合与默认参数
-    public ChartOption() {
-        this.InitDefaults();
-    }
+    public ChartOption() { this.InitDefaults(); }
 
     public void InitDefaults() {
         this.title = "";
@@ -391,9 +384,7 @@ public partial class ChartOption {
 
     // 构造全默认 option：无标题无系列，图例与提示开启，
     // 入场动画 650ms，其余字段见字段注释。
-    public static ChartOption Create() {
-        return new ChartOption();
-    }
+    public static ChartOption Create() { return new ChartOption(); }
 
     // 以现成系列列表构造 option（标题为空，轴另配）。
     public static ChartOption Of(List<ChartSeries> series) {
@@ -478,33 +469,23 @@ public partial class ChartOption {
     public static ChartOption Scatter(string title) { return ChartOption.With(ChartType.Scatter, title, null); }
 
     // 添加一个选项默认类型的系列；颜色自动分配。
-    public void Add(string name, List<int> values) {
-        this.series.Add(ChartSeries.Of(name, this.defaultType, values));
-    }
+    public void Add(string name, List<int> values) { this.series.Add(ChartSeries.Of(name, this.defaultType, values)); }
 
     // 添加显式类型的系列（混合图表：柱 + 折线叠加）。
-    public void Add(string name, ChartType type, List<int> values) {
-        this.series.Add(ChartSeries.Of(name, type, values));
-    }
+    public void Add(string name, ChartType type, List<int> values) { this.series.Add(ChartSeries.Of(name, type, values)); }
 
     // 从带名称/颜色的数据项添加系列（饼图的逐项标签、
     // 瀑布图总量柱、逐扇区颜色等）。
-    public void AddLabel(string name, List<ChartData> data) {
-        this.series.Add(ChartSeries.Named(name, this.defaultType, data));
-    }
+    public void AddLabel(string name, List<ChartData> data) { this.series.Add(ChartSeries.Named(name, this.defaultType, data)); }
 
     // 添加现成系列（显式颜色 / 专用数据列表）。
     public void Add(ChartSeries s) { this.series.Add(s); }
 
     // 快速设置分类 x 轴（ECharts xAxis.data）。
-    public void Categories(List<string> cats) {
-        this.xAxes.Add(ChartAxis.Category(cats));
-    }
+    public void Categories(List<string> cats) { this.xAxes.Add(ChartAxis.Category(cats)); }
 
     // 设置地图滚轮策略；非法值回退到标准默认 zoom。
-    public void RoamWheel(string mode) {
-        this.roamWheelMode = ChartKinds.RoamWheelModeSanitize(mode);
-    }
+    public void RoamWheel(string mode) { this.roamWheelMode = ChartKinds.RoamWheelModeSanitize(mode); }
 
     // 追加一个 x 轴。
     public void X(ChartAxis ax) { this.xAxes.Add(ax); }
@@ -596,9 +577,7 @@ public partial class ChartOption {
     private weak ChartSeries xCatLead;
     private List<string> emptyCatCache;
     public List<string> XCategories() {
-        if (this.xAxes.Count > 0 && this.xAxes[0].categories.Count > 0) {
-            return this.xAxes[0].categories;
-        }
+        if (this.xAxes.Count > 0 && this.xAxes[0].categories.Count > 0) { return this.xAxes[0].categories; }
         if (this.series.Count > 0 && this.series[0].data.Count > 0) {
             // 派生类目（数据项名或 1 起序号）按首系列缓存：每帧要它好几次，10 万点时逐次
             // 新建 10 万个字符串占掉可观的帧时。校验只比对名字引用，不分配。
@@ -621,9 +600,7 @@ public partial class ChartOption {
             this.xCatLead = lead;
             return outp;
         }
-        if (this.emptyCatCache == null || this.emptyCatCache.Count != 0) {
-            this.emptyCatCache = new List<string>();
-        }
+        if (this.emptyCatCache == null || this.emptyCatCache.Count != 0) { this.emptyCatCache = new List<string>(); }
         return this.emptyCatCache;
     }
 
@@ -633,13 +610,10 @@ public partial class ChartOption {
             string nm = lead.data[i].name;
             if (nm.Length > 0) {
                 if (nm != cached[i]) { return false; }
-            } else if (this.xCatNamed != null && i < this.xCatNamed.Count && this.xCatNamed[i]) {
-                return false;
-            }
+            } else if (this.xCatNamed != null && i < this.xCatNamed.Count && this.xCatNamed[i]) { return false; }
         }
         return true;
     }
 
     // ---- JSON ----
-
 }

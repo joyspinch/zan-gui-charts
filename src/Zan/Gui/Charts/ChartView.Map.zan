@@ -1,11 +1,9 @@
 using System;
-using Zan.Json;
 using Zan.Gui;
 
 namespace Zan.Gui.Charts;
 
 public partial class ChartView {
-
     // 连续色域：优先 option.rampColors（visualMap）；否则浅蓝 → 深蓝。
     public static int MapRamp(ChartOption o, int value, int vMin, int vMax) {
         long span = (long)vMax - vMin;
@@ -13,9 +11,7 @@ public partial class ChartView {
         int t = value <= vMin ? 0 : (value >= vMax ? 1000 : (int)(((long)value - vMin) * 1000L / span));
         if (t < 0) { t = 0; }
         if (t > 1000) { t = 1000; }
-        if (o != null && o.rampColors != null && o.rampColors.Count >= 2) {
-            return ChartColor.RampAt(o.rampColors, t);
-        }
+        if (o != null && o.rampColors != null && o.rampColors.Count >= 2) { return ChartColor.RampAt(o.rampColors, t); }
         int r = 188 + (42 - 188) * t / 1000;
         int g = 212 + (66 - 212) * t / 1000;
         int b = 235 + (140 - 235) * t / 1000;
@@ -97,9 +93,7 @@ public partial class ChartView {
     }
 
     // 闭合多边形轮廓（DrawPolyline 首尾相接，缺省 1px）。
-    public static void PolyOutline(Canvas c, List<ChartMapPoint> poly, int color) {
-        ChartView.PolyOutlineW(c, poly, color, 1);
-    }
+    public static void PolyOutline(Canvas c, List<ChartMapPoint> poly, int color) { ChartView.PolyOutlineW(c, poly, color, 1); }
 
     // 地图渲染入口：头部面板 + 可选 visualMap 色条；roam 时处理
     // 滚轮缩放与拖拽平移（抛 MapRoam）；区域按系列色/MapRamp
@@ -242,9 +236,7 @@ public partial class ChartView {
 
     private static int RegionColor(App app, ChartOption o, ChartMapRegion region, int lo, int hi) {
         if (region.color != 0) { return region.color; }
-        if (region.missing) {
-            return app.HostIsDark() ? ChartColor.Rgb(67, 78, 95) : ChartColor.Rgb(226, 232, 240);
-        }
+        if (region.missing) { return app.HostIsDark() ? ChartColor.Rgb(67, 78, 95) : ChartColor.Rgb(226, 232, 240); }
         return ChartView.MapRamp(o, region.value, lo, hi);
     }
 
@@ -285,9 +277,7 @@ public partial class ChartView {
         c.FillRect(plotX, plotY, plotW, plotH, bg);
         if (svgMode) {
             string ukey = "mem:chartmap:" + lead.mapName + "@" + plotW + "x" + plotH;
-            if (Canvas.ImageWidth(ukey) <= 0) {
-                Canvas.ImageLoadSvg(ukey, mapEntry.svg, plotW, plotH);
-            }
+            if (Canvas.ImageWidth(ukey) <= 0) { Canvas.ImageLoadSvg(ukey, mapEntry.svg, plotW, plotH); }
             if (Canvas.ImageWidth(ukey) > 0) {
                 long ubw = (long)layout.maxX - (long)layout.minX;
                 long ubh = (long)layout.maxY - (long)layout.minY;
@@ -369,10 +359,7 @@ public partial class ChartView {
             }
             ChartView.RegionLabel(app, c, o, lead, p, col, plotX, plotY, plotW, plotH);
         }
-        if (g >= 1000) {
-            c.SnapshotRect(plotX, plotY, plotW, plotH, slot);
-            app.StateSet(Chart.CacheKey(slot), fp);
-        }
+        if (g >= 1000) { c.SnapshotRect(plotX, plotY, plotW, plotH, slot); app.StateSet(Chart.CacheKey(slot), fp); }
     }
 
     private static void DrawMapSelectionAndHover(App app, Canvas c, ChartOption o, ChartSeries lead,
@@ -387,9 +374,7 @@ public partial class ChartView {
             sel = app.StateGet(Chart.MapSelKey(o.iwid), 0 - 1);
         } else if (canSelect && mode == 1) {
             for (int rg = 0; rg < lead.regions.Count; rg = rg + 1) {
-                if (app.StateGet(Chart.MapRegionSelKey(o.iwid, rg), 0) != 0) {
-                    multiSel.Add(rg);
-                }
+                if (app.StateGet(Chart.MapRegionSelKey(o.iwid, rg), 0) != 0) { multiSel.Add(rg); }
             }
         }
         int bg2 = Style.Full(app, "chart", "", "", Style.SNormal()).BgOr(0);
@@ -421,9 +406,7 @@ public partial class ChartView {
                 if (pp.region != hi || pp.hole) { continue; }
                 ChartView.FillPolygon(c, pp.points, ChartColor.WithAlpha(eFill, alpha));
                 ChartView.PolyOutlineW(c, pp.points, eLine, app.Scale(2));
-                if (!svgMode) {
-                    ChartView.RegionLabel(app, c, o, lead, pp, eFill, plotX, plotY, plotW, plotH);
-                }
+                if (!svgMode) { ChartView.RegionLabel(app, c, o, lead, pp, eFill, plotX, plotY, plotW, plotH); }
             }
         }
         c.PopClip();
@@ -489,12 +472,8 @@ public partial class ChartView {
         // 地图布局 → geo 经纬度（0.01° 定点）的投影换算：lng/lat
         // 直接线性映射到像素（注册表 GeoJSON 与 geo 系列坐标同为
         // 未投影的线性度坐标，ECharts 默认投影同为线性）。
-        public static int GeoProjectX(MapLayout l, int lngQ) {
-            return l.offX + (long)(lngQ - l.minX) * (long)l.scale / 1000;
-        }
-        public static int GeoProjectY(MapLayout l, int latQ) {
-            return l.offY + (long)(latQ - l.minY) * (long)l.scale / 1000;
-        }
+        public static int GeoProjectX(MapLayout l, int lngQ) { return l.offX + (long)(lngQ - l.minX) * (long)l.scale / 1000; }
+        public static int GeoProjectY(MapLayout l, int latQ) { return l.offY + (long)(latQ - l.minY) * (long)l.scale / 1000; }
 
         // SVG 底图版投影：布局源框是 SVG 用户单位（y 向下、原始
         // 精度），而 geo 系列坐标经 GeoQ 变成 0.01 定点且 y 已按

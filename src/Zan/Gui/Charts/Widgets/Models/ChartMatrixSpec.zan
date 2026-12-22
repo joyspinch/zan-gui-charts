@@ -43,17 +43,13 @@ public class ChartMatrixSpec {
 
     public List<ChartBoxParam> XSizes() {
         List<ChartBoxParam> sz = new List<ChartBoxParam>();
-        for (int i = 0; i < xNodes.Count; i = i + 1) {
-            sz.Add(xNodes[i].size);
-        }
+        for (int i = 0; i < xNodes.Count; i = i + 1) { sz.Add(xNodes[i].size); }
         return sz;
     }
 
     public List<ChartBoxParam> YSizes() {
         List<ChartBoxParam> sz = new List<ChartBoxParam>();
-        for (int i = 0; i < yNodes.Count; i = i + 1) {
-            sz.Add(yNodes[i].size);
-        }
+        for (int i = 0; i < yNodes.Count; i = i + 1) { sz.Add(yNodes[i].size); }
         return sz;
     }
 
@@ -82,9 +78,7 @@ public class ChartMatrixSpec {
     // 维度树 data + 尺寸声明（levelSize/size）+ body.data 合并格。
     // ovrX/ovrY：media 缺省项的 x/y 覆盖（null = 无），data 数组
     // 覆盖根声明（grid-layout 的响应式缺省形态）。
-    public static ChartMatrixSpec ParseOne(JsonValue v) {
-        return ChartMatrixSpec.ParseOne(v, null, null);
-    }
+    public static ChartMatrixSpec ParseOne(JsonValue v) { return ChartMatrixSpec.ParseOne(v, null, null); }
 
     public static ChartMatrixSpec ParseOne(JsonValue v, JsonValue ovrX,
                                     JsonValue ovrY) {
@@ -110,9 +104,7 @@ public class ChartMatrixSpec {
             m.xShow = xj.Bool("show", true);
             m.xLevelSize = ChartOption.ParseBoxParam(xj.Get("levelSize"));
             JsonValue xis = xj.Get("itemStyle");
-            if (xis != null && xis.IsObject()) {
-                m.xItemColor = ChartOption.ParseColor(xis.Get("color"), 0);
-            }
+            if (xis != null && xis.IsObject()) { m.xItemColor = ChartOption.ParseColor(xis.Get("color"), 0); }
             JsonValue xlb = xj.Get("label");
             if (xlb != null && xlb.IsObject()) {
                 m.xLabelFontSize = xlb.Int("fontSize", 0);
@@ -120,9 +112,7 @@ public class ChartMatrixSpec {
                 m.xLabelBold = xlb.Str("fontWeight", "") == "bold";
             }
             JsonValue xd = xj.Get("data");
-            if (ovrX != null && ovrX.IsObject() && ovrX.Has("data")) {
-                xd = ovrX.Get("data");
-            }
+            if (ovrX != null && ovrX.IsObject() && ovrX.Has("data")) { xd = ovrX.Get("data"); }
             m.xLeaves = ChartMatrixSpec.ParseCells(xd, m, true, 0, 0);
         } else if (ovrX != null && ovrX.IsObject() && ovrX.Has("data")) {
             m.xLeaves = ChartMatrixSpec.ParseCells(ovrX.Get("data"), m, true, 0, 0);
@@ -132,9 +122,7 @@ public class ChartMatrixSpec {
             m.yShow = yj.Bool("show", true);
             m.yLevelSize = ChartOption.ParseBoxParam(yj.Get("levelSize"));
             JsonValue yis = yj.Get("itemStyle");
-            if (yis != null && yis.IsObject()) {
-                m.yItemColor = ChartOption.ParseColor(yis.Get("color"), 0);
-            }
+            if (yis != null && yis.IsObject()) { m.yItemColor = ChartOption.ParseColor(yis.Get("color"), 0); }
             JsonValue ylb = yj.Get("label");
             if (ylb != null && ylb.IsObject()) {
                 m.yLabelFontSize = ylb.Int("fontSize", 0);
@@ -142,9 +130,7 @@ public class ChartMatrixSpec {
                 m.yLabelBold = ylb.Str("fontWeight", "") == "bold";
             }
             JsonValue yd = yj.Get("data");
-            if (ovrY != null && ovrY.IsObject() && ovrY.Has("data")) {
-                yd = ovrY.Get("data");
-            }
+            if (ovrY != null && ovrY.IsObject() && ovrY.Has("data")) { yd = ovrY.Get("data"); }
             m.yLeaves = ChartMatrixSpec.ParseCells(yd, m, false, 0, 0);
         } else if (ovrY != null && ovrY.IsObject() && ovrY.Has("data")) {
             m.yLeaves = ChartMatrixSpec.ParseCells(ovrY.Get("data"), m, false, 0, 0);
@@ -171,9 +157,7 @@ public class ChartMatrixSpec {
             if (bis != null && bis.IsObject()) {
                 JsonValue bbc = bis.Get("borderColor");
                 if (bbc != null && bbc.IsString()
-                    && bbc.AsString("") == "none") {
-                    m.bodyBorder = false;
-                }
+                    && bbc.AsString("") == "none") { m.bodyBorder = false; }
             }
             JsonValue bdata = bj.Get("data");
             if (bdata != null && bdata.IsArray()) {
@@ -290,9 +274,7 @@ public class ChartMatrixSpec {
                 m.yNodes.Add(new ChartMatrixBandNode(lab.Length > 0 ? lab : val,
                     level, first + total, 1, kind, sizeRaw));
             }
-            if (val.Length > 0) {
-                m.queries.Add(new ChartMatrixCellQuery(val, idx, isX));
-            }
+            if (val.Length > 0) { m.queries.Add(new ChartMatrixCellQuery(val, idx, isX)); }
             int sub = ChartMatrixSpec.ParseCells(children, m, isX,
                 first + total, level + 1);
             if (sub < 1) { sub = 1; }

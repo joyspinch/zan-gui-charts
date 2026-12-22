@@ -18,10 +18,7 @@ public partial class ChartView {
         if (prepared.cartesian) {
             ChartView.DrawHeatmapGridCore(app, x, y, w, h, o, g);
             ChartView.HeatmapGridHover(app, x, y, w, h, o);
-        } else {
-            ChartView.DrawHeatmapCore(app, x, y, w, h, o, g);
-            ChartView.HeatmapHover(app, x, y, w, h, o);
-        }
+        } else { ChartView.DrawHeatmapCore(app, x, y, w, h, o, g); ChartView.HeatmapHover(app, x, y, w, h, o); }
     }
 
     // 直角坐标系热力图判定：series.data 是 [x类目, y类目, 值] 三元组
@@ -204,9 +201,7 @@ public partial class ChartView {
     static int HeatColor(HeatGridGeom grid, ChartSeries series, int index, int bg, int growth) {
         if (index < series.data.Count && series.data[index].color != 0) { return series.data[index].color; }
         double value = series.Number(index);
-        if (grid.ramp != null && grid.ramp.Count >= 2) {
-            return ChartView.HeatmapGridColorAt(grid, value, growth);
-        }
+        if (grid.ramp != null && grid.ramp.Count >= 2) { return ChartView.HeatmapGridColorAt(grid, value, growth); }
         double ratio = grid.dHi > grid.dLo ? (value - grid.dLo) / (grid.dHi - grid.dLo) : 1.0;
         if (ratio < 0.0) { ratio = 0.0; }
         if (ratio > 1.0) { ratio = 1.0; }
@@ -379,10 +374,7 @@ public partial class ChartView {
         c.PushClip(x, top, w, (y + h) - top);
         if (!cached) {
             ChartView.DrawHeatmapGridBody(app, o, geo, g, x, w);
-            if (g >= 1000) {
-                c.SnapshotRect(x, top, w, (y + h) - top, slot);
-                app.StateSet(Chart.CacheKey(slot), f);
-            }
+            if (g >= 1000) { c.SnapshotRect(x, top, w, (y + h) - top, slot); app.StateSet(Chart.CacheKey(slot), f); }
         }
         c.PopClip();
     }

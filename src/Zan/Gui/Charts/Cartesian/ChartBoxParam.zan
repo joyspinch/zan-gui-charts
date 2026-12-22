@@ -23,30 +23,16 @@ public class ChartBoxParam {
         return new ChartBoxParam { kind = 0, num = 0.0, kw = "" };
     }
 
-    public bool HasValue() {
-        return this.kind != 0;
-    }
+    public bool HasValue() { return this.kind != 0; }
 
     public double ParsePercent(double base1, out bool wrote) {
         wrote = false;
         if (this.kind == 0) { return 0.0; }
-        if (this.kind == 2) {
-            wrote = true;
-            return this.num / 100.0 * base1;
-        }
+        if (this.kind == 2) { wrote = true; return this.num / 100.0 * base1; }
         if (this.kind == 3) {
-            if (this.kw == "center" || this.kw == "middle") {
-                wrote = true;
-                return 0.5 * base1;
-            }
-            if (this.kw == "left" || this.kw == "top") {
-                wrote = true;
-                return 0.0;
-            }
-            if (this.kw == "right" || this.kw == "bottom") {
-                wrote = true;
-                return base1;
-            }
+            if (this.kw == "center" || this.kw == "middle") { wrote = true; return 0.5 * base1; }
+            if (this.kw == "left" || this.kw == "top") { wrote = true; return 0.0; }
+            if (this.kw == "right" || this.kw == "bottom") { wrote = true; return base1; }
             return 0.0;
         }
         wrote = true;
@@ -65,10 +51,7 @@ public class ChartBoxParam {
 
     public static ChartBoxParam CopyOrClone(ChartBoxParam src, ChartBoxParam dst) {
         if (src == null) { return null; }
-        if (dst != null && dst != src) {
-            dst.CopyFrom(src);
-            return dst;
-        }
+        if (dst != null && dst != src) { dst.CopyFrom(src); return dst; }
         return src.Clone();
     }
 }

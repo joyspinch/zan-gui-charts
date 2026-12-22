@@ -1,12 +1,10 @@
 using System;
-using Zan.Json;
 using Zan.Gui;
 
 namespace Zan.Gui.Charts;
 
 // ChartView.Statistical.zan - 统计分布图表（箱线图 / 盒须图 Boxplot 与误差棒 ErrorBar）
 public partial class ChartView {
-
     // 箱线图底轴标签：逐 BoxItem 取 label。
     public static List<string> BoxLabels(List<BoxItem> items) {
         List<string> labels = new List<string>();
@@ -148,9 +146,7 @@ public partial class ChartView {
                     int bh = ns == 1 ? slot * 5 / 10 : slot / ns * 7 / 10;
                     if (bh < app.Scale(6)) { bh = app.Scale(6); }
                     int cy = yMid;
-                    if (ns > 1) {
-                        cy = rowY + rowH / 10 + slot / ns * s3 + slot / ns / 2;
-                    }
+                    if (ns > 1) { cy = rowY + rowH / 10 + slot / ns * s3 + slot / ns / 2; }
                     int xLo = Chart.ValueX(pX, pW, lo, hi, b.lo);
                     int xQ1 = Chart.ValueX(pX, pW, lo, hi, b.q1);
                     int xMed = Chart.ValueX(pX, pW, lo, hi, b.med);
@@ -179,9 +175,7 @@ public partial class ChartView {
             c.PopClip();
             // 命中 + tooltip（横排按行反解）。
             if (hovK >= 0 && g > 0) {
-                if (o.showTooltip) {
-                    ChartView.BoxTooltip(app, o, bxs, hovK, hovS, mx, my, x + w);
-                }
+                if (o.showTooltip) { ChartView.BoxTooltip(app, o, bxs, hovK, hovS, mx, my, x + w); }
             }
             return;
         }
@@ -250,9 +244,7 @@ public partial class ChartView {
         // 命中几何与 tooltip 展示解耦：关闭 tooltip 不能关闭
         // 箱线单元的 Hover/MouseOut/Click 事件。
         if (hovK >= 0 && g > 0) {
-            if (o.showTooltip) {
-                ChartView.BoxTooltip(app, o, bxs, hovK, hovS, mx, my, x + w);
-            }
+            if (o.showTooltip) { ChartView.BoxTooltip(app, o, bxs, hovK, hovS, mx, my, x + w); }
         }
     }
 
@@ -290,9 +282,7 @@ public partial class ChartView {
             if (span < 1) { span = 1; }
             for (int si = 0; si < o.series.Count; si = si + 1) {
                 ChartSeries s = o.series[si];
-                if (s.hidden || s.type != ChartType.Scatter || s.points.Count == 0) {
-                    continue;
-                }
+                if (s.hidden || s.type != ChartType.Scatter || s.points.Count == 0) { continue; }
                 int col = s.color != 0 ? s.color : ChartColor.Palette(t, si);
                 int r = s.symbolSize > 0 ? app.Scale(s.symbolSize / 2) : app.Scale(2);
                 if (r < 1) { r = 1; }
@@ -398,9 +388,7 @@ public partial class ChartView {
                 ly.Add(vy);
                 c.FillCircle(cx, vy, app.Scale(3), ChartColor.WithAlpha(color, revealAlpha));
             }
-            if (lx.Count > 1) {
-                c.DrawPolyline(lx, ly, ChartColor.WithAlpha(color, revealAlpha), app.Scale(2));
-            }
+            if (lx.Count > 1) { c.DrawPolyline(lx, ly, ChartColor.WithAlpha(color, revealAlpha), app.Scale(2)); }
             c.PopClip();
 
             // 命中几何与 tooltip 展示解耦：关闭 tooltip 不能关闭

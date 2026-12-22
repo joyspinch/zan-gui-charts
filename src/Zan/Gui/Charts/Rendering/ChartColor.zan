@@ -1,6 +1,5 @@
 using Zan.Gui;
 using System.Collections.Generic;
-using Zan.Json;
 using System.Text;
 using System;
 
@@ -11,9 +10,7 @@ namespace Zan.Gui.Charts;
 public class ChartColor {
     // 不透明 0xFFRRGGBB 打包为正 int（Canvas 转 u32）。
     // r/g/b 各 0..255。
-    public static int Rgb(int r, int g, int b) {
-        return unchecked((int)4278190080) + r * 65536 + g * 256 + b;
-    }
+    public static int Rgb(int r, int g, int b) { return unchecked((int)4278190080) + r * 65536 + g * 256 + b; }
 
     // 与打包不透明颜色相同的 RGB，但替换 alpha（0 透明..255 不透明，
     // 用于面积/扇区填充）。
@@ -38,9 +35,7 @@ public class ChartColor {
     // ECharts 'transparent'：alpha 1/255 的白色——合成后每通道
     // 偏移 <=1，视觉不可见；取非 0 值是为了不与"0 = 继承系列色"
     // 的图表着色语义冲突（瀑布图透明占位柱）。
-    public static int Transparent() {
-        return ChartColor.WithAlpha(ChartColor.Rgb(255, 255, 255), 1);
-    }
+    public static int Transparent() { return ChartColor.WithAlpha(ChartColor.Rgb(255, 255, 255), 1); }
 
     // 在 `bg` 上对比足够的前景：浅底深字、深底白字。
     // 饼图扇区 / 地图填色上的标签用它，避免白字画在黄块上。
@@ -65,9 +60,7 @@ public class ChartColor {
         int g = (color >> 8) & 255;
         int b = color & 255;
         int lum = (r * 299 + g * 587 + b * 114) / 1000;
-        if (!dark && lum > 205) {
-            return ColorMath.Darken(color, 24);
-        }
+        if (!dark && lum > 205) { return ColorMath.Darken(color, 24); }
         return ColorMath.Lighten(color, dark ? 34 : 28);
     }
 
@@ -112,9 +105,7 @@ public class ChartColor {
         || ctx.palCacheBgGen != bgGen
         || ctx.palCacheMenuIdx != menuIdx
         || ctx.palCacheThemeName != themeNm) {
-            if (ctx.palCacheColors == null) {
-                ctx.palCacheColors = new int[8];
-            }
+            if (ctx.palCacheColors == null) { ctx.palCacheColors = new int[8]; }
             for (int k = 0; k < 8; k = k + 1) {
                 ctx.palCacheColors[k] = Style.PartRef(active, "chart",
                     ChartColor.seriesPartNames[k], "", "", "", Style.SNormal()).BgOr(0);
@@ -160,9 +151,7 @@ public class ChartColor {
         if (s != null) {
             if (s.color != 0) { return s.color; }
             if (s.itemStyle != null && s.itemStyle.normal != null
-                && s.itemStyle.normal.color != 0) {
-                return s.itemStyle.normal.color;
-            }
+                && s.itemStyle.normal.color != 0) { return s.itemStyle.normal.color; }
         }
         return ChartColor.Palette(t, index);
     }

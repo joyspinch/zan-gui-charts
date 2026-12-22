@@ -1,5 +1,4 @@
 using System;
-using Zan.Json;
 using Zan.Gui;
 
 namespace Zan.Gui.Charts;
@@ -29,12 +28,8 @@ public class ChordLayout {
         // 节点首现序 + 权重。
         for (int li = 0; li < n; li = li + 1) {
             ChartLink lk = links[li];
-            if (ChordLayout.NodeIndex(l.nodes, lk.from) < 0) {
-                l.nodes.Add(ChordNodeArc.Of(lk.from, 0, 0, 0));
-            }
-            if (ChordLayout.NodeIndex(l.nodes, lk.to) < 0) {
-                l.nodes.Add(ChordNodeArc.Of(lk.to, 0, 0, 0));
-            }
+            if (ChordLayout.NodeIndex(l.nodes, lk.from) < 0) { l.nodes.Add(ChordNodeArc.Of(lk.from, 0, 0, 0)); }
+            if (ChordLayout.NodeIndex(l.nodes, lk.to) < 0) { l.nodes.Add(ChordNodeArc.Of(lk.to, 0, 0, 0)); }
         }
         int nn = l.nodes.Count;
         for (int li = 0; li < n; li = li + 1) {
@@ -42,9 +37,7 @@ public class ChordLayout {
             int fi = ChordLayout.NodeIndex(l.nodes, lk.from);
             int ti = ChordLayout.NodeIndex(l.nodes, lk.to);
             l.nodes[fi].weight = l.nodes[fi].weight + lk.val;
-            if (ti != fi) {
-                l.nodes[ti].weight = l.nodes[ti].weight + lk.val;
-            }
+            if (ti != fi) { l.nodes[ti].weight = l.nodes[ti].weight + lk.val; }
         }
 
         // 节点弧序（ECharts chord.sort）：权重稳定插入排序；
@@ -57,9 +50,7 @@ public class ChordLayout {
                     bool keep;
                     if (sortMode == 1) {
                         keep = l.nodes[b].weight >= cur.weight;
-                    } else {
-                        keep = l.nodes[b].weight <= cur.weight;
-                    }
+                    } else { keep = l.nodes[b].weight <= cur.weight; }
                     if (keep) { break; }
                     l.nodes[b + 1] = l.nodes[b];
                     b = b - 1;
@@ -109,9 +100,7 @@ public class ChordLayout {
             inc[fi].Add(li);
             if (ti != fi) { inc[ti].Add(li); }
         }
-        for (int i = 0; i < nn; i = i + 1) {
-            ChordLayout.SortInc(inc[i], links, l.nodes, i, sortSub);
-        }
+        for (int i = 0; i < nn; i = i + 1) { ChordLayout.SortInc(inc[i], links, l.nodes, i, sortSub); }
         // subC[i][pos] = 节点 i 第 pos 个 incident link 的子弧中心角。
         List<List<int>> subC = new List<List<int>>();
         List<List<int>> subA0 = new List<List<int>>();
@@ -131,10 +120,7 @@ public class ChordLayout {
                 srem = srem - sz;
             }
             int sr = 0;
-            while (sr < srem && sizes.Count > 0) {
-                sizes[sr % sizes.Count] = sizes[sr % sizes.Count] + 1;
-                sr = sr + 1;
-            }
+            while (sr < srem && sizes.Count > 0) { sizes[sr % sizes.Count] = sizes[sr % sizes.Count] + 1; sr = sr + 1; }
             int cum = l.nodes[i].a0;
             for (int p = 0; p < inc[i].Count; p = p + 1) {
                 ctrs.Add(cum + sizes[p] / 2);

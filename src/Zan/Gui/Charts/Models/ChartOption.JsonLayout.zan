@@ -16,9 +16,7 @@ public partial class ChartOption {
             // grid 数组（多 grid 布局）：单格 legacy 字段取第一项，
             // 其余进 grids 供渲染器分组重入。
             for (int gvi = 0; gvi < v.Count(); gvi = gvi + 1) {
-                if (v.At(gvi) != null && v.At(gvi).IsObject()) {
-                    o.grids.Add(ChartOption.ParseGridOne(v.At(gvi), o));
-                }
+                if (v.At(gvi) != null && v.At(gvi).IsObject()) { o.grids.Add(ChartOption.ParseGridOne(v.At(gvi), o)); }
             }
         }
         ChartOption.ParseGridBody(v, o);
@@ -69,9 +67,7 @@ public partial class ChartOption {
                 return ChartBoxParam.Pct(JsonValue.DoubleOf(sub));
             }
             if (s == "center" || s == "middle" || s == "left" || s == "top"
-                || s == "right" || s == "bottom") {
-                return ChartBoxParam.Key(s);
-            }
+                || s == "right" || s == "bottom") { return ChartBoxParam.Key(s); }
             double d = JsonValue.DoubleOf(s);
             if (d == 0.0 && !ChartOption.StrLooksNumeric(s)) { return ChartBoxParam.Void(); }
             return ChartBoxParam.Px(d);
@@ -162,9 +158,7 @@ public partial class ChartOption {
             if (o.zoomY.start > 100) { o.zoomY.start = 100; }
             if (o.zoomY.end < 0) { o.zoomY.end = 0; }
             if (o.zoomY.end > 100) { o.zoomY.end = 100; }
-            if (o.zoomY.end < o.zoomY.start) {
-                int t2 = o.zoomY.start; o.zoomY.start = o.zoomY.end; o.zoomY.end = t2;
-            }
+            if (o.zoomY.end < o.zoomY.start) { int t2 = o.zoomY.start; o.zoomY.start = o.zoomY.end; o.zoomY.end = t2; }
         }
     }
 
@@ -200,9 +194,7 @@ public partial class ChartOption {
         if (hs.IsNumber()) { c.handleSizePx = hs.AsInt(0 - 1); }
         else if (!hs.IsNull()) {
             string hss = hs.AsString("");
-            if (hss.EndsWith("%")) {
-                c.handleSize = (int)JsonValue.DoubleOf(hss.Substring(0, hss.Length - 1));
-            }
+            if (hss.EndsWith("%")) { c.handleSize = (int)JsonValue.DoubleOf(hss.Substring(0, hss.Length - 1)); }
         }
         c.minValueSpan = z.Int("minValueSpan", 0);
         c.minSpan = z.Int("minSpan", 0);
@@ -223,44 +215,28 @@ public partial class ChartOption {
         ChartOption.ParseZoomBoxPct(z.Get("left"), c, 5);
         ChartOption.ParseZoomBoxPct(z.Get("right"), c, 6);
         JsonValue ts = z.Get("textStyle");
-        if (ts != null && ts.IsObject() && ts.Has("color")) {
-            c.textStyleColor = ChartOption.ParseColor(ts["color"], 0);
-        }
+        if (ts != null && ts.IsObject() && ts.Has("color")) { c.textStyleColor = ChartOption.ParseColor(ts["color"], 0); }
         JsonValue dbg = z["dataBackground"];
         if (dbg.IsObject()) {
             JsonValue ar = dbg.Get("areaStyle");
             JsonValue li = dbg.Get("lineStyle");
-            if (ar != null && ar.Has("color")) {
-                c.dbAreaColor = ChartOption.ParseColor(ar["color"], 0);
-            }
-            if (li != null && li.Has("color")) {
-                c.dbLineColor = ChartOption.ParseColor(li["color"], 0);
-            }
+            if (ar != null && ar.Has("color")) { c.dbAreaColor = ChartOption.ParseColor(ar["color"], 0); }
+            if (li != null && li.Has("color")) { c.dbLineColor = ChartOption.ParseColor(li["color"], 0); }
         }
         JsonValue sdbg = z["selectedDataBackground"];
         if (sdbg.IsObject()) {
             JsonValue sar = sdbg.Get("areaStyle");
             JsonValue sli = sdbg.Get("lineStyle");
-            if (sar != null && sar.Has("color")) {
-                c.selDbAreaColor = ChartOption.ParseColor(sar["color"], 0);
-            }
-            if (sli != null && sli.Has("color")) {
-                c.selDbLineColor = ChartOption.ParseColor(sli["color"], 0);
-            }
+            if (sar != null && sar.Has("color")) { c.selDbAreaColor = ChartOption.ParseColor(sar["color"], 0); }
+            if (sli != null && sli.Has("color")) { c.selDbLineColor = ChartOption.ParseColor(sli["color"], 0); }
         }
-        if (z.Has("fillerColor")) {
-            c.fillerColor = ChartOption.ParseColor(z["fillerColor"], 0);
-        }
-        if (z.Has("borderColor")) {
-            c.borderColor = ChartOption.ParseColor(z["borderColor"], 0);
-        }
+        if (z.Has("fillerColor")) { c.fillerColor = ChartOption.ParseColor(z["fillerColor"], 0); }
+        if (z.Has("borderColor")) { c.borderColor = ChartOption.ParseColor(z["borderColor"], 0); }
         if (c.start < 0) { c.start = 0; }
         if (c.start > 100) { c.start = 100; }
         if (c.end < 0) { c.end = 0; }
         if (c.end > 100) { c.end = 100; }
-        if (c.end < c.start) {
-            int t = c.start; c.start = c.end; c.end = t;
-        }
+        if (c.end < c.start) { int t = c.start; c.start = c.end; c.end = t; }
         return c;
     }
 
@@ -270,9 +246,7 @@ public partial class ChartOption {
     public static int ZoomAxisIndex(JsonValue v) {
         if (v == null) { return 0; }
         if (v.IsNumber()) { return v.AsInt(0); }
-        if (v.IsString()) {
-            return v.AsString("") == "all" ? 0 : 0;
-        }
+        if (v.IsString()) { return v.AsString("") == "all" ? 0 : 0; }
         if (v.IsArray() && v.Count() > 0) {
             JsonValue f = v.At(0);
             if (f != null && f.IsNumber()) { return f.AsInt(0); }
@@ -347,14 +321,10 @@ public partial class ChartOption {
             bool loObj = lo != null && lo.IsObject();
             bool hiObj = hi != null && hi.IsObject();
             if (!(loObj && lo.Has("xAxis")) && !(hiObj && hi.Has("xAxis"))) {
-                if (!loObj || !lo.Has("yAxis") || !hiObj || !hi.Has("yAxis")) {
-                    continue;
-                }
+                if (!loObj || !lo.Has("yAxis") || !hiObj || !hi.Has("yAxis")) { continue; }
                 int c0 = pairColor;
                 JsonValue lis = lo.Has("itemStyle") ? lo.Get("itemStyle") : null;
-                if (c0 == 0 && lis != null) {
-                    c0 = ChartOption.ParseColor(lis["color"], 0);
-                }
+                if (c0 == 0 && lis != null) { c0 = ChartOption.ParseColor(lis["color"], 0); }
                 if (pi == 0 && lo.Str("name", "").Length == 0 && c0 == 0) {
                     o.markLo = lo.Int("yAxis", o.markLo);
                     o.markHi = hi.Int("yAxis", o.markHi);
@@ -371,9 +341,7 @@ public partial class ChartOption {
             }
             int c0x = ChartOption.MarkAreaCatIdx(o, loObj ? lo.Get("xAxis") : null);
             int c1x = ChartOption.MarkAreaCatIdx(o, hiObj ? hi.Get("xAxis") : null);
-            if (c0x == ChartOption.MarkAreaNone() || c1x == ChartOption.MarkAreaNone()) {
-                continue;
-            }
+            if (c0x == ChartOption.MarkAreaNone() || c1x == ChartOption.MarkAreaNone()) { continue; }
             ChartMarkArea a = ChartMarkArea.Of();
             a.xMode = true;
             a.v0 = c0x;
@@ -382,9 +350,7 @@ public partial class ChartOption {
             if (loObj) {
                 a.name = lo.Str("name", "");
                 JsonValue xis = lo.Has("itemStyle") ? lo.Get("itemStyle") : null;
-                if (xis != null) {
-                    a.color = ChartOption.ParseColor(xis["color"], a.color);
-                }
+                if (xis != null) { a.color = ChartOption.ParseColor(xis["color"], a.color); }
             }
             o.markAreas.Add(a);
         }
@@ -408,6 +374,4 @@ public partial class ChartOption {
         }
         return ChartOption.MarkAreaNone();
     }
-
-
 }

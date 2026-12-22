@@ -41,9 +41,7 @@ public partial class ChartView {
     static int scratchLabelEpoch;
 
     static LineEndLabelItem AllocEndLabel(int x, int y, int color, string text, ChartSeries series) {
-        if (ChartView.scratchEndLabelPool == null) {
-            ChartView.scratchEndLabelPool = new List<LineEndLabelItem>();
-        }
+        if (ChartView.scratchEndLabelPool == null) { ChartView.scratchEndLabelPool = new List<LineEndLabelItem>(); }
         int cur = ChartView.scratchEndLabels.Count;
         if (cur < ChartView.scratchEndLabelPool.Count) {
             LineEndLabelItem it = ChartView.scratchEndLabelPool[cur];
@@ -140,10 +138,7 @@ public partial class ChartView {
     public void RefreshLineValues() {
         App app = App.FrameApp();
         if (app == null || this.App != app || controller != null || pointerInside
-        || !this.CanReusePreparedChrome(app, false) || !this.TryInvalidateLineBand(app)) {
-            this.Refresh();
-            return;
-        }
+        || !this.CanReusePreparedChrome(app, false) || !this.TryInvalidateLineBand(app)) { this.Refresh(); return; }
         this.MarkChromeDirty();
     }
 
@@ -152,10 +147,7 @@ public partial class ChartView {
         ChartCartesianGeometry geometry = preparedPanel != null ? preparedPanel.cartesianGeometry : null;
         if (controller != null || geometry == null || geometry.lineSamples == null
             || sourceOption != chromeSnapOption || sourceOption.series.Count != 1
-            || (chromeDirtyRev != chromeSnapRev && geometry.changedPoints == 0)) {
-            this.Refresh();
-            return;
-        }
+            || (chromeDirtyRev != chromeSnapRev && geometry.changedPoints == 0)) { this.Refresh(); return; }
         List<ChartData> data = sourceOption.series[0].data;
         if (geometry.SamplesFor(data) == null || first < 0 || count <= 0 || stride <= 0
             || (long)first + (long)(count - 1) * stride >= data.Count || count >= data.Count - geometry.changedPoints) {
@@ -218,10 +210,7 @@ public partial class ChartView {
     public static void DrawLines(App app, int x, int y, int w, int h,
     ChartOption o, int g) {
         Canvas c = app.canvas;
-        if (o.grids.Count > 1) {
-            ChartView.DrawMultiGridPanels(app, x, y, w, h, o, g);
-            return;
-        }
+        if (o.grids.Count > 1) { ChartView.DrawMultiGridPanels(app, x, y, w, h, o, g); return; }
         List<ChartSeries> series = o.series;
         ChartCartesianGeometry geometry = ChartCartesianGeometry.For(app, o, x, y, w, h);
         if (geometry == null) { return; }
@@ -235,9 +224,7 @@ public partial class ChartView {
         Chart.DrawPanelI(app, x, y, w, h, o.legendTextColor, o.title, series, o.iwid, o.showLegend);
         ChartFrame f = geometry.frame;
         Chart.DrawAxes(app, f, o, winLabels);
-        if (zoomH > 0) {
-            Chart.DrawZoomBar(app, o, f.plotX, f.plotW, x, y, w, h, o.iwid, fullN);
-        }
+        if (zoomH > 0) { Chart.DrawZoomBar(app, o, f.plotX, f.plotW, x, y, w, h, o.iwid, fullN); }
         Chart.DrawMarkArea(app, f, o);
 
         int n = winLabels.Count;
@@ -400,13 +387,8 @@ public partial class ChartView {
             int topY = by < bbot ? by : bbot;
             int botY = by < bbot ? bbot : by;
             int bh = botY - topY;
-            if (v != 0 && minBarH > 0 && bh < minBarH) {
-                bh = minBarH;
-                topY = by <= bbot ? botY - bh : topY;
-            }
-            if (bh > 0) {
-                ChartView.BarCell(c, f.CatLeft(bi, n) + bx0, topY, bw, bh, app.Scale(2), col, o.gradient);
-            }
+            if (v != 0 && minBarH > 0 && bh < minBarH) { bh = minBarH; topY = by <= bbot ? botY - bh : topY; }
+            if (bh > 0) { ChartView.BarCell(c, f.CatLeft(bi, n) + bx0, topY, bw, bh, app.Scale(2), col, o.gradient); }
         }
     }
 
@@ -428,10 +410,7 @@ public partial class ChartView {
     }
 
     private static long LineValue(List<ChartData> data, int[] samples, int index, out bool gap) {
-        if (samples != null && samples[index] != int.MinValue) {
-            gap = false;
-            return samples[index];
-        }
+        if (samples != null && samples[index] != int.MinValue) { gap = false; return samples[index]; }
         ChartData item = data[index];
         gap = item.gap;
         return item.FixedValue();
@@ -632,9 +611,7 @@ public partial class ChartView {
                     List<int> gy = ChartView.scratchGy; gy.Clear();
                     gx.Add(xLo); gy.Add(pys[vk]);
                     while (dpi < pathX.Count && pathX[dpi] <= xHi2) {
-                        if (pathX[dpi] > xLo && pathX[dpi] < xHi2) {
-                            gx.Add(pathX[dpi]); gy.Add(pathY[dpi]);
-                        }
+                        if (pathX[dpi] > xLo && pathX[dpi] < xHi2) { gx.Add(pathX[dpi]); gy.Add(pathY[dpi]); }
                         dpi = dpi + 1;
                     }
                     gx.Add(xHi2); gy.Add(pys[vk + 1]);
@@ -651,9 +628,7 @@ public partial class ChartView {
                     sx.Add(rxs[sp]); sy.Add(rys[sp]);
                     sx.Add(rxs[sp + 1]); sy.Add(rys[sp]);
                 }
-                if (rxs.Count > 0) {
-                    sx.Add(rxs[rxs.Count - 1]); sy.Add(rys[rys.Count - 1]);
-                }
+                if (rxs.Count > 0) { sx.Add(rxs[rxs.Count - 1]); sy.Add(rys[rys.Count - 1]); }
                 if (dashed) { ChartView.DrawDashed(c, sx, sy, drawColor, drawWidth, dashLen, gapLen); }
                 else { c.DrawPolyline(sx, sy, drawColor, drawWidth); }
             } else if (dashed) {
@@ -684,21 +659,14 @@ public partial class ChartView {
                         while (fxi < fxX.Count && fxX[fxi] < xA) { fxi = fxi + 1; }
                         sgx.Add(xA); sgy.Add(rys[vk4 - r0] * 256);
                         while (fxi < fxX.Count && fxX[fxi] <= xB) {
-                            if (fxX[fxi] > xA && fxX[fxi] < xB) {
-                                sgx.Add(fxX[fxi]); sgy.Add(fxY[fxi]);
-                            }
+                            if (fxX[fxi] > xA && fxX[fxi] < xB) { sgx.Add(fxX[fxi]); sgy.Add(fxY[fxi]); }
                             fxi = fxi + 1;
                         }
                         sgx.Add(xB); sgy.Add(rys[vk4 - r0 + 1] * 256);
-                    } else {
-                        sgx.Add(xA); sgy.Add(rys[vk4 - r0] * 256);
-                        sgx.Add(xB); sgy.Add(rys[vk4 - r0 + 1] * 256);
-                    }
+                    } else { sgx.Add(xA); sgy.Add(rys[vk4 - r0] * 256); sgx.Add(xB); sgy.Add(rys[vk4 - r0 + 1] * 256); }
                     c.DrawPolylineFx(sgx, sgy, cm, drawWidth);
                 }
-            } else {
-                c.DrawPolylineFx(fxX, fxY, drawColor, drawWidth);
-            }
+            } else { c.DrawPolylineFx(fxX, fxY, drawColor, drawWidth); }
             r0 = r1 + 1;
         }
     }
@@ -734,9 +702,7 @@ public partial class ChartView {
             // 启用 O(1) 屏幕空间网格占格剔除，省去同屏重叠标签的测量与字形光栅开销，且零每帧数组分配。
             cullOverlap = s.llHideOverlap || (pidx != null && pxs.Count > 256);
             if (cullOverlap) {
-                if (ChartView.scratchLabelStamp == null) {
-                    ChartView.scratchLabelStamp = new int[16384];
-                }
+                if (ChartView.scratchLabelStamp == null) { ChartView.scratchLabelStamp = new int[16384]; }
                 lblStamp = ChartView.scratchLabelStamp;
                 ChartView.scratchLabelEpoch = ChartView.scratchLabelEpoch + 1;
                 if (ChartView.scratchLabelEpoch <= 0) {
@@ -808,9 +774,7 @@ public partial class ChartView {
                 } else if (s.SeriesFrac(oiN)) {
                     double dk = s.Number(oiN);
                     lkey = ((long)(dk * 1000 + (dk >= 0 ? 0.5 : 0 - 0.5)) << 2) | 1L;
-                } else {
-                    lkey = ((long)s.Value(oiN) << 2) | 2L;
-                }
+                } else { lkey = ((long)s.Value(oiN) << 2) | 2L; }
                 int slot = lc.Slot(oiN, lkey);
                 string lbl = lc.Text(slot, lkey);
                 int lw = 0;
@@ -822,9 +786,7 @@ public partial class ChartView {
                         lbl = s.pointG > 1
                             ? Chart.FracText((int)((long)pyVal * 1000L / s.pointG))
                             : Chart.Commas(pyVal);
-                    } else {
-                        lbl = Chart.SeriesNumText(s, oiN);
-                    }
+                    } else { lbl = Chart.SeriesNumText(s, oiN); }
                     lw = Canvas.MeasureText(lbl, labelFs);
                     lc.Store(slot, lkey, lbl, lw);
                 }
@@ -891,9 +853,7 @@ public partial class ChartView {
                 int elh = Canvas.FontHeight(elFs);
                 List<int> llPos = ChartView.scratchLlPos; llPos.Clear();
                 List<int> llSz = ChartView.scratchLlSz; llSz.Clear();
-                for (int pi = 0; pi < llPart.Count; pi = pi + 1) {
-                    llPos.Add(endLabels[llPart[pi]].y - elh / 2); llSz.Add(elh);
-                }
+                for (int pi = 0; pi < llPart.Count; pi = pi + 1) { llPos.Add(endLabels[llPart[pi]].y - elh / 2); llSz.Add(elh); }
                 for (int pi = 1; pi < llPart.Count; pi = pi + 1) {
                     int pj = pi;
                     while (pj > 0 && llPos[pj] < llPos[pj - 1]) {
@@ -904,9 +864,7 @@ public partial class ChartView {
                     }
                 }
                 Chart.LlShift1DInPlace(llPos, llSz, app.Scale(2));
-                for (int pi = 0; pi < llPart.Count; pi = pi + 1) {
-                    endLabels[llPart[pi]].y = llPos[pi] + elh / 2;
-                }
+                for (int pi = 0; pi < llPart.Count; pi = pi + 1) { endLabels[llPart[pi]].y = llPos[pi] + elh / 2; }
             }
             int elMaxRight = x + w - app.theme.paddingMedium;
             for (int eli = 0; eli < endLabels.Count; eli = eli + 1) {
@@ -917,10 +875,7 @@ public partial class ChartView {
                 c.DrawText(elx, Canvas.CenterTextYAt(endLabels[eli].y, elFs),
                     endLabels[eli].text, endLabels[eli].color, elFs);
             }
-            for (int eli = 0; eli < endLabels.Count; eli = eli + 1) {
-                endLabels[eli].series = null;
-                endLabels[eli].text = "";
-            }
+            for (int eli = 0; eli < endLabels.Count; eli = eli + 1) { endLabels[eli].series = null; endLabels[eli].text = ""; }
             endLabels.Clear();
         }
         ChartView.scratchBarStackNames.Clear();
@@ -953,9 +908,7 @@ public partial class ChartView {
             Chart.DrawBreakAreas(c, f, o.YAxis0(), 0);
             Chart.DrawBreakAreas(c, f, o.YAxis1(), 1);
             Chart.DrawBreakAreas(c, f, o.XAxis0(), 2);
-            if (o.showTooltip) {
-                ChartView.CartesianTooltip(app, f, winLabels, series, f.leftMax, step, half, i0);
-            }
+            if (o.showTooltip) { ChartView.CartesianTooltip(app, f, winLabels, series, f.leftMax, step, half, i0); }
         }
     }
 

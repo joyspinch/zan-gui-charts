@@ -102,16 +102,11 @@ internal class ChartCartesianGeometry {
             if (o.XAxis0().type == ChartAxisType.Value) { slots = 1; }
             maximum = Chart.MaxStackW(o.series, slots, geometry.first);
         }
-        if (kind == "waterfall") {
-            geometry.LayoutWaterfall(app, o, x, y, w, h, top);
-            return geometry;
-        }
+        if (kind == "waterfall") { geometry.LayoutWaterfall(app, o, x, y, w, h, top); return geometry; }
         if (kind == "stackedArea") {
             geometry.LayoutStacked(app, o, x, y, w, h, top);
         } else {
-            if (kind == "lines" && !noCategories && o.series.Count == 1) {
-                geometry.PrepareLineSamples(o.series[0], previous);
-            }
+            if (kind == "lines" && !noCategories && o.series.Count == 1) { geometry.PrepareLineSamples(o.series[0], previous); }
             geometry.frame = Chart.LayoutAxesR(app, x, y, w, h - geometry.zoomHeight, top,
             geometry.labels, o, o.series, maximum, -1, geometry.first, geometry.last, geometry);
         }
@@ -151,9 +146,7 @@ internal class ChartCartesianGeometry {
             || (s.ranges != null && s.ranges.Count != 0) || first != 0 || last < count - 1
             || count <= w || w <= 8 || !ChartView.SamplingOn(s, count)) { return; }
         int[] samples = previous != null ? previous.lineSamples : null;
-        if (samples == null || samples.Length < count || samples.Length / 2 > count) {
-            samples = new int[count + count / 8];
-        }
+        if (samples == null || samples.Length < count || samples.Length / 2 > count) { samples = new int[count + count / 8]; }
         lineSamples = samples;
         lineData = s.data;
         lineVersion = lineData.GetVersion();
@@ -162,10 +155,7 @@ internal class ChartCartesianGeometry {
         if (lineChanges != null) { lineChanges.Clear(); }
         if (updated) { return; }
         int index = 0;
-        foreach (ChartData item in s.data) {
-            this.StoreLineSample(samples, index, item);
-            index++;
-        }
+        foreach (ChartData item in s.data) { this.StoreLineSample(samples, index, item); index++; }
     }
 
     // 布局后若列表被换掉或增删过，原下标已失效。
@@ -514,9 +504,7 @@ internal class ChartCartesianGeometry {
         return frame.YOfFL(fixedValue * growth / 1000L, series.axisIndex);
     }
 
-    internal ChartHit Hit(App app, ChartOption o, int x, int y) {
-        return this.Hit(app, o, x, y, 1000);
-    }
+    internal ChartHit Hit(App app, ChartOption o, int x, int y) { return this.Hit(app, o, x, y, 1000); }
 }
 
 internal class ChartWaterfallColumn {

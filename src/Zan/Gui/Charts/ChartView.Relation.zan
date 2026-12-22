@@ -1,5 +1,4 @@
 using System;
-using Zan.Json;
 using Zan.Gui;
 
 namespace Zan.Gui.Charts;
@@ -47,13 +46,9 @@ public partial class ChartView {
         fp = (fp * 31L + (long)edgeLength) % 2000000000L;
         if (nodeNames != null) {
             fp = (fp * 31L + (long)nodeNames.Count * 7L) % 2000000000L;
-            for (int ni = 0; ni < nodeNames.Count; ni = ni + 1) {
-                fp = (long)ChartView.FoldStr((int)fp, nodeNames[ni], 29);
-            }
+            for (int ni = 0; ni < nodeNames.Count; ni = ni + 1) { fp = (long)ChartView.FoldStr((int)fp, nodeNames[ni], 29); }
         }
-        if (ChartView.forceCache == null) {
-            ChartView.forceCache = new List<ForceLayoutCache>();
-        }
+        if (ChartView.forceCache == null) { ChartView.forceCache = new List<ForceLayoutCache>(); }
         ForceLayout hit = ForceLayoutCache.Lookup(ChartView.forceCache, (int)fp);
         if (hit != null) { return hit; }
         ForceLayout layout = ForceLayout.OfKNamed(links, nodeNames, r, w, h, scaling, gravity, repulsion, edgeLength);
@@ -168,9 +163,7 @@ public partial class ChartView {
                     c.FillSector(cx, cy, rInner, r + app.Scale(2), a0, a1, hcol);
                 } else if (hoverNode >= 0 || hoverRibbon >= 0) {
                     c.FillSector(cx, cy, rInner, r, a0, a1, ChartColor.WithAlpha(ncol, 90));
-                } else {
-                    c.FillSector(cx, cy, rInner, r, a0, a1, ncol);
-                }
+                } else { c.FillSector(cx, cy, rInner, r, a0, a1, ncol); }
             }
             string nm = na.name;
             int mid = (na.a0 + na.a1) / 2;
@@ -194,9 +187,7 @@ public partial class ChartView {
             int bestW = 0 - 1;
             for (int mi = 0; mi < nn; mi = mi + 1) {
                 if (mi < nodeHid.Count && nodeHid[mi]) { continue; }
-                if (layout.nodes[mi].weight > bestW) {
-                    bestW = layout.nodes[mi].weight; bestN = mi;
-                }
+                if (layout.nodes[mi].weight > bestW) { bestW = layout.nodes[mi].weight; bestN = mi; }
             }
             if (bestN >= 0) {
                 ChordNodeArc nb = layout.nodes[bestN];
@@ -271,9 +262,7 @@ public partial class ChartView {
             // （ECharts chord.data[i].itemStyle.normal.color），否则调色板。
             public static int ChordNodeColor(ChartSeries s, Theme t, int i, string name) {
                 for (int di = 0; di < s.data.Count; di = di + 1) {
-                    if (s.data[di].color != 0 && s.data[di].name == name) {
-                        return s.data[di].color;
-                    }
+                    if (s.data[di].color != 0 && s.data[di].name == name) { return s.data[di].color; }
                 }
                 return ChartColor.Palette(t, i);
             }
@@ -534,9 +523,7 @@ public partial class ChartView {
                     int drawCol = i == hoverNode ? ChartColor.HoverTint(col, forceDark)
                         : (nodeFocused ? col : ChartColor.WithAlpha(col, 95));
                     int drawNr = i == hoverNode ? nr + app.Scale(2) : nr;
-                    if (i == hoverNode) {
-                        c.FillCircle(px[i], py[i], drawNr + app.Scale(3), ChartColor.WithAlpha(col, 55));
-                    }
+                    if (i == hoverNode) { c.FillCircle(px[i], py[i], drawNr + app.Scale(3), ChartColor.WithAlpha(col, 55)); }
                     Chart.DrawSymbol(c, px[i], py[i], drawNr, nd.symbol, drawCol,
                     nodeStrokeBg, app.Scale(1));
                     bool showLbl = true;
@@ -565,21 +552,14 @@ public partial class ChartView {
                         } else if (side == 1) {
                             ghx = px[i] - nr - app.Scale(4) - tw;
                             ghy = Canvas.CenterTextYAt(py[i], fs);
-                        } else {
-                            ghx = px[i] - tw / 2;
-                            ghy = py[i] + nr + app.Scale(3);
-                        }
+                        } else { ghx = px[i] - tw / 2; ghy = py[i] + nr + app.Scale(3); }
                         bool overlaid = false;
                         int ghk = Canvas.FontHeight(fs);
                         for (int lk = 0; lk < ghT.Count; lk = lk + 1) {
                             if (ghX[lk] < ghx + tw && ghx < ghX[lk] + ghW[lk]
-                            && ghY[lk] < ghy + ghk && ghy < ghY[lk] + ghk) {
-                                overlaid = true; break;
-                            }
+                            && ghY[lk] < ghy + ghk && ghy < ghY[lk] + ghk) { overlaid = true; break; }
                         }
-                        if (!overlaid) {
-                            ghX.Add(ghx); ghY.Add(ghy); ghW.Add(tw); ghT.Add(nm);
-                        }
+                        if (!overlaid) { ghX.Add(ghx); ghY.Add(ghy); ghW.Add(tw); ghT.Add(nm); }
                         continue;
                     }
                     if (lead.graphLayout == "circular") {

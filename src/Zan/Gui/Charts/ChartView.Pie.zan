@@ -1,6 +1,5 @@
 using System;
 using System.Text;
-using Zan.Json;
 using Zan.Gui;
 
 namespace Zan.Gui.Charts;
@@ -140,9 +139,7 @@ public partial class ChartView {
                 for (int ks = 0; ks < slices.Count; ks = ks + 1) {
                     if (slices[ks].selected && slices[ks].name.Length > 0) { tot = slices[ks].name; }
                 }
-                if (hoverK >= 0 && hoverK < slices.Count && slices[hoverK].name.Length > 0) {
-                    tot = slices[hoverK].name;
-                }
+                if (hoverK >= 0 && hoverK < slices.Count && slices[hoverK].name.Length > 0) { tot = slices[hoverK].name; }
                 int maxW = centerInner * 18 / 10;
                 int cFs = Style.FontFallback(app, "large");
                 int tw = Canvas.MeasureText(tot, cFs);
@@ -211,9 +208,7 @@ public partial class ChartView {
                     ChartColor.WithAlpha(ChartColor.HoverTint(sliceCol, dark), 255 * focus / 1000));
                 c.FillSector(scx, scy, ro, ro + app.Scale(3), pa0, paEnd,
                     ChartColor.WithAlpha(sliceCol, 80 * focus / 1000));
-            } else if (anyHover && !pop) {
-                sliceCol = ChartColor.WithAlpha(sliceCol, 200);
-            }
+            } else if (anyHover && !pop) { sliceCol = ChartColor.WithAlpha(sliceCol, 200); }
             c.FillSector(scx, scy, ri, ro, pa0, paEnd, sliceCol);
             bool drewBorder = false;
             if (sl.seriesIndex >= 0 && sl.seriesIndex < o.series.Count) {
@@ -236,9 +231,7 @@ public partial class ChartView {
             if (!drewBorder && slices.Count > 1 && sl.padAngle <= 0 && paEnd - pa0 >= 4 && ro - ri >= app.Scale(6)) {
                 StrokeSector(c, scx, scy, ri, ro, pa0, paEnd, surfaceBg, app.Scale(1));
             }
-            if (pop) {
-                StrokeSector(c, scx, scy, ri, ro, pa0, paEnd, ChartColor.ContrastFg(sl.color), app.Scale(2));
-            }
+            if (pop) { StrokeSector(c, scx, scy, ri, ro, pa0, paEnd, ChartColor.ContrastFg(sl.color), app.Scale(2)); }
         }
         c.PopClip();
     }
@@ -403,19 +396,14 @@ public partial class ChartView {
                 PieOuterLabelEntry iv = sideItems[a];
                 int ky = iv.yc;
                 int b = a - 1;
-                while (b >= 0 && sideItems[b].yc > ky) {
-                    sideItems[b + 1] = sideItems[b];
-                    b = b - 1;
-                }
+                while (b >= 0 && sideItems[b].yc > ky) { sideItems[b + 1] = sideItems[b]; b = b - 1; }
                 sideItems[b + 1] = iv;
             }
             int lastPos = 0 - 2147483647 - 1;
             for (int a = 0; a < sideItems.Count; a = a + 1) {
                 PieOuterLabelEntry item = sideItems[a];
                 int top = item.yc - item.height / 2;
-                if (lastPos > 0 - 2147483647 - 1 && top < lastPos) {
-                    item.yc = item.yc + (lastPos - top);
-                }
+                if (lastPos > 0 - 2147483647 - 1 && top < lastPos) { item.yc = item.yc + (lastPos - top); }
                 lastPos = item.yc + item.height / 2;
             }
             if (sideItems.Count > 0) {
@@ -481,9 +469,7 @@ public partial class ChartView {
             int tipDist = ChartView.ISqrt(tipDx * tipDx + tipDy * tipDy);
             int tipAng = ((ChartView.AngleOf(tipDx, tipDy) - rot) % 360 + 360) % 360;
             int aEndTip = sl.a1 > sweepMax ? sweepMax : sl.a1;
-            if (tipDist < ri || tipDist >= ro || aEndTip <= sl.a0 || tipAng < sl.a0 || tipAng >= aEndTip) {
-                continue;
-            }
+            if (tipDist < ri || tipDist >= ro || aEndTip <= sl.a0 || tipAng < sl.a0 || tipAng >= aEndTip) { continue; }
             long ringTot = (ring < layout.ringTotalWide.Count && layout.ringTotalWide[ring] > 0)
                 ? layout.ringTotalWide[ring] : total;
             if (sl.seriesIndex >= 0 && sl.seriesIndex < o.series.Count) {
@@ -514,9 +500,7 @@ public partial class ChartView {
                         ? hs2.itemStyle.emphasis.borderColor : hs2.itemStyle.normal.borderColor;
                     int bw2 = hs2.itemStyle.emphasis.borderWidth > 0
                         ? hs2.itemStyle.emphasis.borderWidth : hs2.itemStyle.normal.borderWidth;
-                    if (bc != 0 && bw2 > 0) {
-                        StrokeSector(c, hcx, hcy, ri, ro, ha0, ha1, bc, app.Scale(bw2));
-                    }
+                    if (bc != 0 && bw2 > 0) { StrokeSector(c, hcx, hcy, ri, ro, ha0, ha1, bc, app.Scale(bw2)); }
                 }
             }
             if (o.showTooltip) {
@@ -544,9 +528,7 @@ public partial class ChartView {
         public static ChartTextStyle PieSliceRichStyle(ChartSeries s, PieSlice sl) {
             ChartTextStyle st = s.label;
             if (sl.dataIndex >= 0 && sl.dataIndex < s.data.Count
-            && s.data[sl.dataIndex].dlabel != null) {
-                st = s.data[sl.dataIndex].dlabel;
-            }
+            && s.data[sl.dataIndex].dlabel != null) { st = s.data[sl.dataIndex].dlabel; }
             if (st != null && st.rich != null) { return st; }
             return null;
         }
@@ -556,9 +538,7 @@ public partial class ChartView {
         public static string PieSliceRaw(ChartSeries s, PieSlice sl, int pct) {
             string fmt = s.labelFmt;
             if (sl.dataIndex >= 0 && sl.dataIndex < s.data.Count
-            && s.data[sl.dataIndex].labelFmtT.Length > 0) {
-                fmt = s.data[sl.dataIndex].labelFmtT;
-            }
+            && s.data[sl.dataIndex].labelFmtT.Length > 0) { fmt = s.data[sl.dataIndex].labelFmtT; }
             if (fmt.Length == 0) { return sl.name; }
             return Chart.RichFmtRaw(s, fmt, sl.name, sl.value, pct);
         }
@@ -583,9 +563,7 @@ public partial class ChartView {
                 int bar = f.IndexOf("|", ob);
                 if (bar >= 0 && bar < cb) {
                     sb.Append(f.Substring(bar + 1, cb - bar - 1));
-                } else {
-                    sb.Append(f.Substring(ob, cb - ob + 1));
-                }
+                } else { sb.Append(f.Substring(ob, cb - ob + 1)); }
                 i = cb + 1;
             }
             return sb.ToString();

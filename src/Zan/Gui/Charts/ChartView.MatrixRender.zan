@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using Zan.Json;
 using Zan.Gui;
 
 namespace Zan.Gui.Charts;
@@ -54,9 +53,7 @@ public partial class ChartView {
             for (int di = 0; di < s.data.Count; di = di + 1) {
                 ChartData d = s.data[di];
                 if (d.heatX < 0 || d.heatY < 0 || d.gap) { continue; }
-                if (d.heatX >= m.xNodes.Count || d.heatY >= m.yNodes.Count) {
-                    continue;
-                }
+                if (d.heatX >= m.xNodes.Count || d.heatY >= m.yNodes.Count) { continue; }
                 int cx;
                 int cy;
                 int cw;
@@ -99,9 +96,7 @@ public partial class ChartView {
                         }
                         c.FillCircle(cx + cw / 2, my, radius, col);
                     }
-                } else {
-                    c.FillRect(cx, py, cw, ph2, col);
-                }
+                } else { c.FillRect(cx, py, cw, ph2, col); }
                 if (s.labelShowT == 1 && cw >= app.Scale(18)
                 && ph2 >= app.Scale(12)) {
                     // 官方 body label overflow:'break' 折行；单行绘制
@@ -192,16 +187,12 @@ public partial class ChartView {
             ChartMatrixBodyCell bc = m.bodyCells[bi];
             if (bc.text.Length < 1) { continue; }
             if (bc.x0 < 0 || bc.y0 < 0
-            || bc.x1 >= m.xLeaves || bc.y1 >= m.yLeaves) {
-                continue;
-            }
+            || bc.x1 >= m.xLeaves || bc.y1 >= m.yLeaves) { continue; }
             int bx = ChartView.MatXAt(geo, geo.yBands + bc.x0);
             int bx2 = ChartView.MatXAt(geo, geo.yBands + bc.x1 + 1);
             int by = ChartView.MatYAt(geo, geo.xBands + bc.y0);
             int by2 = ChartView.MatYAt(geo, geo.xBands + bc.y1 + 1);
-            if (m.bodyBorder) {
-                c.DrawRect(bx, by, bx2 - bx, by2 - by, gridC, 1);
-            }
+            if (m.bodyBorder) { c.DrawRect(bx, by, bx2 - bx, by2 - by, gridC, 1); }
             int bcol = bc.labelColor != 0 ? bc.labelColor : axisC;
             int bfont = bc.labelFontSize > 0
             ? bc.labelFontSize : axisFont;
@@ -266,9 +257,7 @@ public partial class ChartView {
         // 图例浮层（matrix-pie 的 Male/Female 行）：候选 = 落格 pie
         // 系列的数据项名，跨系列同名去重（pie 面板道同法）。图例项
         // 的点击显隐不在此道（矩阵悬停层未接管图例热区，记账）。
-        if (o.showLegend) {
-            ChartView.MatLegendDraw(app, o, geo);
-        }
+        if (o.showLegend) { ChartView.MatLegendDraw(app, o, geo); }
     }
 
     // matrix 车道的 pie 图例：数据项名去重收集 + 底部/顶部浮层锚
@@ -280,10 +269,7 @@ public partial class ChartView {
         for (int si = 0; si < o.series.Count; si = si + 1) {
             if (o.series[si].type == ChartType.Pie && !o.series[si].hidden
             && (o.series[si].matCX.Length > 0
-            || o.series[si].matCY.Length > 0)) {
-                hasPie = true;
-                break;
-            }
+            || o.series[si].matCY.Length > 0)) { hasPie = true; break; }
         }
         if (!hasPie) { return; }
         List<PieLegendItem> cands = ChartView.PieLegendCollect(o);
@@ -298,9 +284,7 @@ public partial class ChartView {
         int xCur = x0;
         if (o.legendOrient != "vertical" && cands.Count > 0) {
             int rowW = 0 - gap;
-            for (int ci = 0; ci < cands.Count; ci = ci + 1) {
-                rowW = rowW + Chart.LegendChipW(app, cands[ci].name) + gap;
-            }
+            for (int ci = 0; ci < cands.Count; ci = ci + 1) { rowW = rowW + Chart.LegendChipW(app, cands[ci].name) + gap; }
             xCur = Chart.LegendFloatLeft(app, geo.panelX, geo.panelW, rowW,
             pad, x0, maxX);
         }
@@ -376,9 +360,7 @@ public partial class ChartView {
                 int col = baseColor;
                 if (d.itemStyle != null && d.itemStyle.normal.color != 0) {
                     col = d.itemStyle.normal.color;
-                } else if (d.color != 0) {
-                    col = d.color;
-                }
+                } else if (d.color != 0) { col = d.color; }
                 c.FillSector(ccx, ccy, 0, r, a0, a1, col);
                 acc = acc + sweep;
             }
@@ -395,9 +377,7 @@ public partial class ChartView {
         }
         if (digits) { return Convert.ToInt(key); }
         for (int i = 0; i < s.data.Count; i = i + 1) {
-            if (s.data[i].labelText == key || s.data[i].name == key) {
-                return i;
-            }
+            if (s.data[i].labelText == key || s.data[i].name == key) { return i; }
         }
         return 0 - 1;
     }
@@ -430,10 +410,7 @@ public partial class ChartView {
                 int ph0;
                 ChartView.MatYCellRect(geo, m, d.heatY, out px0, out py0,
                 out pw0, out ph0);
-                if (rw0 > 0 && ph0 > 0) {
-                    cx = rx0 + rw0 / 2;
-                    cy = py0 + ph0 / 2;
-                }
+                if (rw0 > 0 && ph0 > 0) { cx = rx0 + rw0 / 2; cy = py0 + ph0 / 2; }
             }
             nodePts.Add(ChartPoint.Of(cx, cy));
         }
@@ -501,9 +478,7 @@ public partial class ChartView {
                             if (lfBold) {
                                 c.DrawTextBold(nodePts[di].x - lw2 / 2, curY, line,
                                 lf, lfFont);
-                            } else {
-                                c.DrawText(nodePts[di].x - lw2 / 2, curY, line, lf, lfFont);
-                            }
+                            } else { c.DrawText(nodePts[di].x - lw2 / 2, curY, line, lf, lfFont); }
                         }
                         curY = curY + lineH;
                         lineStart = ci + 1;

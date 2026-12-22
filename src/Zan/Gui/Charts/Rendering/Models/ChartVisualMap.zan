@@ -1,5 +1,4 @@
 using Zan.Gui;
-using Zan.Json;
 using System.Text;
 using System;
 
@@ -66,9 +65,7 @@ public class ChartVisualMap {
         vm.minV = this.minV; vm.maxV = this.maxV;
         vm.dimension = this.dimension; vm.seriesIndex = this.seriesIndex;
         if (this.rangeColors != null) {
-            for (int i = 0; i < this.rangeColors.Count; i = i + 1) {
-                vm.rangeColors.Add(this.rangeColors[i]);
-            }
+            for (int i = 0; i < this.rangeColors.Count; i = i + 1) { vm.rangeColors.Add(this.rangeColors[i]); }
         }
         vm.colorsExplicit = this.colorsExplicit;
         vm.minRaw = this.minRaw; vm.maxRaw = this.maxRaw;
@@ -83,7 +80,6 @@ public class ChartVisualMap {
         vm.splitNumber = this.splitNumber;
         return vm;
     }
-
 
     // inRange.color 多 stop 线性插值；tF 为 0..1000 归一位置。
     public static int Lerp(List<int> stops, int tF) {

@@ -35,9 +35,7 @@ internal class ChartHeatmapGeometry {
             grid.gw = w - app.theme.paddingMedium * 2 - geometry.rowLabelW;
             grid.gh = y + h - app.theme.paddingMedium - grid.gy;
         }
-        if (geometry.cartesian && geometry.grid != null) {
-            geometry.grid.cells = HeatCellIndex.Build(o, geometry.grid);
-        }
+        if (geometry.cartesian && geometry.grid != null) { geometry.grid.cells = HeatCellIndex.Build(o, geometry.grid); }
         return geometry;
     }
 

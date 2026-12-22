@@ -1,5 +1,4 @@
 using Zan.Gui;
-using Zan.Json;
 using System.Text;
 using System;
 
@@ -60,21 +59,14 @@ public class RadarPolar {
             }
         }
         if (this.indicatorText != null) {
-            for (int i = 0; i < this.indicatorText.Count; i = i + 1) {
-                p.indicatorText.Add(this.indicatorText[i]);
-            }
+            for (int i = 0; i < this.indicatorText.Count; i = i + 1) { p.indicatorText.Add(this.indicatorText[i]); }
         }
         if (this.indicatorMax != null) {
-            for (int i = 0; i < this.indicatorMax.Count; i = i + 1) {
-                p.indicatorMax.Add(this.indicatorMax[i]);
-            }
+            for (int i = 0; i < this.indicatorMax.Count; i = i + 1) { p.indicatorMax.Add(this.indicatorMax[i]); }
         }
         if (this.splitAreaColors != null) {
-            for (int i = 0; i < this.splitAreaColors.Count; i = i + 1) {
-                p.splitAreaColors.Add(this.splitAreaColors[i]);
-            }
+            for (int i = 0; i < this.splitAreaColors.Count; i = i + 1) { p.splitAreaColors.Add(this.splitAreaColors[i]); }
         }
         return p;
     }
-
 }

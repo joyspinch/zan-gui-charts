@@ -1,6 +1,5 @@
 // Chart.Breaks.zan - 断轴数据族（elapsed 映射、gapReal 解算、断带刻度与像素区间）
 using System;
-using Zan.Json;
 using Zan.Gui;
 
 namespace Zan.Gui.Charts;
@@ -23,9 +22,7 @@ public partial class Chart {
                     double gr = it.gapReal;
                     double ratio = span > 0.0 ? (v - vmin) / span : 0.0;
                     elapsed = elapsed + vmin - lastEnd + ratio * gr;
-                } else {
-                    elapsed = elapsed + v - lastEnd;
-                }
+                } else { elapsed = elapsed + v - lastEnd; }
                 return elapsed;
             }
             elapsed = elapsed + vmin - lastEnd + it.gapReal;
@@ -118,9 +115,7 @@ public partial class Chart {
             if (b.startD < extentLo || b.endD > extentHi) { outp.Add(0.0); continue; }
             if (b.gapPrct) {
                 outp.Add(prctSum > 0.0 ? totalGap * b.gapVal / prctSum : 0.0);
-            } else {
-                outp.Add(b.gapVal);
-            }
+            } else { outp.Add(b.gapVal); }
         }
         return outp;
     }
@@ -222,10 +217,7 @@ public partial class Chart {
             }
             if (isBrkEnd) { continue; }
             for (int b = 0; b < breaks.Count; b = b + 1) {
-                if (tv > breaks[b].startD - gapq && tv < breaks[b].endD + gapq) {
-                    outp.RemoveAt(i);
-                    break;
-                }
+                if (tv > breaks[b].startD - gapq && tv < breaks[b].endD + gapq) { outp.RemoveAt(i); break; }
             }
         }
         // 升序。
@@ -265,5 +257,4 @@ public partial class Chart {
         }
         return bands;
     }
-
 }

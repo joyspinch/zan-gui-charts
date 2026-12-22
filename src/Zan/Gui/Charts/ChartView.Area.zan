@@ -40,10 +40,7 @@ public partial class ChartView {
         List<int> fxp = ChartView.scratchFxP; fxp.Clear();
         List<int> fyp = ChartView.scratchFyP; fyp.Clear();
         BuildPathFxEx(px, py, smooth, false, fxp, fyp);
-        for (int i = 0; i < fxp.Count; i = i + 1) {
-            ox.Add(fxp[i] / 256);
-            oy.Add(fyp[i] / 256);
-        }
+        for (int i = 0; i < fxp.Count; i = i + 1) { ox.Add(fxp[i] / 256); oy.Add(fyp[i] / 256); }
     }
 
     // 同一条平滑曲线（单调三次 Hermite，见 BuildPathFxEx），但
@@ -59,9 +56,7 @@ public partial class ChartView {
     // 用 inFx 标志区分：定点输入直线段原样透传，曲线插值
     // 本来就在 1/256 域内进行，两种输入自然一致。
     public static void BuildPathFx(List<int> px, List<int> py, bool smooth,
-    List<int> ox, List<int> oy) {
-        BuildPathFxEx(px, py, smooth, false, ox, oy);
-    }
+    List<int> ox, List<int> oy) { BuildPathFxEx(px, py, smooth, false, ox, oy); }
 
     // BuildPathFx 的显式输入精度版本：inFx=true 时输入顶点已是
     // 16.8 定点数，输出不再二次 ×256。
@@ -83,10 +78,7 @@ public partial class ChartView {
             ChartView.EnsureAreaScratch();
             fx = ChartView.scratchPathFx; fx.Clear();
             fy = ChartView.scratchPathFy; fy.Clear();
-            for (int i = 0; i < n; i = i + 1) {
-                fx.Add(px[i] * 256);
-                fy.Add(py[i] * 256);
-            }
+            for (int i = 0; i < n; i = i + 1) { fx.Add(px[i] * 256); fy.Add(py[i] * 256); }
         }
         // 严格遵循平滑曲线绘制（drawSegment）的 no-monotone 分支：
         // 切线是 Catmull-Rom 式的：v = next − prev，控制点沿 v 按
@@ -146,9 +138,7 @@ public partial class ChartView {
                 if (lenNext > 0) {
                     cpx1 = x - vx2 * lenPrev / lenNext;
                     cpy1 = y - vy2 * lenPrev / lenNext;
-                } else {
-                    cpx1 = x; cpy1 = y;
-                }
+                } else { cpx1 = x; cpy1 = y; }
 
                 // poly.ts:179-184 —— 把 cp1 钳进 [prevX,x]×[prevY,y]
                 if (cpx1 > (prevX > x ? prevX : x)) { cpx1 = prevX > x ? prevX : x; }
@@ -162,9 +152,7 @@ public partial class ChartView {
                 if (lenPrev > 0) {
                     nextCpx0 = x + vx3 * lenNext / lenPrev;
                     nextCpy0 = y + vy3 * lenNext / lenPrev;
-                } else {
-                    nextCpx0 = x; nextCpy0 = y;
-                }
+                } else { nextCpx0 = x; nextCpy0 = y; }
             }
             // 采样：ECharts 把 bezierCurveTo 交给 zrender 的 path 光栅化
             // （按弧长自适应细分）。这里按段像素跨度自适应采样，钳 2..48。
@@ -228,9 +216,7 @@ public partial class ChartView {
     // 跳列（百叶窗条纹）。按像素列双指针推进：每列在路径上
     // 找到覆盖该列的子步再插值顶边。
     public static void FillUnder(Canvas c, List<int> ox, List<int> oy, int baseY,
-    int color, bool gradient, int topA, int botA) {
-        ChartView.FillUnder(c, ox, oy, baseY, color, gradient, topA, botA, 56);
-    }
+    int color, bool gradient, int topA, int botA) { ChartView.FillUnder(c, ox, oy, baseY, color, gradient, topA, botA, 56); }
 
     private static void FillUnder(Canvas c, List<int> ox, List<int> oy, int baseY,
     int color, bool gradient, int topA, int botA, int solidA) {
@@ -280,10 +266,7 @@ public partial class ChartView {
                         if (runW > 0) { c.FillRect(runX, runTop, runW, runH, solidCol); }
                         runX = pxc; runTop = sTop; runH = sH; runW = 1;
                     }
-                } else if (runW > 0) {
-                    c.FillRect(runX, runTop, runW, runH, solidCol);
-                    runW = 0;
-                }
+                } else if (runW > 0) { c.FillRect(runX, runTop, runW, runH, solidCol); runW = 0; }
                 if (hasAa) {
                     if (aaW > 0 && pxc == aaX + aaW && curAaY == aaY && curAaCol == aaCol) {
                         aaW = aaW + 1;
@@ -291,10 +274,7 @@ public partial class ChartView {
                         if (aaW > 0) { c.FillRect(aaX, aaY, aaW, 1, aaCol); }
                         aaX = pxc; aaY = curAaY; aaCol = curAaCol; aaW = 1;
                     }
-                } else if (aaW > 0) {
-                    c.FillRect(aaX, aaY, aaW, 1, aaCol);
-                    aaW = 0;
-                }
+                } else if (aaW > 0) { c.FillRect(aaX, aaY, aaW, 1, aaCol); aaW = 0; }
             }
             if (runW > 0) { c.FillRect(runX, runTop, runW, runH, solidCol); }
             if (aaW > 0) { c.FillRect(aaX, aaY, aaW, 1, aaCol); }
@@ -420,9 +400,7 @@ public partial class ChartView {
         Chart.DrawPanelI(app, x, y, w, h, o.legendTextColor, o.title, series, o.iwid, o.showLegend);
         ChartFrame f = geometry.frame;
         Chart.DrawAxes(app, f, o, winLabels);
-        if (zoomH > 0) {
-            Chart.DrawZoomBar(app, o, f.plotX, f.plotW, x, y, w, h, o.iwid, fullN);
-        }
+        if (zoomH > 0) { Chart.DrawZoomBar(app, o, f.plotX, f.plotW, x, y, w, h, o.iwid, fullN); }
         if (n < 1) { return; }
         int step = f.plotW / n;
         int half = step / 2;
@@ -470,9 +448,7 @@ public partial class ChartView {
                 double sum = 0.0;
                 for (int lg = 0; lg < gi; lg = lg + 1) {
                     int lastSi = grpLastSi[lg];
-                    if (lastSi >= 0) {
-                        sum = sum + ChartView.StackTopAt(series, lastSi, oi);
-                    }
+                    if (lastSi >= 0) { sum = sum + ChartView.StackTopAt(series, lastSi, oi); }
                 }
                 offs.Add((int)(sum * vScale + (sum >= 0.0 ? 0.5 : 0 - 0.5)));
             }
@@ -516,10 +492,7 @@ public partial class ChartView {
                     int prev = inCum[j] + (int)(baseOff * vScale
                     + (baseOff >= 0.0 ? 0.5 : 0 - 0.5));
                     int val = 0;
-                    if (oi < s.Count()) {
-                        double dvv = s.Number(oi);
-                        val = (int)(dvv * vScale + (dvv >= 0 ? 0.5 : 0 - 0.5));
-                    }
+                    if (oi < s.Count()) { double dvv = s.Number(oi); val = (int)(dvv * vScale + (dvv >= 0 ? 0.5 : 0 - 0.5)); }
                     if (stacked) {
                         if (fracStack) {
                             // 定点域直接走 YOfF：轴界即 BuildAxesR frac
@@ -562,10 +535,7 @@ public partial class ChartView {
                     // DrawLines geoMode 1 同一映射。堆叠组共享 x。
                     ChartSeries xsSrc = null;
                     for (int xsi = 0; xsi < series.Count; xsi = xsi + 1) {
-                        if (!series[xsi].hidden && series[xsi].points.Count > 0) {
-                            xsSrc = series[xsi];
-                            break;
-                        }
+                        if (!series[xsi].hidden && series[xsi].points.Count > 0) { xsSrc = series[xsi]; break; }
                     }
                     for (int xi = 0; xi < n; xi = xi + 1) {
                         if (xsSrc != null && xi < xsSrc.points.Count) {
@@ -573,27 +543,19 @@ public partial class ChartView {
                             ? f.TimeX(xsSrc.points[xi], xsSrc.pointG)
                             : Chart.ValueXF(f.plotX, f.plotW, f.xLo, f.xHi,
                             xsSrc.points[xi].x, xsSrc.pointG));
-                        } else {
-                            xs.Add(f.plotX);
-                        }
+                        } else { xs.Add(f.plotX); }
                     }
                 } else {
-                    for (int xi = 0; xi < n; xi = xi + 1) {
-                        xs.Add(f.CatX(xi, n));
-                    }
+                    for (int xi = 0; xi < n; xi = xi + 1) { xs.Add(f.CatX(xi, n)); }
                 }
                 bool smooth = o.smooth;
                 if (s.smooth == 1) { smooth = true; } else if (s.smooth == 0) { smooth = false; }
                 // 底边沿用下方堆叠系列的 smooth（共享边界同一条折线）。
                 bool botSmooth = smooth;
-                if (stacked && boundarySmooth >= 0) {
-                    botSmooth = boundarySmooth != 0;
-                }
+                if (stacked && boundarySmooth >= 0) { botSmooth = boundarySmooth != 0; }
                 // 系列级个性化线样式（多级控制 直接访问：红 + dashed）
                 int strokeCol = s.color;
-                if (s.itemStyle.normal.lineStyle.color != 0) {
-                    strokeCol = s.itemStyle.normal.lineStyle.color;
-                }
+                if (s.itemStyle.normal.lineStyle.color != 0) { strokeCol = s.itemStyle.normal.lineStyle.color; }
                 int strokeW = s.itemStyle.normal.lineStyle.width;
                 if (strokeW <= 0) { strokeW = 2; }
                 strokeW = app.Scale(strokeW);
@@ -624,14 +586,9 @@ public partial class ChartView {
     bool smooth, bool botSmooth, int strokeCol, int strokeW, string lt) {
         int r0 = 0;
         while (r0 < n) {
-            if (i0 + r0 < s.data.Count && s.data[i0 + r0].gap) {
-                r0 = r0 + 1;
-                continue;
-            }
+            if (i0 + r0 < s.data.Count && s.data[i0 + r0].gap) { r0 = r0 + 1; continue; }
             int r1 = r0;
-            while (r1 + 1 < n && !(i0 + r1 + 1 < s.data.Count && s.data[i0 + r1 + 1].gap)) {
-                r1 = r1 + 1;
-            }
+            while (r1 + 1 < n && !(i0 + r1 + 1 < s.data.Count && s.data[i0 + r1 + 1].gap)) { r1 = r1 + 1; }
             List<int> rxs = new List<int>();
             List<int> rt = new List<int>();
             List<int> rb = new List<int>();
@@ -658,10 +615,7 @@ public partial class ChartView {
                 bool isGrad = o.gradient || (aGrad != null && aGrad.Count >= 2);
                 int fa = isGrad ? (ba * 150 / 255) : ba;
                 int fb = isGrad ? (ba * 40 / 255) : ba;
-                if (aGrad != null && aGrad.Count >= 2) {
-                    fa = ba;
-                    fb = ba;
-                }
+                if (aGrad != null && aGrad.Count >= 2) { fa = ba; fb = ba; }
                 ChartView.FillBandFxGrad(c, topFx, topPath, botFx, botPath,
                     bandCol, isGrad, fa, fb, isGrad ? (ba * 90 / 255) : ba, aGrad);
             }
@@ -717,17 +671,13 @@ public partial class ChartView {
             if (oi2 < s.data.Count) {
                 if (s.data[oi2].symbol.Length > 0) { sym2 = s.data[oi2].symbol; }
                 if (s.data[oi2].color != 0) { scol = s.data[oi2].color; }
-                if (s.data[oi2].sizeSet && s.data[oi2].size > 0) {
-                    pr = app.Scale(s.data[oi2].size);
-                }
+                if (s.data[oi2].sizeSet && s.data[oi2].size > 0) { pr = app.Scale(s.data[oi2].size); }
             }
             if (sym2 == "none" || sym2 == "pass") { continue; }
             bool ovSym3 = oi2 < s.data.Count && s.data[oi2].symbol.Length > 0;
             if (!ovSym3 && s.symbol.Length == 0 && s.showSymbol == 0) { continue; }
             if (thinSym3 && s.symbol.Length == 0 && s.showSymbol < 0 && !ovSym3) {
-                while (tickCur3 < symTicks.Count && symTicks[tickCur3] < u) {
-                    tickCur3 = tickCur3 + 1;
-                }
+                while (tickCur3 < symTicks.Count && symTicks[tickCur3] < u) { tickCur3 = tickCur3 + 1; }
                 if (tickCur3 >= symTicks.Count || symTicks[tickCur3] != u) { continue; }
             }
             Chart.DrawSymbol(c, xs[u], topY[u], pr, sym2, scol,

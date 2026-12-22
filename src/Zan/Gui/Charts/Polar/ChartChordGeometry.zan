@@ -72,9 +72,7 @@ internal class ChartChordGeometry {
         nodeHid = new List<bool>();
         for (int ni = 0; ni < nn; ni = ni + 1) {
             bool h = false;
-            if (o.iwid != 0) {
-                h = app.StateGet(Chart.LegendSliceKey(o.iwid, 0, ni), 0) == 1;
-            }
+            if (o.iwid != 0) { h = app.StateGet(Chart.LegendSliceKey(o.iwid, 0, ni), 0) == 1; }
             nodeHid.Add(h);
         }
 
@@ -91,15 +89,10 @@ internal class ChartChordGeometry {
             for (int i = 0; i < nn; i = i + 1) {
                 ChordNodeArc naL = layout.nodes[i];
                 int cw = Chart.LegendChipW(app, naL.name);
-                if (xCur > x0 && xCur + cw > maxX) {
-                    xCur = x0;
-                    yCur = yCur + rowH;
-                }
+                if (xCur > x0 && xCur + cw > maxX) { xCur = x0; yCur = yCur + rowH; }
                 if (!ChartView.HoverBlocked(app)
                 && ChartView.PointerX(app) >= xCur && ChartView.PointerX(app) < xCur + cw
-                && ChartView.PointerY(app) >= yCur && ChartView.PointerY(app) < yCur + rowH) {
-                    hoverNode = i;
-                }
+                && ChartView.PointerY(app) >= yCur && ChartView.PointerY(app) < yCur + rowH) { hoverNode = i; }
                 int key = 0;
                 if (o.iwid != 0) { key = Chart.LegendSliceKey(o.iwid, 0, i); }
                 bool hid = false;
@@ -146,10 +139,7 @@ internal class ChartChordGeometry {
                 ChordNodeArc ha = layout.nodes[hi];
                 int endH = ha.a1;
                 if (endH > ha.a0 + sweepMax) { endH = ha.a0 + sweepMax; }
-                if (endH > ha.a0 && ChartView.InSweep(angH, ha.a0, endH)) {
-                    hoverNode = hi;
-                    dataNode = hi;
-                }
+                if (endH > ha.a0 && ChartView.InSweep(angH, ha.a0, endH)) { hoverNode = hi; dataNode = hi; }
             }
         }
         if (dataNode < 0 && insideChord) {
@@ -171,10 +161,7 @@ internal class ChartChordGeometry {
                     int by = (it * it * y1h + 2 * it * tq * cy + tq * tq * y2h) / 10000;
                     int thH = app.Scale(2) + app.Scale(6) * rbh.val / maxVal;
                     int hitRH = app.Scale(4) + thH / 2;
-                    if (ChartView.DistToSeg(mxH, myH, pxh, pyh, bx, by) <= hitRH) {
-                        hoverRibbon = ri;
-                        dataRibbon = ri;
-                    }
+                    if (ChartView.DistToSeg(mxH, myH, pxh, pyh, bx, by) <= hitRH) { hoverRibbon = ri; dataRibbon = ri; }
                     pxh = bx;
                     pyh = by;
                 }

@@ -50,9 +50,7 @@ internal class ChartThemeRiverGeometry {
             ChartThemeRiverBand band = new ChartThemeRiverBand();
             band.name = names[ni];
             band.color = nameColors[ni] != 0 ? nameColors[ni] : ChartColor.Palette(app.theme, ni);
-            for (int ti = 0; ti < times.Count; ti = ti + 1) {
-                band.values.Add(0); band.sources.Add(-1); band.indices.Add(-1);
-            }
+            for (int ti = 0; ti < times.Count; ti = ti + 1) { band.values.Add(0); band.sources.Add(-1); band.indices.Add(-1); }
             bands.Add(band);
         }
         for (int si = 0; si < o.series.Count; si = si + 1) {

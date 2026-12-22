@@ -80,9 +80,7 @@ public partial class ChartView {
             GaugeColorStop stop = gauge.axisLine.colors[i];
             if (perMille <= stop.stop) { return stop.color; }
         }
-        if (gauge.axisLine.colors.Count > 0) {
-            return gauge.axisLine.colors[gauge.axisLine.colors.Count - 1].color;
-        }
+        if (gauge.axisLine.colors.Count > 0) { return gauge.axisLine.colors[gauge.axisLine.colors.Count - 1].color; }
         return 0;
     }
 
@@ -297,10 +295,7 @@ public partial class ChartView {
                         int sdy = uy * soff / 2000 + app.Scale(2);
                         List<int> spx = Chart.renderContext.scratchI1; spx.Clear();
                         List<int> spy = Chart.renderContext.scratchI2; spy.Clear();
-                        for (int vi = 0; vi < pxs.Count; vi = vi + 1) {
-                            spx.Add(pxs[vi] + sdx);
-                            spy.Add(pys[vi] + sdy);
-                        }
+                        for (int vi = 0; vi < pxs.Count; vi = vi + 1) { spx.Add(pxs[vi] + sdx); spy.Add(pys[vi] + sdy); }
                         ChartView.FillPolyAlpha(c, spx, spy, gauge.pointer.shadowColor, 90);
                     }
                     ChartView.FillPolyAlpha(c, pxs, pys, pointerColor, 255);
@@ -328,9 +323,7 @@ public partial class ChartView {
                 bool titleDrawn = gauge.title.show && titleText.Length > 0;
                 if (titleDrawn) {
                     int titleColor = gauge.title.textStyle.color;
-                    if (titleColor == 0) {
-                        titleColor = Style.Part(app, "chart", "label", "", "", "", Style.SNormal()).FgOr(0);
-                    }
+                    if (titleColor == 0) { titleColor = Style.Part(app, "chart", "label", "", "", "", Style.SNormal()).FgOr(0); }
                     int ty = titleBottom - titleSize / 2;
                     c.DrawText(tx - Canvas.MeasureText(titleText, titleSize) / 2,
                     Canvas.CenterTextY(ty - titleSize / 2, titleSize, titleSize),
@@ -342,9 +335,7 @@ public partial class ChartView {
                     string valueText = Convert.ToString(val);
                     if (gauge.precision > 0) {
                         valueText = Chart.FormatFixed(rawVal, gauge.precision);
-                    } else if (rawVal != (double)val) {
-                        valueText = Convert.ToString(rawVal);
-                    }
+                    } else if (rawVal != (double)val) { valueText = Convert.ToString(rawVal); }
                     detail = detail.Replace("{value}", valueText);
                     int detailSize = ChartView.GaugeFont(app,
                     gauge.detail.textStyle.fontSize, Style.FontFallback(app, "large"),
@@ -477,9 +468,7 @@ public partial class ChartView {
             c.FillSector(cx, cy, ringInner, ringOuter, 0, 360, trackBg);
             int sweep = 360 * val / max;
             sweep = sweep * g / 1000;
-            if (sweep > 0) {
-                c.FillSector(cx, cy, ringInner, ringOuter, 0, sweep, ringCol);
-            }
+            if (sweep > 0) { c.FillSector(cx, cy, ringInner, ringOuter, 0, sweep, ringCol); }
             slot = slot + 1;
         }
         c.PopClip();
@@ -602,9 +591,7 @@ public partial class ChartView {
             int gapPx = 0;
             if (fGap >= 0) { gapPx = app.Scale(fGap); }
             int maxW = curW;
-            if (s != null && s.maxSizePct > 0 && s.maxSizePct < 100) {
-                maxW = curW * s.maxSizePct / 100;
-            }
+            if (s != null && s.maxSizePct > 0 && s.maxSizePct < 100) { maxW = curW * s.maxSizePct / 100; }
             int rowH = curH / n;
             if (rowH < 1) { rowH = 1; }
 
@@ -615,9 +602,7 @@ public partial class ChartView {
             int hovStage = -1;
             if (hit != null) {
                 for (int hi = 0; hi < stages.Count; hi = hi + 1) {
-                    if (stages[hi].seriesIndex == hit.seriesIndex && stages[hi].dataIndex == hit.dataIndex) {
-                        hovStage = hi;
-                    }
+                    if (stages[hi].seriesIndex == hit.seriesIndex && stages[hi].dataIndex == hit.dataIndex) { hovStage = hi; }
                 }
             }
             bool dark = app.HostIsDark();
@@ -674,9 +659,7 @@ public partial class ChartView {
                     int ox = labelX + halfWidth + app.Scale(6);
                     if (fAlign == "right") { ox = labelX - halfWidth - app.Scale(6) - labelWidth; }
                     int lblW = labelWidth;
-                    if (ox + lblW > curX + curW) {
-                        ox = curX + curW - lblW;
-                    }
+                    if (ox + lblW > curX + curW) { ox = curX + curW - lblW; }
                     if (ox < curX) { ox = curX; }
                     c.DrawText(ox, ry + (rowH - labelFh) / 2, lbl, labelFg, labelFs);
                 } else {
@@ -785,5 +768,4 @@ public partial class ChartView {
         }
 
         // ---- 玫瑰图 / 南丁格尔图（等角，半径按值） ----
-
     }

@@ -1,5 +1,4 @@
 using Zan.Gui;
-using Zan.Json;
 using System.Text;
 using System;
 
@@ -14,9 +13,7 @@ public class ChartPoint {
     internal int dayMillis;
     internal int fractionY;
     internal bool gap;
-    internal long Timestamp(int scale) {
-        return (long)Chart.PointV(x, scale) * 86400000L + dayMillis;
-    }
+    internal long Timestamp(int scale) { return (long)Chart.PointV(x, scale) * 86400000L + dayMillis; }
     internal long FixedY(int scale) {
         if (scale < 1) { scale = 1; }
         return (long)y * 1000L / (long)scale + fractionY;
@@ -59,5 +56,4 @@ public class ChartPoint {
             sizeSet = this.sizeSet, color = this.color, name = this.name, regionName = this.regionName,
             labelItem = this.labelItem != null ? this.labelItem.Clone() : null };
     }
-
 }

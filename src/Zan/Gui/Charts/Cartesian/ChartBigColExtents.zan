@@ -1,5 +1,4 @@
 using System;
-using Zan.Json;
 using Zan.Gui;
 
 namespace Zan.Gui.Charts;
@@ -9,12 +8,7 @@ public class ChartBigColExtents {
     public int min;
     public int max;
 
-    public ChartBigColExtents(int min, int max) {
-        this.min = min;
-        this.max = max;
-    }
+    public ChartBigColExtents(int min, int max) { this.min = min; this.max = max; }
 
-    public static ChartBigColExtents Of(int min, int max) {
-        return new ChartBigColExtents(min, max);
-    }
+    public static ChartBigColExtents Of(int min, int max) { return new ChartBigColExtents(min, max); }
 }

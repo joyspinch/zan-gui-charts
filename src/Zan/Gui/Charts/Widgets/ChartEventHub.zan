@@ -1,6 +1,5 @@
 using Zan.Gui;
 using System.Collections.Generic;
-using Zan.Json;
 using System.Text;
 using System;
 
@@ -12,9 +11,7 @@ public class ChartEventHub {
     public List<ChartEventSubscription> subscriptions;
 
     // 构造空的多播表。
-    public ChartEventHub() {
-        this.subscriptions = new List<ChartEventSubscription>();
-    }
+    public ChartEventHub() { this.subscriptions = new List<ChartEventSubscription>(); }
 
     // 注册处理器（不查重——同一处理器注册两次会收到两次回调）。
     public void On(ChartEventType type, ChartInteractionHandler handler) {
@@ -28,10 +25,7 @@ public class ChartEventHub {
         int i = this.subscriptions.Count - 1;
         while (i >= 0) {
             ChartEventSubscription s = this.subscriptions[i];
-            if (s.type == type && s.handler == handler) {
-                this.subscriptions.RemoveAt(i);
-                return;
-            }
+            if (s.type == type && s.handler == handler) { this.subscriptions.RemoveAt(i); return; }
             i = i - 1;
         }
     }
@@ -46,9 +40,7 @@ public class ChartEventHub {
     }
 
     // 清空全部订阅（整体换新列表；正在派发的快照不受影响）。
-    public void Clear() {
-        this.subscriptions = new List<ChartEventSubscription>();
-    }
+    public void Clear() { this.subscriptions = new List<ChartEventSubscription>(); }
 
     // 派发事件给所有匹配类型的处理器。取订阅快照遍历，
     // 处理器在回调中 Off/Clear 不影响本次派发。

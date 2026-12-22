@@ -75,9 +75,7 @@ public class ChartBridge {
     }
 
     // DataFrame → ChartJsonDataset（数据集 id 缺省 "dataset"）。
-    public static ChartJsonDataset ToDataset(DataFrame df) {
-        return ChartBridge.ToDataset(df, "dataset");
-    }
+    public static ChartJsonDataset ToDataset(DataFrame df) { return ChartBridge.ToDataset(df, "dataset"); }
 
     // ---- 系列形态（推荐路径）----
 
@@ -136,10 +134,7 @@ public class ChartBridge {
         int n = df.Rows();
         for (int r = 0; r < n; r = r + 1) {
             string k = df.GetStr(r, clsAt);
-            if (!groups.ContainsKey(k)) {
-                groups[k] = new List<int>();
-                order.Add(k);
-            }
+            if (!groups.ContainsKey(k)) { groups[k] = new List<int>(); order.Add(k); }
             groups[k].Add(r);
         }
         List<ChartSeries> outp = new List<ChartSeries>();
@@ -173,10 +168,7 @@ public class ChartBridge {
             int n = df.Rows();
             for (int r = 0; r < n; r = r + 1) {
                 string cv = df.GetStr(r, catAt);
-                if (!seen.ContainsKey(cv)) {
-                    seen[cv] = true;
-                    cats.Add(cv);
-                }
+                if (!seen.ContainsKey(cv)) { seen[cv] = true; cats.Add(cv); }
             }
             opt.xAxes.Add(ChartAxis.Category(cats));
         }
@@ -186,11 +178,7 @@ public class ChartBridge {
 
     // 列存在性守卫：抛带列名的异常。
     private static void RequireCol(DataFrame df, string col) {
-        if (df == null) {
-            throw new InvalidOperationException("ChartBridge: 表为 null");
-        }
-        if (df.ColIndex(col) < 0) {
-            throw new InvalidOperationException("ChartBridge 没有列: " + col);
-        }
+        if (df == null) { throw new InvalidOperationException("ChartBridge: 表为 null"); }
+        if (df.ColIndex(col) < 0) { throw new InvalidOperationException("ChartBridge 没有列: " + col); }
     }
 }

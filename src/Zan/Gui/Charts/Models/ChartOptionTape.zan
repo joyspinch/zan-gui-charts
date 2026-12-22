@@ -32,9 +32,7 @@ internal class ChartOptionTape {
             for (int child = this.doc.FirstChild(at); child < end; child = this.doc.NextSibling(child)) {
                 this.SelectData(child, series);
             }
-        } else {
-            this.SelectData(at, series);
-        }
+        } else { this.SelectData(at, series); }
     }
 
     private void SelectData(int at, bool series) {
@@ -132,9 +130,7 @@ internal class ChartOptionTape {
             } else if (kind == 3) {
                 string text = this.doc.StrOfSlot(child);
                 series.data.Add(text == "-" ? ChartData.Gap() : ChartData.Of(JsonValue.IntOf(text)));
-            } else {
-                series.data.Add(ChartData.Of(this.doc.IntAt(child, 0)));
-            }
+            } else { series.data.Add(ChartData.Of(this.doc.IntAt(child, 0))); }
         }
         return true;
     }

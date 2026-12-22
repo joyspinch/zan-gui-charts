@@ -78,9 +78,7 @@ public partial class ChartView {
                 }
             }
             double mxV = 0.0;
-            if (ChartView.PercentOf(s.barMaxWidthRaw, bandW, out mxV) && mxV != 0.0) {
-                stackMax[gi] = mxV;
-            }
+            if (ChartView.PercentOf(s.barMaxWidthRaw, bandW, out mxV) && mxV != 0.0) { stackMax[gi] = mxV; }
             // 取**最后一条**声明者（源的 `!= null` 判定，无 defaultBarGap 特例）。
             if (s.barGapRaw.Length > 0) { gapRaw = s.barGapRaw; }
             if (s.barCategoryGapRaw.Length > 0) { catGapRaw = s.barCategoryGapRaw; }
@@ -97,10 +95,7 @@ public partial class ChartView {
             double maxWidth = stackMax[i];
             if (maxWidth <= 0.0) { continue; }
             if (stackW[i] > 0.0) {
-                if (maxWidth < stackW[i]) {
-                    remained = remained + (stackW[i] - maxWidth);
-                    stackW[i] = maxWidth;
-                }
+                if (maxWidth < stackW[i]) { remained = remained + (stackW[i] - maxWidth); stackW[i] = maxWidth; }
             } else if (maxWidth < autoW) {
                 maxWidth = maxWidth < remained ? maxWidth : remained;
                 remained = remained - maxWidth;
@@ -118,10 +113,7 @@ public partial class ChartView {
             byStack.Add(ChartPolarBarCol.Of(off, stackW[i]));
             off = off + stackW[i] * (1.0 + gapPct);
         }
-        for (int i = 0; i < nb; i = i + 1) {
-            int gi = ChartView.GroupIndex(stackList, stackIds[i]);
-            cols.Add(byStack[gi]);
-        }
+        for (int i = 0; i < nb; i = i + 1) { int gi = ChartView.GroupIndex(stackList, stackIds[i]); cols.Add(byStack[gi]); }
         return cols;
     }
 
@@ -184,9 +176,7 @@ public partial class ChartView {
             List<ChartPolarBarLayout> seriesOut = new List<ChartPolarBarLayout>();
             int n = 0;
             if (si < baseCoords.Count) { n = baseCoords[si].Count; }
-            if (si < valCoords.Count && valCoords[si].Count > n) {
-                n = valCoords[si].Count;
-            }
+            if (si < valCoords.Count && valCoords[si].Count > n) { n = valCoords[si].Count; }
             for (int i = 0; i < n; i = i + 1) {
                 double vc = si < valCoords.Count && i < valCoords[si].Count
                     ? valCoords[si][i] : valStart;

@@ -39,9 +39,7 @@ public partial class ChartView {
     public static int TreeNodeCount(ChartNode n) {
         if (n == null || n.children == null) { return n == null ? 0 : 1; }
         int count = 1;
-        for (int i = 0; i < n.children.Count; i = i + 1) {
-            count = count + ChartView.TreeNodeCount(n.children[i]);
-        }
+        for (int i = 0; i < n.children.Count; i = i + 1) { count = count + ChartView.TreeNodeCount(n.children[i]); }
         return count;
     }
 
@@ -79,9 +77,7 @@ public partial class ChartView {
 
     // 圆角矩形包含测试（含圆角处精确判定），treemap 命中用。
     public static bool TreemapContains(int px, int py, int x, int y, int w, int h, int radius) {
-        if (w < 1 || h < 1 || px < x || px >= x + w || py < y || py >= y + h) {
-            return false;
-        }
+        if (w < 1 || h < 1 || px < x || px >= x + w || py < y || py >= y + h) { return false; }
         int rr = radius;
         if (rr < 0) { rr = 0; }
         if (rr > w / 2) { rr = w / 2; }
@@ -93,9 +89,7 @@ public partial class ChartView {
         int dy = 0;
         if (py < y + rr) { dy = y + rr - py; }
         if (py >= y + h - rr) { dy = py - (y + h - rr - 1); }
-        if (dx > 0 && dy > 0) {
-            return dx * dx + dy * dy <= rr * rr;
-        }
+        if (dx > 0 && dy > 0) { return dx * dx + dy * dy <= rr * rr; }
         return true;
     }
 
@@ -118,9 +112,7 @@ public partial class ChartView {
     int a0, int a1, int sweepMax, int px, int py) {
         if (nodes == null || nodes.Count < 1) { return null; }
         int total = 0;
-        for (int i = 0; i < nodes.Count; i = i + 1) {
-            total = total + nodes[i].Total();
-        }
+        for (int i = 0; i < nodes.Count; i = i + 1) { total = total + nodes[i].Total(); }
         if (total < 1) { return null; }
         int ddx = px - cx;
         int ddy = py - cy;
@@ -187,9 +179,7 @@ public partial class ChartView {
     // ≥ 4° 且环带厚 ≥ 字高才画，锚定中点半径（绕锚点旋转，
     // 锚为未旋行盒左上角）。
     public static void SunLabel(App app, ChartSeries s, ChartNode node, int cx, int cy,
-    SunBand band, int a0, int a1, int depth) {
-        ChartView.SunLabelWithBg(app, s, node, cx, cy, band, a0, a1, depth, 0);
-    }
+    SunBand band, int a0, int a1, int depth) { ChartView.SunLabelWithBg(app, s, node, cx, cy, band, a0, a1, depth, 0); }
 
     static void SunLabelWithBg(App app, ChartSeries s, ChartNode node, int cx, int cy,
     SunBand band, int a0, int a1, int depth, int sectorBg) {
@@ -285,9 +275,7 @@ public partial class ChartView {
             Theme t = app.theme;
             if (nodes == null || nodes.Count < 1) { return; }
             int total = 0;
-            for (int i = 0; i < nodes.Count; i = i + 1) {
-                total = total + nodes[i].Total();
-            }
+            for (int i = 0; i < nodes.Count; i = i + 1) { total = total + nodes[i].Total(); }
             if (total < 1) { return; }
             SunBand band = ChartView.SunBandOf(app, s, depth, rMax, rPer);
             ChartLevel lv = ChartView.TmLevel(s, depth);
@@ -325,5 +313,4 @@ public partial class ChartView {
                 a = rawEnd;
             }
         }
-
 }

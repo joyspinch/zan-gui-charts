@@ -270,14 +270,9 @@ internal class ChartScatterGeometry {
             int end = i1 < ptCount ? i1 : ptCount - 1;
             if (i0 <= end) { totalPts = totalPts + (end - i0 + 1); }
         }
-        if (totalPts < HitSpatialMinPoints || plotW <= 0) {
-            this.hitIndexState = -1;
-            return;
-        }
+        if (totalPts < HitSpatialMinPoints || plotW <= 0) { this.hitIndexState = -1; return; }
 
-        if (this.hitBucketHead == null) {
-            this.hitBucketHead = new int[HitBucketCount];
-        }
+        if (this.hitBucketHead == null) { this.hitBucketHead = new int[HitBucketCount]; }
         int[] bktHead = this.hitBucketHead;
         for (int b = 0; b < HitBucketCount; b = b + 1) { bktHead[b] = -1; }
 
@@ -393,9 +388,7 @@ internal class ChartScatterGeometry {
     }
 
     internal ChartHit Hit(App app, ChartOption o, int mx, int my) {
-        if (mx < plotX || mx >= plotX + plotW || my < plotY || my >= plotY + plotH) {
-            return null;
-        }
+        if (mx < plotX || mx >= plotX + plotW || my < plotY || my >= plotY + plotH) { return null; }
         this.EnsureHitIndex(app, o);
         if (this.hitIndexState == 1) {
             int maxR = this.hitMaxEffR;
@@ -425,10 +418,7 @@ internal class ChartScatterGeometry {
                         if (dyPx <= effR && dyPx >= -effR) {
                             long d2 = (long)dxPx * (long)dxPx + (long)dyPx * (long)dyPx;
                             if (d2 <= (long)effR * (long)effR
-                                && (bestK < 0 || d2 < bestD2 || (d2 == bestD2 && k < bestK))) {
-                                bestK = k;
-                                bestD2 = d2;
-                            }
+                                && (bestK < 0 || d2 < bestD2 || (d2 == bestD2 && k < bestK))) { bestK = k; bestD2 = d2; }
                         }
                     }
                     k = ptNext[k];
@@ -520,9 +510,7 @@ internal class ChartScatterGeometry {
                 }
             }
         }
-        if (bestS >= 0) {
-            return this.MakeScatterHit(o, bestS, bestJ, bestPx, bestPy);
-        }
+        if (bestS >= 0) { return this.MakeScatterHit(o, bestS, bestJ, bestPx, bestPy); }
         return null;
     }
 }

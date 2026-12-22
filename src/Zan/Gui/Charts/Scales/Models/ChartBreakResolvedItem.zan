@@ -1,5 +1,4 @@
 using Zan.Gui;
-using Zan.Json;
 using System.Text;
 using System;
 
@@ -10,12 +9,7 @@ public class ChartBreakResolvedItem {
     public ChartBreak brk;
     public double gapReal;
 
-    public ChartBreakResolvedItem(ChartBreak brk, double gapReal) {
-        this.brk = brk;
-        this.gapReal = gapReal;
-    }
+    public ChartBreakResolvedItem(ChartBreak brk, double gapReal) { this.brk = brk; this.gapReal = gapReal; }
 
-    public static ChartBreakResolvedItem Of(ChartBreak brk, double gapReal) {
-        return new ChartBreakResolvedItem(brk, gapReal);
-    }
+    public static ChartBreakResolvedItem Of(ChartBreak brk, double gapReal) { return new ChartBreakResolvedItem(brk, gapReal); }
 }

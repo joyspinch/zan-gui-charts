@@ -34,10 +34,7 @@ public partial class ChartOption {
             }
             for (int j = 0; j < da.Count(); j = j + 1) {
                 JsonValue it = da.At(j);
-                if (cs.custom == "box") {
-                    ChartOption.AppendInlineBox(o, cs, it, xai, j);
-                    continue;
-                }
+                if (cs.custom == "box") { ChartOption.AppendInlineBox(o, cs, it, xai, j); continue; }
                 if (cs.ranges != null) {
                     if (encode != null) {
                         ChartErrorRange r = ChartErrorRange.Parse(it, j, encode.Get("x"), encode.Get("y"));
@@ -58,10 +55,7 @@ public partial class ChartOption {
                 }
                 if (timePair && cs.type == ChartType.Line && cs.coordSys != "calendar") {
                     JsonValue pair = it.IsObject() ? it.Get("value") : it;
-                    if (pair != null && pair.IsArray()) {
-                        AppendTimeLine(cs, pair, encX, encY);
-                        continue;
-                    }
+                    if (pair != null && pair.IsArray()) { AppendTimeLine(cs, pair, encX, encY); continue; }
                 }
                 if (cs.type == ChartType.K && ChartOption.AppendInlineCandle(cs, it)) { continue; }
                 if (it.IsArray() && it.Count() >= 2) {
@@ -74,9 +68,7 @@ public partial class ChartOption {
                     cs.data.Add(ChartData.Numeric(it.AsDouble(0.0)));
                 } else if (it.AsString("") == "-") {
                     cs.data.Add(ChartData.Gap());
-                } else {
-                    cs.data.Add(ChartData.Of(it.AsInt(0)));
-                }
+                } else { cs.data.Add(ChartData.Of(it.AsInt(0))); }
             }
         }
         JsonValue vals = s.Get("values");
@@ -174,12 +166,8 @@ public partial class ChartOption {
         int rounded = (int)(number >= 0 ? number + 0.5 : number - 0.5);
         ChartPoint point = ChartPoint.Of((int)(seconds / 86400L), rounded);
         point.dayMillis = (int)(seconds % 86400L) * 1000;
-        if (time.IsNumber() && time.AsDouble(0.0) >= 1e11) {
-            point.dayMillis = (int)((long)time.AsDouble(0.0) % 86400000L);
-        }
-        if (number > -2147483.0 && number < 2147483.0) {
-            point.fractionY = ChartOption.Mul1000(number) - rounded * 1000;
-        }
+        if (time.IsNumber() && time.AsDouble(0.0) >= 1e11) { point.dayMillis = (int)((long)time.AsDouble(0.0) % 86400000L); }
+        if (number > -2147483.0 && number < 2147483.0) { point.fractionY = ChartOption.Mul1000(number) - rounded * 1000; }
         point.gap = missing;
         series.points.Add(point);
     }
@@ -255,9 +243,7 @@ public partial class ChartOption {
         bool catPair = cs.type == ChartType.Line
             && (o.xAxes.Count == 0 || o.xAxes[xai].type == ChartAxisType.Category);
         if (catPair) {
-            if (encX < 0 || encY < 0 || encX >= it.Count() || encY >= it.Count()) {
-                cs.data.Add(ChartData.Gap()); return;
-            }
+            if (encX < 0 || encY < 0 || encX >= it.Count() || encY >= it.Count()) { cs.data.Add(ChartData.Gap()); return; }
             cs.data.Add(ChartData.NamedNumber(it.At(encY).AsDouble(0.0), it.At(encX).AsString("")));
         } else if (timePair) {
             int td = ChartOption.TimeDayOf(it.At(0));
@@ -281,9 +267,7 @@ public partial class ChartOption {
                     double rpz = it.At(2).AsDouble(0.0);
                     cp.z = (rpz > 2000000.0 || rpz < -2000000.0)
                         ? ChartJsonDataset.Rint(rpz) : ChartOption.Mul1000(rpz);
-                } else if (it.At(2).IsString()) {
-                    cp.name = it.At(2).AsString("");
-                }
+                } else if (it.At(2).IsString()) { cp.name = it.At(2).AsString(""); }
             }
             if (it.Count() >= 4 && it.At(3).IsString()) { cp.name = it.At(3).AsString(""); }
             cs.points.Add(cp);
@@ -319,12 +303,8 @@ public partial class ChartOption {
         && vv != null && vv.IsArray() && vv.Count() >= 3) {
             item = ChartOption.ParseHeatCell(vv);
             item.name = it.Str("name", "");
-        } else {
-            item = ChartData.NamedNumber(itemVal, it.Str("name", ""));
-        }
-        if (cs.type == ChartType.Map && (vv == null || vv.IsNull() || vv.AsString("") == "-")) {
-            item.gap = true;
-        }
+        } else { item = ChartData.NamedNumber(itemVal, it.Str("name", "")); }
+        if (cs.type == ChartType.Map && (vv == null || vv.IsNull() || vv.AsString("") == "-")) { item.gap = true; }
         item.color = it.Has("color") ? ChartOption.ParseColor(it["color"], 0) : 0;
         item.hidden = it.Bool("hidden", item.hidden);
         item.selected = it.Bool("selected", item.selected);
@@ -364,16 +344,11 @@ public partial class ChartOption {
             JsonValue lsh = lbl["show"];
             if (lsh.IsBool()) { item.labelHide = !lsh.AsBool(false); }
             JsonValue lf = lbl["formatter"];
-            if (lf.IsString()) {
-                item.labelText = lf.AsString("");
-                item.labelFmtT = item.labelText;
-            }
+            if (lf.IsString()) { item.labelText = lf.AsString(""); item.labelFmtT = item.labelText; }
             ChartTextStyle dts = ChartTextStyle.Create();
             ChartOption.ParseTextStyle(lbl, dts);
             if (dts.color != 0 || dts.fontSize != 0 || dts.rich != null || dts.boxBg != 0
-                || dts.boxBorder != 0 || dts.tbColor != 0 || dts.tbWidth >= 0 || dts.tsColor != 0) {
-                item.dlabel = dts;
-            }
+                || dts.boxBorder != 0 || dts.tbColor != 0 || dts.tbWidth >= 0 || dts.tsColor != 0) { item.dlabel = dts; }
         }
         if (cs.type == ChartType.Scatter && cs.coordSys.Length == 0 && !timePair
             && vv != null && vv.IsArray() && vv.Count() >= 2) {
@@ -465,9 +440,7 @@ public partial class ChartOption {
                     gp.z = ChartJsonDataset.Rint(gv.At(2).AsDouble(0.0));
                 }
                 if (gnm.Length > 0) { gp.name = gnm; }
-                if (git.IsObject() && git.Has("symbolSize")) {
-                    gp.size = git.Int("symbolSize", 0); gp.sizeSet = true;
-                }
+                if (git.IsObject() && git.Has("symbolSize")) { gp.size = git.Int("symbolSize", 0); gp.sizeSet = true; }
                 cs.points.Add(gp);
             }
         }
@@ -535,21 +508,15 @@ public partial class ChartOption {
                     if (nxv == null || !nxv.IsNumber()) {
                         JsonValue gvv = nit.Get("value");
                         if (cs.coordSys == "geo" && gvv != null && gvv.IsArray() && gvv.Count() >= 2
-                            && gvv.At(0).IsNumber() && gvv.At(1).IsNumber()) {
-                            nxv = gvv.At(0); nyv = gvv.At(1);
-                        }
+                            && gvv.At(0).IsNumber() && gvv.At(1).IsNumber()) { nxv = gvv.At(0); nyv = gvv.At(1); }
                     }
                     if (nxv != null && nxv.IsNumber() && nyv != null && nyv.IsNumber()) {
                         if (cs.coordSys == "geo") {
                             cs.nodeCoords.Add(new ChartNodeCoord(
                                 ChartOption.GeoQ(nxv.AsDouble(0.0)),
                                 ChartOption.GeoQ(0.0 - nyv.AsDouble(0.0))));
-                        } else {
-                            cs.nodeCoords.Add(new ChartNodeCoord(nxv.AsInt(0 - 1), nyv.AsInt(0 - 1)));
-                        }
-                    } else {
-                        cs.nodeCoords.Add(new ChartNodeCoord(0 - 1, 0 - 1));
-                    }
+                        } else { cs.nodeCoords.Add(new ChartNodeCoord(nxv.AsInt(0 - 1), nyv.AsInt(0 - 1))); }
+                    } else { cs.nodeCoords.Add(new ChartNodeCoord(0 - 1, 0 - 1)); }
                 } else {
                     gitem = ChartData.Of(nit.AsInt(0));
                     gitem.name = Convert.ToString(nit.AsInt(0));

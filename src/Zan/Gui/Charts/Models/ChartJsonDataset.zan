@@ -21,9 +21,7 @@ public partial class ChartJsonDataset {
 
     // 表头占的行数：dimensions / 无表头形态为 0，常规 source 形态
     // 首行按约定是表头，占 1 行。行号换算全走这里。
-    public int HdrRows() {
-        return (dims != null || noHdr) ? 0 : 1;
-    }
+    public int HdrRows() { return (dims != null || noHdr) ? 0 : 1; }
 
     // 表头行推断（ECharts sourceHeader:'auto' 的对应物）：行 0 至
     // 少一列是字符串而同列后续行出现数值 => 行 0 是表头；全数值
@@ -158,13 +156,9 @@ public partial class ChartJsonDataset {
         return into;
     }
 
-    public bool FilterRow(int absRow, JsonValue cfg) {
-        return ChartJsonDataset.FilterRow(this, absRow, cfg);
-    }
+    public bool FilterRow(int absRow, JsonValue cfg) { return ChartJsonDataset.FilterRow(this, absRow, cfg); }
 
-    public bool RowLess(int a, int b, List<JsonValue> cfgs) {
-        return ChartJsonDataset.RowLess(this, a, b, cfgs);
-    }
+    public bool RowLess(int a, int b, List<JsonValue> cfgs) { return ChartJsonDataset.RowLess(this, a, b, cfgs); }
 
     public static void Transform(ChartJsonDataset from, ChartJsonDataset into, JsonValue tr) {
         into.source = from.source;
@@ -173,22 +167,10 @@ public partial class ChartJsonDataset {
         if (tr == null || !tr.IsObject()) { into.rows = from.rows; return; }
         string type = tr.Str("type", "");
         JsonValue cfg = tr.Get("config");
-        if (type == "ecStat:regression") {
-            ChartJsonDataset.Regression(from, into, cfg);
-            return;
-        }
-        if (type == "ecStat:clustering") {
-            ChartJsonDataset.Clustering(from, into, cfg);
-            return;
-        }
-        if (type == "boxplot") {
-            ChartJsonDataset.Boxplot(from, into, cfg);
-            return;
-        }
-        if (type == "ecSimpleTransform:aggregate") {
-            ChartJsonDataset.Aggregate(from, into, cfg);
-            return;
-        }
+        if (type == "ecStat:regression") { ChartJsonDataset.Regression(from, into, cfg); return; }
+        if (type == "ecStat:clustering") { ChartJsonDataset.Clustering(from, into, cfg); return; }
+        if (type == "boxplot") { ChartJsonDataset.Boxplot(from, into, cfg); return; }
+        if (type == "ecSimpleTransform:aggregate") { ChartJsonDataset.Aggregate(from, into, cfg); return; }
         if (type == "filter" && cfg != null && cfg.IsObject()) {
             // 行号表沿用「rows[0] = 表头行」约定（sort 分支同款）——
             // 此前从 r=1 起筛且不回填表头，结果集首条数据行被当表头
@@ -322,10 +304,7 @@ public partial class ChartJsonDataset {
             for (int i = 1; i < vals.Count; i = i + 1) {
                 double key = vals[i];
                 int j = i - 1;
-                while (j >= 0 && vals[j] > key) {
-                    vals[j + 1] = vals[j];
-                    j = j - 1;
-                }
+                while (j >= 0 && vals[j] > key) { vals[j + 1] = vals[j]; j = j - 1; }
                 vals[j + 1] = key;
             }
             double q1 = ChartJsonDataset.Quantile(vals, 0.25);
@@ -414,10 +393,7 @@ public partial class ChartJsonDataset {
                     JsonValue rd = rds[d];
                     int col = from.ColumnOf(rd.Get("from"));
                     string method = rd.Str("method", "");
-                    if (method == "count") {
-                        row.Append(JsonValue.NewDouble((double)grp.Count));
-                        continue;
-                    }
+                    if (method == "count") { row.Append(JsonValue.NewDouble((double)grp.Count)); continue; }
                     if (method.Length == 0 || col < 0) {
                         // 直通：组内首行原值（文本/数值照抄）。
                         JsonValue cell = grp.Count > 0
@@ -425,17 +401,13 @@ public partial class ChartJsonDataset {
                             : null;
                         if (cell != null && cell.IsNumber()) {
                             row.Append(JsonValue.NewDouble(cell.AsDouble(0.0)));
-                        } else {
-                            row.Append(JsonValue.NewStr(cell == null ? "" : cell.AsString("")));
-                        }
+                        } else { row.Append(JsonValue.NewStr(cell == null ? "" : cell.AsString(""))); }
                         continue;
                     }
                     List<double> vals = new List<double>();
                     for (int gi2 = 0; gi2 < grp.Count; gi2 = gi2 + 1) {
                         JsonValue cell2 = from.Cell(grp[gi2] + from.HdrRows(), col);
-                        if (cell2 != null && cell2.IsNumber()) {
-                            vals.Add(cell2.AsDouble(0.0));
-                        }
+                        if (cell2 != null && cell2.IsNumber()) { vals.Add(cell2.AsDouble(0.0)); }
                     }
                     double outv = 0.0;
                     if (vals.Count > 0) {
@@ -448,10 +420,7 @@ public partial class ChartJsonDataset {
                             for (int i3 = 1; i3 < vals.Count; i3 = i3 + 1) {
                                 double key = vals[i3];
                                 int j = i3 - 1;
-                                while (j >= 0 && vals[j] > key) {
-                                    vals[j + 1] = vals[j];
-                                    j = j - 1;
-                                }
+                                while (j >= 0 && vals[j] > key) { vals[j + 1] = vals[j]; j = j - 1; }
                                 vals[j + 1] = key;
                             }
                             if (method == "min") { outv = vals[0]; }
@@ -493,5 +462,4 @@ public partial class ChartJsonDataset {
         into.rows = new List<int>();
         for (int ri = 0; ri < arr.Count(); ri = ri + 1) { into.rows.Add(ri); }
     }
-
 }

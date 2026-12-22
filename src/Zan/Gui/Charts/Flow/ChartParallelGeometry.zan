@@ -43,9 +43,7 @@ internal class ChartParallelGeometry {
         for (int d = 0; d < dims; d = d + 1) {
             int ci = d;
             if (d < o.parAxes.Count && o.parAxes[d].dim >= 0
-            && o.parAxes[d].dim < 100000) {
-                ci = o.parAxes[d].dim;
-            }
+            && o.parAxes[d].dim < 100000) { ci = o.parAxes[d].dim; }
             col.Add(ci);
         }
         // 列值域包络（dim→[lo,hi]），与轴值域共用（轴值域按列查）。
@@ -283,10 +281,7 @@ internal class ChartParallelGeometry {
             ChartParallelPath row = rows[i]; app.canvas.DrawPolyline(row.xs, row.ys, row.color, row.width);
         }
         app.canvas.PopClip();
-        if (completeFrame) {
-            app.canvas.SnapshotRect(x, y, w, h, slot);
-            completeSnapshot = true;
-        }
+        if (completeFrame) { app.canvas.SnapshotRect(x, y, w, h, slot); completeSnapshot = true; }
     }
 
     internal ChartHit Hit(int px, int py) {
@@ -305,10 +300,7 @@ internal class ChartParallelGeometry {
                 int maxY = y0 > y1 ? y0 : y1;
                 if (py < minY - hitRadius || py > maxY + hitRadius) { continue; }
                 int d2 = ChartView.SegDist2(px, py, x0, y0, x1, y1);
-                if (d2 >= 0 && d2 <= radius2 && d2 < bestD2) {
-                    bestD2 = d2;
-                    bestRow = row;
-                }
+                if (d2 >= 0 && d2 <= radius2 && d2 < bestD2) { bestD2 = d2; bestRow = row; }
             }
         }
         if (bestRow != null) {

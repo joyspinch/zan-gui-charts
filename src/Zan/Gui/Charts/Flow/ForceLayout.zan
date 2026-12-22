@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using Zan.Json;
 using Zan.Gui;
 
 namespace Zan.Gui.Charts;
@@ -31,9 +30,7 @@ public class ForceLayout {
                 int s1 = this.nodeSlots[h];
                 if (s1 == 0) { return 0 - 1; }
                 int idx = s1 - 1;
-                if (idx >= 0 && idx < cnt && this.nodes[idx].name == name) {
-                    return idx;
-                }
+                if (idx >= 0 && idx < cnt && this.nodes[idx].name == name) { return idx; }
                 h = (h + 1) & mask;
                 probes = probes + 1;
             }
@@ -48,9 +45,7 @@ public class ForceLayout {
         for (int i = 0; i < n; i = i + 1) {
             string nm = nodes[i].name;
             int h = (nm.GetHashCode() & 0x7FFFFFFF) & mask;
-            while (slots[h] != 0) {
-                h = (h + 1) & mask;
-            }
+            while (slots[h] != 0) { h = (h + 1) & mask; }
             slots[h] = i + 1;
         }
         return slots;
@@ -72,17 +67,13 @@ public class ForceLayout {
                 return idx;
             }
             int existing = s1 - 1;
-            if (nodes[existing].name == nm) {
-                return existing;
-            }
+            if (nodes[existing].name == nm) { return existing; }
             h = (h + 1) & nMask;
         }
     }
 
     public static ForceLayout Of(List<ChartLink> links, int r, int w, int h,
-                                 int scaling, int gravity) {
-        return ForceLayout.OfK(links, r, w, h, scaling, gravity, 100, 0);
-    }
+                                 int scaling, int gravity) { return ForceLayout.OfK(links, r, w, h, scaling, gravity, 100, 0); }
 
     public static ForceLayout OfK(List<ChartLink> links, int r, int w, int h,
                                   int scaling, int gravity, int repulsion,
@@ -140,10 +131,7 @@ public class ForceLayout {
 
         int[] xs = new int[nn];
         int[] ys = new int[nn];
-        for (int i = 0; i < nn; i = i + 1) {
-            xs[i] = l.nodes[i].x;
-            ys[i] = l.nodes[i].y;
-        }
+        for (int i = 0; i < nn; i = i + 1) { xs[i] = l.nodes[i].x; ys[i] = l.nodes[i].y; }
         int en = l.edges.Count;
         int[] adjStart = new int[nn + 1];
         for (int ei = 0; ei < en; ei = ei + 1) {
@@ -151,9 +139,7 @@ public class ForceLayout {
             adjStart[fe.a + 1] = adjStart[fe.a + 1] + 1;
             adjStart[fe.b + 1] = adjStart[fe.b + 1] + 1;
         }
-        for (int i = 0; i < nn; i = i + 1) {
-            adjStart[i + 1] = adjStart[i + 1] + adjStart[i];
-        }
+        for (int i = 0; i < nn; i = i + 1) { adjStart[i + 1] = adjStart[i + 1] + adjStart[i]; }
         int[] adjList = new int[2 * en];
         for (int ei = 0; ei < en; ei = ei + 1) {
             ForceEdge fe = l.edges[ei];
@@ -166,9 +152,7 @@ public class ForceLayout {
             adjList[pb] = a;
             adjStart[b] = pb + 1;
         }
-        for (int i = nn; i > 0; i = i - 1) {
-            adjStart[i] = adjStart[i - 1];
-        }
+        for (int i = nn; i > 0; i = i - 1) { adjStart[i] = adjStart[i - 1]; }
         adjStart[0] = 0;
 
         long k2 = (long)k * (long)k;
@@ -299,10 +283,7 @@ public class ForceLayout {
                 }
             }
         }
-        for (int i = 0; i < nn; i = i + 1) {
-            l.nodes[i].x = xs[i];
-            l.nodes[i].y = ys[i];
-        }
+        for (int i = 0; i < nn; i = i + 1) { l.nodes[i].x = xs[i]; l.nodes[i].y = ys[i]; }
         return l;
     }
 
@@ -330,9 +311,7 @@ public class ForceLayout {
         if (nodeNames != null) {
             for (int i = 0; i < nameHint; i = i + 1) {
                 string nm = nodeNames[i];
-                if (nm != null && nm.Length > 0) {
-                    ForceLayout.FindOrAddNode(l.nodes, ref nSlots, ref nTabSize, ref nMask, nm);
-                }
+                if (nm != null && nm.Length > 0) { ForceLayout.FindOrAddNode(l.nodes, ref nSlots, ref nTabSize, ref nMask, nm); }
             }
         }
 

@@ -1,6 +1,5 @@
 using Zan.Gui;
 using System.Collections.Generic;
-using Zan.Json;
 using System.Text;
 using System;
 
@@ -28,13 +27,8 @@ public static class ChartSkin {
     // 切换当前图表皮肤；"default" 或未知名清除全局覆写（释放 CSS 主题与皮肤色板）。
     public static void SetCurrent(string name) {
         string next = null;
-        if (name != null && name != "" && name != "default" && ChartSkin.IndexOf(name) >= 0) {
-            next = name;
-        }
-        if (ChartSkin.current != next) {
-            ChartSkin.current = next;
-            ChartSkin.generation = ChartSkin.generation + 1;
-        }
+        if (name != null && name != "" && name != "default" && ChartSkin.IndexOf(name) >= 0) { next = name; }
+        if (ChartSkin.current != next) { ChartSkin.current = next; ChartSkin.generation = ChartSkin.generation + 1; }
     }
 
     // 内置皮肤数量；选择器按 Name(i)/Label(i) 枚举。

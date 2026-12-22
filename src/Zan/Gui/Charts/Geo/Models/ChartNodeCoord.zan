@@ -1,5 +1,4 @@
 using Zan.Gui;
-using Zan.Json;
 using System.Text;
 using System;
 
@@ -10,12 +9,7 @@ public class ChartNodeCoord {
     public int x;
     public int y;
 
-    public ChartNodeCoord(int x, int y) {
-        this.x = x;
-        this.y = y;
-    }
+    public ChartNodeCoord(int x, int y) { this.x = x; this.y = y; }
 
-    public static ChartNodeCoord Of(int x, int y) {
-        return new ChartNodeCoord(x, y);
-    }
+    public static ChartNodeCoord Of(int x, int y) { return new ChartNodeCoord(x, y); }
 }

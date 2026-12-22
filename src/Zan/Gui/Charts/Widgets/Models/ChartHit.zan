@@ -1,6 +1,5 @@
 using Zan.Gui;
 using System.Collections.Generic;
-using Zan.Json;
 using System.Text;
 using System;
 
@@ -71,15 +70,9 @@ public class ChartHit {
     }
 
     // 深复制命中（含全部数值扩展字段与轴下标）。
-    public ChartHit Clone() {
-        return this.Copy();
-    }
-    public static ChartHit Clone(ChartHit src) {
-        return ChartHit.Copy(src);
-    }
-    public ChartHit Copy() {
-        return ChartHit.Copy(this);
-    }
+    public ChartHit Clone() { return this.Copy(); }
+    public static ChartHit Clone(ChartHit src) { return ChartHit.Copy(src); }
+    public ChartHit Copy() { return ChartHit.Copy(this); }
 
     // 深复制命中（含全部数值扩展字段与轴下标）；src 为 null
     // 时返回 null。

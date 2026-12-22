@@ -36,9 +36,7 @@ internal class ChartEventRiverGeometry {
             }
             if (!dup) { legNames.Add(nm); }
         }
-        if (o.showLegend && legNames.Count > 0 && legNames.Count <= 8) {
-            legendW = app.Scale(120);
-        }
+        if (o.showLegend && legNames.Count > 0 && legNames.Count <= 8) { legendW = app.Scale(120); }
 
         contentH = (y + h - pad) - top;
         layout = EventRiverLayout.Of(
@@ -50,7 +48,6 @@ internal class ChartEventRiverGeometry {
         plotW = (w - legendW) - pad * 2;
         if (plotW < 4) { plotW = 4; }
         revealFront = x + pad + plotW * g / 1000;
-
     }
     internal ChartHit Hit(App app, ChartOption o, int mx, int my, int g) {
         if (lead == null || lead.hidden || lead.silent || layout == null) { return null; }

@@ -1,6 +1,5 @@
 // Chart.Scale.zan - 数值轴比例辅助（nice/smartSteps 量程、ECharts 6.1 scale 基元、对数与时间刻度）
 using System;
-using Zan.Json;
 using Zan.Gui;
 
 namespace Zan.Gui.Charts;
@@ -68,10 +67,7 @@ public partial class Chart {
         if (eIdx < 0) { eIdx = s.IndexOf('E'); }
         int exp = 0;
         int sigLen = s.Length;
-        if (eIdx > 0) {
-            int.TryParse(s.Substring(eIdx + 1), out exp);
-            sigLen = eIdx;
-        }
+        if (eIdx > 0) { int.TryParse(s.Substring(eIdx + 1), out exp); sigLen = eIdx; }
         int dot = s.IndexOf('.');
         int decLen = dot < 0 ? 0 : sigLen - 1 - dot;
         int r = decLen - exp;
@@ -96,9 +92,7 @@ public partial class Chart {
 
     // `helper.ts:147 getIntervalPrecision(niceInterval)`
     // = getPrecision(interval) + 2。刻度标签小数位数由它决定。
-    public static int GetIntervalPrecision(double niceInterval) {
-        return Chart.GetPrecision(niceInterval) + 2;
-    }
+    public static int GetIntervalPrecision(double niceInterval) { return Chart.GetPrecision(niceInterval) + 2; }
 
     // `number.ts:613 nice(val, mode)`。roundMode=true 走
     // NICE_MODE_ROUND（helper.ts:103 的调用点）：
@@ -142,12 +136,8 @@ public partial class Chart {
         double span = e1 - e0;
         double sp = splitNumber > 0 ? span / (double)splitNumber : span;
         interval = Chart.NiceMode(sp, true);
-        if (!ChartOption.IsAutoD(minInterval) && interval < minInterval) {
-            interval = minInterval;
-        }
-        if (!ChartOption.IsAutoD(maxInterval) && interval > maxInterval) {
-            interval = maxInterval;
-        }
+        if (!ChartOption.IsAutoD(minInterval) && interval < minInterval) { interval = minInterval; }
+        if (!ChartOption.IsAutoD(maxInterval) && interval > maxInterval) { interval = maxInterval; }
         precision = Chart.GetIntervalPrecision(interval);
         if (interval == 0.0) { nt0 = e0; nt1 = e1; return; }
         nt0 = Chart.RoundP(Math.Ceiling(e0 / interval) * interval, precision);
@@ -233,12 +223,8 @@ public partial class Chart {
         else if (f10 < 70) { nf = 5; }
         else { nf = 10; }
         long iv = nf * exp10;
-        if (!ChartOption.IsAutoD(minInterval) && (double)iv < minInterval) {
-            iv = (long)minInterval;
-        }
-        if (!ChartOption.IsAutoD(maxInterval) && (double)iv > maxInterval) {
-            iv = (long)maxInterval;
-        }
+        if (!ChartOption.IsAutoD(minInterval) && (double)iv < minInterval) { iv = (long)minInterval; }
+        if (!ChartOption.IsAutoD(maxInterval) && (double)iv > maxInterval) { iv = (long)maxInterval; }
         if (iv < 1) { iv = 1; }
         // 向内取整（helper.js niceTickExtent）；负值要数学 ceil/floor，
         // Zan 的 / 向零截断，走 FloorDivQ/CeilDivQ。
@@ -301,9 +287,7 @@ public partial class Chart {
                     if (more % 2 == 0) { mlo = (double)half; mhi = (double)half; }
                     else if (nlo + nhi < dataLo + dataHi) {
                         mlo = (double)half; mhi = (double)(half + 1);
-                    } else {
-                        mlo = (double)(half + 1); mhi = (double)half;
-                    }
+                    } else { mlo = (double)(half + 1); mhi = (double)half; }
                 }
                 nlo = Chart.RoundP(nlo - iv * mlo, p);
                 nhi = Chart.RoundP(nhi + iv * mhi, p);

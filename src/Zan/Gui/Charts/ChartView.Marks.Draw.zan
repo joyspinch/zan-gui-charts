@@ -6,10 +6,7 @@ namespace Zan.Gui.Charts;
 public partial class ChartView {
     internal static ChartRenderContext EnsureRenderScratch() {
         ChartRenderContext ctx = Chart.renderContext;
-        if (ctx == null) {
-            Chart.renderContext = new ChartRenderContext();
-            ctx = Chart.renderContext;
-        }
+        if (ctx == null) { Chart.renderContext = new ChartRenderContext(); ctx = Chart.renderContext; }
         ctx.EnsureScratch();
         return ctx;
     }
@@ -68,9 +65,7 @@ public partial class ChartView {
         int inkC = Style.Part(app, "chart", "label", "", "", "", Style.SNormal()).FgOr(0);
         if (s.markLabelPos == "right") {
             ChartView.RichDraw(app, c, px + dist2, py - blk.h / 2, blk, inkC);
-        } else {
-            ChartView.RichDraw(app, c, px - blk.w / 2, py - dist2 - blk.h, blk, inkC);
-        }
+        } else { ChartView.RichDraw(app, c, px - blk.w / 2, py - dist2 - blk.h, blk, inkC); }
         if (s.markSymbolSize >= 0) {
             int sr = app.Scale(s.markSymbolSize);
             if (sr < 1) { sr = 1; }
@@ -126,10 +121,7 @@ public partial class ChartView {
                 if (f.xHi > f.xLo) {
                     px1 = Chart.ValueXF(f.plotX, f.plotW, f.xLo, f.xHi, m.xValue, s.pointG);
                     px2 = Chart.ValueXF(f.plotX, f.plotW, f.xLo, f.xHi, m.x2Value, s.pointG);
-                } else {
-                    px1 = f.CatX(m.xValue - i0, nWin);
-                    px2 = f.CatX(m.x2Value - i0, nWin);
-                }
+                } else { px1 = f.CatX(m.xValue - i0, nWin); px2 = f.CatX(m.x2Value - i0, nWin); }
                 int py1 = f.YOf(Chart.PointV(m.yValue, s.pointG), s.axisIndex);
                 int py2 = f.YOf(Chart.PointV(m.y2Value, s.pointG), s.axisIndex);
                 int col = m.color != 0 ? m.color : s.color;
@@ -166,9 +158,7 @@ public partial class ChartView {
                     int fs = ChartFonts.SeriesLabel(app);
                     int lw2 = Canvas.MeasureText(m.label, fs);
                     int lx2 = px2 + app.Scale(4);
-                    if (lx2 + lw2 > f.plotX + f.plotW) {
-                        lx2 = px2 - lw2 - app.Scale(4);
-                    }
+                    if (lx2 + lw2 > f.plotX + f.plotW) { lx2 = px2 - lw2 - app.Scale(4); }
                     c.DrawText(lx2, py2 - Canvas.FontHeight(fs) - app.Scale(2),
                     m.label, col, fs);
                 }
@@ -201,18 +191,14 @@ public partial class ChartView {
                     lbl = valTxt;
                 } else if (lbl.IndexOf("{value}") >= 0) {
                     lbl = lbl.Replace("{value}", valTxt);
-                } else {
-                    lbl = lbl + ": " + valTxt;
-                }
+                } else { lbl = lbl + ": " + valTxt; }
                 int fs = ChartFonts.SeriesLabel(app);
                 int lw = Canvas.MeasureText(lbl, fs);
                 int lx = f.plotX + f.plotW - lw;
                 if (lx < f.plotX) { lx = f.plotX; }
                 c.DrawText(lx, ly - Canvas.FontHeight(fs) - app.Scale(1), lbl, col, fs);
             }
-            if (m.endArrow) {
-                ChartView.DrawMarkArrow(app, c, f.plotX + f.plotW, ly, col, true);
-            }
+            if (m.endArrow) { ChartView.DrawMarkArrow(app, c, f.plotX + f.plotW, ly, col, true); }
         }
     }
 
@@ -241,9 +227,7 @@ public partial class ChartView {
                     lbl = valTxt;
                 } else if (lbl.IndexOf("{value}") >= 0) {
                     lbl = lbl.Replace("{value}", valTxt);
-                } else {
-                    lbl = lbl + ": " + valTxt;
-                }
+                } else { lbl = lbl + ": " + valTxt; }
                 int fs = ChartFonts.SeriesLabel(app);
                 int lw = Canvas.MeasureText(lbl, fs);
                 int tx = lx - lw / 2;
@@ -251,9 +235,7 @@ public partial class ChartView {
                 if (tx + lw > plotX + plotW) { tx = plotX + plotW - lw; }
                 c.DrawText(tx, plotY - Canvas.FontHeight(fs) - app.Scale(1), lbl, col, fs);
             }
-            if (m.endArrow) {
-                ChartView.DrawMarkArrow(app, c, lx, plotY + plotH, col, false);
-            }
+            if (m.endArrow) { ChartView.DrawMarkArrow(app, c, lx, plotY + plotH, col, false); }
         }
     }
 
@@ -322,9 +304,7 @@ public partial class ChartView {
             string lbl = m.label;
             if (lbl.IndexOf("{value}") >= 0) {
                 lbl = lbl.Replace("{value}", Chart.SeriesNumText(s, idx));
-            } else {
-                lbl = Chart.SeriesNumText(s, idx);
-            }
+            } else { lbl = Chart.SeriesNumText(s, idx); }
             int mOffX = 0;
             int mOffY = 0;
             ChartView.ResolveMarkOffset(app, s, m, true, out mOffX, out mOffY);
@@ -467,5 +447,4 @@ public partial class ChartView {
         Style.Part(app, "chart", "label", "", "", "", Style.SNormal()).FgOr(0),
         mFs);
     }
-
 }

@@ -37,25 +37,17 @@ internal class ChartForceGeometry {
         top = Chart.HeadBandBottom(app, y, o.title);
         lead = ChartView.LeadSeries(o);
         if (lead == null || lead.hidden
-        || (lead.links.Count < 1 && lead.data.Count < 1)) {
-            return;
-        }
+        || (lead.links.Count < 1 && lead.data.Count < 1)) { return; }
 
         nodeNames = new List<string>(lead.data.Count);
-        for (int i = 0; i < lead.data.Count; i = i + 1) {
-            nodeNames.Add(lead.data[i].name);
-        }
+        for (int i = 0; i < lead.data.Count; i = i + 1) { nodeNames.Add(lead.data[i].name); }
         int estNodes = lead.data.Count;
         if (estNodes < 1 && lead.links.Count > 0) {
             Dict<string, int> seenNodes = new Dict<string, int>();
             for (int li = 0; li < lead.links.Count; li = li + 1) {
                 ChartLink lk = lead.links[li];
-                if (lk.from.Length > 0 && !seenNodes.ContainsKey(lk.from)) {
-                    seenNodes[lk.from] = 1; estNodes = estNodes + 1;
-                }
-                if (lk.to.Length > 0 && !seenNodes.ContainsKey(lk.to)) {
-                    seenNodes[lk.to] = 1; estNodes = estNodes + 1;
-                }
+                if (lk.from.Length > 0 && !seenNodes.ContainsKey(lk.from)) { seenNodes[lk.from] = 1; estNodes = estNodes + 1; }
+                if (lk.to.Length > 0 && !seenNodes.ContainsKey(lk.to)) { seenNodes[lk.to] = 1; estNodes = estNodes + 1; }
             }
         }
         legendW = 0;
@@ -114,9 +106,7 @@ internal class ChartForceGeometry {
             if (idx >= 0) {
                 ForceNode fnd = layout.nodes[idx];
                 if (dd.symbol.Length > 0) { fnd.symbol = dd.symbol; }
-                if (dd.sizeSet && dd.size > 0) {
-                    fnd.size = directDiam ? dd.size : (dd.size * 2);
-                }
+                if (dd.sizeSet && dd.size > 0) { fnd.size = directDiam ? dd.size : (dd.size * 2); }
             }
         }
         nn = layout.nodes.Count;
@@ -124,10 +114,7 @@ internal class ChartForceGeometry {
         px = new List<int>(nn);
         py = new List<int>(nn);
         if (tweenN > 0) {
-            for (int i = 0; i < nn; i = i + 1) {
-                px.Add(ox + twX[i]);
-                py.Add(oy + twY[i]);
-            }
+            for (int i = 0; i < nn; i = i + 1) { px.Add(ox + twX[i]); py.Add(oy + twY[i]); }
         } else {
             for (int i = 0; i < nn; i = i + 1) {
                 ForceNode fnd = layout.nodes[i];
@@ -140,9 +127,7 @@ internal class ChartForceGeometry {
             bool hHid = false;
             if (o.iwid != 0) {
                 int lk = ni;
-                if (ni < lead.data.Count && lead.data[ni].hasCat) {
-                    lk = lead.data[ni].cat;
-                }
+                if (ni < lead.data.Count && lead.data[ni].hasCat) { lk = lead.data[ni].cat; }
                 hHid = app.StateGet(Chart.LegendSliceKey(o.iwid, 0, lk), 0) == 1;
             }
             nodeHid.Add(hHid);

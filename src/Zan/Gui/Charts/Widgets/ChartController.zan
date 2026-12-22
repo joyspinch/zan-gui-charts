@@ -73,41 +73,25 @@ public class ChartController {
 
     // 手动触发一个事件（一般由视图在交互时调用）。
     public void RaiseEvent(ChartInteractionEvent eventArgs) {
-        if (!this.disposed && this.eventHub != null) {
-            this.eventHub.Raise(eventArgs);
-        }
+        if (!this.disposed && this.eventHub != null) { this.eventHub.Raise(eventArgs); }
     }
 
     // 触发只带类型的轻量事件（chartWid=0，其余字段为默认载荷）。
-    public void RaiseType(ChartEventType type) {
-        this.RaiseEvent(ChartInteractionEvent.Of(type, 0));
-    }
+    public void RaiseType(ChartEventType type) { this.RaiseEvent(ChartInteractionEvent.Of(type, 0)); }
 
     // 便捷封装：按事件类型注册（OnClick/OnHover/OnDataZoom/OnRestore
     // 等一族，语义同 On(type, handler)）。
-    public void OnClick(ChartInteractionHandler handler) {
-        this.On(ChartEventType.Click, handler);
-    }
+    public void OnClick(ChartInteractionHandler handler) { this.On(ChartEventType.Click, handler); }
     // 注册 DoubleClick 交互事件：双击时派发。
-    public void OnDoubleClick(ChartInteractionHandler handler) {
-        this.On(ChartEventType.DoubleClick, handler);
-    }
+    public void OnDoubleClick(ChartInteractionHandler handler) { this.On(ChartEventType.DoubleClick, handler); }
     // 注册 LegendSelected 交互事件：图例项被选中。
-    public void OnLegendSelected(ChartInteractionHandler handler) {
-        this.On(ChartEventType.LegendSelected, handler);
-    }
+    public void OnLegendSelected(ChartInteractionHandler handler) { this.On(ChartEventType.LegendSelected, handler); }
     // 注册 Refresh 交互事件。
-    public void OnRefresh(ChartInteractionHandler handler) {
-        this.On(ChartEventType.Refresh, handler);
-    }
+    public void OnRefresh(ChartInteractionHandler handler) { this.On(ChartEventType.Refresh, handler); }
     // 注册 Restore 交互事件：还原初始 option 时派发。
-    public void OnRestore(ChartInteractionHandler handler) {
-        this.On(ChartEventType.Restore, handler);
-    }
+    public void OnRestore(ChartInteractionHandler handler) { this.On(ChartEventType.Restore, handler); }
     // 注册 DataChanged 交互事件：option/数据版本变化时派发。
-    public void OnDataChanged(ChartInteractionHandler handler) {
-        this.On(ChartEventType.DataChanged, handler);
-    }
+    public void OnDataChanged(ChartInteractionHandler handler) { this.On(ChartEventType.DataChanged, handler); }
 
     // 替换整个 option，保留 controller 身份与图表交互键；显式
     // SetOption 同时成为 Restore() 的新基线。

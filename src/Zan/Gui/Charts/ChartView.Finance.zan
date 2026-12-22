@@ -1,5 +1,4 @@
 using System;
-using Zan.Json;
 using Zan.Gui;
 
 namespace Zan.Gui.Charts;
@@ -49,9 +48,7 @@ public partial class ChartView {
         List<string> winLabs = geometry.labels;
         ChartFrame f = geometry.frame;
         Chart.DrawPreparedRangeFrame(app, geometry.frame, winLabs, plo, phi, yTicks, o);
-        if (zoomH > 0) {
-            Chart.DrawZoomBar(app, o, f.plotX, f.plotW, x, y, w, h, o.iwid, fullN);
-        }
+        if (zoomH > 0) { Chart.DrawZoomBar(app, o, f.plotX, f.plotW, x, y, w, h, o.iwid, fullN); }
         int span = phi - plo;
         if (span < 1) { span = 1; }
 
@@ -150,10 +147,7 @@ public partial class ChartView {
         // 折线覆盖层（MA 线）绘制在同一价格轴，与蜡烛逐根对齐；
         // axisIndex 1 的覆盖层按次轴包络映射（mix10 成交金额）。
         ChartRenderContext ctx = Chart.renderContext;
-        if (ctx == null) {
-            Chart.renderContext = new ChartRenderContext();
-            ctx = Chart.renderContext;
-        }
+        if (ctx == null) { Chart.renderContext = new ChartRenderContext(); ctx = Chart.renderContext; }
         ctx.EnsureScratch();
         List<int> lpx = ctx.pooledPx;
         List<int> lpy = ctx.pooledPy;
@@ -220,10 +214,7 @@ public partial class ChartView {
                     if (pis.normal.borderWidth > 0) { clw = app.Scale(pis.normal.borderWidth); }
                     else if (pis.normal.lineStyle.width > 0) { clw = app.Scale(pis.normal.lineStyle.width); }
                 }
-                if (k == hovKIdx) {
-                    fill = ChartColor.HoverTint(fill, dark);
-                    line = ChartColor.HoverTint(line, dark);
-                }
+                if (k == hovKIdx) { fill = ChartColor.HoverTint(fill, dark); line = ChartColor.HoverTint(line, dark); }
                 c.DrawLine(cx, yHigh, cx, yLow, ChartColor.WithAlpha(line, revealAlpha), clw);
                 int bodyTop = yClose < yOpen ? yClose : yOpen;
                 int bodyBot = yClose < yOpen ? yOpen : yClose;
@@ -391,9 +382,7 @@ public partial class ChartView {
         int mx = hit.pixelX; int my = hit.pixelY;
         int g0 = hit.dataIndex;
         int g1 = geometry.BucketLast(app, g0);
-        if (g0 < 0 || g0 >= fullN || g1 < g0 || g1 >= fullN || !o.showTooltip || g <= 0) {
-            return;
-        }
+        if (g0 < 0 || g0 >= fullN || g1 < g0 || g1 >= fullN || !o.showTooltip || g <= 0) { return; }
         int tIdx = g0 - i0;
         int topen = cs[g0].open;
         int tclose = cs[g1].close;
@@ -464,10 +453,7 @@ public partial class ChartView {
         // 气球头内。
         int tipY = ly - app.Scale(3) - rad - app.Scale(8);
         ChartRenderContext ctx = Chart.renderContext;
-        if (ctx == null) {
-            Chart.renderContext = new ChartRenderContext();
-            ctx = Chart.renderContext;
-        }
+        if (ctx == null) { Chart.renderContext = new ChartRenderContext(); ctx = Chart.renderContext; }
         ctx.EnsureScratch();
         List<int> vx = ctx.pooledPx;
         List<int> vy = ctx.pooledPy;
@@ -538,9 +524,7 @@ public partial class ChartView {
         }
         c.FillRect(plotX, plotY, app.Scale(2), plotH, sAxis.BgOr(0));
         c.FillRect(plotX, plotY + plotH, plotW, app.Scale(2), sAxis.BgOr(0));
-        if (zoomH > 0) {
-            Chart.DrawZoomBar(app, o, plotX, plotW, x, y, w, h, o.iwid, fullN);
-        }
+        if (zoomH > 0) { Chart.DrawZoomBar(app, o, plotX, plotW, x, y, w, h, o.iwid, fullN); }
 
         int maxR = app.Scale(20);
         int rootMaxW = ChartView.ISqrt(maxW);

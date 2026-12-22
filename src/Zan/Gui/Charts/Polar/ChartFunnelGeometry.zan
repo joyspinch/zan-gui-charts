@@ -56,10 +56,7 @@ internal class ChartFunnelGeometry {
             for (int i = 1; i < stages.Count; i = i + 1) {
                 ChartStage item = stages[i];
                 int j = i;
-                while (j > 0 && stages[j - 1].val < item.val) {
-                    stages[j] = stages[j - 1];
-                    j = j - 1;
-                }
+                while (j > 0 && stages[j - 1].val < item.val) { stages[j] = stages[j - 1]; j = j - 1; }
                 stages[j] = item;
             }
         }
@@ -93,9 +90,7 @@ internal class ChartFunnelGeometry {
                 if (panel.stages[si].val > maxV) { maxV = panel.stages[si].val; }
             }
             int maxW = panel.w;
-            if (series.maxSizePct > 0 && series.maxSizePct < 100) {
-                maxW = panel.w * series.maxSizePct / 100;
-            }
+            if (series.maxSizePct > 0 && series.maxSizePct < 100) { maxW = panel.w * series.maxSizePct / 100; }
             int vTop = panel.stages[index].val;
             int vBot = index + 1 < n ? panel.stages[index + 1].val : 0;
             if (isPyr) { vTop = vBot; vBot = panel.stages[index].val; }

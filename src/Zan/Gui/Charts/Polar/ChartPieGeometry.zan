@@ -116,9 +116,7 @@ internal class ChartPieGeometry {
                 int riN = 0;
                 if (layout.ringRadiusIn != null
                 && rg < layout.ringRadiusIn.Count
-                && layout.ringRadiusIn[rg] != null) {
-                    riN = ChartView.GaugeScalar(app, layout.ringRadiusIn[rg], radExt);
-                }
+                && layout.ringRadiusIn[rg] != null) { riN = ChartView.GaugeScalar(app, layout.ringRadiusIn[rg], radExt); }
                 if (riN < 0) { riN = 0; }
                 if (riN >= roG) { riN = roG - 1; }
                 riG = riN;
@@ -128,7 +126,6 @@ internal class ChartPieGeometry {
             geoRi[rg] = riG;
             geoRo[rg] = roG;
         }
-
     }
 
     internal int HitIndex(App app, ChartOption o, int mx, int my, int growth) {

@@ -1,5 +1,4 @@
 using Zan.Gui;
-using Zan.Json;
 using System.Text;
 using System;
 
@@ -16,7 +15,5 @@ public class RadarIndicator {
         this.max = max;
     }
 
-    public static RadarIndicator Of(string text, int max) {
-        return new RadarIndicator(text, max);
-    }
+    public static RadarIndicator Of(string text, int max) { return new RadarIndicator(text, max); }
 }

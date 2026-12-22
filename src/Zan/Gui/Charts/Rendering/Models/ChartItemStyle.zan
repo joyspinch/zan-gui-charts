@@ -1,6 +1,5 @@
 using Zan.Gui;
 using System.Collections.Generic;
-using Zan.Json;
 using System.Text;
 using System;
 
@@ -26,9 +25,7 @@ public class ChartItemStyle {
         st.borderColor = src.borderColor; st.borderColor0 = src.borderColor0; st.borderWidth = src.borderWidth;
         if (src.gradStops != null) {
             st.gradStops = new List<int>();
-            for (int gs0 = 0; gs0 < src.gradStops.Count; gs0 = gs0 + 1) {
-                st.gradStops.Add(src.gradStops[gs0]);
-            }
+            for (int gs0 = 0; gs0 < src.gradStops.Count; gs0 = gs0 + 1) { st.gradStops.Add(src.gradStops[gs0]); }
         }
         st.lineStyle = src.lineStyle != null ? src.lineStyle.Clone() : ChartLineStyle.Of(0, 0);
         st.areaStyle = ChartAreaStyle.Create();
@@ -72,20 +69,12 @@ public class ChartItemStyle {
         if (src.gradStops != null) {
             if (dst.gradStops == null || dst.gradStops == src.gradStops) { dst.gradStops = new List<int>(); }
             else { dst.gradStops.Clear(); }
-            for (int gs0 = 0; gs0 < src.gradStops.Count; gs0 = gs0 + 1) {
-                dst.gradStops.Add(src.gradStops[gs0]);
-            }
-        } else {
-            dst.gradStops = null;
-        }
+            for (int gs0 = 0; gs0 < src.gradStops.Count; gs0 = gs0 + 1) { dst.gradStops.Add(src.gradStops[gs0]); }
+        } else { dst.gradStops = null; }
         if (dst.lineStyle == null || dst.lineStyle == src.lineStyle) {
             dst.lineStyle = src.lineStyle != null ? src.lineStyle.Clone() : ChartLineStyle.Of(0, 0);
-        } else {
-            dst.lineStyle.CopyFrom(src.lineStyle);
-        }
-        if (dst.areaStyle == null || dst.areaStyle == src.areaStyle) {
-            dst.areaStyle = ChartAreaStyle.Create();
-        }
+        } else { dst.lineStyle.CopyFrom(src.lineStyle); }
+        if (dst.areaStyle == null || dst.areaStyle == src.areaStyle) { dst.areaStyle = ChartAreaStyle.Create(); }
         if (src.areaStyle != null) {
             dst.areaStyle.color = src.areaStyle.color;
             dst.areaStyle.type = src.areaStyle.type;
@@ -94,15 +83,11 @@ public class ChartItemStyle {
             if (src.areaStyle.gradStops != null) {
                 if (dst.areaStyle.gradStops == null || dst.areaStyle.gradStops == src.areaStyle.gradStops) {
                     dst.areaStyle.gradStops = new List<int>();
-                } else {
-                    dst.areaStyle.gradStops.Clear();
-                }
+                } else { dst.areaStyle.gradStops.Clear(); }
                 for (int gsi = 0; gsi < src.areaStyle.gradStops.Count; gsi = gsi + 1) {
                     dst.areaStyle.gradStops.Add(src.areaStyle.gradStops[gsi]);
                 }
-            } else {
-                dst.areaStyle.gradStops = null;
-            }
+            } else { dst.areaStyle.gradStops = null; }
         } else {
             dst.areaStyle.color = 0;
             dst.areaStyle.type = "default";
@@ -112,9 +97,7 @@ public class ChartItemStyle {
         }
         if (dst.borderRadius == null || dst.borderRadius == src.borderRadius) {
             dst.borderRadius = new List<int>();
-        } else {
-            dst.borderRadius.Clear();
-        }
+        } else { dst.borderRadius.Clear(); }
         if (src.borderRadius != null) {
             for (int i = 0; i < src.borderRadius.Count; i = i + 1) { dst.borderRadius.Add(src.borderRadius[i]); }
         }

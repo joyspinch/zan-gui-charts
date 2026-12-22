@@ -107,9 +107,7 @@ public partial class ChartView {
         for (int i = 0; i < nodes.Count; i = i + 1) {
             ChartNode n = nodes[i];
             if (n == null) { continue; }
-            if (n.id != null && n.id.Length > 0 && !into.ContainsKey(n.id)) {
-                into.Add(n.id, next);
-            }
+            if (n.id != null && n.id.Length > 0 && !into.ContainsKey(n.id)) { into.Add(n.id, next); }
             next = next + 1;
             next = ChartView.TmBuildIdMap(n.children, into, next);
         }
@@ -188,24 +186,18 @@ public partial class ChartView {
         } else if (s.levels.Count < 1
         || (depth == 0 && !ChartView.TmAnyLevelColor(s))) {
             st.color = new List<int>();
-            for (int pi = 0; pi < 9; pi = pi + 1) {
-                st.color.Add(ChartColor.Palette(app.theme, pi));
-            }
+            for (int pi = 0; pi < 9; pi = pi + 1) { st.color.Add(ChartColor.Palette(app.theme, pi)); }
         }
         st.colorMappingBy = lv != null ? lv.colorMappingBy : 0;
         return st;
     }
 
     // 官方 squareRatio：0.5 × (1 + √5)。
-    public static double TmSquareRatio() {
-        return 1.618033988749895;
-    }
+    public static double TmSquareRatio() { return 1.618033988749895; }
 
     // double 域 min（squarify 固定长边判定用；DAbs 在
     // ChartPolarBarLayout 已有）。
-    public static double DMin(double a, double b) {
-        return a < b ? a : b;
-    }
+    public static double DMin(double a, double b) { return a < b ? a : b; }
 
     // 布局/视觉取值：dim 0 = 子树累计（同官方 getValue()），
     // dim > 0 = 多维 value 对应维原始值（treemap-visual 维 3）。
@@ -293,10 +285,7 @@ public partial class ChartView {
         if (horiz) {
             rect.y = rect.y + other;
             rect.h = rect.h - other;
-        } else {
-            rect.x = rect.x + other;
-            rect.w = rect.w - other;
-        }
+        } else { rect.x = rect.x + other; rect.w = rect.w - other; }
     }
 
     // 官方 dataExtent 拓宽（visualMin/visualMax）后的线性千分比
@@ -311,9 +300,7 @@ public partial class ChartView {
         return (int)(tt * 1000.0 + 0.5);
     }
 
-    public static int TmLerp(int lo, int hi, int tPerMille) {
-        return lo + (hi - lo) * tPerMille / 1000;
-    }
+    public static int TmLerp(int lo, int hi, int tPerMille) { return lo + (hi - lo) * tPerMille / 1000; }
 
     // zrender modifyHSL 的饱和度通道：ARGB 的 S 置为 sat（千分值
     // 0..1000），H/L 不变；灰阶（max==min）原样返回。
@@ -337,9 +324,7 @@ public partial class ChartView {
             h = (gf - bf) / (mx - mn);
         } else if (mx == gf) {
             h = 2.0 + (bf - rf) / (mx - mn);
-        } else {
-            h = 4.0 + (rf - gf) / (mx - mn);
-        }
+        } else { h = 4.0 + (rf - gf) / (mx - mn); }
         h = h / 6.0;
         if (h < 0) { h = h + 1.0; }
         double s = satPerMille / 1000.0;
@@ -429,9 +414,7 @@ public partial class ChartView {
             int fill = color;
             if (desigSat >= 0) { fill = ChartView.RgbSat(fill, desigSat); }
             int stroke = st.borderColor;
-            if (st.borderColorSat >= 0) {
-                stroke = ChartView.RgbSat(fill, st.borderColorSat);
-            }
+            if (st.borderColorSat >= 0) { stroke = ChartView.RgbSat(fill, st.borderColorSat); }
             TmRect item = TmRect.Of(self, depth, rx, ry, rw, rh);
             item.paint = true; item.leaf = true; item.fill = fill; item.stroke = stroke;
             item.borderWidth = st.borderWidth;
@@ -477,9 +460,7 @@ public partial class ChartView {
             sum = sum + v;
         }
         if (sum <= 0) { return; }
-        for (int i = 0; i < kids; i = i + 1) {
-            areas[i] = areas[i] / sum * totalArea;
-        }
+        for (int i = 0; i < kids; i = i + 1) { areas[i] = areas[i] / sum * totalArea; }
 
         // ---- 官方 squarify 行循环：worst 变差则整行落位 ----
         TmBox box = new TmBox();
@@ -515,9 +496,7 @@ public partial class ChartView {
             depth + 1, rects);
         }
         // side 夹紧归零提前退出时补零面积占位，杜绝 rects[base0 + i] 越界。
-        while (rects.Count - base0 < kids) {
-            rects.Add(TmRect.Of(null, depth + 1, (int)box.x, (int)box.y, 0, 0));
-        }
+        while (rects.Count - base0 < kids) { rects.Add(TmRect.Of(null, depth + 1, (int)box.x, (int)box.y, 0, 0)); }
 
         // ---- 官方 statistic dataExtent（子级取值域，供映射归一）----
         double extLo = 0;

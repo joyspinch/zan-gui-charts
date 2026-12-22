@@ -2,7 +2,6 @@ using Zan.Gui;
 using System.Collections.Generic;
 using Zan.Drawing.Imaging;
 using System.IO;
-using Zan.Json;
 using System;
 
 namespace Zan.Gui.Charts;
@@ -15,7 +14,6 @@ public class SeriesRendererRegistry {
     static Dict<string, SeriesRenderHandler> customKinds;
     static Dict<string, SeriesRenderHandler> builtins;
 
-
     public static void RegisterKind(string kind, SeriesRenderHandler handler) {
         if (kind == null || kind.Length == 0 || handler == null) { return; }
         if (SeriesRendererRegistry.customKinds == null) {
@@ -23,7 +21,6 @@ public class SeriesRendererRegistry {
         }
         SeriesRendererRegistry.customKinds[kind] = handler;
     }
-
 
     public static void EnsureBuiltins() {
         if (SeriesRendererRegistry.builtins != null) { return; }
@@ -52,9 +49,7 @@ public class SeriesRendererRegistry {
         m["calendar"] = (App a, int x, int y, int w, int h, ChartOption o, int g) => { ChartView.DrawCalendar(a, x, y, w, h, o, g); };
         m["matrix"] = (App a, int x, int y, int w, int h, ChartOption o, int g) => {
             ChartView.DrawMatrix(a, x, y, w, h, o, g);
-            if (!o.overlay) {
-                ChartView.MatrixHover(a, x, y, w, h, o);
-            }
+            if (!o.overlay) { ChartView.MatrixHover(a, x, y, w, h, o); }
         };
         m["polarCoord"] = (App a, int x, int y, int w, int h, ChartOption o, int g) => { ChartView.DrawPolarCoord(a, x, y, w, h, o, g); };
         m["gauge"] = (App a, int x, int y, int w, int h, ChartOption o, int g) => { ChartView.DrawGauge(a, x, y, w, h, o, g); };
@@ -114,9 +109,7 @@ public class SeriesRendererRegistry {
 
     public static bool HasKind(string kind) {
         if (kind == null || kind.Length == 0) { return false; }
-        if (SeriesRendererRegistry.customKinds != null && SeriesRendererRegistry.customKinds.ContainsKey(kind)) {
-            return true;
-        }
+        if (SeriesRendererRegistry.customKinds != null && SeriesRendererRegistry.customKinds.ContainsKey(kind)) { return true; }
         SeriesRendererRegistry.EnsureBuiltins();
         return SeriesRendererRegistry.builtins.ContainsKey(kind);
     }

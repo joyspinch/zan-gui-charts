@@ -1,5 +1,4 @@
 using System;
-using Zan.Json;
 using Zan.Gui;
 
 namespace Zan.Gui.Charts;
@@ -55,10 +54,7 @@ public partial class ChartView {
         for (int i = 0; i < s.data.Count; i = i + 1) {
             ChartData it = s.data[i];
             if (it == null || it.gap) { continue; }
-            if (it.calDay >= 0) {
-                days.Add(it.calDay);
-                vals.Add(it.val);
-            }
+            if (it.calDay >= 0) { days.Add(it.calDay); vals.Add(it.val); }
         }
         if (days.Count < 1) {
             for (int j = 0; j < s.points.Count; j = j + 1) {
@@ -97,9 +93,7 @@ public partial class ChartView {
         int inten = (int)(((long)v - (long)dLo) * 1000L / span);
         if (inten < 0) { inten = 0; }
         if (inten > 1000) { inten = 1000; }
-        if (o.rampColors == null || o.rampColors.Count < 2) {
-            return 0;
-        }
+        if (o.rampColors == null || o.rampColors.Count < 2) { return 0; }
         return ChartColor.RampAt(o.rampColors, inten);
     }
 
@@ -174,9 +168,7 @@ public partial class ChartView {
         bool dot = true;
         if (s.symbolSize > 0) {
             r = app.Scale(s.symbolSize) / 2;
-        } else if (s.symbolSize == 0 && !effect) {
-            dot = false;
-        }
+        } else if (s.symbolSize == 0 && !effect) { dot = false; }
         if (r < 1) { r = 1; }
         for (int i = 0; i < days.Count; i = i + 1) {
             int day = days[i];
@@ -192,9 +184,7 @@ public partial class ChartView {
                 if (rc != 0) { col = rc; }
             }
             if (!dot && !effect) { continue; }
-            if (effect) {
-                c.FillCircle(mx, my, r + app.Scale(3), ChartColor.WithAlpha(col, 70));
-            }
+            if (effect) { c.FillCircle(mx, my, r + app.Scale(3), ChartColor.WithAlpha(col, 70)); }
             c.FillCircle(mx, my, r, col);
         }
         // 逐格居中写出（官方示例靠它铺满整月农历）。
@@ -222,9 +212,7 @@ public partial class ChartView {
     // （tests/run_theme_font_budget.cmake 的预算闸门）。
     public static int CalendarLabelFont(App app, ChartOption o, int si) {
         if (si >= 0 && si < o.series.Count && o.series[si].label != null
-            && o.series[si].label.fontSize > 0) {
-            return app.Scale(o.series[si].label.fontSize);
-        }
+            && o.series[si].label.fontSize > 0) { return app.Scale(o.series[si].label.fontSize); }
         int fs = Style.FontFallback(app, "small");
         if (fs > 0) { return fs; }
         return 12;
@@ -235,9 +223,7 @@ public partial class ChartView {
     // 否则皮肤覆盖不了（tests/run_theme_color_budget.cmake 的预算闸门）。
     public static int CalendarLabelColor(App app, ChartOption o, int si) {
         if (si >= 0 && si < o.series.Count && o.series[si].label != null
-            && o.series[si].label.color != 0) {
-            return o.series[si].label.color;
-        }
+            && o.series[si].label.color != 0) { return o.series[si].label.color; }
         return Style.Part(app, "chart", "label", "", "", "",
                           Style.SNormal()).FgOr(0);
     }
@@ -312,9 +298,7 @@ public partial class ChartView {
             // radius:[inner,outer] 写法（calendar-pie 官方未用，留口）
             ro = ChartView.GaugeScalar(app, s.radius, cell);
             ri = ChartView.GaugeScalar(app, s.radiusInner, cell);
-        } else if (s.radius != null) {
-            ro = ChartView.GaugeScalar(app, s.radius, cell);
-        }
+        } else if (s.radius != null) { ro = ChartView.GaugeScalar(app, s.radius, cell); }
         if (ro <= 0) { ro = cell * 45 / 100; }
         if (ro < app.Scale(2)) { ro = app.Scale(2); }
         if (ri < 0) { ri = 0; }
@@ -337,9 +321,7 @@ public partial class ChartView {
             int col = baseColor;
             if (it.itemStyle != null && it.itemStyle.normal.color != 0) {
                 col = it.itemStyle.normal.color;
-            } else if (it.color != 0) {
-                col = it.color;
-            }
+            } else if (it.color != 0) { col = it.color; }
             int cx = 0; int cyy = 0;
             ChartView.CalendarCellTL(spec, rectX, rectY, cellW, cellH, fweek,
                                      day - spec.rangeT0, out cx, out cyy);
@@ -378,9 +360,7 @@ public partial class ChartView {
 
     // 第 si 条系列的调色板色（显式系列色优先，否则走调色板）。
     public static int SeriesColorAt(App app, ChartOption o, int si) {
-        if (si >= 0 && si < o.series.Count) {
-            return ChartColor.SeriesPaintColor(o.series[si], app.theme, si);
-        }
+        if (si >= 0 && si < o.series.Count) { return ChartColor.SeriesPaintColor(o.series[si], app.theme, si); }
         return ChartColor.Palette(app.theme, si);
     }
 }

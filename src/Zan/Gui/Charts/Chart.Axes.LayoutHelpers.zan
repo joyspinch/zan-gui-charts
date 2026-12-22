@@ -1,5 +1,4 @@
 using System;
-using Zan.Json;
 using Zan.Gui;
 
 namespace Zan.Gui.Charts;
@@ -54,12 +53,8 @@ public partial class Chart {
                 yLblRaw = yLblRaw + fx;
             }
         }
-        if (y0.labelInside || !y0.labelShow) {
-            leftGut = pad;
-        }
-        if (y0.offset != 0) {
-            leftGut = leftGut + app.Scale(y0.offset);
-        }
+        if (y0.labelInside || !y0.labelShow) { leftGut = pad; }
+        if (y0.offset != 0) { leftGut = leftGut + app.Scale(y0.offset); }
         int rightGut = pad + app.Scale(y1.labelMargin);
         if (hasRight) {
             if (y1.labelInside || !y1.labelShow) {
@@ -71,14 +66,10 @@ public partial class Chart {
                     if (rw > rightGut) { rightGut = rw; }
                 }
             }
-            if (y1.offset != 0) {
-                rightGut = rightGut + app.Scale(y1.offset);
-            }
+            if (y1.offset != 0) { rightGut = rightGut + app.Scale(y1.offset); }
         }
         int botGut = fh + app.Scale(12) + app.Scale(x0.labelMargin);
-        if (x0.labelInside || !x0.labelShow) {
-            botGut = pad;
-        }
+        if (x0.labelInside || !x0.labelShow) { botGut = pad; }
         // x 轴名的垂直落点随 nameLocation 变（AxisNamePos）：end/middle 在
         // 轴线下方（middle 再多一整个 gap）、start 骑在轴线上。量出名字
         // 盒底相对"轴线 + 半个行高"多出来的部分补进底栏，否则名字压住
@@ -110,9 +101,7 @@ public partial class Chart {
             }
             int need = Chart.RotatedLabelH(rotMaxW, fh, x0.labelRotate) + app.Scale(4);
             int baseNeed = fh + app.Scale(12);
-            if (need > baseNeed) {
-                botGut = botGut - baseNeed + need;
-            }
+            if (need > baseNeed) { botGut = botGut - baseNeed + need; }
         }
 
         // ---- A16 绘图矩形：ECharts Grid.resize 首遍
@@ -153,10 +142,7 @@ public partial class Chart {
             // x 轴（bottom 侧）只缩高度；y 轴（left 侧）缩宽并把 x
             // 右推。y 下移仅发生在 x 轴 position top（语料无）。
             if (x0.show && x0.labelShow) { plotH = plotH - xLblH - margin; }
-            if (y0.show && yLblRaw > 0) {
-                plotW = plotW - yLblRaw - yMargin;
-                plotX = plotX + yLblRaw + yMargin;
-            }
+            if (y0.show && yLblRaw > 0) { plotW = plotW - yLblRaw - yMargin; plotX = plotX + yLblRaw + yMargin; }
         }
         // outerBounds（Grid.ts prepareOuterBounds 'auto'，缺省即跑）：外接矩形
         // 走 getLayoutRect 且缺省四边 0 = 整个容器。layOutGridBy
@@ -189,9 +175,7 @@ public partial class Chart {
                 double lblTop = plotY + plotH + app.Scale(x0.labelMargin > 0 ? x0.labelMargin : 8);
                 mBottom = Math.Max(mBottom, lblTop + lblH - (obY + obH));
                 // 最顶 y 标签垂直居中于绘图区顶边：盒顶 = plotY - h/2。
-                if (y0.show) {
-                    mTop = Math.Max(mTop, obY - (plotY - lblH / 2.0));
-                }
+                if (y0.show) { mTop = Math.Max(mTop, obY - (plotY - lblH / 2.0)); }
             }
             // x 轴名 end 态：名字盒在轴右端外（AxisNameBoxPx anchor 0）。
             if (x0.title.Length > 0 && x0.show && x0.nameLocation != "middle") {
@@ -252,9 +236,7 @@ public partial class Chart {
                 }
                 double sp = (double)(leftHi - leftLo);
                 double bsp = 0.0;
-                for (int bi = 0; bi < act.Count; bi = bi + 1) {
-                    bsp = bsp + (act[bi].endD - act[bi].startD);
-                }
+                for (int bi = 0; bi < act.Count; bi = bi + 1) { bsp = bsp + (act[bi].endD - act[bi].startD); }
                 double gs = 0.0;
                 for (int bi = 0; bi < f.brkGapL.Count; bi = bi + 1) { gs = gs + f.brkGapL[bi]; }
                 f.brkSpanL = sp - bsp + gs;
@@ -277,9 +259,7 @@ public partial class Chart {
                 }
                 double sp2 = (double)(rightHi - rightLo);
                 double bsp2 = 0.0;
-                for (int bi = 0; bi < act2.Count; bi = bi + 1) {
-                    bsp2 = bsp2 + (act2[bi].endD - act2[bi].startD);
-                }
+                for (int bi = 0; bi < act2.Count; bi = bi + 1) { bsp2 = bsp2 + (act2[bi].endD - act2[bi].startD); }
                 double gs2 = 0.0;
                 for (int bi = 0; bi < f.brkGapR.Count; bi = bi + 1) { gs2 = gs2 + f.brkGapR[bi]; }
                 f.brkSpanR = sp2 - bsp2 + gs2;
@@ -301,9 +281,7 @@ public partial class Chart {
                 }
                 double sp3 = (double)(xHi - xLo);
                 double bsp3 = 0.0;
-                for (int bi = 0; bi < act3.Count; bi = bi + 1) {
-                    bsp3 = bsp3 + (act3[bi].endD - act3[bi].startD);
-                }
+                for (int bi = 0; bi < act3.Count; bi = bi + 1) { bsp3 = bsp3 + (act3[bi].endD - act3[bi].startD); }
                 double gs3 = 0.0;
                 for (int bi = 0; bi < f.brkGapX.Count; bi = bi + 1) { gs3 = gs3 + f.brkGapX[bi]; }
                 f.brkSpanX = sp3 - bsp3 + gs3;
@@ -328,9 +306,7 @@ public partial class Chart {
                 }
                 double sp4 = tHi - tLo;
                 double bsp4 = 0.0;
-                for (int bi = 0; bi < act4.Count; bi = bi + 1) {
-                    bsp4 = bsp4 + (act4[bi].endD - act4[bi].startD);
-                }
+                for (int bi = 0; bi < act4.Count; bi = bi + 1) { bsp4 = bsp4 + (act4[bi].endD - act4[bi].startD); }
                 double gs4 = 0.0;
                 for (int bi = 0; bi < f.brkGapX.Count; bi = bi + 1) { gs4 = gs4 + f.brkGapX[bi]; }
                 f.brkSpanX = sp4 - bsp4 + gs4;

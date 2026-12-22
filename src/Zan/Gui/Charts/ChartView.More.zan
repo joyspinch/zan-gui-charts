@@ -8,7 +8,6 @@ using Zan.Gui.Widget;
 namespace Zan.Gui.Charts;
 
 public partial class ChartView {
-
     // ---- parallel 平行坐标 ----
 
     // visualMap 类目模式（官方 nutrients "Groups"）：行色 = 该行
@@ -55,14 +54,10 @@ public partial class ChartView {
         if (vm != null && catCols != null) {
             // 类目维：catCols[rowIdx] 存该行匹配到的 vmCats 下标。
             int hitCi = rowIdx >= 0 && rowIdx < catCols.Count ? catCols[rowIdx] : 0 - 1;
-            if (hitCi >= 0 && hitCi < vm.rangeColors.Count) {
-                return vm.rangeColors[hitCi];
-            }
+            if (hitCi >= 0 && hitCi < vm.rangeColors.Count) { return vm.rangeColors[hitCi]; }
             // 无 dataset 的形态：值列直接是类目下标。
             int vd = vm.dimension >= 0 ? vm.dimension : 0;
-            if (vd >= 0 && vd < row.Count && row[vd] >= 0 && row[vd] < vm.rangeColors.Count) {
-                return vm.rangeColors[row[vd]];
-            }
+            if (vd >= 0 && vd < row.Count && row[vd] >= 0 && row[vd] < vm.rangeColors.Count) { return vm.rangeColors[row[vd]]; }
             return baseCol != 0 ? baseCol : StyleSheet.ParseColor("#999999");
         }
         for (int vi = 0; vi < o.visualMaps.Count; vi = vi + 1) {
@@ -121,9 +116,7 @@ public partial class ChartView {
         for (int k = 1; k <= 4; k = k + 1) {
             if (horizAxes) {
                 c.FillRect(plotX + k * plotW / 4, plotY, app.Scale(1), plotH, sGrid.BgOr(0));
-            } else {
-                c.FillRect(plotX, plotY + plotH - k * plotH / 4, plotW, app.Scale(1), sGrid.BgOr(0));
-            }
+            } else { c.FillRect(plotX, plotY + plotH - k * plotH / 4, plotW, app.Scale(1), sGrid.BgOr(0)); }
         }
         // 完整静态快照含网格与数据，文字、图例及悬停层独立更新。
         if (geometry.completeFrame) { geometry.Draw(app); }
@@ -139,9 +132,7 @@ public partial class ChartView {
                 bool invH = d < o.parAxes.Count && o.parAxes[d].inverse;
                 int sideY = ay + app.Scale(4);
                 if (d == 0) { sideY = ay - app.Scale(3) - nameH; }
-                if (sideY < plotY - nameH - app.Scale(3)) {
-                    sideY = ay + app.Scale(4);
-                }
+                if (sideY < plotY - nameH - app.Scale(3)) { sideY = ay + app.Scale(4); }
                 for (int k = 0; k <= 4; k = k + 1) {
                     int gx = plotX + k * plotW / 4;
                     int val = invH
@@ -151,13 +142,9 @@ public partial class ChartView {
                     if (d < o.parAxes.Count && o.parAxes[d].cats.Count > 0) {
                         int ci = val;
                         if (ci < 0) { ci = 0; }
-                        if (ci >= o.parAxes[d].cats.Count) {
-                            ci = o.parAxes[d].cats.Count - 1;
-                        }
+                        if (ci >= o.parAxes[d].cats.Count) { ci = o.parAxes[d].cats.Count - 1; }
                         vs = o.parAxes[d].cats[ci];
-                    } else {
-                        vs = Chart.Commas(val);
-                    }
+                    } else { vs = Chart.Commas(val); }
                     int vw = Canvas.MeasureText(vs, axisFs);
                     int lx = gx - vw / 2;
                     if (k == 0) { lx = gx; }
@@ -189,13 +176,9 @@ public partial class ChartView {
                     if (d < o.parAxes.Count && o.parAxes[d].cats.Count > 0) {
                         int ci = val;
                         if (ci < 0) { ci = 0; }
-                        if (ci >= o.parAxes[d].cats.Count) {
-                            ci = o.parAxes[d].cats.Count - 1;
-                        }
+                        if (ci >= o.parAxes[d].cats.Count) { ci = o.parAxes[d].cats.Count - 1; }
                         vs = o.parAxes[d].cats[ci];
-                    } else {
-                        vs = Chart.Commas(val);
-                    }
+                    } else { vs = Chart.Commas(val); }
                     int vw = Canvas.MeasureText(vs, axisFs);
                     int lx = ax + app.Scale(5);
                     bool rightSide = d == dims - 1 && dims > 1;
@@ -260,10 +243,7 @@ public partial class ChartView {
                 c.DrawText(lgX + sw + app.Scale(5), lgY, nm, txtCol, lgFs);
                 lgY = lgY + rowH;
             }
-            if (shown < nCats) {
-                string more = "+" + Convert.ToString(nCats - shown);
-                c.DrawText(lgX, lgY, more, txtCol, lgFs);
-            }
+            if (shown < nCats) { string more = "+" + Convert.ToString(nCats - shown); c.DrawText(lgX, lgY, more, txtCol, lgFs); }
         }
 
         if (!geometry.completeFrame) { geometry.Draw(app); }

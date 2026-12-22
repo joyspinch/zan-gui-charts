@@ -45,9 +45,7 @@ public class ResolvedChart {
             if (leader == 0) {
                 app.StateSet(gk, wid);
                 app.StateSet(Chart.ConnectHoverKey(wid), 0 - 1);
-            } else if (leader != wid) {
-                stateWid = leader;
-            }
+            } else if (leader != wid) { stateWid = leader; }
         }
         outp.stateWid = stateWid;
         outp.windowStart = 0;
@@ -58,10 +56,7 @@ public class ResolvedChart {
             outp.windowStart = Chart.ZoomI0(app, source, stateWid, n);
             outp.windowEnd = Chart.ZoomI1(app, source, stateWid, n);
             if (outp.windowEnd < outp.windowStart) { outp.windowEnd = outp.windowStart; }
-        } else {
-            outp.windowStart = 0;
-            outp.windowEnd = n - 1;
-        }
+        } else { outp.windowStart = 0; outp.windowEnd = n - 1; }
         if (outp.drawOrder == null) { outp.drawOrder = new List<int>(); }
         else { outp.drawOrder.Clear(); }
         List<int> zorder = outp.drawOrder;
@@ -69,17 +64,12 @@ public class ResolvedChart {
         for (int i = 0; i < zorder.Count; i = i + 1) {
             ChartSeries s = source.series[zorder[i]];
             bool hidden = s.hidden;
-            if (app != null && stateWid != 0) {
-                hidden = app.StateGet(Chart.LegendKey(stateWid, i), hidden ? 1 : 0) == 1;
-            }
+            if (app != null && stateWid != 0) { hidden = app.StateGet(Chart.LegendKey(stateWid, i), hidden ? 1 : 0) == 1; }
             ResolvedSeries rs;
             if (i < outp.seriesPool.Count) {
                 rs = outp.seriesPool[i];
                 rs.Reset(s, theme, i, wid, outp.animate, hidden, source.colorPal);
-            } else {
-                rs = ResolvedSeries.Of(s, theme, i, wid, outp.animate, hidden, source.colorPal);
-                outp.seriesPool.Add(rs);
-            }
+            } else { rs = ResolvedSeries.Of(s, theme, i, wid, outp.animate, hidden, source.colorPal); outp.seriesPool.Add(rs); }
             bool seriesExplicit = s.color != 0
             || (s.itemStyle != null && s.itemStyle.normal != null && s.itemStyle.normal.color != 0);
             bool rootPal = source.colorPal != null
@@ -108,9 +98,7 @@ public class ResolvedChart {
     // pie/funnel 之外的类型数据集合只读共享（阶段 B）。
     public List<ChartSeries> MaterializeSeries() {
         List<ChartSeries> outp = new List<ChartSeries>();
-        for (int i = 0; i < this.series.Count; i = i + 1) {
-            outp.Add(this.series[i].Materialize(true));
-        }
+        for (int i = 0; i < this.series.Count; i = i + 1) { outp.Add(this.series[i].Materialize(true)); }
         return outp;
     }
 
@@ -118,9 +106,7 @@ public class ResolvedChart {
     // 渲染器修改的 option/series 外壳则复制并与源模型隔离。
     // iwid 用 stateWid（connect 组的组长 wid）：渲染器所有交互
     // 键（dataZoom/图例/十字线）自动落到组共享的键上。
-    public ChartOption DrawOption(int wid, bool animate) {
-        return this.DrawOptionInto(null, wid, animate);
-    }
+    public ChartOption DrawOption(int wid, bool animate) { return this.DrawOptionInto(null, wid, animate); }
 
     public ChartOption DrawOptionInto(ChartOption reuseOpt, int wid, bool animate) {
         ChartOption o = (reuseOpt != null && reuseOpt != this.source)
@@ -144,9 +130,7 @@ public class ResolvedChart {
             : new List<ChartSeries>();
         decl.Clear();
         for (int i = 0; i < o.series.Count; i = i + 1) { decl.Add(null); }
-        for (int i = 0; i < this.drawOrder.Count; i = i + 1) {
-            decl[this.drawOrder[i]] = o.series[i];
-        }
+        for (int i = 0; i < this.drawOrder.Count; i = i + 1) { decl[this.drawOrder[i]] = o.series[i]; }
         o.declOrder = decl;
         o.animate = animate;
         o.windowStart = this.windowStart;

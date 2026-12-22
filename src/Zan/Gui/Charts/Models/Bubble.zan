@@ -1,5 +1,4 @@
 using Zan.Gui;
-using Zan.Json;
 using System.Text;
 using System;
 
@@ -18,8 +17,5 @@ public class Bubble {
         return b;
     }
 
-    public Bubble Clone() {
-        return Bubble.Of(this.x, this.y, this.weight);
-    }
-
+    public Bubble Clone() { return Bubble.Of(this.x, this.y, this.weight); }
 }

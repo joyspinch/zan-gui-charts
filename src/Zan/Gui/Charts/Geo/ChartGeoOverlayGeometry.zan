@@ -114,9 +114,7 @@ internal class ChartGeoOverlayGeometry {
                 }
                 if (diameter > 120) { diameter = 120; }
                 p.radius = (app.Scale(diameter) + 1) / 2;
-                if (growth < 1000 && source.type == ChartType.Scatter) {
-                    p.radius = (p.radius * growth + 500) / 1000;
-                }
+                if (growth < 1000 && source.type == ChartType.Scatter) { p.radius = (p.radius * growth + 500) / 1000; }
                 if (p.radius < 1 || p.x + p.radius < map.x || p.x - p.radius >= map.x + map.w
                     || p.y + p.radius < map.y || p.y - p.radius >= map.y + map.h) { continue; }
                 item.points.Add(p);

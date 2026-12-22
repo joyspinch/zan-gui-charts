@@ -1,5 +1,4 @@
 using System;
-using Zan.Json;
 using Zan.Gui;
 
 namespace Zan.Gui.Charts;
@@ -105,10 +104,7 @@ public partial class ChartView {
             }
             ChartView.FillPolyScan(c, px, py, fillCol, fillAlpha, false);
             // DrawPolyline 没有隐式闭合；补回首点，避免左侧边界断线。
-            if (px.Count > 0) {
-                px.Add(px[0]);
-                py.Add(py[0]);
-            }
+            if (px.Count > 0) { px.Add(px[0]); py.Add(py[0]); }
             c.DrawPolyline(px, py, fillCol, active ? strokeBase + app.Scale(1) : strokeBase);
 
             // 带内标签：名称（放得下时）。
@@ -116,9 +112,7 @@ public partial class ChartView {
             int tw = Canvas.MeasureText(lbl, bandFs);
             int lx = x0 + app.Scale(4);
             int ly = yc - bandFh / 2;
-            if (tw + app.Scale(8) <= x1 - x0) {
-                c.DrawText(lx, ly, lbl, ChartColor.ContrastFg(col), bandFs);
-            }
+            if (tw + app.Scale(8) <= x1 - x0) { c.DrawText(lx, ly, lbl, ChartColor.ContrastFg(col), bandFs); }
         }
         c.PopClip();
 

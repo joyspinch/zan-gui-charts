@@ -1,11 +1,9 @@
 using System;
-using Zan.Json;
 using Zan.Gui;
 
 namespace Zan.Gui.Charts;
 
 public partial class ChartView {
-
     // ---- 矩阵坐标系车道：维度树头带 + 叶子体格骨架；heatmap 按
     // [x名, y名, 值] 落格上色，pie 按 center 格名落格心，graph 节点
     // 落格心连线。与直角热力图车道共用色带原语 MatColorAt 与帧内
@@ -37,33 +35,23 @@ public partial class ChartView {
                 wh = 0.0;
             } else if (levelSize != null && levelSize.kind == 1) {
                 wh = levelSize.num;
-            } else if (levelSize != null && levelSize.kind == 2) {
-                wh = (double)total * levelSize.num / 100.0;
-            }
+            } else if (levelSize != null && levelSize.kind == 2) { wh = (double)total * levelSize.num / 100.0; }
             if (wh >= 0.0) {
                 if (wh > rest) { wh = rest; }
                 ws.Add(wh);
                 rest = rest - wh;
-            } else {
-                ws.Add(0.0 - 1.0);
-                restCount = restCount + 1;
-            }
+            } else { ws.Add(0.0 - 1.0); restCount = restCount + 1; }
         }
         for (int j = 0; j < leafCount; j = j + 1) {
             ChartBoxParam sz = j < sizes.Count ? sizes[j] : null;
             double wh = 0.0 - 1.0;
             if (sz != null && sz.kind == 1) { wh = sz.num; }
-            else if (sz != null && sz.kind == 2) {
-                wh = (double)total * sz.num / 100.0;
-            }
+            else if (sz != null && sz.kind == 2) { wh = (double)total * sz.num / 100.0; }
             if (wh >= 0.0) {
                 if (wh > rest) { wh = rest; }
                 ws.Add(wh);
                 rest = rest - wh;
-            } else {
-                ws.Add(0.0 - 1.0);
-                restCount = restCount + 1;
-            }
+            } else { ws.Add(0.0 - 1.0); restCount = restCount + 1; }
         }
         double share = restCount > 0 ? rest / (double)restCount : 0.0;
         for (int k2 = 0; k2 < ws.Count; k2 = k2 + 1) {
@@ -79,10 +67,7 @@ public partial class ChartView {
         List<int> starts = new List<int>();
         double cur = (double)origin;
         int n = ws.Count;
-        for (int k = 0; k < n; k = k + 1) {
-            starts.Add((int)(cur + 0.5));
-            cur = cur + ws[k];
-        }
+        for (int k = 0; k < n; k = k + 1) { starts.Add((int)(cur + 0.5)); cur = cur + ws[k]; }
         starts.Add(origin + total);
         for (int k2 = 1; k2 < starts.Count; k2 = k2 + 1) {
             if (starts[k2] < starts[k2 - 1]) { starts[k2] = starts[k2 - 1]; }
@@ -203,9 +188,7 @@ public partial class ChartView {
     // 规格文本指纹折叠（字符串逐字符 31 折，与整体指纹同一模）。
     public static int MatTextFold(int f, string s) {
         long fl = (long)f;
-        for (int i = 0; i < s.Length; i = i + 1) {
-            fl = (fl * 31L + (long)s[i]) % 2000000000L;
-        }
+        for (int i = 0; i < s.Length; i = i + 1) { fl = (fl * 31L + (long)s[i]) % 2000000000L; }
         return (int)fl;
     }
 
@@ -277,9 +260,7 @@ public partial class ChartView {
         fl = (fl * 31L + (long)m.xLabelFontSize + (long)m.yLabelFontSize * 3L
         + (long)m.xLabelColor + (long)m.yLabelColor * 7L
         + (long)((m.xLabelBold ? 11 : 0) + (m.yLabelBold ? 13 : 0))) % 2000000000L;
-        for (int ct = 0; ct < m.cornerText.Count; ct = ct + 1) {
-            fl = (long)ChartView.MatTextFold((int)fl, m.cornerText[ct]);
-        }
+        for (int ct = 0; ct < m.cornerText.Count; ct = ct + 1) { fl = (long)ChartView.MatTextFold((int)fl, m.cornerText[ct]); }
         fl = (fl * 31L + (long)m.xItemColor + (long)m.yItemColor * 3L
         + (long)(m.bodyBorder ? 5 : 0)) % 2000000000L;
         for (int i = 0; i < m.xNodes.Count; i = i + 1) {
@@ -348,10 +329,7 @@ public partial class ChartView {
             MatGeom geo = panel != null && panel.matrixGeometry != null ? panel.matrixGeometry.layout : null;
             if (geo != null) {
                 ChartView.DrawMatrixBody(app, o, m, geo, g);
-                if (g >= 1000) {
-                    c.SnapshotRect(x, top, w, (y + h) - top, slot);
-                    app.StateSet(Chart.CacheKey(slot), f);
-                }
+                if (g >= 1000) { c.SnapshotRect(x, top, w, (y + h) - top, slot); app.StateSet(Chart.CacheKey(slot), f); }
             }
         }
         c.PopClip();

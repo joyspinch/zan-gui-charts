@@ -1,5 +1,4 @@
 using System;
-using Zan.Json;
 using Zan.Gui;
 
 namespace Zan.Gui.Charts;
@@ -51,10 +50,7 @@ public class EventRiverLayout {
         for (int i = 1; i < n; i = i + 1) {
             int k = idx[i];
             int j = i - 1;
-            while (j >= 0 && EventRiverLayout.Less(events, k, idx[j])) {
-                idx[j + 1] = idx[j];
-                j = j - 1;
-            }
+            while (j >= 0 && EventRiverLayout.Less(events, k, idx[j])) { idx[j + 1] = idx[j]; j = j - 1; }
             idx[j + 1] = k;
         }
 

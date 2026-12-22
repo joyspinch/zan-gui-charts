@@ -40,15 +40,11 @@ public partial class ChartOption {
             if (bg.IsObject()) {
                 // {image:...}：素材不可得，仅盒样式占位。
                 text.boxBg = 0 - 1;
-            } else {
-                text.boxBg = ChartOption.ParseColor(bg, 0);
-            }
+            } else { text.boxBg = ChartOption.ParseColor(bg, 0); }
         }
         if (v.Has("borderColor")) { text.boxBorder = ChartOption.ParseColor(v["borderColor"], text.boxBorder); }
         JsonValue bw = v["borderWidth"];
-        if (bw.IsNumber()) {
-            text.boxBorderW = ChartOption.RoundOff(bw.AsDouble(0.0));
-        }
+        if (bw.IsNumber()) { text.boxBorderW = ChartOption.RoundOff(bw.AsDouble(0.0)); }
         JsonValue br = v.Get("borderRadius");
         if (br != null) {
             if (br.IsArray() && br.Count() > 0) { br = br.At(0); }
@@ -141,9 +137,7 @@ public partial class ChartOption {
         }
         if (v.Has("borderColor")) { rs.borderColor = ChartOption.ParseColor(v["borderColor"], rs.borderColor); }
         JsonValue bw = v["borderWidth"];
-        if (bw.IsNumber()) {
-            rs.borderWidth = ChartOption.RoundOff(bw.AsDouble(0.0));
-        }
+        if (bw.IsNumber()) { rs.borderWidth = ChartOption.RoundOff(bw.AsDouble(0.0)); }
         JsonValue br = v.Get("borderRadius");
         if (br != null) {
             if (br.IsArray() && br.Count() >= 4) {
@@ -173,10 +167,7 @@ public partial class ChartOption {
         if (cv == null) { return currentColor; }
         if (cv.IsObject()) {
             List<int> stops = ChartOption.ParseGradStops(cv);
-            if (stops != null && stops.Count > 0) {
-                stopsOut = stops;
-                return stops[0];
-            }
+            if (stops != null && stops.Count > 0) { stopsOut = stops; return stops[0]; }
             return currentColor;
         }
         return ChartOption.ParseColor(cv, currentColor);
@@ -187,9 +178,7 @@ public partial class ChartOption {
         if (area == null || dst == null) { return; }
         if (area.IsObject()) {
             JsonValue acol = area.Has("color") ? area.Get("color") : null;
-            if (acol != null) {
-                dst.color = ChartOption.ParseColorOrGrad(acol, dst.color, ref dst.gradStops);
-            }
+            if (acol != null) { dst.color = ChartOption.ParseColorOrGrad(acol, dst.color, ref dst.gradStops); }
             dst.type = area.Str("type", dst.type);
             if (parseOpacity && area.Has("opacity")) {
                 double oa = area.Double("opacity", 1.0);
@@ -199,9 +188,7 @@ public partial class ChartOption {
                 dst.alpha = ai;
                 dst.alphaSet = true;
             }
-        } else if (area.IsString()) {
-            dst.color = ChartOption.ParseColor(area, dst.color);
-        }
+        } else if (area.IsString()) { dst.color = ChartOption.ParseColor(area, dst.color); }
     }
 
     // 把 JSON lineStyle 逐字段并入 line（color/color0 不接受数组形式）。
@@ -212,9 +199,7 @@ public partial class ChartOption {
             line.color = ChartOption.ParseColorOrGrad(lineColor, line.color, ref line.gradStops);
         }
         JsonValue lineColor0 = v.Get("color0");
-        if (lineColor0 != null && !lineColor0.IsArray()) {
-            line.color0 = ChartOption.ParseColor(lineColor0, line.color0);
-        }
+        if (lineColor0 != null && !lineColor0.IsArray()) { line.color0 = ChartOption.ParseColor(lineColor0, line.color0); }
         // 宽度按 double 取 round：官方发丝线 width 0.5 经整型截断
         // 会打成 0，渲染器只能落回缺省粗线（ECharts 语义 0.5px =
         // 引擎最细 1px）。
@@ -259,9 +244,7 @@ public partial class ChartOption {
         if (radius != null && radius.IsArray() && radius.Count() >= 2) {
             gauge.innerRadius = ChartOption.ParseScalar(radius.At(0), gauge.innerRadius);
             gauge.radius = ChartOption.ParseScalar(radius.At(1), gauge.radius);
-        } else if (radius != null) {
-            gauge.radius = ChartOption.ParseScalar(radius, gauge.radius);
-        }
+        } else if (radius != null) { gauge.radius = ChartOption.ParseScalar(radius, gauge.radius); }
         gauge.startAngle = v.Int("startAngle", gauge.startAngle);
         gauge.endAngle = v.Int("endAngle", gauge.endAngle);
         gauge.min = v.Int("min", gauge.min);
@@ -375,9 +358,7 @@ public partial class ChartOption {
     // （数组最多取 4 个，单数值展开为四角同值）与线/面积子样式。
     public static void ParseItemStateStyle(JsonValue v, ChartItemStateStyle style) {
         if (v == null || !v.IsObject()) { return; }
-        if (v.Has("color")) {
-            style.color = ChartOption.ParseColorOrGrad(v.Get("color"), style.color, ref style.gradStops);
-        }
+        if (v.Has("color")) { style.color = ChartOption.ParseColorOrGrad(v.Get("color"), style.color, ref style.gradStops); }
         if (v.Has("color0")) { style.color0 = ChartOption.ParseColor(v["color0"], style.color0); }
         if (v.Has("borderColor")) { style.borderColor = ChartOption.ParseColor(v["borderColor"], style.borderColor); }
         if (v.Has("borderColor0")) { style.borderColor0 = ChartOption.ParseColor(v["borderColor0"], style.borderColor0); }
@@ -386,9 +367,7 @@ public partial class ChartOption {
         if (brad != null) {
             style.borderRadius.Clear();
             if (brad.IsArray()) {
-                for (int bi = 0; bi < brad.Count() && bi < 4; bi = bi + 1) {
-                    style.borderRadius.Add(brad.At(bi).AsInt(0));
-                }
+                for (int bi = 0; bi < brad.Count() && bi < 4; bi = bi + 1) { style.borderRadius.Add(brad.At(bi).AsInt(0)); }
             } else if (brad.IsNumber()) {
                 int bv = brad.AsInt(0);
                 style.borderRadius.Add(bv);
@@ -418,27 +397,18 @@ public partial class ChartOption {
         if (v == null || !v.IsObject()) { return; }
         ChartOption.ParseItemStyle(v.Get("itemStyle"), s.itemStyle);
         JsonValue emphasis = v["emphasis"];
-        if (emphasis.IsObject()) {
-            ChartOption.ParseItemStateStyle(emphasis.Get("itemStyle"), s.itemStyle.emphasis);
-        }
+        if (emphasis.IsObject()) { ChartOption.ParseItemStateStyle(emphasis.Get("itemStyle"), s.itemStyle.emphasis); }
         // ECharts itemStyle.normal.color = 系列主色（线/点/扇区）。
-        if (s.color == 0 && s.itemStyle.normal.color != 0) {
-            s.color = s.itemStyle.normal.color;
-        }
+        if (s.color == 0 && s.itemStyle.normal.color != 0) { s.color = s.itemStyle.normal.color; }
         ChartOption.ParseLineStyle(v.Get("lineStyle"), s.itemStyle.normal.lineStyle);
         JsonValue area = v["areaStyle"];
         if (area.IsObject()) {
             s.areaStyle = area.Bool("show", true);
             ChartOption.ParseAreaStyle(area, s.itemStyle.normal.areaStyle, true);
-        } else if (area != null && area.IsBool()) {
-            s.areaStyle = area.AsBool(false);
-        }
+        } else if (area != null && area.IsBool()) { s.areaStyle = area.AsBool(false); }
         JsonValue label = v["label"];
         if (label.IsObject()) {
-            if (label.Has("show")) {
-                s.labelShowT = label.Bool("show", false) ? 1 : 0;
-                s.labelShow = s.labelShowT == 1;
-            }
+            if (label.Has("show")) { s.labelShowT = label.Bool("show", false) ? 1 : 0; s.labelShow = s.labelShowT == 1; }
             // 系列级模板（{a}{b}{c}{d} / rich 壳），饼与柱标共用；
             // 一直缺失，此前声明 formatter 的标签全部按缺省文本渲染。
             s.labelFmt = label.Str("formatter", s.labelFmt);
@@ -468,9 +438,7 @@ public partial class ChartOption {
         // 的子键：show 三态 + 两段长度；长度 <0 视为未声明走缺省。
         JsonValue lln = v["labelLine"];
         if (lln.IsObject()) {
-            if (lln.Has("show")) {
-                s.labelLineShow = lln.Bool("show", false) ? 1 : 0;
-            }
+            if (lln.Has("show")) { s.labelLineShow = lln.Bool("show", false) ? 1 : 0; }
             int ll1 = lln.Int("length", 0 - 1);
             if (ll1 >= 0) { s.labelLineLen = ll1; }
             int ll2 = lln.Int("length2", 0 - 1);

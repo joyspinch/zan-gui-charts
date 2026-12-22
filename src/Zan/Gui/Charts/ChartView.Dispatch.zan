@@ -75,9 +75,7 @@ public partial class ChartView {
     // z2 只作用于同系列内图元/hover 层，静态渲染无此层）。未声明的 z
     // 在解析期已按系列型官方缺省赋好（bar/pie/scatter 等 2、line 3——
     // 各 Series.ts）。
-    public static int ZKeyOf(ChartSeries s) {
-        return s.zlevel * 1000 + s.z;
-    }
+    public static int ZKeyOf(ChartSeries s) { return s.zlevel * 1000 + s.z; }
 
     // 稳定 argsort：返回按 ZKeyOf 升序的声明下标表（同键保持声明
     // 序——zrender 显示列表稳定语义）。与 hidden 无关：图例开关不得
@@ -88,17 +86,11 @@ public partial class ChartView {
         order.Clear();
         int n = o.series.Count;
         ChartRenderContext ctx = Chart.renderContext;
-        if (ctx == null) {
-            Chart.renderContext = new ChartRenderContext();
-            ctx = Chart.renderContext;
-        }
+        if (ctx == null) { Chart.renderContext = new ChartRenderContext(); ctx = Chart.renderContext; }
         ctx.EnsureScratch();
         List<int> keys = ctx.scratchI1;
         keys.Clear();
-        for (int i = 0; i < n; i = i + 1) {
-            order.Add(i);
-            keys.Add(ChartView.ZKeyOf(o.series[i]));
-        }
+        for (int i = 0; i < n; i = i + 1) { order.Add(i); keys.Add(ChartView.ZKeyOf(o.series[i])); }
         for (int a = 1; a < n; a = a + 1) {
             int ov = order[a];
             int kv = keys[a];
@@ -122,10 +114,7 @@ public partial class ChartView {
     public static void ZSort(ChartOption o) {
         if (o.series.Count < 2) { return; }
         ChartRenderContext ctx = Chart.renderContext;
-        if (ctx == null) {
-            Chart.renderContext = new ChartRenderContext();
-            ctx = Chart.renderContext;
-        }
+        if (ctx == null) { Chart.renderContext = new ChartRenderContext(); ctx = Chart.renderContext; }
         ctx.EnsureScratch();
         List<int> order = ctx.scratchI2;
         ChartView.ZOrder(o, order);
@@ -136,14 +125,10 @@ public partial class ChartView {
         if (idem) { return; }
         if (o.declOrder == null || o.declOrder.Count != o.series.Count) {
             List<ChartSeries> decl = new List<ChartSeries>();
-            for (int i = 0; i < o.series.Count; i = i + 1) {
-                decl.Add(o.series[i]);
-            }
+            for (int i = 0; i < o.series.Count; i = i + 1) { decl.Add(o.series[i]); }
             o.declOrder = decl;
         }
-        for (int i = 0; i < order.Count; i = i + 1) {
-            o.series[i] = o.declOrder[order[i]];
-        }
+        for (int i = 0; i < order.Count; i = i + 1) { o.series[i] = o.declOrder[order[i]]; }
     }
 
     // 渲染器分发键：每个 ChartType 和 custom kind 都映射到
@@ -229,9 +214,7 @@ public partial class ChartView {
             if (ck == "themeRiver") { return "themeRiver"; }
             if (ck == "lines") { return "linesCustom"; }
             if (ck == "scatter" || (leadS != null && leadS.points.Count > 0
-            && (o.xAxes.Count == 0 || o.xAxes[0].type != ChartAxisType.Category))) {
-                return "scatter";
-            }
+            && (o.xAxes.Count == 0 || o.xAxes[0].type != ChartAxisType.Category))) { return "scatter"; }
             return "empty";
         }
         if (t == ChartType.Bar) {
@@ -243,10 +226,7 @@ public partial class ChartView {
                 for (int si = 0; si < o.series.Count; si = si + 1) {
                     if (!o.series[si].hidden && o.series[si].type == ChartType.Bar
                     && (o.series[si].stack != 0
-                    || o.series[si].stackName.Length > 0)) {
-                        stacked = true;
-                        break;
-                    }
+                    || o.series[si].stackName.Length > 0)) { stacked = true; break; }
                 }
             }
             bool hbar = (leadS != null && leadS.hbar);
@@ -275,9 +255,7 @@ public partial class ChartView {
                 // 的 [[ts,v],...] + stack:'a'）落在 points 里，若先按
                 // "点系列 → lines" 返回，堆叠判定永远轮不到——两条
                 // stack 同名系列各自按原始值画，官方是累计面积带。
-                if (leadS.stack != 0 || leadS.stackName.Length > 0) {
-                    return "stackedArea";
-                }
+                if (leadS.stack != 0 || leadS.stackName.Length > 0) { return "stackedArea"; }
                 return "lines";
             }
             return "scatter";
@@ -324,10 +302,7 @@ public partial class ChartView {
         int fg = panel.FgOr(0);
         int accent = Style.Part(app, "chart", "accent", "", "", "", Style.SNormal()).BgOr(fg);
         if (status == "loading") { bg = ChartColor.WithAlpha(bg, 212); }
-        if (status == "error") {
-            fg = Style.Full(app, "chart", "error", "", Style.SNormal()).FgOr(fg);
-            accent = fg;
-        }
+        if (status == "error") { fg = Style.Full(app, "chart", "error", "", Style.SNormal()).FgOr(fg); accent = fg; }
         c.SurfaceRoundRect(x, y, w, h, t.borderRadiusMedium, bg,
         panel.BorderOr(0), 1);
         string msg = message;
@@ -358,9 +333,7 @@ public partial class ChartView {
                 c.DrawCircle(dcx, dcy, dotR, accent, app.Scale(2));
             } else if (status == "error") {
                 c.FillCircle(dcx, dcy, dotR, accent);
-            } else {
-                c.FillCircle(dcx, dcy, dotR, ChartColor.WithAlpha(fg, 110));
-            }
+            } else { c.FillCircle(dcx, dcy, dotR, ChartColor.WithAlpha(fg, 110)); }
             c.DrawText(dcx + dotR + dotGap, Canvas.CenterTextYAt(dcy, fs), msg, fg, fs);
         } else {
             c.DrawText(x + w / 2 - mw / 2,
@@ -371,23 +344,17 @@ public partial class ChartView {
     // 任一序列为面积线时返回 true（对应 ECharts line.areaStyle.show）。
     public static bool HasArea(ChartOption o) {
         for (int i = 0; i < o.series.Count; i = i + 1) {
-            if (o.series[i].areaStyle) {
-                return true;
-            }
+            if (o.series[i].areaStyle) { return true; }
         }
         return false;
     }
 
     // 折线族类型以折线绘制（可选填充 / 阶梯 /
     // 堆叠 —— 目前均为 Line 类型；它们是序列的子实体）。
-    public static bool IsLineFamily(ChartType t) {
-        return t == ChartType.Line;
-    }
+    public static bool IsLineFamily(ChartType t) { return t == ChartType.Line; }
 
     // 柱状族类型占据一个柱位（分组 / 堆叠 / 水平）。
-    public static bool IsBarFamily(ChartType t) {
-        return t == ChartType.Bar;
-    }
+    public static bool IsBarFamily(ChartType t) { return t == ChartType.Bar; }
 
     // 堆叠组名称的索引，无则 -1（柱状图按 stackName 分组）。
     // ECharts stackStrategy 的组内累加（processor/dataStack.ts:112-165）。
@@ -443,14 +410,8 @@ public partial class ChartView {
         int ns = series.Count;
         for (int si = 0; si < ns; si = si + 1) {
             ChartSeries sc = series[si];
-            if (!ChartView.IsStackedSeries(sc)) {
-                into.Add(sc.Number(oi));
-                continue;
-            }
-            if (sc.hidden) {
-                into.Add(0.0);
-                continue;
-            }
+            if (!ChartView.IsStackedSeries(sc)) { into.Add(sc.Number(oi)); continue; }
+            if (sc.hidden) { into.Add(0.0); continue; }
             double sum = sc.Number(oi);
             int strategy = sc.stackStrategy;
             for (int j = si - 1; j >= 0; j = j - 1) {
@@ -458,10 +419,7 @@ public partial class ChartView {
                 if (sj.hidden || !ChartView.IsStackedSeries(sj)) { continue; }
                 if (sj.stackName != sc.stackName) { continue; }
                 double val = into[j];
-                if (ChartView.StackStrategyMatch(strategy, sum, val)) {
-                    sum = sum + val;
-                    break;
-                }
+                if (ChartView.StackStrategyMatch(strategy, sum, val)) { sum = sum + val; break; }
             }
             into.Add(sum);
         }
@@ -483,10 +441,7 @@ public partial class ChartView {
             int strategy = sj.stackStrategy;
             for (int k = res.Count - 1; k >= 0; k = k - 1) {
                 double val = res[k];
-                if (ChartView.StackStrategyMatch(strategy, sum, val)) {
-                    sum = sum + val;
-                    break;
-                }
+                if (ChartView.StackStrategyMatch(strategy, sum, val)) { sum = sum + val; break; }
             }
             res.Add(sum);
         }
@@ -510,9 +465,7 @@ public partial class ChartView {
     // `if (stack)` ——空 stack 的系列**不进任何堆叠组**（既不参与
     // 累加，也不作为前驱被后续系列读取），而不是“空名自成一组”。
     // 空名成组只对**列布局**（并排柱分组）成立。
-    public static bool IsStackedSeries(ChartSeries s) {
-        return s.stackName.Length > 0 || s.stack != 0;
-    }
+    public static bool IsStackedSeries(ChartSeries s) { return s.stackName.Length > 0 || s.stack != 0; }
 
     public static int GroupIndex(List<string> groups, string name) {
         for (int i = 0; i < groups.Count; i = i + 1) {

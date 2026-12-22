@@ -1,5 +1,4 @@
 using System;
-using Zan.Json;
 using Zan.Gui;
 
 namespace Zan.Gui.Charts;
@@ -105,13 +104,9 @@ public class ChartFrame {
         return this.plotX + (int)((long)i * (long)this.plotW / (long)n);
     }
     // 第 i 类目的宽度（相邻左缘之差，余数摊在末格）。
-    public int CatWidth(int i, int n) {
-        return this.CatLeft(i + 1, n) - this.CatLeft(i, n);
-    }
+    public int CatWidth(int i, int n) { return this.CatLeft(i + 1, n) - this.CatLeft(i, n); }
     // 第 i 类目的水平中线。
-    public int CatMid(int i, int n) {
-        return this.CatLeft(i, n) + this.CatWidth(i, n) / 2;
-    }
+    public int CatMid(int i, int n) { return this.CatLeft(i, n) + this.CatWidth(i, n) / 2; }
 
     // 第 i 类目上「数据点」的 x：boundaryGap=true（带状，柱/K 线
     // 默认）落格子中线；false（刻度线模式，ECharts 折线/散点的
@@ -150,9 +145,7 @@ public class ChartFrame {
             int mid = (lo + hi) / 2;
             if (this.CatLeft(mid, n) <= this.plotX + q) {
                 lo = mid;
-            } else {
-                hi = mid;
-            }
+            } else { hi = mid; }
         }
         if (lo < 0) { lo = 0; }
         if (lo > n - 1) { lo = n - 1; }
@@ -320,9 +313,7 @@ public class ChartFrame {
             lo = this.rightMin; hi = this.rightMax; rev = this.rightReversed;
         }
         bool frac = loF != 0 || hiF != 0;
-        if (frac ? (loF > 0 || hiF < 0) : (lo > 0 || hi < 0)) {
-            return rev ? this.plotY : this.plotY + this.plotH;
-        }
+        if (frac ? (loF > 0 || hiF < 0) : (lo > 0 || hi < 0)) { return rev ? this.plotY : this.plotY + this.plotH; }
         return this.ZeroLineY(axisIndex);
     }
 
@@ -367,9 +358,7 @@ public class ChartFrame {
     // X 数值轴上数值 v 的像素（轴互换折线 / 值对折线）。
     public int XOfValue(int v) {
         // A15：X 数值轴挂断带时走 elapsed 映射。
-        if (this.brkX != null && this.brkX.Count > 0) {
-            return this.XOfBrk((double)v);
-        }
+        if (this.brkX != null && this.brkX.Count > 0) { return this.XOfBrk((double)v); }
         return Chart.ValueX(this.plotX, this.plotW, this.xLo, this.xHi, v);
     }
 
@@ -383,9 +372,7 @@ public class ChartFrame {
         // floor-log10 承载不了 sub-1 十进位（0.001 线在整数域会被
         // 钳成 1）。
         if (this.leftMinF != 0 || this.leftMaxF != 0
-            || this.rightMinF != 0 || this.rightMaxF != 0) {
-            return this.YOfLogF((long)v * 1000L, axisIndex);
-        }
+            || this.rightMinF != 0 || this.rightMaxF != 0) { return this.YOfLogF((long)v * 1000L, axisIndex); }
         if (v < 1) { v = 1; }
         int lo = this.leftMin;
         int hi = this.leftMax;
@@ -416,17 +403,11 @@ public class ChartFrame {
             rev = this.rightReversed;
             if (this.rightMinF != 0 || this.rightMaxF != 0) {
                 lo = this.rightMinF; hi = this.rightMaxF;
-            } else {
-                lo = (long)this.rightMin * 1000L;
-                hi = (long)this.rightMax * 1000L;
-            }
+            } else { lo = (long)this.rightMin * 1000L; hi = (long)this.rightMax * 1000L; }
         } else {
             if (this.leftMinF != 0 || this.leftMaxF != 0) {
                 lo = this.leftMinF; hi = this.leftMaxF;
-            } else {
-                lo = (long)this.leftMin * 1000L;
-                hi = (long)this.leftMax * 1000L;
-            }
+            } else { lo = (long)this.leftMin * 1000L; hi = (long)this.leftMax * 1000L; }
         }
         if (lo < 1L) { lo = 1L; }
         if (hi < lo + 1000L) { hi = lo + 1000L; }
@@ -462,9 +443,7 @@ public class ChartFrame {
             frac = (long)(x - 1) * 239;
         } else if (x < 6) {
             frac = 477 + (long)(x - 3) * 100;
-        } else {
-            frac = 778 + (long)(x - 6) * 222 / 4;
-        }
+        } else { frac = 778 + (long)(x - 6) * 222 / 4; }
         return (long)e * 1000 + frac;
     }
 
@@ -495,10 +474,7 @@ public class ChartFrame {
         int hi = this.leftMax;
         bool rev = this.reversed;
         bool log = this.leftLog;
-        if (this.IsRight(axisIndex)) {
-            lo = this.rightMin; hi = this.rightMax;
-            rev = this.rightReversed; log = this.rightLog;
-        }
+        if (this.IsRight(axisIndex)) { lo = this.rightMin; hi = this.rightMax; rev = this.rightReversed; log = this.rightLog; }
         if (this.plotH < 1) { return lo; }
         int q = py - this.plotY;
         if (q < 0) { q = 0; }
@@ -531,9 +507,7 @@ public class ChartFrame {
         if (clock != null) { return clock.Pixel((long)t * 86400000L, plotX, plotW); }
         // A15：时间轴断带（intraday-breaks-1/2、matrix-stock 的周内闭市段）：
         // epoch-ms 值走 elapsed 映射，闭市段整段收敛到 gapReal 宽。
-        if (this.brkX != null && this.brkX.Count > 0) {
-            return this.XOfBrk((double)t);
-        }
+        if (this.brkX != null && this.brkX.Count > 0) { return this.XOfBrk((double)t); }
         int lo = this.timeMin;
         int hi = this.timeMax;
         long span = (long)hi - (long)lo;

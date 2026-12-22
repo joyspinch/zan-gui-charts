@@ -1,5 +1,4 @@
 using System;
-using Zan.Json;
 using Zan.Gui;
 
 namespace Zan.Gui.Charts;
@@ -69,13 +68,8 @@ public partial class ChartView {
         if (ChartView.cachedEntries == null) { return null; }
         for (int i = ChartView.cachedEntries.Count - 1; i >= 0; i = i - 1) {
             ChartCacheOwner e = ChartView.cachedEntries[i];
-            if (e.scoped && e.canvas == null) {
-                ChartView.cachedEntries.RemoveAt(i);
-                continue;
-            }
-            if (e.key == key && e.canvas == canvas && e.scoped == (canvas != null)) {
-                return e;
-            }
+            if (e.scoped && e.canvas == null) { ChartView.cachedEntries.RemoveAt(i); continue; }
+            if (e.key == key && e.canvas == canvas && e.scoped == (canvas != null)) { return e; }
         }
         return null;
     }
@@ -99,9 +93,7 @@ public partial class ChartView {
         if (v == null || ChartView.cachedEntries == null) { return; }
         for (int i = ChartView.cachedEntries.Count - 1; i >= 0; i = i - 1) {
             ChartCacheOwner e = ChartView.cachedEntries[i];
-            if (e.view == v || (e.scoped && e.canvas == null)) {
-                ChartView.cachedEntries.RemoveAt(i);
-            }
+            if (e.view == v || (e.scoped && e.canvas == null)) { ChartView.cachedEntries.RemoveAt(i); }
         }
     }
 
@@ -132,9 +124,7 @@ public partial class ChartView {
             app.ThemeMenuIndex() * 7919 + app.bgThemeGen + ChartSkin.generation * 31,
             app.ChartThemeName(), 71);
         int fp = ChartView.FingerprintCore(themeSeed, zoomLo, zoomHi, o, resolved);
-        if (!o.zoom && tbZoom != 0) {
-            fp = ChartView.FoldHash(fp, (long)zoomLo * 3L + (long)zoomHi * 5L);
-        }
+        if (!o.zoom && tbZoom != 0) { fp = ChartView.FoldHash(fp, (long)zoomLo * 3L + (long)zoomHi * 5L); }
         // dataRange 交互态（滑条 q + 分段隐藏位）会改快照像素
         // （条本体也在快照里），故折入缓存指纹。
         if (o.dataRangeShow && resolved.stateWid != 0) {
@@ -223,9 +213,7 @@ public partial class ChartView {
     // 空串返回 h 原值。
     public static int FoldStr(int h, string s, int seed) {
         if (s == null) { return h; }
-        for (int i = 0; i < s.Length; i = i + 1) {
-            h = ChartView.FoldHash(h, (long)(s[i] & 255) + (long)i * 5L + (long)seed);
-        }
+        for (int i = 0; i < s.Length; i = i + 1) { h = ChartView.FoldHash(h, (long)(s[i] & 255) + (long)i * 5L + (long)seed); }
         return h;
     }
 
@@ -382,17 +370,12 @@ public partial class ChartView {
         + (o.matrix != null ? 41L : 0L));
         for (int ti0 = 0; ti0 < o.titles.Count; ti0 = ti0 + 1) {
             ChartTitleSpec ts0 = o.titles[ti0];
-            if (ts0 != null) {
-                h = ChartView.FoldStr(h, ts0.text, ti0 + 61);
-                h = ChartView.FoldStr(h, ts0.sub, ti0 + 62);
-            }
+            if (ts0 != null) { h = ChartView.FoldStr(h, ts0.text, ti0 + 61); h = ChartView.FoldStr(h, ts0.sub, ti0 + 62); }
         }
         h = ChartView.FoldGraphics(h, o.graphics);
         for (int mi0 = 0; mi0 < o.markAreas.Count; mi0 = mi0 + 1) {
             ChartMarkArea ma0 = o.markAreas[mi0];
-            if (ma0 != null) {
-                h = ChartView.FoldHash(h, (ma0.xMode ? 1L : 0L) + (long)ma0.v0 + (long)ma0.v1 + (long)ma0.color);
-            }
+            if (ma0 != null) { h = ChartView.FoldHash(h, (ma0.xMode ? 1L : 0L) + (long)ma0.v0 + (long)ma0.v1 + (long)ma0.color); }
         }
         h = ChartView.FoldHash(h, o.gridLeft); h = ChartView.FoldHash(h, o.gridRight);
         h = ChartView.FoldHash(h, o.gridTop); h = ChartView.FoldHash(h, o.gridBottom);
@@ -416,9 +399,7 @@ public partial class ChartView {
                 h = ChartView.FoldStr(h, o.radarIndicators[ri].name, 25);
             }
         }
-        for (int ri = 0; ri < o.radarMax.Count; ri = ri + 1) {
-            h = ChartView.FoldHash(h, (long)o.radarMax[ri]);
-        }
+        for (int ri = 0; ri < o.radarMax.Count; ri = ri + 1) { h = ChartView.FoldHash(h, (long)o.radarMax[ri]); }
         h = ChartView.FoldStr(h, o.radarShape, 26);
         h = ChartView.FoldHash(h, o.radarSplitArea ? 1L : 0L);
         // 多 polar（polar[]）：几何/样式与指示器都改像素。
@@ -449,9 +430,7 @@ public partial class ChartView {
         h = ChartView.FoldHash(h, (long)o.legendItemGap + (long)o.legendItemWidth * 3L
         + (long)o.legendItemHeight * 7L + (long)o.legendTextColor);
         if (o.legendData != null) {
-            for (int li = 0; li < o.legendData.Count; li = li + 1) {
-                h = ChartView.FoldStr(h, o.legendData[li], li + 52);
-            }
+            for (int li = 0; li < o.legendData.Count; li = li + 1) { h = ChartView.FoldStr(h, o.legendData[li], li + 52); }
         }
         if (o.backgroundGradStops != null) {
             for (int bi = 0; bi < o.backgroundGradStops.Count; bi = bi + 1) {
@@ -543,9 +522,7 @@ public partial class ChartView {
             h = ChartView.FoldStr(h, cs.labelPos, 48);
             h = ChartView.FoldStr(h, cs.labelFmt, 49);
             // 富文本声明改标签排版（块高进去重叠），入指纹。
-            if (cs.label != null && cs.label.rich != null) {
-                h = ChartView.FoldHash(h, 23L);
-            }
+            if (cs.label != null && cs.label.rich != null) { h = ChartView.FoldHash(h, 23L); }
             if (rs.hidden) { h = ChartView.FoldHash(h, 7L); }
             h = ChartView.FoldHash(h, cs.data.Count);
             for (int di = 0; di < cs.data.Count; di = di + 1) {
@@ -555,9 +532,7 @@ public partial class ChartView {
                 + (cd.numberSet ? 8 : 0) + (cd.sizeSet ? 16 : 0) + (cd.offSet ? 32 : 0)
                 + (cd.labelHide ? 64 : 0) + (cd.hasCat ? 128 : 0));
                 if (cd.numberSet) { h = ChartView.FoldNumber(h, cd.number); }
-                if (cd.heatX >= 0 || cd.heatY >= 0) {
-                    h = ChartView.FoldHash(h, cd.heatX); h = ChartView.FoldHash(h, cd.heatY);
-                }
+                if (cd.heatX >= 0 || cd.heatY >= 0) { h = ChartView.FoldHash(h, cd.heatX); h = ChartView.FoldHash(h, cd.heatY); }
                 h = ChartView.FoldHash(h, cd.calDay);
                 h = ChartView.FoldHash(h, cd.color);
                 h = ChartView.FoldStr(h, cd.name, 11);
@@ -586,9 +561,7 @@ public partial class ChartView {
                     h = ChartView.FoldStr(h, point.labelItem.labelText, 128);
                     h = ChartView.FoldHash(h, point.labelItem.labelHide ? 1 : 0);
                 }
-                if (point.sizeSet) {
-                    h = ChartView.FoldHash(h, 31L + (long)point.size);
-                }
+                if (point.sizeSet) { h = ChartView.FoldHash(h, 31L + (long)point.size); }
             }
             for (int ci = 0; ci < cs.candles.Count; ci = ci + 1) {
                 Candle candle = cs.candles[ci];
@@ -642,10 +615,7 @@ public partial class ChartView {
             h = ChartView.FoldHash(h, (long)cs.gauge.min + (long)cs.gauge.max + (long)cs.gauge.precision
             + (long)cs.gauge.splitNumber + (long)cs.gauge.innerRadius.amount);
         }
-        if (o.zoom) {
-            h = ChartView.FoldHash(h, (long)zoomLo);
-            h = ChartView.FoldHash(h, (long)zoomHi);
-        }
+        if (o.zoom) { h = ChartView.FoldHash(h, (long)zoomLo); h = ChartView.FoldHash(h, (long)zoomHi); }
         return h;
     }
 }

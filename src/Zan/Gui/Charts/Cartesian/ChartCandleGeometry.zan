@@ -83,9 +83,7 @@ internal class ChartCandleGeometry {
             ysp = Chart.ScaleRange(declLoB ? lo : raw.lo, declHiB ? hi : raw.hi);
             if (declLoB) { ysp.lo = lo; }
             if (declHiB) { ysp.hi = hi; }
-        } else {
-            ysp = Chart.ScaleRange(lo, hi);
-        }
+        } else { ysp = Chart.ScaleRange(lo, hi); }
         int plo = ysp.lo;
         int phi = ysp.hi;
         int yTicks = ysp.ticks;

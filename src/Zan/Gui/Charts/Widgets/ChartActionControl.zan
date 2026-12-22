@@ -44,22 +44,15 @@ class ChartActionControl : Control {
         return 0;
     }
 
-    ChartView View() {
-        return this.actionOwner is ChartView ? (ChartView)this.actionOwner : null;
-    }
+    ChartView View() { return this.actionOwner is ChartView ? (ChartView)this.actionOwner : null; }
 
-    ChartTimeline Timeline() {
-        return this.actionOwner is ChartTimeline ? (ChartTimeline)this.actionOwner : null;
-    }
+    ChartTimeline Timeline() { return this.actionOwner is ChartTimeline ? (ChartTimeline)this.actionOwner : null; }
 
     public override void OnPointerEnter(RoutedEventArgs e) {
         base.OnPointerEnter(e);
         this.hot = true;
         ChartView v = this.View();
-        if (v != null) {
-            v.SetActionHover(this, true);
-            v.UpdateActionPointer(this, e);
-        }
+        if (v != null) { v.SetActionHover(this, true); v.UpdateActionPointer(this, e); }
         ChartTimeline timeline = this.Timeline();
         if (timeline != null) { timeline.UpdateActionPointer(this, e); }
     }
@@ -68,10 +61,7 @@ class ChartActionControl : Control {
         base.OnPointerLeave(e);
         this.hot = false;
         ChartView v = this.View();
-        if (v != null && !this.dragging) {
-            v.SetActionHover(this, false);
-            v.LeaveActionPointer(this, e);
-        }
+        if (v != null && !this.dragging) { v.SetActionHover(this, false); v.LeaveActionPointer(this, e); }
         ChartTimeline timeline = this.Timeline();
         if (timeline != null && !this.dragging) { timeline.LeaveActionPointer(this, e); }
     }
@@ -89,10 +79,7 @@ class ChartActionControl : Control {
         this.moved = false;
         this.dragging = v != null
         ? v.ActionPointerDown(this, e) : timeline.ActionPointerDown(this, e);
-        if (this.dragging) {
-            app.CapturePointer(this, true);
-            e.Handle();
-        }
+        if (this.dragging) { app.CapturePointer(this, true); e.Handle(); }
     }
 
     public override void OnPointerMove(RoutedEventArgs e) {
@@ -125,15 +112,10 @@ class ChartActionControl : Control {
             if (v != null) { v.ActionPointerUp(this, e); }
             if (timeline != null) { timeline.ActionPointerUp(this, e); }
             this.dragging = false;
-            if (app != null && app.GetCapturedPointer() == this) {
-                app.ReleasePointerCapture();
-            }
+            if (app != null && app.GetCapturedPointer() == this) { app.ReleasePointerCapture(); }
             if (!this.ContainsPoint(e.x, e.y)) {
                 this.hot = false;
-                if (v != null) {
-                    v.SetActionHover(this, false);
-                    v.LeaveActionPointer(this, e);
-                }
+                if (v != null) { v.SetActionHover(this, false); v.LeaveActionPointer(this, e); }
                 if (timeline != null) { timeline.LeaveActionPointer(this, e); }
             }
             if (this.moved) { e.Handle(); }
@@ -148,16 +130,11 @@ class ChartActionControl : Control {
         if (v != null && this.dragging) { v.ActionPointerUp(this, e); }
         if (timeline != null && this.dragging) { timeline.ActionPointerUp(this, e); }
         this.hot = false;
-        if (v != null) {
-            v.SetActionHover(this, false);
-            v.LeaveActionPointer(this, e);
-        }
+        if (v != null) { v.SetActionHover(this, false); v.LeaveActionPointer(this, e); }
         if (timeline != null) { timeline.LeaveActionPointer(this, e); }
         this.dragging = false;
         this.moved = false;
-        if (app != null && app.GetCapturedPointer() == this) {
-            app.ReleasePointerCapture();
-        }
+        if (app != null && app.GetCapturedPointer() == this) { app.ReleasePointerCapture(); }
         e.Handle();
     }
 
@@ -169,10 +146,7 @@ class ChartActionControl : Control {
         }
         ChartView v = this.View();
         ChartTimeline timeline = this.Timeline();
-        if (v != null) {
-            v.UpdateActionPointer(this, e);
-            v.ActionClick(this, e);
-        }
+        if (v != null) { v.UpdateActionPointer(this, e); v.ActionClick(this, e); }
         if (timeline != null) { timeline.ActionClick(this, e); }
         e.Handle();
     }

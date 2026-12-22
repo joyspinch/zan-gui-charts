@@ -1,5 +1,4 @@
 using System;
-using Zan.Json;
 using Zan.Gui;
 
 namespace Zan.Gui.Charts;
@@ -36,9 +35,7 @@ public partial class ChartView {
         List<string> labels = o.XCategories();
         // 横排（yAxis category）：行标签取 y 轴类目（ECharts 行序
         // = 类目序 = 数据序），XCategories 的系列名回填兜底。
-        if (horizontal && o.yAxes.Count > 0 && o.yAxes[0].categories.Count > 0) {
-            labels = o.yAxes[0].categories;
-        }
+        if (horizontal && o.yAxes.Count > 0 && o.yAxes[0].categories.Count > 0) { labels = o.yAxes[0].categories; }
 
         if (horizontal) {
             // 水平布局委托给 HBar 渲染器。直接传原系列 + 动画因子 g
@@ -62,9 +59,7 @@ public partial class ChartView {
             List<string> hWin = Chart.WindowLabels(labels, hi0, hi1);
             ChartFrame hf = ChartView.HBarCore(app, x, y, w, h - hzoomH, o,
             hWin, series, hstack, g, hi0);
-            if (hzoomH > 0 && hf != null) {
-                Chart.DrawZoomBar(app, o, hf.plotX, hf.plotW, x, y, w, h, o.iwid, hFullN);
-            }
+            if (hzoomH > 0 && hf != null) { Chart.DrawZoomBar(app, o, hf.plotX, hf.plotW, x, y, w, h, o.iwid, hFullN); }
             return;
         }
 
@@ -83,9 +78,7 @@ public partial class ChartView {
         Chart.DrawPanelI(app, x, y, w, h, o.legendTextColor, o.title, series, o.iwid, o.showLegend);
         ChartFrame f = geometry.frame;
         Chart.DrawAxes(app, f, o, winLabels);
-        if (zoomH > 0) {
-            Chart.DrawZoomBar(app, o, f.plotX, f.plotW, x, y, w, h, o.iwid, fullN);
-        }
+        if (zoomH > 0) { Chart.DrawZoomBar(app, o, f.plotX, f.plotW, x, y, w, h, o.iwid, fullN); }
         Chart.DrawMarkArea(app, f, o);
         ChartView.DrawMarkAreaBands(app, f, o, i0, n,
         series.Count > 0 ? series[0].color : 0);
@@ -144,10 +137,7 @@ public partial class ChartView {
                 int gi = ChartView.GroupIndex(grp, sc.stackName);
                 if (gi < 0) { gi = 0; }
                 long vF = 0;
-                if (oi < sc.Count()) {
-                    double dvK = sc.Number(oi);
-                    vF = (long)(dvK * 1000.0 + (dvK >= 0 ? 0.5 : 0 - 0.5));
-                }
+                if (oi < sc.Count()) { double dvK = sc.Number(oi); vF = (long)(dvK * 1000.0 + (dvK >= 0 ? 0.5 : 0 - 0.5)); }
                 ChartBarCol bc = colOf[si];
                 int bx = ChartView.BarX0(f, i, band, bc.offset);
                 int bxE = ChartView.RoundPx((double)f.plotX + ((double)i + 0.5) * band + bc.offset + bc.width);
@@ -175,9 +165,7 @@ public partial class ChartView {
                 bool segGrad = o.gradient && si == topSi[gi];
                 List<int> segR4 = null;
                 if (oi < sc.data.Count && sc.data[oi].itemStyle != null
-                    && sc.data[oi].itemStyle.normal.borderRadius.Count > 0) {
-                    segR4 = sc.data[oi].itemStyle.normal.borderRadius;
-                }
+                    && sc.data[oi].itemStyle.normal.borderRadius.Count > 0) { segR4 = sc.data[oi].itemStyle.normal.borderRadius; }
                 List<int> segGradStops = sc.itemStyle.normal.gradStops;
                 if (oi < sc.data.Count && sc.data[oi].itemStyle != null
                     && sc.data[oi].itemStyle.normal.gradStops != null
@@ -327,10 +315,7 @@ public partial class ChartView {
                 for (int i = 0; i < n; i = i + 1) {
                     int oi = i0 + i;
                     long vF = 0;
-                    if (oi < s.Count()) {
-                        double dvB = s.Number(oi);
-                        vF = (long)(dvB * 1000.0 + (dvB >= 0 ? 0.5 : 0 - 0.5));
-                    }
+                    if (oi < s.Count()) { double dvB = s.Number(oi); vF = (long)(dvB * 1000.0 + (dvB >= 0 ? 0.5 : 0 - 0.5)); }
                     int col = (oi < s.data.Count && s.data[oi].color != 0) ? s.data[oi].color : s.color;
                     col = ChartColor.FadeFocusColor(si, col);
                     int progress = geometry.BarGrowth(i, g);
@@ -373,13 +358,9 @@ public partial class ChartView {
                     List<int> cellGrad = s.itemStyle.normal.gradStops;
                     if (oi < s.data.Count && s.data[oi].itemStyle != null
                         && s.data[oi].itemStyle.normal.gradStops != null
-                        && s.data[oi].itemStyle.normal.gradStops.Count >= 2) {
-                        cellGrad = s.data[oi].itemStyle.normal.gradStops;
-                    }
+                        && s.data[oi].itemStyle.normal.gradStops.Count >= 2) { cellGrad = s.data[oi].itemStyle.normal.gradStops; }
                     if (hovB && s.itemStyle.emphasis.gradStops != null
-                        && s.itemStyle.emphasis.gradStops.Count >= 2) {
-                        cellGrad = s.itemStyle.emphasis.gradStops;
-                    }
+                        && s.itemStyle.emphasis.gradStops.Count >= 2) { cellGrad = s.itemStyle.emphasis.gradStops; }
                     ChartView.BarCellR4Grad(c, bx, cellTop, barW, bh, cellR4, rad, fillC, o.gradient, cellGrad, false);
                     int bcol = hovB && s.itemStyle.emphasis.borderColor != 0
                         ? s.itemStyle.emphasis.borderColor : s.itemStyle.normal.borderColor;
@@ -419,10 +400,7 @@ public partial class ChartView {
                             if (lx + lw > f.plotX + f.plotW) { lx = f.plotX + f.plotW - lw; }
                             int ly = by - valFh - app.Scale(2);
                             int pInk = valCol;
-                            if (ly < f.plotY) {
-                                ly = by + app.Scale(2);
-                                pInk = ChartColor.ContrastFg(fillC);
-                            }
+                            if (ly < f.plotY) { ly = by + app.Scale(2); pInk = ChartColor.ContrastFg(fillC); }
                             ChartView.DrawTextStyled(c, lx, ly, lbl, pInk, valFs, s.label);
                         }
                     }

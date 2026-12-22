@@ -1,5 +1,4 @@
 using System;
-using Zan.Json;
 using Zan.Gui;
 
 namespace Zan.Gui.Charts;
@@ -64,9 +63,7 @@ public partial class ChartView {
                 by.Add(cy + ChartView.SinDeg(ang) * r0 / 1000);
             }
             ChartView.FillPolyAlpha(c, bx, by, col, alpha);
-        } else {
-            c.FillSector(cx, cy, r0, r1, 0, 360, ChartColor.WithAlpha(col, alpha));
-        }
+        } else { c.FillSector(cx, cy, r0, r1, 0, 360, ChartColor.WithAlpha(col, alpha)); }
     }
 
     private static void DrawRadarGridAndAxes(App app, Canvas c, int cx, int cy, int r, int n,
@@ -89,9 +86,7 @@ public partial class ChartView {
                 c.DrawPolyline(gx, gy, splitCol, splitW);
             } else if (circleUseRingOutline) {
                 ChartView.RingOutline(c, cx, cy, rCur, splitCol);
-            } else {
-                c.DrawCircle(cx, cy, rCur, splitCol, splitW);
-            }
+            } else { c.DrawCircle(cx, cy, rCur, splitCol, splitW); }
         }
         for (int a = 0; a < n; a = a + 1) {
             int ang = a * 360 / n + baseAngle;
@@ -131,10 +126,7 @@ public partial class ChartView {
                 s.symbol, col, 0, 0);
             }
         }
-        if (n > 1 && s.Count() >= n && lx.Count > 0) {
-            lx.Add(lx[0]);
-            ly.Add(ly[0]);
-        }
+        if (n > 1 && s.Count() >= n && lx.Count > 0) { lx.Add(lx[0]); ly.Add(ly[0]); }
         if (s.areaStyle && lx.Count > 2) {
             int aA = 70;
             if (s.itemStyle.normal.areaStyle != null
@@ -158,10 +150,7 @@ public partial class ChartView {
             } else {
                 List<int> fx = Chart.renderContext.scratchI1; fx.Clear();
                 List<int> fy = Chart.renderContext.scratchI2; fy.Clear();
-                for (int pi2 = 0; pi2 < lx.Count; pi2 = pi2 + 1) {
-                    fx.Add(lx[pi2] * 256);
-                    fy.Add(ly[pi2] * 256);
-                }
+                for (int pi2 = 0; pi2 < lx.Count; pi2 = pi2 + 1) { fx.Add(lx[pi2] * 256); fy.Add(ly[pi2] * 256); }
                 c.DrawPolylineFx(fx, fy, lcol, lw);
             }
         }
@@ -176,10 +165,7 @@ public partial class ChartView {
     // 系列按 polarIndex 分组；空 = 下方单 polar 历史路径原样。
     public static void DrawPolar(App app, int x, int y, int w, int h,
     ChartOption o, int g) {
-        if (o.polars.Count > 0) {
-            ChartView.DrawPolarMulti(app, x, y, w, h, o, g);
-            return;
-        }
+        if (o.polars.Count > 0) { ChartView.DrawPolarMulti(app, x, y, w, h, o, g); return; }
         Canvas c = app.canvas;
         Theme t = app.theme;
         int pad = t.paddingMedium;
@@ -188,14 +174,10 @@ public partial class ChartView {
         // 时回退旧类目路径。0 系列（纯组件骨架）也走这里。
         List<string> labels = new List<string>();
         if (o.radarIndicators != null && o.radarIndicators.Count > 0) {
-            for (int ri = 0; ri < o.radarIndicators.Count; ri = ri + 1) {
-                labels.Add(o.radarIndicators[ri].name);
-            }
+            for (int ri = 0; ri < o.radarIndicators.Count; ri = ri + 1) { labels.Add(o.radarIndicators[ri].name); }
         } else if (o.radarNames.Count > 0) {
             labels = o.radarNames;
-        } else {
-            labels = o.XCategories();
-        }
+        } else { labels = o.XCategories(); }
         int n = labels.Count;
         if (n < 1 && o.series.Count > 0) { n = o.series[0].Count(); }
         if (n < 1) { return; }
@@ -208,14 +190,10 @@ public partial class ChartView {
             int explicitMax = 0;
             if (o.radarIndicators != null && ai < o.radarIndicators.Count && o.radarIndicators[ai].max > 0) {
                 explicitMax = o.radarIndicators[ai].max;
-            } else if (ai < o.radarMax.Count && o.radarMax[ai] > 0) {
-                explicitMax = o.radarMax[ai];
-            }
+            } else if (ai < o.radarMax.Count && o.radarMax[ai] > 0) { explicitMax = o.radarMax[ai]; }
             if (explicitMax > 0) {
                 maxV.Add(explicitMax);
-            } else {
-                maxV.Add(ChartView.RadarAxisMax(o.series, o.radarMax, ai));
-            }
+            } else { maxV.Add(ChartView.RadarAxisMax(o.series, o.radarMax, ai)); }
         }
 
         int areaW = w - pad * 2;
@@ -357,12 +335,8 @@ public partial class ChartView {
             RadarPolar p = o.polars[pi];
             List<string> lbls = new List<string>();
             if (p.indicators.Count > 0) {
-                for (int ii = 0; ii < p.indicators.Count; ii = ii + 1) {
-                    lbls.Add(p.indicators[ii].text);
-                }
-            } else {
-                lbls = labels;
-            }
+                for (int ii = 0; ii < p.indicators.Count; ii = ii + 1) { lbls.Add(p.indicators[ii].text); }
+            } else { lbls = labels; }
             int n = lbls.Count;
             if (n < 1 && o.series.Count > 0) { n = o.series[0].Count(); }
             if (n < 1) { n = 1; }
@@ -381,16 +355,12 @@ public partial class ChartView {
             // 的系列推导（与单 polar 同一套友好刻度）。
             List<int> maxV = new List<int>();
             List<ChartSeries> sub = new List<ChartSeries>();
-            for (int si = 0; si < sis.Count; si = si + 1) {
-                sub.Add(o.series[sis[si]]);
-            }
+            for (int si = 0; si < sis.Count; si = si + 1) { sub.Add(o.series[sis[si]]); }
             for (int ai = 0; ai < n; ai = ai + 1) {
                 int m = 0;
                 if (ai < p.indicators.Count && p.indicators[ai].max > 0) {
                     m = p.indicators[ai].max;
-                } else {
-                    m = ChartView.RadarAxisMax(sub, new List<int>(), ai);
-                }
+                } else { m = ChartView.RadarAxisMax(sub, new List<int>(), ai); }
                 maxV.Add(m);
             }
 
@@ -401,9 +371,7 @@ public partial class ChartView {
                 cy = y + ChartView.GaugeScalar(app, p.center.y, h);
             }
             int r = ChartView.RadialRadius(areaW, areaH, 62);
-            if (p.radius.amount != 0) {
-                r = ChartView.GaugeScalar(app, p.radius, baseSize / 2);
-            }
+            if (p.radius.amount != 0) { r = ChartView.GaugeScalar(app, p.radius, baseSize / 2); }
             if (r < app.Scale(10)) { r = app.Scale(10); }
 
             pcx.Add(cx); pcy.Add(cy); pr.Add(r);
@@ -486,16 +454,12 @@ public partial class ChartView {
                 bBars.Add(bs);
                 bSi.Add(sis[si]);
             }
-            if (bBars.Count > 0) {
-                ChartView.DrawPolarBarSeries(app, c, o, bBars, bSi, bf, g);
-            }
+            if (bBars.Count > 0) { ChartView.DrawPolarBarSeries(app, c, o, bBars, bSi, bf, g); }
             for (int si = 0; si < sis.Count; si = si + 1) {
                 ChartSeries s = o.series[sis[si]];
                 if (s.type == ChartType.Bar) { continue; }
                 int col = s.color;
-                if (col == 0 && s.itemStyle != null && s.itemStyle.normal.color != 0) {
-                    col = s.itemStyle.normal.color;
-                }
+                if (col == 0 && s.itemStyle != null && s.itemStyle.normal.color != 0) { col = s.itemStyle.normal.color; }
                 if (col == 0) { col = ChartColor.Palette(t, sis[si]); }
                 col = ChartColor.FadeFocusColor(sis[si], col);
                 ChartView.DrawRadarSeriesPolygon(app, c, s, col, cx, cy, r, n, g, pbase[pi] - 90, maxV, true);

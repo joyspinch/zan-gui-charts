@@ -1,6 +1,5 @@
 using Zan.Gui;
 using System.Collections.Generic;
-using Zan.Json;
 using System.Text;
 using System;
 
@@ -38,9 +37,7 @@ public class ChartTheme {
             if (File.Exists(cand)) {
                 try {
                     long sz = File.GetSize64(cand);
-                    if (sz >= 0L && sz <= ChartTheme.MaxThemeBytes) {
-                        return File.ReadAllText(cand);
-                    }
+                    if (sz >= 0L && sz <= ChartTheme.MaxThemeBytes) { return File.ReadAllText(cand); }
                 } catch (Exception _ex) {
                     // 读取失败或超限则继续尝试后续搜索路径或内嵌资源
                 }
@@ -85,16 +82,12 @@ public class ChartTheme {
             app.MarkChartThemeInited();
             if (app.ChartThemeName() != "") { return; }
             string css = ChartTheme.Css(want);
-            if (css != "") {
-                app.SetChartSheetAuto(StyleSheet.FromCss(css), want);
-            }
+            if (css != "") { app.SetChartSheetAuto(StyleSheet.FromCss(css), want); }
             return;
         }
         if (app.ChartThemeAuto() && app.ChartThemeName() != want) {
             string css = ChartTheme.Css(want);
-            if (css != "") {
-                app.SetChartSheetAuto(StyleSheet.FromCss(css), want);
-            }
+            if (css != "") { app.SetChartSheetAuto(StyleSheet.FromCss(css), want); }
         }
     }
 
@@ -140,10 +133,7 @@ public class ChartTheme {
         for (int a = 1; a < names.Count; a = a + 1) {
             string key = names[a];
             int b = a - 1;
-            while (b >= 0 && names[b].CompareTo(key) > 0) {
-                names[b + 1] = names[b];
-                b = b - 1;
-            }
+            while (b >= 0 && names[b].CompareTo(key) > 0) { names[b + 1] = names[b]; b = b - 1; }
             names[b + 1] = key;
         }
         return names;

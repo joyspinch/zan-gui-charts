@@ -1,5 +1,4 @@
 using System;
-using Zan.Json;
 using Zan.Gui;
 
 namespace Zan.Gui.Charts;
@@ -52,12 +51,8 @@ public partial class ChartView {
         int strokeW = app.Scale(1);
         if (strokeW < 1) { strokeW = 1; }
         int hotStrokeW = app.Scale(2);
-        if (B.r >= 1) {
-            c.DrawCircle(B.cx, B.cy, B.r, fillB, (hitIdx == 1 || hitIdx == 2) ? hotStrokeW : strokeW);
-        }
-        if (A.r >= 1) {
-            c.DrawCircle(A.cx, A.cy, A.r, fillA, (hitIdx == 0 || hitIdx == 2) ? hotStrokeW : strokeW);
-        }
+        if (B.r >= 1) { c.DrawCircle(B.cx, B.cy, B.r, fillB, (hitIdx == 1 || hitIdx == 2) ? hotStrokeW : strokeW); }
+        if (A.r >= 1) { c.DrawCircle(A.cx, A.cy, A.r, fillA, (hitIdx == 0 || hitIdx == 2) ? hotStrokeW : strokeW); }
 
         // 标签：A-only / B-only 名称 + 值；交集（重叠 > 0 时）同名。
         int iVal = 0;
@@ -97,9 +92,7 @@ public partial class ChartView {
                 rows.Add(TooltipRow.Of(0, o.title));
                 rows.Add(TooltipRow.KeyVal(colB, ChartView.VennName(lead, 1, "B"), Chart.Commas(B.value)));
             }
-            if (rows.Count > 0) {
-                ChartView.TooltipCard(app, mx, my, x + w, rows);
-            }
+            if (rows.Count > 0) { ChartView.TooltipCard(app, mx, my, x + w, rows); }
         }
     }
 

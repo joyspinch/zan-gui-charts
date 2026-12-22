@@ -1,5 +1,4 @@
 using System;
-using Zan.Json;
 using System.Text;
 using Zan.Gui;
 namespace Zan.Gui.Charts;
@@ -213,9 +212,7 @@ public class ChartAxis {
     // 数值轴工厂：范围自动推导、显示网格线。ticks 0 = 自动
     // （ECharts splitNumber 缺省，刻度数由量程算法给出；消费方
     // 一律 <1 回落 5），显式 splitNumber 才赋 ticks。
-    public static ChartAxis Value() {
-        return ChartAxis.CreateDefault(ChartAxisType.Value);
-    }
+    public static ChartAxis Value() { return ChartAxis.CreateDefault(ChartAxisType.Value); }
 
     // 数值轴工厂（固定范围 [min,max]）。
     public static ChartAxis ValueRange(int min, int max) {
@@ -264,9 +261,7 @@ public class ChartAxis {
     // 深复制（含分类标签列表）；src 为 null 时返回 null。
     // 面向对象深复制实例方法。
 
-    public ChartAxis Clone() {
-        return this.Clone(false);
-    }
+    public ChartAxis Clone() { return this.Clone(false); }
 
     public ChartAxis Clone(bool shareCategories) {
         ChartAxis a = new ChartAxis();
@@ -344,9 +339,7 @@ public class ChartAxis {
         } else {
             a.categories = new List<string>();
             if (this.categories != null) {
-                for (int i = 0; i < this.categories.Count; i = i + 1) {
-                    a.categories.Add(this.categories[i]);
-                }
+                for (int i = 0; i < this.categories.Count; i = i + 1) { a.categories.Add(this.categories[i]); }
             }
         }
         return a;
@@ -418,9 +411,7 @@ public class ChartAxis {
         if (src.labelSt != null) {
             if (this.labelSt != null && this.labelSt != src.labelSt) { this.labelSt.CopyFrom(src.labelSt); }
             else { this.labelSt = src.labelSt.Clone(); }
-        } else {
-            this.labelSt = null;
-        }
+        } else { this.labelSt = null; }
         this.labelNegate = src.labelNegate;
         this.axisLineColor = src.axisLineColor;
         this.axisLineShow = src.axisLineShow;
@@ -437,8 +428,6 @@ public class ChartAxis {
             this.cachedTicks = src.cachedTicks;
             this.cachedTickMeta = src.cachedTickMeta;
             this.cachedTickEdge = src.cachedTickEdge;
-        } else {
-            this.categories = new List<string>();
-        }
+        } else { this.categories = new List<string>(); }
     }
 }

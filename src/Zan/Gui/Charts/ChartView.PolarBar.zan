@@ -22,9 +22,7 @@ public partial class ChartView {
 
     // 本 polar 上是否有柱系列（决定值轴域走"堆叠和"还是"点坐标"）。
     // `pi` 指定 polar 下标（-1 = 不筛选，单 polar 场景）。
-    public static bool PolarHasBars(ChartOption o) {
-        return ChartView.PolarHasBarsAt(o, 0 - 1);
-    }
+    public static bool PolarHasBars(ChartOption o) { return ChartView.PolarHasBarsAt(o, 0 - 1); }
 
     public static bool PolarHasBarsAt(ChartOption o, int pi) {
         for (int si = 0; si < o.series.Count; si = si + 1) {
@@ -60,9 +58,7 @@ public partial class ChartView {
             siOf.Add(si);
         }
         List<string> stackIds = new List<string>();
-        for (int i = 0; i < bars.Count; i = i + 1) {
-            stackIds.Add(ChartView.PolarStackIdOf(bars[i], siOf[i]));
-        }
+        for (int i = 0; i < bars.Count; i = i + 1) { stackIds.Add(ChartView.PolarStackIdOf(bars[i], siOf[i])); }
         PolarAxisSpec ax = pi >= 0
             ? ChartView.PolarAxisFor(isAngle ? o.angleAxes : o.radiusAxes, pi)
             : ChartView.PolarAxisOf(isAngle ? o.angleAxes : o.radiusAxes);
@@ -120,9 +116,7 @@ public partial class ChartView {
     // 类目轴的逐项坐标（像素或角度，取决于传进来的 p0/p1）。
     // 值轴请直接用 `PolarLinear`。
     public static double PolarCatCoord(int i, int n, bool onBand,
-                                double p0, double p1) {
-        return p0 + ChartView.PolarCatFrac(i, n, onBand) * (p1 - p0);
-    }
+                                double p0, double p1) { return p0 + ChartView.PolarCatFrac(i, n, onBand) * (p1 - p0); }
 
     // 极坐标柱的堆叠和（ECharts `stackResultDimension` 的等价物）：
     // 值轴量程按**累加后的和**推导，不是单系列最大值——bar-polar-stack
@@ -142,10 +136,7 @@ public partial class ChartView {
             List<double> row = new List<double>();
             for (int i = 0; i < n; i = i + 1) {
                 ChartSeries self = bars[si];
-                if (!ChartView.IsStackedSeries(self)) {
-                    row.Add(self.Number(i));
-                    continue;
-                }
+                if (!ChartView.IsStackedSeries(self)) { row.Add(self.Number(i)); continue; }
                 List<double> raw = new List<double>();
                 List<int> sts = new List<int>();
                 for (int sj = 0; sj <= si; sj = sj + 1) {
@@ -271,9 +262,7 @@ public partial class ChartView {
         }
 
         List<string> stackIds = new List<string>();
-        for (int si = 0; si < nb; si = si + 1) {
-            stackIds.Add(ChartView.PolarStackIdOf(bars[si], siOf[si]));
-        }
+        for (int si = 0; si < nb; si = si + 1) { stackIds.Add(ChartView.PolarStackIdOf(bars[si], siOf[si])); }
         List<ChartPolarBarCol> cols =
             ChartView.CalcPolarBarCols(bandW, bars, stackIds);
 
@@ -346,9 +335,7 @@ public partial class ChartView {
         // || !roundCap`——径向柱恒钳，切向柱圆头时不钳（端点圆头要伸
         // 出外环；polar-roundCap 的 With Round Cap 正是 720° 满扫）。
         List<bool> clampFlags = new List<bool>();
-        for (int si = 0; si < nb; si = si + 1) {
-            clampFlags.Add(valueIsRadius || !bars[si].roundCap);
-        }
+        for (int si = 0; si < nb; si = si + 1) { clampFlags.Add(valueIsRadius || !bars[si].roundCap); }
 
         return ChartView.PolarBarLayout(bars, cols, stackIds, valueIsRadius,
             stacked, baseCoords, valCoords, valStart, clampFlags,
@@ -377,9 +364,7 @@ public partial class ChartView {
             for (int i = 0; i < ls.Count; i = i + 1) {
                 ChartPolarBarLayout L = ls[i];
                 int icol = col;
-                if (i < s.data.Count && s.data[i].color != 0) {
-                    icol = s.data[i].color;
-                }
+                if (i < s.data.Count && s.data[i].color != 0) { icol = s.data[i].color; }
                 // 入场动画：径向柱长半径、切向柱张角（源 animateProperty
                 // 就是 `isRadial ? 'r' : 'endAngle'`）。
                 int r0 = L.r0;
@@ -389,9 +374,7 @@ public partial class ChartView {
                 if (g < 1000) {
                     if (valueIsRadius) {
                         r = r0 + (r - r0) * g / 1000;
-                    } else {
-                        a1 = a0 + (a1 - a0) * g / 1000;
-                    }
+                    } else { a1 = a0 + (a1 - a0) * g / 1000; }
                 }
                 ChartView.PolarFillBar(c, f.cx, f.cy, r0, r, a0, a1,
                     valueIsRadius, s.roundCap, icol);

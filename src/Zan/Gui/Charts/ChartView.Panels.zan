@@ -13,10 +13,7 @@ public partial class ChartView {
             Chart.gridPanelSub = panel.grid; Chart.zoomBarHidden = panel.hideZoom;
             if (panel.option.grids.Count > 1 && !panel.option.overlay) { this.PrepareMultiPanels(app, panel, prior); }
             else { this.PrepareOverlayPanels(app, panel); }
-        } finally {
-            Chart.legendOpt = previous;
-            Chart.gridPanelSub = previousGrid; Chart.zoomBarHidden = previousZoom;
-        }
+        } finally { Chart.legendOpt = previous; Chart.gridPanelSub = previousGrid; Chart.zoomBarHidden = previousZoom; }
     }
 
     void PrepareMultiPanels(App app, ChartPreparedPanel panel, ChartPreparedPanel prior) {
@@ -36,9 +33,7 @@ public partial class ChartView {
         // matrix 锚定形态（⑥-3b）：矩阵骨架整幅先画（自带快照缓存），
         // 格几何现算一份供 grid/geo/title 锚定取矩形。
         MatGeom mgeo = null;
-        if (o.matrix != null) {
-            mgeo = panel.matrixGeometry != null ? panel.matrixGeometry.layout : null;
-        }
+        if (o.matrix != null) { mgeo = panel.matrixGeometry != null ? panel.matrixGeometry.layout : null; }
         for (int gi = 0; gi < nG; gi = gi + 1) {
             ChartGridSpec gs = o.grids[gi];
             // A16：与单格 BuildAxesR 同一解算（GridRawRect）——矩形只
@@ -68,9 +63,7 @@ public partial class ChartView {
             int gy1 = gy0 + (int)Math.Round(grH);
             if (!anchored) {
                 if (gy0 < y + headerH) { gy0 = y + headerH; }
-                if (gy1 > y + h - Chart.legendBottomReserve) {
-                    gy1 = y + h - Chart.legendBottomReserve;
-                }
+                if (gy1 > y + h - Chart.legendBottomReserve) { gy1 = y + h - Chart.legendBottomReserve; }
             }
             // 尺寸门只防退化矩形（全画面板误声明等）；matrix 锚格的
             // 迷你面板是合法形态（官方 mini-bar 每格仅 ~40px 高），
@@ -181,10 +174,7 @@ public partial class ChartView {
                 ChartPreparedPanel child = ChartPreparedPanel.Create(app, sub, gx0, gy0, gx1 - gx0, gy1 - gy0, g, priorChild);
                 panel.panels.Add(child);
                 this.PreparePanelChildren(app, child, priorChild);
-            } finally {
-                Chart.gridPanelSub = prevGridSub;
-                Chart.zoomBarHidden = prevZoomHidden;
-            }
+            } finally { Chart.gridPanelSub = prevGridSub; Chart.zoomBarHidden = prevZoomHidden; }
         }
         // matrix 锚定的 geo 组件：逐个构造单 geo 子 option 落到格矩形
         // （复用 DrawMap 的单矩形渲染；roam/tooltip 不启用，g=999 走
@@ -197,16 +187,11 @@ public partial class ChartView {
                 int gcx1 = ChartView.MatXAt(mgeo, mgeo.yBands + ge.mx1 + 1);
                 int gcy0 = ChartView.MatYAt(mgeo, mgeo.xBands + ge.my0);
                 int gcy1 = ChartView.MatYAt(mgeo, mgeo.xBands + ge.my1 + 1);
-                if (gcx1 - gcx0 < app.Scale(8) || gcy1 - gcy0 < app.Scale(8)) {
-                    continue;
-                }
+                if (gcx1 - gcx0 < app.Scale(8) || gcy1 - gcy0 < app.Scale(8)) { continue; }
                 ChartSeries carrier = null;
                 for (int si8 = 0; si8 < o.series.Count; si8 = si8 + 1) {
                     ChartSeries s8 = o.series[si8];
-                    if (s8.isGeoBase && s8.geoIndex == gi8) {
-                        carrier = s8;
-                        break;
-                    }
+                    if (s8.isGeoBase && s8.geoIndex == gi8) { carrier = s8; break; }
                 }
                 if (carrier == null) { continue; }
                 ChartOption gsub = ChartOption.Create();
@@ -262,14 +247,10 @@ public partial class ChartView {
                 tx = bx + bw * ts.leftPct / 100;
             } else if (ts.leftPx >= 0) {
                 tx = bx + app.Scale(ts.leftPx);
-            } else if (ts.align == "right") {
-                tx = bx + bw - app.theme.paddingMedium - tW;
-            }
+            } else if (ts.align == "right") { tx = bx + bw - app.theme.paddingMedium - tW; }
             // 官方 title left:'center' 是最常用形态：left 未声明但
             // 前一项居中的多标题示例均按 center 处理。
-            if (ts.align.Length == 0 && ts.leftPct < 0 && ts.leftPx < 0) {
-                tx = bx + (bw - tW) / 2;
-            }
+            if (ts.align.Length == 0 && ts.leftPct < 0 && ts.leftPx < 0) { tx = bx + (bw - tW) / 2; }
             if (tx < bx) { tx = bx; }
             int subCol = Style.Part(app, "chart", "axis-title", "", "", "",
             Style.SNormal()).FgOr(ChartView.PanelForeground(app));
@@ -283,9 +264,7 @@ public partial class ChartView {
                     sx = bx + bw * ts.leftPct / 100;
                 } else if (ts.leftPx >= 0) {
                     sx = bx + app.Scale(ts.leftPx);
-                } else if (ts.align == "right") {
-                    sx = bx + bw - app.theme.paddingMedium - sW;
-                }
+                } else if (ts.align == "right") { sx = bx + bw - app.theme.paddingMedium - sW; }
                 if (sx < bx) { sx = bx; }
                 panel.titles.Add(ChartPreparedText.Of(sx, ty + Canvas.FontHeight(fs) + app.Scale(2), ts.sub, subCol, subFs));
             }

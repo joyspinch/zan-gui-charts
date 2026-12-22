@@ -114,9 +114,7 @@ public class ChartHost : Control {
     // 启用/禁用外挂控件模式工具箱（ButtonGroup/Button 挂载）
     public void SetWidgetToolbox(bool enable) {
         widgetToolbox = enable;
-        if (!enable && toolboxGroup != null) {
-            toolboxGroup.Visible = false;
-        }
+        if (!enable && toolboxGroup != null) { toolboxGroup.Visible = false; }
         this.Invalidate();
     }
 
@@ -145,16 +143,11 @@ public class ChartHost : Control {
         }
         this.EnsureToolboxGroup();
         List<int> ids = ChartToolbox.Actions(opt);
-        if (ids.Count < 1) {
-            toolboxGroup.Visible = false;
-            return;
-        }
+        if (ids.Count < 1) { toolboxGroup.Visible = false; return; }
 
         int h = 17;
         unchecked {
-            for (int i = 0; i < ids.Count; i = i + 1) {
-                h = h * 31 + (ids[i] + 1);
-            }
+            for (int i = 0; i < ids.Count; i = i + 1) { h = h * 31 + (ids[i] + 1); }
         }
         if (h != lastToolboxActionsHash) {
             toolboxGroup.ClearSegs();
@@ -186,9 +179,7 @@ public class ChartHost : Control {
                     int act = ids[k];
                     bool on = (act == 1 && magic == 1) || (act == 2 && magic == 2)
                     || (act == 5 && zOn != 0);
-                    if (k < toolboxButtons.Count) {
-                        toolboxButtons[k].Checked = on;
-                    }
+                    if (k < toolboxButtons.Count) { toolboxButtons[k].Checked = on; }
                 }
 
                 int btn = ChartToolbox.Btn(app);
@@ -234,28 +225,21 @@ public class ChartHost : Control {
                 if (o == null) { return; }
                 opt = o;
                 string nextType = opt.series.Count > 0 ? ChartKinds.TypeName(opt.series[0].type) : "bar";
-                if (chartType != nextType) {
-                    chartType = nextType;
-                    typeSchemaGeneration = typeSchemaGeneration + 1;
-                }
+                if (chartType != nextType) { chartType = nextType; typeSchemaGeneration = typeSchemaGeneration + 1; }
                 view.SetOption(o);
                 this.RefreshToolboxButtons();
                 this.Invalidate();
             }
 
             // 获取当前配置选项
-            public ChartOption GetOption() {
-                return opt;
-            }
+            public ChartOption GetOption() { return opt; }
 
             // 设置预设主题（如 "macarons", "dark", "shine", "blue", "default" 等）
             public void SetTheme(string name) {
                 if (name == null || name.Length == 0) { return; }
                 if (name == "default" || ChartSkin.IndexOf(name) >= 0) {
                     ChartSkin.SetCurrent(name);
-                } else {
-                    ChartSkin.SetCurrent("default");
-                }
+                } else { ChartSkin.SetCurrent("default"); }
                 App app = this.App;
                 if (app != null) { ChartTheme.Use(app, name); }
                 this.Invalidate();
@@ -265,16 +249,11 @@ public class ChartHost : Control {
             public void Dispose() {
                 if (view != null) { view.Dispose(); }
                 if (toolboxButtons != null) {
-                    for (int i = 0; i < toolboxButtons.Count; i = i + 1) {
-                        toolboxButtons[i].Click.Clear();
-                    }
+                    for (int i = 0; i < toolboxButtons.Count; i = i + 1) { toolboxButtons[i].Click.Clear(); }
                     toolboxButtons.Clear();
                     toolboxButtons = null;
                 }
-                if (toolboxGroup != null) {
-                    this.Remove(toolboxGroup);
-                    toolboxGroup = null;
-                }
+                if (toolboxGroup != null) { this.Remove(toolboxGroup); toolboxGroup = null; }
                 lastToolboxActionsHash = -1;
             }
 

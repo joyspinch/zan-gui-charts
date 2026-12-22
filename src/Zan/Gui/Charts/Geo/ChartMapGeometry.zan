@@ -84,9 +84,7 @@ internal class ChartMapGeometry {
 
     internal ChartHit Hit(App app, ChartOption o, int px, int py) {
         if (px < x || px >= x + w || py < y || py >= y + h) { return null; }
-        if (app != null && o.iwid != 0 && app.StateGet(Chart.MapDragKey(o.iwid), 0) != 0) {
-            return null;
-        }
+        if (app != null && o.iwid != 0 && app.StateGet(Chart.MapDragKey(o.iwid), 0) != 0) { return null; }
         ChartHit overlayHit = overlay != null ? overlay.Hit(px, py) : null;
         if (overlayHit != null) { return overlayHit; }
         if (series.silent || series.hidden) { return null; }

@@ -26,13 +26,8 @@ public class ChartLayoutRect {
         if (newW < minWc) {
             this.width = minWc;
             double mSumX = mLeft + mRight;
-            if (mSumX > 0.0) {
-                this.x = this.x + (oldW - minWc) * mLeft / mSumX;
-            }
-        } else {
-            this.width = newW;
-            this.x = this.x + mLeft;
-        }
+            if (mSumX > 0.0) { this.x = this.x + (oldW - minWc) * mLeft / mSumX; }
+        } else { this.width = newW; this.x = this.x + mLeft; }
         double oldH = this.height;
         double newH = this.height - mTop - mBottom;
         double minHc = minH;
@@ -41,12 +36,7 @@ public class ChartLayoutRect {
         if (newH < minHc) {
             this.height = minHc;
             double mSumY = mTop + mBottom;
-            if (mSumY > 0.0) {
-                this.y = this.y + (oldH - minHc) * mTop / mSumY;
-            }
-        } else {
-            this.height = newH;
-            this.y = this.y + mTop;
-        }
+            if (mSumY > 0.0) { this.y = this.y + (oldH - minHc) * mTop / mSumY; }
+        } else { this.height = newH; this.y = this.y + mTop; }
     }
 }

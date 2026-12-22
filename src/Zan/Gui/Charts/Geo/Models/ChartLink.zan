@@ -1,5 +1,4 @@
 using Zan.Gui;
-using Zan.Json;
 using System.Text;
 using System;
 
@@ -20,8 +19,5 @@ public class ChartLink {
         return l;
     }
 
-    public ChartLink Clone() {
-        return ChartLink.Of(this.from, this.to, this.val);
-    }
-
+    public ChartLink Clone() { return ChartLink.Of(this.from, this.to, this.val); }
 }

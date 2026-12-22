@@ -1,5 +1,4 @@
 using System;
-using Zan.Json;
 using Zan.Gui;
 
 namespace Zan.Gui.Charts;
@@ -42,13 +41,9 @@ public partial class ChartView {
 
     // 极坐标投影：数学角 m（度，逆时针、0=3 点钟）+ 半径 rr 像素
     // → 屏幕点。ECharts 角度逆时针为正、屏幕 y 向下，故 sin 取负。
-    public static int PolarScreenX(int cx, int rr, int mathA) {
-        return cx + ChartView.CosDeg(mathA) * rr / 1000;
-    }
+    public static int PolarScreenX(int cx, int rr, int mathA) { return cx + ChartView.CosDeg(mathA) * rr / 1000; }
 
-    public static int PolarScreenY(int cy, int rr, int mathA) {
-        return cy - ChartView.SinDeg(mathA) * rr / 1000;
-    }
+    public static int PolarScreenY(int cy, int rr, int mathA) { return cy - ChartView.SinDeg(mathA) * rr / 1000; }
 
     // sin(deg×10)：整数度值线性内插（1° 内 sin 曲率误差
     // < 0.02%，远小于像素）。极坐标数据投影角度不是整度，直接
@@ -61,9 +56,7 @@ public partial class ChartView {
         + (ChartView.SinDeg(d + 1) - ChartView.SinDeg(d)) * f / 10;
     }
 
-    public static int CosDegX10(int degX10) {
-        return ChartView.SinDegX10(degX10 + 900);
-    }
+    public static int CosDegX10(int degX10) { return ChartView.SinDegX10(degX10 + 900); }
 
     // ECharts 5/6 极坐标渲染（coordinateSystem:"polar"）：圆框网格
     // （半径环 + 角度辐条 + 刻度标注）+ line/scatter/custom 系列的
@@ -185,10 +178,7 @@ public partial class ChartView {
             if (rx != null && rx.minSet) { rLo = rx.min * 1000; }
             if (rx != null && rx.maxSet) {
                 rHi = rx.max * 1000;
-            } else {
-                ChartSpan rs = Chart.NiceRange(rLo, dHi);
-                rLo = rs.lo; rHi = rs.hi; rTicks = rs.ticks;
-            }
+            } else { ChartSpan rs = Chart.NiceRange(rLo, dHi); rLo = rs.lo; rHi = rs.hi; rTicks = rs.ticks; }
             if (rHi <= rLo) { rHi = rLo + 1000; }
         }
 
@@ -196,18 +186,13 @@ public partial class ChartView {
         // 角度标签（外圈按象限对齐）。
         int rSec = rN > 0 ? rN : rTicks;
         int rr = 1;
-        while (rr <= rSec) {
-            c.DrawCircle(cx, cy, R * rr / rSec, gridCol, 1);
-            rr = rr + 1;
-        }
+        while (rr <= rSec) { c.DrawCircle(cx, cy, R * rr / rSec, gridCol, 1); rr = rr + 1; }
         // 角度辐条：值轴按四分角（满圈时 360 与 0 重合不重复画）；
         // 类目轴按槽位角（boundaryGap:false）或带边界（缺省）。
         int spokes = 0;
         if (aCat) {
             spokes = aN;
-        } else {
-            spokes = (aHi - aLo) == 360000 ? 4 : 5;
-        }
+        } else { spokes = (aHi - aLo) == 360000 ? 4 : 5; }
         int sp = 0;
         while (sp <= spokes) {
             if (!aCat && (aHi - aLo) == 360000 && sp == spokes) { break; }
@@ -351,17 +336,13 @@ public partial class ChartView {
                 if (rN > 0) {
                     int idx = Chart.PointV(rvp, s.pointG);
                     rrPx = (int)(((double)idx + 0.5) * (double)R / (double)rN);
-                } else {
-                    rrPx = (int)(((long)(rvp - rLo)) * R / (long)(rHi - rLo));
-                }
+                } else { rrPx = (int)(((long)(rvp - rLo)) * R / (long)(rHi - rLo)); }
                 if (rrPx < 0) { rrPx = 0; }
                 if (rrPx > R) { rrPx = R; }
                 pxs.Add(cx + ChartView.CosDegX10(mathAx10) * rrPx / 1000);
                 pys.Add(cy - ChartView.SinDegX10(mathAx10) * rrPx / 1000);
             }
-            if (isLine && pxs.Count > 1) {
-                c.DrawPolyline(pxs, pys, col, lw);
-            }
+            if (isLine && pxs.Count > 1) { c.DrawPolyline(pxs, pys, col, lw); }
             if (!isLine || (s.symbol.Length > 0 && s.symbol != "none"
             && s.showSymbol != 0)) {
                 for (int i = 0; i < pxs.Count; i = i + 1) {

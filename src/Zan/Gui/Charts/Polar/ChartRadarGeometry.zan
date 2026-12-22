@@ -70,10 +70,7 @@ internal class ChartRadarGeometry {
                 if (!series.hidden && !series.silent && (polar == null || own == pi)) {
                     if (fallbackSi < 0) { fallbackSi = i; }
                     if (polar != null || series.type == ChartType.Radar
-                        || series.custom == "radar" || series.custom == "polar") {
-                        si = i;
-                        break;
-                    }
+                        || series.custom == "radar" || series.custom == "polar") { si = i; break; }
                 }
             }
             if (si < 0) { si = fallbackSi; }
@@ -92,9 +89,7 @@ internal class ChartRadarGeometry {
             long dx = x - centersX[i]; long dy = y - centersY[i];
             long d2 = dx * dx + dy * dy;
             int radius = ChartView.RadarTooltipRadius(radii[i], growth, app.Scale(8));
-            if (radius >= 0 && d2 <= (long)radius * radius && (near < 0 || d2 < distance)) {
-                near = i; distance = d2;
-            }
+            if (radius >= 0 && d2 <= (long)radius * radius && (near < 0 || d2 < distance)) { near = i; distance = d2; }
         }
         if (near < 0) { return null; }
         int axis = ChartView.RadarAxisAt(ChartView.AngleOf(x - centersX[near], y - centersY[near])

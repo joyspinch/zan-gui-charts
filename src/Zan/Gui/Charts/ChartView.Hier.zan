@@ -91,10 +91,7 @@ public partial class ChartView {
             int linkCol = ChartColor.Palette(t, fi);
             bool linkActive = (bestL >= 0 && li == bestL) || (hotNode >= 0 && (fi == hotNode || ti == hotNode));
             int linkAlpha = !hasHot ? 170 : (linkActive ? 235 : 52);
-            if (linkActive) {
-                linkCol = ChartColor.HoverTint(linkCol, sankeyDark);
-                th = th + app.Scale(2);
-            }
+            if (linkActive) { linkCol = ChartColor.HoverTint(linkCol, sankeyDark); th = th + app.Scale(2); }
             c.DrawLine(x0, y0, x1, y1,
             ChartColor.WithAlpha(linkCol, linkAlpha * revealAlpha / 255), th);
             li = li + 1;
@@ -116,18 +113,13 @@ public partial class ChartView {
                 for (int eli = 0; eli < links.Count; eli = eli + 1) {
                     int efi = ChartView.SankeyIndexOf(nodes, links[eli].from);
                     int eti = ChartView.SankeyIndexOf(nodes, links[eli].to);
-                    if ((efi == hotNode && eti == ni) || (eti == hotNode && efi == ni)) {
-                        nodeIncident = true;
-                        break;
-                    }
+                    if ((efi == hotNode && eti == ni) || (eti == hotNode && efi == ni)) { nodeIncident = true; break; }
                 }
             }
             bool nodeFocused = !hasHot || nodeActive || nodeIncident;
             int nCol = ChartColor.Palette(t, ni);
             int nAlpha = nodeFocused ? revealAlpha : (115 * revealAlpha / 255);
-            if (nodeActive) {
-                nCol = ChartColor.HoverTint(nCol, sankeyDark);
-            }
+            if (nodeActive) { nCol = ChartColor.HoverTint(nCol, sankeyDark); }
             c.FillRoundRect(node.x, node.y, nodeW, node.h,
             app.Scale(3), ChartColor.WithAlpha(nCol, nAlpha));
             if (nodeActive) {
@@ -135,9 +127,7 @@ public partial class ChartView {
                     ChartColor.ContrastFg(nCol), app.Scale(1));
             }
             int lx2 = node.x + nodeW + app.Scale(4);
-            if (node.layer == 0) {
-                lx2 = node.x - app.Scale(4) - Canvas.MeasureText(node.name, sankeyFs);
-            }
+            if (node.layer == 0) { lx2 = node.x - app.Scale(4) - Canvas.MeasureText(node.name, sankeyFs); }
             int lAlpha = nodeFocused ? revealAlpha : (125 * revealAlpha / 255);
             c.DrawText(lx2, node.y + node.h / 2 - sankeyFh / 2,
             node.name,
@@ -192,9 +182,7 @@ public partial class ChartView {
             if (childCount == 0) { return 1; }
             if (!ChartView.TreeExpanded(n, depth, effDepth)) { return 1; }
             int s = 0;
-            for (int i = 0; i < childCount; i = i + 1) {
-                s = s + ChartView.TreeVisLeafCount(n.children[i], effDepth, depth + 1);
-            }
+            for (int i = 0; i < childCount; i = i + 1) { s = s + ChartView.TreeVisLeafCount(n.children[i], effDepth, depth + 1); }
             return s;
         }
 
@@ -443,9 +431,7 @@ public partial class ChartView {
                 int rotDeg = 0;
                 if (angles.Count > 0) {
                     rotDeg = angles[wi % angles.Count];
-                } else if (vary && wi % 2 == 1) {
-                    rotDeg = 90;
-                }
+                } else if (vary && wi % 2 == 1) { rotDeg = 90; }
                 // 非零角度的占位盒：文本行绕锚点刚性旋转后的轴对齐包围盒。
                 // 90° 即宽高交换；其余角度按 |sin|/|cos| 投影（DrawTextRot
                 // 钳制 ±90，sin/cos 用同一张千分表）。
@@ -492,9 +478,7 @@ public partial class ChartView {
                             placed.Add(WordCloudItem.Of(word, tx, ty, bw, bh, fs, color,
                             rotDeg));
                             done = true;
-                        } else {
-                            attempt = attempt + 1;
-                        }
+                        } else { attempt = attempt + 1; }
                     }
                     if (!done) {
                         if (fs <= minFs) { done = true; }
@@ -523,9 +507,7 @@ public partial class ChartView {
         public static int WordCloudRotListKey(string rotList) {
             if (rotList == null || rotList.Length == 0) { return 0; }
             int h = 977;
-            for (int i = 0; i < rotList.Length; i = i + 1) {
-                h = (h * 31 + rotList[i]) % 997;
-            }
+            for (int i = 0; i < rotList.Length; i = i + 1) { h = (h * 31 + rotList[i]) % 997; }
             return h + 2;
         }
 
@@ -540,10 +522,7 @@ public partial class ChartView {
                 int d = view0 - x;
                 x = x + (d / gs) * gs;
                 if (x < view0) { x = x + gs; }
-            } else if (x > view0) {
-                int d = x - view0;
-                x = x - (d / gs) * gs;
-            }
+            } else if (x > view0) { int d = x - view0; x = x - (d / gs) * gs; }
             return x;
         }
 
@@ -553,10 +532,7 @@ public partial class ChartView {
         int panX, int panY, int zoom) {
             int worldStep = app.Scale(28);
             int gs = worldStep * zoom / 100;
-            while (gs < app.Scale(18) && worldStep < 512) {
-                worldStep = worldStep * 2;
-                gs = worldStep * zoom / 100;
-            }
+            while (gs < app.Scale(18) && worldStep < 512) { worldStep = worldStep * 2; gs = worldStep * zoom / 100; }
             if (gs < 8) { return; }
             int col = ChartColor.WithAlpha(Style.Part(app, "chart", "grid", "", "", "",
             Style.SNormal()).BgOr(0), 55);
@@ -651,10 +627,7 @@ public partial class ChartView {
             int shCol = eShadow == 0
             ? 0 : ChartColor.WithAlpha(eShadow, 90 * alpha / 255);
             ChartRenderContext ctx = Chart.renderContext;
-            if (ctx == null) {
-                Chart.renderContext = new ChartRenderContext();
-                ctx = Chart.renderContext;
-            }
+            if (ctx == null) { Chart.renderContext = new ChartRenderContext(); ctx = Chart.renderContext; }
             ctx.EnsureScratch();
             List<int> exs = ctx.scratchI3;
             List<int> eys = ctx.scratchI4;
@@ -671,10 +644,7 @@ public partial class ChartView {
                 if (shCol != 0) {
                     shXs.Clear();
                     shYs.Clear();
-                    for (int si = 0; si < exs.Count; si = si + 1) {
-                        shXs.Add(exs[si] + s2);
-                        shYs.Add(eys[si] + s2);
-                    }
+                    for (int si = 0; si < exs.Count; si = si + 1) { shXs.Add(exs[si] + s2); shYs.Add(eys[si] + s2); }
                     c.DrawPolyline(shXs, shYs, shCol, ewpx);
                 }
                 if (eType == "dashed") {
@@ -683,9 +653,7 @@ public partial class ChartView {
                 } else if (eType == "dotted") {
                     ChartView.DrawDashed(c, exs, eys, linkCol, ewpx,
                     app.Scale(2), app.Scale(2));
-                } else {
-                    c.DrawPolyline(exs, eys, linkCol, ewpx);
-                }
+                } else { c.DrawPolyline(exs, eys, linkCol, ewpx); }
             }
 
             ChartHit hit = ChartView.PaintHit(app, ChartElementType.Node);
@@ -698,15 +666,11 @@ public partial class ChartView {
                 int nx = item.x;
                 int ny = item.y;
                 if (nx + rad < ax || nx - rad > ax + aw
-                || ny + rad + fh + app.Scale(6) < ay || ny - rad > ay + ah) {
-                    continue;
-                }
+                || ny + rad + fh + app.Scale(6) < ay || ny - rad > ay + ah) { continue; }
                 bool isHot = j == treeHover;
                 int nRad = isHot ? rad + app.Scale(2) : rad;
                 int nDrawCol = isHot ? ChartColor.HoverTint(nodeCol, treeDark) : nodeCol;
-                if (isHot) {
-                    c.FillCircle(nx, ny, nRad + app.Scale(3), ChartColor.WithAlpha(nodeCol, 60));
-                }
+                if (isHot) { c.FillCircle(nx, ny, nRad + app.Scale(3), ChartColor.WithAlpha(nodeCol, 60)); }
                 c.FillCircle(nx, ny, nRad, nDrawCol);
                 c.DrawCircle(nx, ny, nRad, treeRingBg, app.Scale(1));
                 if (item.showLabel) {

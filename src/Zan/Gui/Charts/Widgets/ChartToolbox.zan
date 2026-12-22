@@ -14,9 +14,7 @@ public class ChartToolbox {
     // 按钮排底座四周的描边留白。
     public static int Chrome(App app) { return app.Scale(2); }
     // 工具箱占用的总高度（按钮 + 上下留白）。
-    public static int Height(App app) {
-        return ChartToolbox.Btn(app) + app.Scale(4);
-    }
+    public static int Height(App app) { return ChartToolbox.Btn(app) + app.Scale(4); }
     // 与 DrawPanelI 同一套内边距（Theme 已按 DPI 缩放，禁止再 Scale）。
     public static int Pad(App app) { return app.theme.paddingMedium; }
 
@@ -131,17 +129,11 @@ public class ChartToolbox {
                 border = sHot.BorderOr(0);
                 icol = sHot.FgOr(fg);
             }
-            if (fill != 0) {
-                c.FillRoundRect(bx, by, btn, btn, app.Scale(3), fill);
-            }
-            if (border != 0) {
-                c.DrawRoundRect(bx, by, btn, btn, app.Scale(3), border, app.Scale(1));
-            }
+            if (fill != 0) { c.FillRoundRect(bx, by, btn, btn, app.Scale(3), fill); }
+            if (border != 0) { c.DrawRoundRect(bx, by, btn, btn, app.Scale(3), border, app.Scale(1)); }
             c.DrawGlyphIn(ChartToolbox.IconOf(action), bx, by, btn, btn, glyph, icol);
         }
-                if (app.StateGet(Chart.TbViewKey(wid), 0) != 0) {
-                    ChartView.DrawDataView(app, x, y, w, h, wid, o);
-                }
+                if (app.StateGet(Chart.TbViewKey(wid), 0) != 0) { ChartView.DrawDataView(app, x, y, w, h, wid, o); }
             }
 
             // 按钮动作分发：0 数据视图开合、1/2 魔法切换（写 TbMagicKey
