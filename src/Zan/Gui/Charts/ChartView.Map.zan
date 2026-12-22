@@ -9,8 +9,7 @@ public partial class ChartView {
         long span = (long)vMax - vMin;
         if (span < 1) { span = 1; }
         int t = value <= vMin ? 0 : (value >= vMax ? 1000 : (int)(((long)value - vMin) * 1000L / span));
-        if (t < 0) { t = 0; }
-        if (t > 1000) { t = 1000; }
+        t = Math.Clamp(t, 0, 1000);
         if (o != null && o.rampColors != null && o.rampColors.Count >= 2) { return ChartColor.RampAt(o.rampColors, t); }
         int r = 188 + (42 - 188) * t / 1000;
         int g = 212 + (66 - 212) * t / 1000;

@@ -70,64 +70,8 @@ public class ChartTextStyle {
     // 深复制；src 为 null 时返回 null。
     // 面向对象深复制实例方法。
     public ChartTextStyle Clone() {
-        ChartTextStyle s = new ChartTextStyle { color = this.color, fontSize = this.fontSize,
-            fontStyle = this.fontStyle, fontWeight = this.fontWeight,
-            fontFamily = this.fontFamily, shadowColor = this.shadowColor,
-            shadowBlur = this.shadowBlur };
-        s.shadowOffsetX = this.shadowOffsetX;
-        s.shadowOffsetY = this.shadowOffsetY;
-        s.align = this.align;
-        s.verticalAlign = this.verticalAlign;
-        s.tbColor = this.tbColor;
-        s.tbWidth = this.tbWidth;
-        s.tsColor = this.tsColor;
-        s.tsBlur = this.tsBlur;
-        s.tsDx = this.tsDx;
-        s.tsDy = this.tsDy;
-        s.lineHeight = this.lineHeight;
-        s.boxBg = this.boxBg;
-        s.boxBorder = this.boxBorder;
-        s.boxBorderW = this.boxBorderW;
-        s.boxRadius = this.boxRadius;
-        s.padT = this.padT;
-        s.padR = this.padR;
-        s.padB = this.padB;
-        s.padL = this.padL;
-        if (this.rich != null) {
-            s.rich = new List<ChartRichStyle>();
-            for (int i = 0; i < this.rich.Count; i = i + 1) {
-                ChartRichStyle a = this.rich[i];
-                ChartRichStyle b = new ChartRichStyle();
-                b.name = a.name;
-                b.color = a.color;
-                b.fontSize = a.fontSize;
-                b.fontWeight = a.fontWeight;
-                b.fontFamily = a.fontFamily;
-                b.tbColor = a.tbColor;
-                b.tbWidth = a.tbWidth;
-                b.tsColor = a.tsColor;
-                b.tsBlur = a.tsBlur;
-                b.tsDx = a.tsDx;
-                b.tsDy = a.tsDy;
-                b.align = a.align;
-                b.lineHeight = a.lineHeight;
-                b.backgroundColor = a.backgroundColor;
-                b.bgIsImage = a.bgIsImage;
-                b.borderColor = a.borderColor;
-                b.borderWidth = a.borderWidth;
-                b.radTL = a.radTL;
-                b.radTR = a.radTR;
-                b.radBR = a.radBR;
-                b.radBL = a.radBL;
-                b.padT = a.padT;
-                b.padR = a.padR;
-                b.padB = a.padB;
-                b.padL = a.padL;
-                b.width = a.width;
-                b.height = a.height;
-                s.rich.Add(b);
-            }
-        }
+        ChartTextStyle s = new ChartTextStyle();
+        s.CopyFrom(this);
         return s;
     }
 

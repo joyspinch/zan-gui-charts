@@ -94,7 +94,7 @@ internal class ChartGeoOverlayGeometry {
                 p.color = point.color != 0 ? point.color : item.color;
                 int fraction = 0;
                 if (hasRange && high > low) { fraction = (int)((long)(point.z - low) * 1000 / (long)(high - low)); }
-                if (fraction < 0) { fraction = 0; } if (fraction > 1000) { fraction = 1000; }
+                fraction = Math.Clamp(fraction, 0, 1000);
                 if (point.color == 0 && colorMap != null && point.z != 0 && high > low) {
                     p.color = ChartColor.RampAt(colorMap.rangeColors, fraction);
                 }

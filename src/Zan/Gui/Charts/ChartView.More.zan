@@ -68,8 +68,7 @@ public partial class ChartView {
             if (vd >= row.Count) { continue; }
             int tF = (int)(((long)row[vd] * 1000 - (long)v.minV) * 1000L
             / (long)(v.maxV - v.minV));
-            if (tF < 0) { tF = 0; }
-            if (tF > 1000) { tF = 1000; }
+            tF = Math.Clamp(tF, 0, 1000);
             return ChartVisualMap.Lerp(v.rangeColors, tF);
         }
         return baseCol;

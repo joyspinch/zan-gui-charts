@@ -459,8 +459,7 @@ public partial class ChartOption {
                 if (sl < 0) { sl = rs0.IndexOf("/"); }
                 int yy = Convert.ToInt(rs0.Substring(0, sl));
                 int mm = Convert.ToInt(rs0.Substring(sl + 1));
-                if (mm < 1) { mm = 1; }
-                if (mm > 12) { mm = 12; }
+                mm = Math.Clamp(mm, 1, 12);
                 t0 = DateTime.DaysFromCivil(yy, mm, 1);
                 t1 = DateTime.DaysFromCivil(yy, mm,
                                             DateTime.DaysInMonth(yy, mm));
@@ -475,8 +474,7 @@ public partial class ChartOption {
                     if (sl < 0) { sl = rs0.IndexOf("/"); }
                     int yy = Convert.ToInt(rs0.Substring(0, sl));
                     int mm = Convert.ToInt(rs0.Substring(sl + 1));
-                    if (mm < 1) { mm = 1; }
-                    if (mm > 12) { mm = 12; }
+                    mm = Math.Clamp(mm, 1, 12);
                     t0 = DateTime.DaysFromCivil(yy, mm, 1);
                 }
             }

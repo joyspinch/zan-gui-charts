@@ -91,8 +91,7 @@ public partial class ChartView {
         long span = (long)dHi - (long)dLo;
         if (span < 1L) { span = 1L; }
         int inten = (int)(((long)v - (long)dLo) * 1000L / span);
-        if (inten < 0) { inten = 0; }
-        if (inten > 1000) { inten = 1000; }
+        inten = Math.Clamp(inten, 0, 1000);
         if (o.rampColors == null || o.rampColors.Count < 2) { return 0; }
         return ChartColor.RampAt(o.rampColors, inten);
     }
@@ -132,8 +131,7 @@ public partial class ChartView {
                 if (rc != 0) { col = rc; }
             } else if (dHi > dLo) {
                 int intensity = (int)(((long)vals[i] - dLo) * 1000L / ((long)dHi - dLo));
-                if (intensity < 0) { intensity = 0; }
-                if (intensity > 1000) { intensity = 1000; }
+                intensity = Math.Clamp(intensity, 0, 1000);
                 col = ChartOption.Lerp2(Chart.PanelSurfaceBg(), baseColor, 100 + intensity * 9 / 10);
             }
             // 官方 lunar 的 visualMap.inRange.opacity = 0.3：heatmap 半透明，
@@ -333,8 +331,7 @@ public partial class ChartView {
             int a0 = (int)acc;
             int a1 = (int)(acc + span);
             if (a1 <= a0) { a1 = a0 + 1; }
-            if (a0 < 0) { a0 = 0; }
-            if (a0 > 359) { a0 = 359; }
+            a0 = Math.Clamp(a0, 0, 359);
             if (a1 > 360) { a1 = 360; }
             c.FillSector(ox, oy, ri, ro, a0, a1, col);
             acc = acc + span;

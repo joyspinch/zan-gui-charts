@@ -17,8 +17,7 @@ public partial class ChartView {
 
     // 出现动画进度（0..1000）→ 连线/节点 alpha（0..255）。
     public static int SankeyRevealAlpha(int progress) {
-        if (progress < 0) { progress = 0; }
-        if (progress > 1000) { progress = 1000; }
+        progress = Math.Clamp(progress, 0, 1000);
         return 255 * progress / 1000;
     }
 
@@ -338,8 +337,7 @@ public partial class ChartView {
             List<WordCloudItem> placed = geometry.items;
 
             int alpha = 255 * g / 1000;
-            if (alpha < 0) { alpha = 0; }
-            if (alpha > 255) { alpha = 255; }
+            alpha = Math.Clamp(alpha, 0, 255);
             c.PushClip(ax, ay, aw, ah);
             for (int wi = 0; wi < placed.Count; wi = wi + 1) {
                 WordCloudItem it = placed[wi];
@@ -583,8 +581,7 @@ public partial class ChartView {
             int fh = geometry.fh;
             int rad = geometry.rad;
             int alpha = 255 * g / 1000;
-            if (alpha < 40) { alpha = 40; }
-            if (alpha > 255) { alpha = 255; }
+            alpha = Math.Clamp(alpha, 40, 255);
 
             c.PushClip(ax, ay, aw, ah);
             if (ChartView.TreeRoamEnabled(o.roam)) {

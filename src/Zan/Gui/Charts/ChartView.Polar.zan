@@ -40,8 +40,7 @@ public partial class ChartView {
     // 提前响应。容差只在已有可见半径时生效。
     public static int RadarTooltipRadius(int radius, int progress, int tolerance) {
         if (radius < 0) { radius = 0; }
-        if (progress < 0) { progress = 0; }
-        if (progress > 1000) { progress = 1000; }
+        progress = Math.Clamp(progress, 0, 1000);
         if (tolerance < 0) { tolerance = 0; }
         if (progress == 0) { return 0 - 1; }
         return radius * progress / 1000 + tolerance;

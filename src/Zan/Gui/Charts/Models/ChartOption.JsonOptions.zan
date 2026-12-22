@@ -208,50 +208,41 @@ public partial class ChartOption {
         }
     }
 
-    // B-ID166(C6): 自 FromJsonValue 提取(原位顺序保留,纯搬家零逻辑改动)。
+    private static void ParsePolarIndicatorsInto(JsonValue ind, List<RadarIndicator> dstInd, List<string> dstNames, List<int> dstMax, bool nameFirst) {
+        if (ind == null || !ind.IsArray()) { return; }
+        for (int i = 0; i < ind.Count(); i = i + 1) {
+            JsonValue ax = ind.At(i);
+            int amax = ax.Int("max", 0);
+            string k1 = nameFirst ? "name" : "text";
+            string k2 = nameFirst ? "text" : "name";
+            string inm = ax.Str(k1, "");
+            if (inm.Length == 0) { inm = ax.Str(k2, ""); }
+            dstInd.Add(new RadarIndicator(inm, amax));
+            dstMax.Add(amax);
+            dstNames.Add(inm);
+        }
+    }
+
+    private static int ParseAxisNameColor(JsonValue obj, int fallback) {
+        JsonValue an = obj.Get("axisName");
+        if (an == null || !an.IsObject()) { an = obj.Get("name"); }
+        if (an != null && an.IsObject()) {
+            JsonValue ants = an["textStyle"];
+            if (ants.IsObject()) { fallback = ChartOption.ParseColor(ants.Get("color"), fallback); }
+            fallback = ChartOption.ParseColor(an.Get("color"), fallback);
+        }
+        return fallback;
+    }
+
     private static void ParseRadarInto(ChartOption o, JsonValue v) {
-        // radar.indicator[].max -> radarIndicators（结构化实体解析）
         JsonValue rj = v["radar"];
         if (rj.IsObject()) {
-            JsonValue ind = rj["indicator"];
-            if (ind.IsArray()) {
-                for (int ri = 0; ri < ind.Count(); ri = ri + 1) {
-                    JsonValue ax = ind.At(ri);
-                    int amax = ax.Int("max", 0);
-                    // ECharts5 用 name，ECharts 风格用 text（doc-example/
-                    // radar 的 指标一..五）。
-                    string inm = ax.Str("name", "");
-                    if (inm.Length == 0) { inm = ax.Str("text", ""); }
-                    o.radarIndicators.Add(new RadarIndicator(inm, amax));
-                    o.radarMax.Add(amax);
-                    o.radarNames.Add(inm);
-                }
-            }
-            string shp = rj.Str("shape", o.radarShape);
-            if (shp == "polygon") { o.radarShape = "polygon"; }
+            ChartOption.ParsePolarIndicatorsInto(rj["indicator"], o.radarIndicators, o.radarNames, o.radarMax, true);
+            if (rj.Str("shape", o.radarShape) == "polygon") { o.radarShape = "polygon"; }
             JsonValue sa = rj["splitArea"];
-            if (sa.IsObject()) { o.radarSplitArea = sa.Bool("show", false); }
-            else { o.radarSplitArea = rj.Bool("splitArea", o.radarSplitArea); }
-            // 指示器名颜色：ECharts5/6 radar.axisName.color（旧写法
-            // name.textStyle.color 同收）——radar-aqi 的金色标签。
-            JsonValue an = rj.Get("axisName");
-            if (an == null || !an.IsObject()) { an = rj.Get("name"); }
-            if (an != null && an.IsObject()) {
-                JsonValue ants = an["textStyle"];
-                if (ants.IsObject()) {
-                    o.radarNameColor = ChartOption.ParseColor(
-                        ants.Get("color"), o.radarNameColor);
-                }
-                o.radarNameColor = ChartOption.ParseColor(
-                    an.Get("color"), o.radarNameColor);
-            }
+            o.radarSplitArea = sa.IsObject() ? sa.Bool("show", false) : rj.Bool("splitArea", o.radarSplitArea);
+            o.radarNameColor = ChartOption.ParseAxisNameColor(rj, o.radarNameColor);
         } else if (rj != null && rj.IsArray()) {
-            // ECharts5 radar 数组形态（多雷达，radar-multiple）：每个
-            // 条目 = 一个独立雷达坐标系，series.radarIndex 绑定。字段
-            // 与 ECharts polar[] 同构，解析进 o.polars 共用消费端；
-            // 首条目回填 radarMax/radarNames/radarShape 供单 polar
-            // 回退与 0 系列分发。radar.shape 官方缺省 polygon（与
-            // ECharts polar[] 缺省圆环不同），条目未声明按 polygon。
             for (int ri = 0; ri < rj.Count(); ri = ri + 1) {
                 JsonValue rs = rj.At(ri);
                 if (rs == null || !rs.IsObject()) { continue; }
@@ -261,48 +252,21 @@ public partial class ChartOption {
                 if (rshp == "circle" || rshp == "polygon") { p.type = rshp; }
                 JsonValue pc = rs.Get("center");
                 if (pc != null && pc.IsArray() && pc.Count() >= 2) {
-                    p.center = ChartOption.ParsePoint(pc,
-                        ChartPosition.Of(ChartScalar.Pct(50), ChartScalar.Pct(50)));
+                    p.center = ChartOption.ParsePoint(pc, ChartPosition.Of(ChartScalar.Pct(50), ChartScalar.Pct(50)));
                 }
                 JsonValue prad = rs.Get("radius");
                 if (prad != null) { p.radius = ChartOption.ParseScalar(prad, ChartScalar.Px(0)); }
-                JsonValue ind = rs["indicator"];
-                if (ind.IsArray()) {
-                    for (int ii = 0; ii < ind.Count(); ii = ii + 1) {
-                        JsonValue ax = ind.At(ii);
-                        // ECharts5 用 name，ECharts 风格用 text。
-                        string inm = ax.Str("text", "");
-                        if (inm.Length == 0) { inm = ax.Str("name", ""); }
-                        int amax = ax.Int("max", 0);
-                        p.indicators.Add(new RadarIndicator(inm, amax));
-                        p.indicatorText.Add(inm);
-                        p.indicatorMax.Add(amax);
-                        if (ri == 0) {
-                            o.radarIndicators.Add(new RadarIndicator(inm, amax));
-                            o.radarMax.Add(amax);
-                            o.radarNames.Add(inm);
-                        }
-                    }
+                ChartOption.ParsePolarIndicatorsInto(rs["indicator"], p.indicators, p.indicatorText, p.indicatorMax, false);
+                if (ri == 0) {
+                    ChartOption.ParsePolarIndicatorsInto(rs["indicator"], o.radarIndicators, o.radarNames, o.radarMax, false);
                 }
-                JsonValue anm = rs.Get("axisName");
-                if (anm == null || !anm.IsObject()) { anm = rs.Get("name"); }
-                if (anm != null && anm.IsObject()) {
-                    JsonValue ants2 = anm["textStyle"];
-                    if (ants2.IsObject()) {
-                        p.nameColor = ChartOption.ParseColor(
-                            ants2.Get("color"), p.nameColor);
-                    }
-                    p.nameColor = ChartOption.ParseColor(anm["color"], p.nameColor);
-                }
+                p.nameColor = ChartOption.ParseAxisNameColor(rs, p.nameColor);
                 o.polars.Add(p);
             }
         }
     }
 
-    // B-ID166(C6): 自 FromJsonValue 提取(原位顺序保留,纯搬家零逻辑改动)。
     private static void ParsePolarInto(ChartOption o, JsonValue v) {
-        // ECharts polar[]：多雷达坐标系。radius 数组的 [min,max]
-        // 形式取外径（内环雷达不支持，与单 polar 一致）。
         JsonValue pj = v["polar"];
         if (pj.IsArray()) {
             for (int pi = 0; pi < pj.Count(); pi = pi + 1) {
@@ -315,26 +279,14 @@ public partial class ChartOption {
                 if (ptype == "circle" || ptype == "polygon") { p.type = ptype; }
                 JsonValue pc = ps.Get("center");
                 if (pc != null && pc.IsArray() && pc.Count() >= 2) {
-                    p.center = ChartOption.ParsePoint(pc,
-                        ChartPosition.Of(ChartScalar.Pct(50), ChartScalar.Pct(50)));
+                    p.center = ChartOption.ParsePoint(pc, ChartPosition.Of(ChartScalar.Pct(50), ChartScalar.Pct(50)));
                 }
                 JsonValue prad = ps.Get("radius");
                 if (prad != null && prad.IsArray() && prad.Count() >= 2) {
                     p.radiusInner = ChartOption.ParseScalar(prad.At(0), ChartScalar.Px(0));
                     p.radius = ChartOption.ParseScalar(prad.At(1), ChartScalar.Px(0));
                 } else if (prad != null) { p.radius = ChartOption.ParseScalar(prad, ChartScalar.Px(0)); }
-                JsonValue ind = ps["indicator"];
-                if (ind.IsArray()) {
-                    for (int ii = 0; ii < ind.Count(); ii = ii + 1) {
-                        JsonValue ax = ind.At(ii);
-                        string ptext = ax.Str("text", "");
-                        if (ptext.Length == 0) { ptext = ax.Str("name", ""); }
-                        int pmax = ax.Int("max", 0);
-                        p.indicators.Add(new RadarIndicator(ptext, pmax));
-                        p.indicatorText.Add(ptext);
-                        p.indicatorMax.Add(pmax);
-                    }
-                }
+                ChartOption.ParsePolarIndicatorsInto(ps["indicator"], p.indicators, p.indicatorText, p.indicatorMax, false);
                 JsonValue nm = ps["name"];
                 if (nm.IsObject()) {
                     string fmt = nm.Str("formatter", "");

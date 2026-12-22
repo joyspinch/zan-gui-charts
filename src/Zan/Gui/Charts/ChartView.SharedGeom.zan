@@ -47,8 +47,7 @@ public partial class ChartView {
             return ChartView.ISqrt(ddx * ddx + ddy * ddy);
         }
         int t = ((px - x0) * dx + (py - y0) * dy) * 1000 / len2;
-        if (t < 0) { t = 0; }
-        if (t > 1000) { t = 1000; }
+        t = Math.Clamp(t, 0, 1000);
         int qx = x0 + dx * t / 1000;
         int qy = y0 + dy * t / 1000;
         int ddx = px - qx;
@@ -213,8 +212,7 @@ public partial class ChartView {
     public static int RadialRadius(int areaW, int areaH, int pct) {
         int m = areaW;
         if (areaH < m) { m = areaH; }
-        if (pct < 20) { pct = 20; }
-        if (pct > 90) { pct = 90; }
+        pct = Math.Clamp(pct, 20, 90);
         int r = m * pct / 200;
         if (r < 8) { r = 8; }
         return r;

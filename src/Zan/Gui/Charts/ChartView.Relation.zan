@@ -249,8 +249,7 @@ public partial class ChartView {
                 int span = a1 - a0;
                 if (span < 1) { span = 1; }
                 int steps = span / 2;
-                if (steps < 4) { steps = 4; }
-                if (steps > 48) { steps = 48; }
+                steps = Math.Clamp(steps, 4, 48);
                 for (int i = 0; i <= steps; i = i + 1) {
                     int a = a0 + span * i / steps;
                     px.Add(ChartView.FillX(cx, r, a));

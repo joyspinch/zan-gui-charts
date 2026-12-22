@@ -183,8 +183,7 @@ public partial class ChartOption {
             if (parseOpacity && area.Has("opacity")) {
                 double oa = area.Double("opacity", 1.0);
                 int ai = (int)(oa * 255.0 + 0.5);
-                if (ai < 0) { ai = 0; }
-                if (ai > 255) { ai = 255; }
+                ai = Math.Clamp(ai, 0, 255);
                 dst.alpha = ai;
                 dst.alphaSet = true;
             }
@@ -211,8 +210,7 @@ public partial class ChartOption {
             double op = v.Double("opacity", 1.0);
             line.transparent = op == 0.0;
             int a = (int)(op * 255.0 + 0.5);
-            if (a < 0) { a = 0; }
-            if (a > 255) { a = 255; }
+            a = Math.Clamp(a, 0, 255);
             line.alpha = a;
         }
         if (v.Has("shadowColor")) { line.shadowColor = ChartOption.ParseColor(v["shadowColor"], line.shadowColor); }

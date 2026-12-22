@@ -77,8 +77,7 @@ public partial class ChartView {
 
             // 波浪轮廓：先构造闭合波浪多边形再扫描填充，避免实心矩形在波谷处外泄。
             int steps = (x1 - x0) / 8;
-            if (steps < 4) { steps = 4; }
-            if (steps > 64) { steps = 64; }
+            steps = Math.Clamp(steps, 4, 64);
             px.Clear();
             py.Clear();
             int period = (b.x1 - b.x0) / 2;

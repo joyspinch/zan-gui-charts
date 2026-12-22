@@ -366,8 +366,7 @@ public partial class ChartView {
     // 月份名：nameMap == "cn" 用 "N月"；逗号表按下标取；
     // 其它情况用官方 locale en 的三字母缩写。
     public static string MonthNameOf(string nameMap, int m) {
-        if (m < 1) { m = 1; }
-        if (m > 12) { m = 12; }
+        m = Math.Clamp(m, 1, 12);
         if (nameMap == "cn") { return Convert.ToString(m) + "月"; }
         if (nameMap.Length > 0) {
             List<string> parts = nameMap.Split(",");
@@ -381,8 +380,7 @@ public partial class ChartView {
     // 星期名：nameMap == "cn" 用 "日一二三四五六"；逗号表按下标取；
     // 其它用官方 en 的三字母缩写。
     public static string DayNameOf(string nameMap, int day) {
-        if (day < 0) { day = 0; }
-        if (day > 6) { day = 6; }
+        day = Math.Clamp(day, 0, 6);
         if (nameMap == "cn") {
             string[] cn = new string[] { "日", "一", "二", "三", "四", "五", "六" };
             return cn[day];

@@ -19,33 +19,7 @@ public class ChartItemStyle {
     // 深复制单个状态（含 borderRadius 列表与线/面积子样式）；
     // src 为 null 时返回 null。
     public static ChartItemStateStyle CloneState(ChartItemStateStyle src) {
-        if (src == null) { return null; }
-        ChartItemStateStyle st = ChartItemStateStyle.Create();
-        st.color = src.color; st.color0 = src.color0;
-        st.borderColor = src.borderColor; st.borderColor0 = src.borderColor0; st.borderWidth = src.borderWidth;
-        if (src.gradStops != null) {
-            st.gradStops = new List<int>();
-            for (int gs0 = 0; gs0 < src.gradStops.Count; gs0 = gs0 + 1) { st.gradStops.Add(src.gradStops[gs0]); }
-        }
-        st.lineStyle = src.lineStyle != null ? src.lineStyle.Clone() : ChartLineStyle.Of(0, 0);
-        st.areaStyle = ChartAreaStyle.Create();
-        if (src.areaStyle != null) {
-            st.areaStyle.color = src.areaStyle.color;
-            st.areaStyle.type = src.areaStyle.type;
-            st.areaStyle.alpha = src.areaStyle.alpha;
-            st.areaStyle.alphaSet = src.areaStyle.alphaSet;
-            if (src.areaStyle.gradStops != null) {
-                st.areaStyle.gradStops = new List<int>();
-                for (int gsi = 0; gsi < src.areaStyle.gradStops.Count; gsi = gsi + 1) {
-                    st.areaStyle.gradStops.Add(src.areaStyle.gradStops[gsi]);
-                }
-            }
-        }
-        st.borderRadius = new List<int>();
-        if (src.borderRadius != null) {
-            for (int i = 0; i < src.borderRadius.Count; i = i + 1) { st.borderRadius.Add(src.borderRadius[i]); }
-        }
-        return st;
+        return src != null ? ChartItemStyle.CopyStateInto(src, ChartItemStateStyle.Create()) : null;
     }
 
     // 深复制 normal/emphasis 两套状态；src 为 null 时返回 null。

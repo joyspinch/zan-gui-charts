@@ -519,10 +519,8 @@ public partial class ChartOption {
 
     // 设置 dataZoom 的初始窗口（百分比，自动钳制到 0..100）。
     public void DataZoom(int start, int end) {
-        if (start < 0) { start = 0; }
-        if (start > 100) { start = 100; }
-        if (end < 0) { end = 0; }
-        if (end > 100) { end = 100; }
+        start = Math.Clamp(start, 0, 100);
+        end = Math.Clamp(end, 0, 100);
         if (end < start) { int t = start; start = end; end = t; }
         this.zoom = true;
         this.zoomStart = start;

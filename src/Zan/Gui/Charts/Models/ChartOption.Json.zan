@@ -384,8 +384,7 @@ public partial class ChartOption {
             double step = ivv.AsDouble(1.0);
             if (step > 0.0) {
                 double cnt = (a.maxD - a.minD) / step;
-                if (cnt < 1.0) { cnt = 1.0; }
-                if (cnt > 200.0) { cnt = 200.0; }
+                cnt = Math.Clamp(cnt, 1.0, 200.0);
                 a.ticks = (int)(cnt + 0.5);
             }
         }

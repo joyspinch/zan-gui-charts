@@ -63,8 +63,7 @@ public class MapLayout {
         int ph = h - pad * 2;
         if (pw < 1) { pw = 1; }
         if (ph < 1) { ph = 1; }
-        if (zoom < 40) { zoom = 40; }
-        if (zoom > 280) { zoom = 280; }
+        zoom = Math.Clamp(zoom, 40, 280);
         l.minX = mnX; l.minY = mnY; l.maxX = mxX; l.maxY = mxY;
 
         long bw = (long)mxX - (long)mnX;

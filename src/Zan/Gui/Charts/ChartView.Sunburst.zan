@@ -95,8 +95,7 @@ public partial class ChartView {
 
     // 旭日图可见扫掠末端：rawEnd 裁到 sweepMax（rawEnd < 0 = 完整圆）。
     public static int SunburstVisibleEnd(int rawEnd, int sweepMax) {
-        if (sweepMax < 0) { sweepMax = 0; }
-        if (sweepMax > 360) { sweepMax = 360; }
+        sweepMax = Math.Clamp(sweepMax, 0, 360);
         if (rawEnd < 0) { return rawEnd; }
         if (rawEnd > sweepMax) { return sweepMax; }
         return rawEnd;

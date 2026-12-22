@@ -265,89 +265,24 @@ public class ChartAxis {
 
     public ChartAxis Clone(bool shareCategories) {
         ChartAxis a = new ChartAxis();
-        a.type = this.type; a.title = this.title;
-        a.min = this.min; a.max = this.max;
-        a.minD = this.minD; a.maxD = this.maxD;
-        a.minDataB = this.minDataB; a.maxDataB = this.maxDataB;
-        a.scale = this.scale;
-        a.minInterval = this.minInterval; a.maxInterval = this.maxInterval;
-        a.alignTicks = this.alignTicks;
-        a.minorTickShow = this.minorTickShow;
-        a.minorTickSplitNumber = this.minorTickSplitNumber;
-        a.minorSplitLineShow = this.minorSplitLineShow;
-        if (shareCategories && this.breaks != null && this.breaks.Count == 0) {
-            a.breaks = this.breaks;
-        } else {
-            a.breaks = new List<ChartBreak>();
-            if (this.breaks != null) {
-                for (int bi = 0; bi < this.breaks.Count; bi = bi + 1) {
-                    ChartBreak b = this.breaks[bi];
-                    a.breaks.Add(b != null ? b.Clone() : null);
-                }
+        a.CopyFrameFrom(this);
+        if (!shareCategories) {
+            if (this.breaks == null || this.breaks.Count == 0) {
+                a.breaks = new List<ChartBreak>();
             }
-        }
-        a.breakShow = this.breakShow;
-        a.breakAmp = this.breakAmp;
-        a.breakBorderColor = this.breakBorderColor;
-        a.breakFillColor = this.breakFillColor;
-        a.breakOpacityX10 = this.breakOpacityX10;
-        a.reversed = this.reversed; a.ticks = this.ticks; a.showGrid = this.showGrid;
-        a.splitLineDeclared = this.splitLineDeclared; a.splitColor = this.splitColor;
-        a.splitWidth = this.splitWidth;
-        a.axisPointerShow = this.axisPointerShow; a.apValue = this.apValue;
-        a.apValueSet = this.apValueSet; a.apColor = this.apColor;
-        a.apWidth = this.apWidth; a.apLabelShow = this.apLabelShow;
-        a.apLabelBg = this.apLabelBg;
-        a.apSnap = this.apSnap; a.gridId = this.gridId;
-        a.showMinLabel = this.showMinLabel; a.showMaxLabel = this.showMaxLabel;
-        a.breakZigzagZ = this.breakZigzagZ; a.breakZigzagMaxSpan = this.breakZigzagMaxSpan;
-        a.breakLabelLayout = this.breakLabelLayout;
-        a.splitArea = this.splitArea;
-        a.labelRotate = this.labelRotate; a.labelInterval = this.labelInterval;
-        a.labelMargin = this.labelMargin;
-        a.labelShow = this.labelShow;
-        a.labelInside = this.labelInside;
-        a.labelColor = this.labelColor;
-        a.labelFontSize = this.labelFontSize;
-        a.axisTickShow = this.axisTickShow;
-        a.axisTickAlignWithLabel = this.axisTickAlignWithLabel;
-        a.axisTickInside = this.axisTickInside;
-        a.axisTickLength = this.axisTickLength;
-        a.axisTickColor = this.axisTickColor;
-        a.axisTickWidth = this.axisTickWidth;
-        a.nameLocation = this.nameLocation; a.nameGap = this.nameGap;
-        a.gridIndex = this.gridIndex;
-        a.nameColor = this.nameColor;
-        a.nameFontSize = this.nameFontSize;
-        a.offset = this.offset;
-        a.labelFormatter = this.labelFormatter;
-        a.labelSt = this.labelSt != null ? this.labelSt.Clone() : null;
-        a.labelNegate = this.labelNegate;
-        a.axisLineColor = this.axisLineColor;
-        a.axisLineShow = this.axisLineShow;
-        a.onZero = this.onZero;
-        a.show = this.show;
-        a.position = this.position;
-        a.axisId = this.axisId;
-        a.jitter = this.jitter;
-        a.boundaryGap = this.boundaryGap;
-        if (shareCategories && this.categories != null) {
-            a.categories = this.categories;
-            a.cachedTicks = this.cachedTicks;
-            a.cachedTickMeta = this.cachedTickMeta;
-            a.cachedTickEdge = this.cachedTickEdge;
-        } else {
-            a.categories = new List<string>();
+            a.categories = new List<string>(this.categories != null ? this.categories.Count : 0);
             if (this.categories != null) {
                 for (int i = 0; i < this.categories.Count; i = i + 1) { a.categories.Add(this.categories[i]); }
             }
+            a.cachedTicks = null;
+            a.cachedTickMeta = null;
+            a.cachedTickEdge = null;
         }
         return a;
     }
 
     public static ChartAxis Clone(ChartAxis src) {
-        if (src == null) { return null; }
-        return src.Clone();
+        return src != null ? src.Clone() : null;
     }
 
     public void CopyFrameFrom(ChartAxis src) {

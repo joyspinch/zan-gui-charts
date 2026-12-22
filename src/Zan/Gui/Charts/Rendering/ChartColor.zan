@@ -15,8 +15,7 @@ public class ChartColor {
     // 与打包不透明颜色相同的 RGB，但替换 alpha（0 透明..255 不透明，
     // 用于面积/扇区填充）。
     public static int WithAlpha(int packed, int a) {
-        if (a < 0) { a = 0; }
-        if (a > 255) { a = 255; }
+        a = Math.Clamp(a, 0, 255);
         return (packed & 0x00FFFFFF) | (a << 24);
     }
 

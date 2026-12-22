@@ -144,8 +144,7 @@ public partial class ChartView {
         int anchor = 500;
         if (rw > 0) {
             anchor = (e.x - rx) * 1000 / rw;
-            if (anchor < 0) { anchor = 0; }
-            if (anchor > 1000) { anchor = 1000; }
+            anchor = Math.Clamp(anchor, 0, 1000);
         }
         int pivot = lo + span * anchor / 1000;
         int nextLo = pivot - nextSpan * anchor / 1000;
@@ -497,8 +496,7 @@ public partial class ChartView {
         if (kind >= 10 && kind <= 12) {
             if (action.p1 <= 0) { return; }
             int mx = (e.x - action.p0) * 1000 / action.p1;
-            if (mx < 0) { mx = 0; }
-            if (mx > 1000) { mx = 1000; }
+            mx = Math.Clamp(mx, 0, 1000);
             int lo = app.StateGet(Chart.ZoomLoKey(o.iwid), o.zoomStart * 10);
             int hi = app.StateGet(Chart.ZoomHiKey(o.iwid), o.zoomEnd * 10);
             int oldLo = lo; int oldHi = hi;
@@ -534,8 +532,7 @@ public partial class ChartView {
         if (kind == 20 || kind == 21) {
             if (action.p1 <= 0) { return; }
             int q = (e.x - action.p0) * 1000 / action.p1;
-            if (q < 0) { q = 0; }
-            if (q > 1000) { q = 1000; }
+            q = Math.Clamp(q, 0, 1000);
             int lo = app.StateGet(Chart.DRangeLoKey(o.iwid), 0);
             int hi = app.StateGet(Chart.DRangeHiKey(o.iwid), 1000);
             if (kind == 20) {

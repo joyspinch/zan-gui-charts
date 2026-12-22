@@ -90,8 +90,7 @@ public class PieLayout {
                 // innerPct=0 即从圆心画起的实心饼（ECharts
                 // radius [0, x%]）；单环保留 donutPct 回退。
                 if (inner <= 0 && pies.Count == 1) { inner = o.donutPct; }
-                if (inner < 0) { inner = 0; }
-                if (inner > 95) { inner = 95; }
+                inner = Math.Clamp(inner, 0, 95);
                 long rt = 0;
                 for (int di = 0; di < s.Count(); di = di + 1) {
                     if (!s.data[di].hidden && s.Value(di) > 0) { rt = rt + s.Value(di); }
@@ -202,8 +201,7 @@ public class PieLayout {
         int leadInner = 0;
         if (pies[0].innerPct > 0) { leadInner = pies[0].innerPct; }
         else { leadInner = o.donutPct; }
-        if (leadInner < 0) { leadInner = 0; }
-        if (leadInner > 95) { leadInner = 95; }
+        leadInner = Math.Clamp(leadInner, 0, 95);
         long total = 0;
         for (int p = 0; p < pies.Count; p = p + 1) {
             ChartSeries s = pies[p];

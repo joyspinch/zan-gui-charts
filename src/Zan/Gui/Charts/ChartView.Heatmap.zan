@@ -203,8 +203,7 @@ public partial class ChartView {
         double value = series.Number(index);
         if (grid.ramp != null && grid.ramp.Count >= 2) { return ChartView.HeatmapGridColorAt(grid, value, growth); }
         double ratio = grid.dHi > grid.dLo ? (value - grid.dLo) / (grid.dHi - grid.dLo) : 1.0;
-        if (ratio < 0.0) { ratio = 0.0; }
-        if (ratio > 1.0) { ratio = 1.0; }
+        ratio = Math.Clamp(ratio, 0.0, 1.0);
         return ColorMath.LerpColor(bg, series.color, (int)(ratio * growth));
     }
 
@@ -292,8 +291,7 @@ public partial class ChartView {
         double span = dHi - dLo;
         if (span < 0.000001) { span = 1.0; }
         double t = (v - dLo) / span;
-        if (t < 0.0) { t = 0.0; }
-        if (t > 1.0) { t = 1.0; }
+        t = Math.Clamp(t, 0.0, 1.0);
         int tF = (int)(t * 1000.0 + 0.5);
         if (split > 1) {
             int bucket = (int)((long)tF * split / 1000L);

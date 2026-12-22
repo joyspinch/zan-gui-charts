@@ -80,8 +80,7 @@ public partial class ChartView {
                         ChartVisualMap vm = o.visualMaps[vi];
                         if (!vm.hasSize || (vm.seriesIndex >= 0 && vm.seriesIndex != si) || geo.dHi <= geo.dLo) { continue; }
                         double fraction = (d.number - geo.dLo) / (geo.dHi - geo.dLo);
-                        if (fraction < 0.0) { fraction = 0.0; }
-                        if (fraction > 1.0) { fraction = 1.0; }
+                        fraction = Math.Clamp(fraction, 0.0, 1.0);
                         size = vm.sizeLo + (int)((vm.sizeHi - vm.sizeLo) * fraction + 0.5);
                         break;
                     }

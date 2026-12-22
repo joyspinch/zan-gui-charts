@@ -53,8 +53,7 @@ public partial class ChartJsonDataset {
     public static void Regression(ChartJsonDataset from, ChartJsonDataset into, JsonValue cfg) {
         string method = cfg == null ? "linear" : cfg.Str("method", "linear");
         int order = cfg == null ? 2 : cfg.Int("order", 2);
-        if (order < 1) { order = 1; }
-        if (order > 4) { order = 4; }
+        order = Math.Clamp(order, 1, 4);
         bool lnX = method == "logarithmic";
         bool lnY = method == "exponential";
         List<double> xs = new List<double>();
@@ -140,8 +139,7 @@ public partial class ChartJsonDataset {
     // 输出 [x,y,cluster]。
     public static void Clustering(ChartJsonDataset from, ChartJsonDataset into, JsonValue cfg) {
         int k = cfg == null ? 4 : cfg.Int("clusterCount", 4);
-        if (k < 1) { k = 1; }
-        if (k > 8) { k = 8; }
+        k = Math.Clamp(k, 1, 8);
         List<double> xs = new List<double>();
         List<double> ys = new List<double>();
         int n = from.RowCount();

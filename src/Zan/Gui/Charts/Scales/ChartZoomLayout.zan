@@ -71,10 +71,8 @@ internal class ChartZoomLayout {
         if (layout.w < 4) { return null; }
         int lo = app.StateGet(Chart.ZoomLoKey(wid), o.zoomStart * 10);
         int hi = app.StateGet(Chart.ZoomHiKey(wid), o.zoomEnd * 10);
-        if (lo < 0) { lo = 0; }
-        if (lo > 1000) { lo = 1000; }
-        if (hi < 0) { hi = 0; }
-        if (hi > 1000) { hi = 1000; }
+        lo = Math.Clamp(lo, 0, 1000);
+        hi = Math.Clamp(hi, 0, 1000);
         if (hi < lo) { int tmp = lo; lo = hi; hi = tmp; }
         layout.loX = layout.x + lo * layout.w / 1000;
         layout.hiX = layout.x + hi * layout.w / 1000;

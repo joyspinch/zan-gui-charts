@@ -295,8 +295,7 @@ public partial class ChartView {
         if (s.visualMax != 0 - 1 && s.visualMax > hi) { hi = s.visualMax; }
         if (hi <= lo) { return 0; }
         double tt = (v - lo) / (hi - lo);
-        if (tt < 0) { tt = 0; }
-        if (tt > 1) { tt = 1; }
+        tt = Math.Clamp(tt, 0, 1);
         return (int)(tt * 1000.0 + 0.5);
     }
 
@@ -328,8 +327,7 @@ public partial class ChartView {
         h = h / 6.0;
         if (h < 0) { h = h + 1.0; }
         double s = satPerMille / 1000.0;
-        if (s < 0) { s = 0; }
-        if (s > 1) { s = 1; }
+        s = Math.Clamp(s, 0, 1);
         double c2 = (1.0 - ChartView.DAbs(2.0 * l - 1.0)) * s;
         double hp = h * 6.0;
         double frac = hp - 2.0 * (int)(hp / 2.0);
@@ -349,12 +347,9 @@ public partial class ChartView {
         int ri = (int)((rr + m) * 255.0 + 0.5);
         int gi = (int)((gg + m) * 255.0 + 0.5);
         int bi = (int)((bb + m) * 255.0 + 0.5);
-        if (ri < 0) { ri = 0; }
-        if (ri > 255) { ri = 255; }
-        if (gi < 0) { gi = 0; }
-        if (gi > 255) { gi = 255; }
-        if (bi < 0) { bi = 0; }
-        if (bi > 255) { bi = 255; }
+        ri = Math.Clamp(ri, 0, 255);
+        gi = Math.Clamp(gi, 0, 255);
+        bi = Math.Clamp(bi, 0, 255);
         return (0 - 16777216) + (ri << 16) + (gi << 8) + bi;
     }
 
@@ -364,8 +359,7 @@ public partial class ChartView {
         if (stops == null || stops.Count < 1) { return 0; }
         if (stops.Count == 1) { return stops[0]; }
         int t = tPerMille;
-        if (t < 0) { t = 0; }
-        if (t > 1000) { t = 1000; }
+        t = Math.Clamp(t, 0, 1000);
         long seg = (long)t * (stops.Count - 1);
         int idx = (int)(seg / 1000);
         int frac = (int)(seg % 1000);
