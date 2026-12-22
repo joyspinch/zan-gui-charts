@@ -170,7 +170,7 @@ public partial class ChartOption {
         // ECharts timeline/media 顶层形态：顶层没有 series 而
         // baseOption + options[] 在。取 baseOption 骨架，并入
         // options 首项的系列（时间轴第一帧）；media 查询忽略。
-        if (v.Get("series") == null && v.Get("baseOption") != null) {
+        if (!v.Has("series") && v.Has("baseOption")) {
             ChartOption base0 = ChartOption.FromJsonValue(v.Get("baseOption"));
             JsonValue opts = v.Get("options");
             if (opts != null && opts.IsArray() && opts.Count() > 0) {
@@ -603,10 +603,10 @@ public partial class ChartOption {
             a.breakLabelLayout = bav.Str("breakLabelLayout", a.breakLabelLayout);
             JsonValue bais = bav["itemStyle"];
             if (bais.IsObject()) {
-                if (bais.Get("borderColor") != null) {
+                if (bais.Has("borderColor")) {
                     a.breakBorderColor = ChartOption.ParseColor(bais["borderColor"], 0);
                 }
-                if (bais.Get("color") != null) {
+                if (bais.Has("color")) {
                     a.breakFillColor = ChartOption.ParseColor(bais["color"], 0);
                 }
                 JsonValue opv = bais["opacity"];
@@ -643,7 +643,7 @@ public partial class ChartOption {
             // （ParseTextStyle 单点解析全量样式，含 fontSize/color——
             // bar-race-country 的 fontSize:14 也从这里走）；未声明的
             // 轴走原标量路径，渲染不变。
-            if (al.Get("rich") != null) {
+            if (al.Has("rich")) {
                 ChartTextStyle ast = ChartTextStyle.Create();
                 ChartOption.ParseTextStyle(al, ast);
                 a.labelSt = ast;

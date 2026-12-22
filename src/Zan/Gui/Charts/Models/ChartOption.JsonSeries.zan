@@ -216,7 +216,7 @@ public partial class ChartOption {
     }
 
     private static void ParseSeriesLayoutAndVisualProps(ChartOption o, ChartSeries cs, JsonValue s) {
-        cs.color = s.Get("color") != null ? ChartOption.ParseColor(s["color"], 0) : 0;
+        cs.color = s.Has("color") ? ChartOption.ParseColor(s["color"], 0) : 0;
         cs.axisIndex = s.Int("yAxisIndex", s.Int("axisIndex", 0));
         cs.xIndex = s.Int("xAxisIndex", 0);
         string xid = s.Str("xAxisId", "");
@@ -505,7 +505,7 @@ public partial class ChartOption {
                 cs.markLabelFmt = mpLbl.Str("formatter", cs.markLabelFmt);
                 cs.markLabelPos = mpLbl.Str("position", cs.markLabelPos);
                 cs.markLabelDist = mpLbl.Int("distance", cs.markLabelDist);
-                if (mpLbl.Get("rich") != null) {
+                if (mpLbl.Has("rich")) {
                     ChartTextStyle mst = ChartTextStyle.Create();
                     ChartOption.ParseTextStyle(mpLbl, mst);
                     cs.markLabelSt = mst;

@@ -325,7 +325,7 @@ public partial class ChartOption {
         if (cs.type == ChartType.Map && (vv == null || vv.IsNull() || vv.AsString("") == "-")) {
             item.gap = true;
         }
-        item.color = it.Get("color") != null ? ChartOption.ParseColor(it["color"], 0) : 0;
+        item.color = it.Has("color") ? ChartOption.ParseColor(it["color"], 0) : 0;
         item.hidden = it.Bool("hidden", item.hidden);
         item.selected = it.Bool("selected", item.selected);
         if (timePair && cs.coordSys == "calendar" && vv != null && vv.IsArray() && vv.Count() >= 1) {
