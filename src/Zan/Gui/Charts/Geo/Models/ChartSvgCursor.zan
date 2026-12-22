@@ -7,7 +7,7 @@ namespace Zan.Gui.Charts;
 
 // 文本区间数字游标：SVG 属性/路径里的十进制数流（分隔符任意，
 // 负号直接拼在前一个数后也是新数，如 "10-5" = [10, -5]）。
-public class ChartSvgCursor {
+internal class ChartSvgCursor {
     public string s;
     public int i;
     public int to;

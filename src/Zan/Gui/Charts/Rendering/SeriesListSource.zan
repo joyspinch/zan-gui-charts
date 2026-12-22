@@ -6,7 +6,7 @@ namespace Zan.Gui.Charts;
 
 // 适配器：把已有的 List<ChartSeries> 暴露为 ChartSource，
 // 高性能路径直接接受内存数据，无需重构。
-public class SeriesListSource : ChartSource {
+internal class SeriesListSource : ChartSource {
     public List<ChartSeries> series;
 
     // 包装内存系列列表（直接持有引用，不复制）。

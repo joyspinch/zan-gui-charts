@@ -4,7 +4,7 @@ using Zan.Gui;
 namespace Zan.Gui.Charts;
 
 // 折线图末端标注实体（消除平行列表反模式）
-public class LineEndLabelItem {
+internal class LineEndLabelItem {
     public int x;
     public int y;
     public int color;

@@ -8,7 +8,7 @@ using System;
 namespace Zan.Gui.Charts;
 
 // Canvas is borrowed: retaining a pixel-cache entry must not retain its window.
-public class ChartCacheOwner {
+internal class ChartCacheOwner {
     public weak Canvas canvas;
     public bool scoped;
     public int key;

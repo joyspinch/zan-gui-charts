@@ -4,7 +4,7 @@ using Zan.Gui;
 namespace Zan.Gui.Charts;
 
 // 漏斗图阶段实体
-public class ChartStage {
+internal class ChartStage {
     public int val;
     public int color;
     public string name;

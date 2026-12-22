@@ -7,7 +7,7 @@ namespace Zan.Gui.Charts;
 // 力导向布局的逐帧记忆化条目：布局是数据与几何的纯函数，
 // 即时模式调用方每帧重建 option 对象，按内容指纹复用
 // 同一次弹簧模拟，避免滚动/悬停帧反复重算 O(n²) 迭代。
-public class ForceLayoutCache {
+internal class ForceLayoutCache {
     public int fp;
     public ForceLayout layout;
     static int evictCursor = 0;

@@ -16,7 +16,7 @@ namespace Zan.Gui.Charts;
 // 注册表之外的键 = 引擎没有任何代码读过它 = 静默丢弃——本类在
 // 解析后走树对账，Console.ErrorWriteLine 到 stderr（不进 stdout
 // 黄金），同名键去重只报一次。
-public class ChartOptionWarn {
+internal class ChartOptionWarn {
     // 与 DATA_STOP 同名单的载荷子树：不下钻（里面是点，不是 option）。
     static bool IsPayload(string k) {
         return k == "data" || k == "children" || k == "nodes"

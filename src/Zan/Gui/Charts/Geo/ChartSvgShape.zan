@@ -19,7 +19,7 @@ namespace Zan.Gui.Charts;
 // MapLayout 可直接 contain-fit；viewBox 作为布局源框，保证
 // 光栅底图与折线覆盖共用同一仿射、像素对齐。
 // 扫出的一个形状：区域名 + 折线化环组（环内含洞标记）。
-public class ChartSvgShape {
+internal class ChartSvgShape {
     public string name;
     public List<ChartMapRing> rings;
 

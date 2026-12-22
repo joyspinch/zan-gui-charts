@@ -2,7 +2,7 @@ using System;
 
 namespace Zan.Gui.Charts;
 
-public class ChartSvgMap {
+internal class ChartSvgMap {
 
     // 扫描入口：填充 entry 的 viewBox 与 regions（幂等）。
     public static void Scan(ChartMapEntry e) {
