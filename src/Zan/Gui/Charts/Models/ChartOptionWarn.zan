@@ -33,6 +33,7 @@ public class ChartOptionWarn {
         return KNOWN.IndexOf("|" + k + "|") >= 0;
     }
 
+    static object warnLock = new object();
     static HashSet<string> warned = new HashSet<string>();
 
     // 对账入口：从 ChartOption.FromJsonValue 顶部调用（在分支之前，
@@ -59,10 +60,15 @@ public class ChartOptionWarn {
         while (ki < ks.Count) {
             string k = ks[ki];
             string sub = path.Length > 0 ? path + "." + k : k;
-            if (!Known(k) && !warned.Contains(k)) {
-                warned.Add(k);
-                Console.ErrorWriteLine("chart option: key '" + sub
-                    + "' is never read by the engine (silently dropped)");
+            if (!Known(k)) {
+                bool firstSeen = false;
+                lock (warnLock) {
+                    firstSeen = warned.Add(k);
+                }
+                if (firstSeen) {
+                    Console.ErrorWriteLine("chart option: key '" + sub
+                        + "' is never read by the engine (silently dropped)");
+                }
             }
             if (!IsPayload(k)) {
                 Walk(v.Get(k), sub, depth + 1);
