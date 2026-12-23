@@ -919,3 +919,20 @@ public partial class ChartView {
     // 的 Y。命中沿用绘制时相同的组/序列累加顺序，避免指针落在
     // 色带上却把事件坐标解析到带外；事件 value 仍保留源项值。
 }
+
+// 折线图末端标注实体（消除平行列表反模式）
+internal class LineEndLabelItem {
+    public int x;
+    public int y;
+    public int color;
+    public string text;
+    public ChartSeries series;
+
+    public LineEndLabelItem(int x, int y, int color, string text, ChartSeries series) {
+        this.x = x;
+        this.y = y;
+        this.color = color;
+        this.text = text;
+        this.series = series;
+    }
+}

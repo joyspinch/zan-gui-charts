@@ -1,3 +1,6 @@
+using System.Collections.Generic;
+using Zan.Drawing.Imaging;
+using System.IO;
 using System;
 using Zan.Gui;
 
@@ -618,4 +621,14 @@ public partial class ChartView {
         if (o.zoom) { h = ChartView.FoldHash(h, (long)zoomLo); h = ChartView.FoldHash(h, (long)zoomHi); }
         return h;
     }
+}
+
+// Canvas is borrowed: retaining a pixel-cache entry must not retain its window.
+internal class ChartCacheOwner {
+    public weak Canvas canvas;
+    public bool scoped;
+    public int key;
+    public ChartView view;
+    public int renderRevision;
+    internal bool prepared;
 }
