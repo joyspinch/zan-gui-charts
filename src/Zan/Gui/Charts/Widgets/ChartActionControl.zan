@@ -1,7 +1,8 @@
 using System;
 using Zan.Gui;
+using Zan.Gui.Charts;
 
-namespace Zan.Gui.Charts;
+namespace Zan.Gui.Charts.Widgets;
 
 // A retained, geometry-only input node for chart chrome. The series and the
 // chrome visuals remain in ChartView.OnPaint; this node owns only routed input.

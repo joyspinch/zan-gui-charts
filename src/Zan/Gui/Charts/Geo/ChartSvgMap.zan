@@ -1,8 +1,9 @@
 using Zan.Gui;
 using System.Text;
 using System;
+using Zan.Gui.Charts;
 
-namespace Zan.Gui.Charts;
+namespace Zan.Gui.Charts.Geo;
 
 internal class ChartSvgMap {
     // 扫描入口：填充 entry 的 viewBox 与 regions（幂等）。

@@ -1,6 +1,9 @@
 using System;
 using System.Text;
 using Zan.Gui;
+using Zan.Gui.Charts.Polar;
+using Zan.Gui.Charts.Rendering;
+using Zan.Gui.Charts.Widgets;
 
 namespace Zan.Gui.Charts;
 

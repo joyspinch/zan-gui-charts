@@ -1,6 +1,7 @@
 using System;
+using Zan.Gui.Charts;
 
-namespace Zan.Gui.Charts;
+namespace Zan.Gui.Charts.Geo;
 
 // 位置只保存系列、数据下标。0 表示空格，后写入的有效数据覆盖同一格。
 // 稠密图用连续数组；稀疏图的空间只跟实际数据量有关，键乘法始终用 long。

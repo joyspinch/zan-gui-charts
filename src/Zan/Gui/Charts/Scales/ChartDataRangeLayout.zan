@@ -3,8 +3,10 @@ using System.Collections.Generic;
 using Zan.Drawing.Imaging;
 using System.IO;
 using System;
+using Zan.Gui.Charts;
+using Zan.Gui.Charts.Widgets;
 
-namespace Zan.Gui.Charts;
+namespace Zan.Gui.Charts.Scales;
 
 internal class ChartDataRangeLayout {
     internal int x;

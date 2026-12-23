@@ -1,8 +1,9 @@
 using System;
 using Zan.Gui;
 using Zan.Gui.Backend;
+using Zan.Gui.Charts;
 
-namespace Zan.Gui.Charts;
+namespace Zan.Gui.Charts.Flow;
 
 internal class ChartParallelGeometry {
     internal int dimensions; internal int top; internal int font;

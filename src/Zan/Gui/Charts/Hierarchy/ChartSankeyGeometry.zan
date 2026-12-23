@@ -1,7 +1,8 @@
 using Zan.Gui;
 using System;
+using Zan.Gui.Charts;
 
-namespace Zan.Gui.Charts;
+namespace Zan.Gui.Charts.Hierarchy;
 
 internal class ChartSankeyGeometry {
     internal List<ChartSeries> series;

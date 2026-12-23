@@ -1,7 +1,8 @@
 using Zan.Gui;
 using System;
+using Zan.Gui.Charts;
 
-namespace Zan.Gui.Charts;
+namespace Zan.Gui.Charts.Cartesian;
 
 internal class ChartCandleGeometry {
     internal ChartFrame frame;

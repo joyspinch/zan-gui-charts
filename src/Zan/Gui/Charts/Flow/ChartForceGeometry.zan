@@ -1,7 +1,8 @@
 using Zan.Gui;
 using System;
+using Zan.Gui.Charts;
 
-namespace Zan.Gui.Charts;
+namespace Zan.Gui.Charts.Flow;
 
 internal class ChartForceGeometry {
     internal int pad;

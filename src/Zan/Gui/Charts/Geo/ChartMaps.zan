@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Zan.Gui.Charts.Geo;
 
 namespace Zan.Gui.Charts;
 

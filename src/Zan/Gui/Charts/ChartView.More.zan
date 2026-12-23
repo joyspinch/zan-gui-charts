@@ -4,6 +4,8 @@ using Zan.Json;
 using Zan.Gui;
 using Zan.Gui.Backend;
 using Zan.Gui.Widget;
+using Zan.Gui.Charts.Flow;
+using Zan.Gui.Charts.Rendering;
 
 namespace Zan.Gui.Charts;
 

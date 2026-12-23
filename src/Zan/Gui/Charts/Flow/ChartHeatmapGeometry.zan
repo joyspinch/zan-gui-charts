@@ -1,7 +1,9 @@
 using Zan.Gui;
 using System;
+using Zan.Gui.Charts;
+using Zan.Gui.Charts.Geo;
 
-namespace Zan.Gui.Charts;
+namespace Zan.Gui.Charts.Flow;
 
 internal class ChartHeatmapGeometry {
     internal HeatGridGeom grid;

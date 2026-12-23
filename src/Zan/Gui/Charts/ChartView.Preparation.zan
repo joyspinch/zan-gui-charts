@@ -1,5 +1,11 @@
 using System;
 using Zan.Gui;
+using Zan.Gui.Charts.Flow;
+using Zan.Gui.Charts.Geo;
+using Zan.Gui.Charts.Hierarchy;
+using Zan.Gui.Charts.Rendering;
+using Zan.Gui.Charts.Scales;
+using Zan.Gui.Charts.Widgets;
 
 namespace Zan.Gui.Charts;
 

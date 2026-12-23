@@ -1,7 +1,8 @@
 using System;
 using Zan.Gui;
+using Zan.Gui.Charts;
 
-namespace Zan.Gui.Charts;
+namespace Zan.Gui.Charts.Cartesian;
 
 // 使用主系列的可见窗口、裁剪区和坐标变换。散点覆盖区间交点，分类区间覆盖柱顶。
 internal class ChartErrorRenderer {

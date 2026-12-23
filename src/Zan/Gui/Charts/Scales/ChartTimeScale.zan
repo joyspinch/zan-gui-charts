@@ -1,7 +1,8 @@
 using System;
 using Zan.Gui;
+using Zan.Gui.Charts;
 
-namespace Zan.Gui.Charts;
+namespace Zan.Gui.Charts.Scales;
 
 // 仅日内采样使用毫秒域。普通日轴继续复用日期刻度与原有公开的日序号。
 internal class ChartTimeScale {

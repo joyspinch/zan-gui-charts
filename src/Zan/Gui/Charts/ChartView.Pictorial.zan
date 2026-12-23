@@ -1,5 +1,8 @@
 using System;
 using Zan.Gui;
+using Zan.Gui.Charts.Cartesian;
+using Zan.Gui.Charts.Geo;
+using Zan.Gui.Charts.Rendering;
 
 namespace Zan.Gui.Charts;
 

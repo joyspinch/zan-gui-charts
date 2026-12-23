@@ -1,7 +1,8 @@
 using System;
 using Zan.Gui;
+using Zan.Gui.Charts;
 
-namespace Zan.Gui.Charts;
+namespace Zan.Gui.Charts.Rendering;
 
 // 漏斗图阶段实体
 internal class ChartStage {
