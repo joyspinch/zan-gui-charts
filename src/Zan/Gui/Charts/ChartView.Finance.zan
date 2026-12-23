@@ -145,9 +145,7 @@ public partial class ChartView {
 
         // 折线覆盖层（MA 线）绘制在同一价格轴，与蜡烛逐根对齐；
         // axisIndex 1 的覆盖层按次轴包络映射（mix10 成交金额）。
-        ChartRenderContext ctx = Chart.renderContext;
-        if (ctx == null) { Chart.renderContext = new ChartRenderContext(); ctx = Chart.renderContext; }
-        ctx.EnsureScratch();
+        ChartRenderContext ctx = Chart.ScratchContext();
         List<int> lpx = ctx.pooledPx;
         List<int> lpy = ctx.pooledPy;
         int ov = 1;
@@ -451,9 +449,7 @@ public partial class ChartView {
         // 尾：从气球顶到尖端 (lx, ly-3-rad-8) 的细三角，底边藏进
         // 气球头内。
         int tipY = ly - app.Scale(3) - rad - app.Scale(8);
-        ChartRenderContext ctx = Chart.renderContext;
-        if (ctx == null) { Chart.renderContext = new ChartRenderContext(); ctx = Chart.renderContext; }
-        ctx.EnsureScratch();
+        ChartRenderContext ctx = Chart.ScratchContext();
         List<int> vx = ctx.pooledPx;
         List<int> vy = ctx.pooledPy;
         vx.Clear();

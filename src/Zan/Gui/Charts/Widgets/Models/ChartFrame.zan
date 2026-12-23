@@ -68,7 +68,6 @@ public class ChartFrame {
     public int xt;
     public bool leftFrac;
     public bool rightFrac;
-    internal int windowDataMax;
     internal List<int> cachedCatTicks;
     internal int cachedCatTicksFs = -1;
     internal int cachedCatTicksPlotX;

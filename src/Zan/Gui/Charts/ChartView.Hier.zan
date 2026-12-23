@@ -210,21 +210,6 @@ public partial class ChartView {
             return lead.initialTreeDepth;
         }
 
-        // 为每个节点分配 span 坐标：节点跨越叶子 [lo, hi)，
-        // 其中心位于该叶子范围中点。span 在垂直树中
-        // 从左到右，在水平树中从上到下。
-        public static void TreeAssign(ChartNode n, int lo, int depth,
-        List<TreeLayoutNode> layout) {
-            layout.Add(TreeLayoutNode.Of(n, depth, lo, ChartView.TreeLeafCount(n)));
-            int childCount = ChartView.TreeChildCount(n);
-            if (childCount > 0) {
-                int acc = lo;
-                for (int i = 0; i < childCount; i = i + 1) {
-                    ChartView.TreeAssign(n.children[i], acc, depth + 1, layout);
-                    acc = acc + ChartView.TreeLeafCount(n.children[i]);
-                }
-            }
-        }
         // 展开态版：折叠节点不产出子节点布局行（官方 collapse 后
         // 子树不参与布局），其叶子位由 collapsed 子树以 1 位占。
         public static void TreeAssignEx(ChartNode n, int lo, int depth, int effDepth,
@@ -623,9 +608,7 @@ public partial class ChartView {
             // （Canvas 无模糊，ECharts shadowBlur 3/offset(3,5) 以此代）。
             int shCol = eShadow == 0
             ? 0 : ChartColor.WithAlpha(eShadow, 90 * alpha / 255);
-            ChartRenderContext ctx = Chart.renderContext;
-            if (ctx == null) { Chart.renderContext = new ChartRenderContext(); ctx = Chart.renderContext; }
-            ctx.EnsureScratch();
+            ChartRenderContext ctx = Chart.ScratchContext();
             List<int> exs = ctx.scratchI3;
             List<int> eys = ctx.scratchI4;
             List<int> shXs = ctx.scratchI5;

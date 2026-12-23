@@ -33,10 +33,7 @@ public partial class ChartTimeline : Control {
         set { this.labels = value != null ? value : new List<string>(); this.Invalidate(); }
     }
 
-    public int AutoPlayInterval {
-        get { return this.intervalMs; }
-        set { this.AutoPlay(value); }
-    }
+    public int AutoPlayInterval { get { return this.intervalMs; } set { this.AutoPlay(value); } }
 
     public void Frame(ChartOption option) {
         if (option != null) { this.frames.Add(option); this.Invalidate(); }

@@ -105,9 +105,7 @@ internal class ChartSankeyGeometry {
         colH = areaH * 8 / 10;
 
         // 每列流量合计，用于垂直堆叠。
-        ChartRenderContext ctx = Chart.renderContext;
-        if (ctx == null) { Chart.renderContext = new ChartRenderContext(); ctx = Chart.renderContext; }
-        ctx.EnsureScratch();
+        ChartRenderContext ctx = Chart.ScratchContext();
         List<long> colTotal = new List<long>();
         List<int> colCum = new List<int>();
         List<int> colCnt = new List<int>();

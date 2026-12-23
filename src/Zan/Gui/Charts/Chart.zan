@@ -23,13 +23,17 @@ public partial class Chart {
     public static ChartRenderContext renderContext = new ChartRenderContext();
     private static List<ChartRenderContext> contextPool;
     private static int frameDepth = 0;
-    public static ChartRenderContext RenderContext {
-        get { return Chart.EnsureRenderContext(); }
-    }
+    public static ChartRenderContext RenderContext { get { return Chart.EnsureRenderContext(); } }
 
     public static ChartRenderContext EnsureRenderContext() {
         if (Chart.renderContext == null) { Chart.renderContext = new ChartRenderContext(); }
         return Chart.renderContext;
+    }
+
+    public static ChartRenderContext ScratchContext() {
+        ChartRenderContext ctx = Chart.EnsureRenderContext();
+        ctx.EnsureScratch();
+        return ctx;
     }
 
     // 开启一帧图表渲染上下文：顶层直接复用当前池化上下文（零分配），

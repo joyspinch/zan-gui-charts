@@ -84,50 +84,26 @@ public class ChartInteractionEvent {
 
     // 图元类型的稳定字符串名（ECharts 风格小驼峰）；Chart 与
     // 未列出的值一律返回 "chart"。
+    static readonly string[] s_elementNames = new string[] {
+        "chart", "linePoint", "bar", "scatterPoint", "heatmapCell", "pieSlice",
+        "mapRegion", "funnelStage", "node", "link", "vennCircle", "eventBand",
+        "radarAxis", "candlestick", "boxPlot", "errorBar", "gauge", "wordTag"
+    };
+    static readonly string[] s_eventTypeNames = new string[] {
+        "click", "doubleClick", "hover", "mouseOut", "legendSelected", "pieSelected",
+        "mapSelected", "mapRoam", "dataZoom", "dataRange", "timelineChanged",
+        "magicTypeChanged", "restore", "resize", "dataChanged", "refresh", "forceLayoutEnd"
+    };
+
     public static string ElementName(ChartElementType type) {
-        if (type == ChartElementType.LinePoint) { return "linePoint"; }
-        if (type == ChartElementType.Bar) { return "bar"; }
-        if (type == ChartElementType.ScatterPoint) { return "scatterPoint"; }
-        if (type == ChartElementType.HeatmapCell) { return "heatmapCell"; }
-        if (type == ChartElementType.PieSlice) { return "pieSlice"; }
-        if (type == ChartElementType.MapRegion) { return "mapRegion"; }
-        if (type == ChartElementType.FunnelStage) { return "funnelStage"; }
-        if (type == ChartElementType.Node) { return "node"; }
-        if (type == ChartElementType.Link) { return "link"; }
-        if (type == ChartElementType.VennCircle) { return "vennCircle"; }
-        if (type == ChartElementType.EventBand) { return "eventBand"; }
-        if (type == ChartElementType.RadarAxis) { return "radarAxis"; }
-        if (type == ChartElementType.Candlestick) { return "candlestick"; }
-        if (type == ChartElementType.BoxPlot) { return "boxPlot"; }
-        if (type == ChartElementType.ErrorBar) { return "errorBar"; }
-        if (type == ChartElementType.Gauge) { return "gauge"; }
-        if (type == ChartElementType.WordTag) { return "wordTag"; }
-        return "chart";
+        int idx = (int)type;
+        return (idx >= 0 && idx < 18) ? ChartInteractionEvent.s_elementNames[idx] : "chart";
     }
 
-    // 本事件类型的字符串名（见 TypeNameOf）。
     public string TypeName() { return ChartInteractionEvent.TypeNameOf(this.type); }
 
-    // 事件类型的稳定字符串名（ECharts 风格小驼峰）；未知值
-    // 返回 "unknown"。
     public static string TypeNameOf(ChartEventType type) {
-        if (type == ChartEventType.Click) { return "click"; }
-        if (type == ChartEventType.DoubleClick) { return "doubleClick"; }
-        if (type == ChartEventType.Hover) { return "hover"; }
-        if (type == ChartEventType.MouseOut) { return "mouseOut"; }
-        if (type == ChartEventType.LegendSelected) { return "legendSelected"; }
-        if (type == ChartEventType.PieSelected) { return "pieSelected"; }
-        if (type == ChartEventType.MapSelected) { return "mapSelected"; }
-        if (type == ChartEventType.MapRoam) { return "mapRoam"; }
-        if (type == ChartEventType.DataZoom) { return "dataZoom"; }
-        if (type == ChartEventType.DataRange) { return "dataRange"; }
-        if (type == ChartEventType.TimelineChanged) { return "timelineChanged"; }
-        if (type == ChartEventType.MagicTypeChanged) { return "magicTypeChanged"; }
-        if (type == ChartEventType.Restore) { return "restore"; }
-        if (type == ChartEventType.Resize) { return "resize"; }
-        if (type == ChartEventType.DataChanged) { return "dataChanged"; }
-        if (type == ChartEventType.Refresh) { return "refresh"; }
-        if (type == ChartEventType.ForceLayoutEnd) { return "forceLayoutEnd"; }
-        return "unknown";
+        int idx = (int)type;
+        return (idx >= 0 && idx < 17) ? ChartInteractionEvent.s_eventTypeNames[idx] : "unknown";
     }
 }

@@ -16,9 +16,7 @@ public partial class Chart {
         int plotY = f.plotY;
         int plotW = f.plotW;
         int plotH = f.plotH;
-        ChartRenderContext ctx = Chart.renderContext;
-        if (ctx == null) { Chart.renderContext = new ChartRenderContext(); ctx = Chart.renderContext; }
-        ctx.EnsureScratch();
+        ChartRenderContext ctx = Chart.ScratchContext();
         List<double> mts = ctx.scratchD1;
 
         bool hasRight = f.hasRight;

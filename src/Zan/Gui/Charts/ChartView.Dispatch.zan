@@ -57,18 +57,26 @@ public partial class ChartView {
     // 笛卡尔系列族则逐序列混用）。全部隐藏时仍用首条系列类型，
     // 保留坐标轴/图例，而不是整图变成空状态。
     public static ChartType LeadType(ChartOption o) {
-        // N7：声明序语义（declOrder 快照优先，见 LeadSeries）。
-        if (o.declOrder != null && o.declOrder.Count == o.series.Count) {
-            for (int d = 0; d < o.declOrder.Count; d = d + 1) {
-                if (!o.declOrder[d].hidden) { return o.declOrder[d].type; }
-            }
-            return o.declOrder[0].type;
+        ChartSeries s = ChartView.LeadSeries(o);
+        return s != null ? s.type : ChartType.Line;
+    }
+
+    static readonly string[] s_directTypeKinds = new string[] {
+        "", "", "", "", "k", "radar", "chord", "force", "map", "gauge",
+        "funnel", "eventRiver", "treemap", "tree", "wordCloud", "heatmap", ""
+    };
+    static readonly string[] s_customKinds = new string[] {
+        "sankey", "box", "error", "waterfall", "sunburst", "radialBars", "venn", "pictorialBar", "parallel", "themeRiver"
+    };
+    static string DirectTypeKind(ChartType t) {
+        int idx = (int)t;
+        return (idx >= 0 && idx < 17) ? ChartView.s_directTypeKinds[idx] : "";
+    }
+    static bool IsPassthroughCustomKind(string ck) {
+        for (int i = 0; i < ChartView.s_customKinds.Length; i = i + 1) {
+            if (ChartView.s_customKinds[i] == ck) { return true; }
         }
-        for (int i = 0; i < o.series.Count; i = i + 1) {
-            if (!o.series[i].hidden) { return o.series[i].type; }
-        }
-        if (o.series.Count > 0) { return o.series[0].type; }
-        return ChartType.Line;
+        return false;
     }
 
     // N7 系列绘制键 = zlevel*1000 + z（zrender 显示列表序的静态投影；
@@ -85,9 +93,7 @@ public partial class ChartView {
     public static void ZOrder(ChartOption o, List<int> order) {
         order.Clear();
         int n = o.series.Count;
-        ChartRenderContext ctx = Chart.renderContext;
-        if (ctx == null) { Chart.renderContext = new ChartRenderContext(); ctx = Chart.renderContext; }
-        ctx.EnsureScratch();
+        ChartRenderContext ctx = Chart.ScratchContext();
         List<int> keys = ctx.scratchI1;
         keys.Clear();
         for (int i = 0; i < n; i = i + 1) { order.Add(i); keys.Add(ChartView.ZKeyOf(o.series[i])); }
@@ -113,9 +119,7 @@ public partial class ChartView {
     // 就地写仍穿透。drawOption 每帧由 Resolve 重新物化，声明序恒为准。
     public static void ZSort(ChartOption o) {
         if (o.series.Count < 2) { return; }
-        ChartRenderContext ctx = Chart.renderContext;
-        if (ctx == null) { Chart.renderContext = new ChartRenderContext(); ctx = Chart.renderContext; }
-        ctx.EnsureScratch();
+        ChartRenderContext ctx = Chart.ScratchContext();
         List<int> order = ctx.scratchI2;
         ChartView.ZOrder(o, order);
         bool idem = true;
@@ -184,37 +188,17 @@ public partial class ChartView {
             if (leadS != null && leadS.roseType.Length > 0) { return "rose"; }
             return "pie";
         }
-        if (t == ChartType.Gauge) { return "gauge"; }
-        if (t == ChartType.Heatmap) { return "heatmap"; }
-        if (t == ChartType.WordCloud) { return "wordCloud"; }
-        if (t == ChartType.Radar) { return "radar"; }
-        if (t == ChartType.Funnel) { return "funnel"; }
-        if (t == ChartType.Treemap) { return "treemap"; }
-        if (t == ChartType.Tree) { return "tree"; }
-        if (t == ChartType.K) { return "k"; }
-        if (t == ChartType.Chord) { return "chord"; }
-        if (t == ChartType.Force) { return "force"; }
-        if (t == ChartType.Map) { return "map"; }
-        if (t == ChartType.EventRiver) { return "eventRiver"; }
+        string directKind = ChartView.DirectTypeKind(t);
+        if (directKind.Length > 0) { return directKind; }
         if (t == ChartType.Custom) {
             if (leadS != null && leadS.ranges != null && leadS.ranges.Count > 0) {
                 return leadS.ranges[0].category ? "bar" : "scatter";
             }
-            string ck = "";
-            if (leadS != null) { ck = leadS.custom; }
-            if (ck == "sankey") { return "sankey"; }
-            if (ck == "box") { return "box"; }
-            if (ck == "error") { return "error"; }
-            if (ck == "waterfall") { return "waterfall"; }
-            if (ck == "sunburst") { return "sunburst"; }
-            if (ck == "radialBars") { return "radialBars"; }
-            if (ck == "venn") { return "venn"; }
-            if (ck == "pictorialBar") { return "pictorialBar"; }
-            if (ck == "parallel") { return "parallel"; }
-            if (ck == "themeRiver") { return "themeRiver"; }
+            string ck = leadS != null ? leadS.custom : "";
             if (ck == "lines") { return "linesCustom"; }
+            if (ChartView.IsPassthroughCustomKind(ck)) { return ck; }
             if (ck == "scatter" || (leadS != null && leadS.points.Count > 0
-            && (o.xAxes.Count == 0 || o.xAxes[0].type != ChartAxisType.Category))) { return "scatter"; }
+                && (o.xAxes.Count == 0 || o.xAxes[0].type != ChartAxisType.Category))) { return "scatter"; }
             return "empty";
         }
         if (t == ChartType.Bar) {

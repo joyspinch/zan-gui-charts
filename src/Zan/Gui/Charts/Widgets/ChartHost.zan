@@ -52,24 +52,16 @@ public class ChartHost : Control {
 
     // 绑定访问器而非当前 opt 字段：切型/SetOption 换配置后，已发布的
     // PropSpec 仍读取当前配置，写入也经过宿主的语义 setter。
-    public string Type {
-        get { return chartType; }
-        set { this.SetChartType(value); }
-    }
+    public string Type { get { return chartType; } set { this.SetChartType(value); } }
 
     public string Title {
         get { return opt != null ? opt.title : ""; }
         set { if (opt != null) { opt.title = value; } this.Invalidate(); }
     }
 
-    public ChartOption Option {
-        get { return opt; }
-        set { this.SetOption(value); }
-    }
+    public ChartOption Option { get { return opt; } set { this.SetOption(value); } }
 
-    public ChartView View {
-        get { return view; }
-    }
+    public ChartView View { get { return view; } }
 
     public string ThemeName {
         set { this.SetTheme(value); }
@@ -80,10 +72,7 @@ public class ChartHost : Control {
         set { if (view != null) { view.StaticFrame = value; } }
     }
 
-    public bool WidgetToolbox {
-        get { return widgetToolbox; }
-        set { this.SetWidgetToolbox(value); }
-    }
+    public bool WidgetToolbox { get { return widgetToolbox; } set { this.SetWidgetToolbox(value); } }
 
     protected override int PropertySchemaKey() { return typeSchemaGeneration; }
 

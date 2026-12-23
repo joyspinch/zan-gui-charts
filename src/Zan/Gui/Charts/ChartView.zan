@@ -129,15 +129,9 @@ public partial class ChartView : Control {
         set { this.SetOption(value); }
     }
 
-    public ChartController Controller {
-        get { return this.controller; }
-        set { this.BindController(value); }
-    }
+    public ChartController Controller { get { return this.controller; } set { this.BindController(value); } }
 
-    public bool StaticFrame {
-        get { return this.staticFrame; }
-        set { this.staticFrame = value; }
-    }
+    public bool StaticFrame { get { return this.staticFrame; } set { this.staticFrame = value; } }
 
     public void BindController(ChartController next) {
         if (this.disposed) { return; }

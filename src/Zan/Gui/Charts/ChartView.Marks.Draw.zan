@@ -5,9 +5,7 @@ namespace Zan.Gui.Charts;
 
 public partial class ChartView {
     internal static ChartRenderContext EnsureRenderScratch() {
-        ChartRenderContext ctx = Chart.renderContext;
-        if (ctx == null) { Chart.renderContext = new ChartRenderContext(); ctx = Chart.renderContext; }
-        ctx.EnsureScratch();
+        ChartRenderContext ctx = Chart.ScratchContext();
         return ctx;
     }
 

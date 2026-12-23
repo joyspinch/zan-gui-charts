@@ -626,47 +626,8 @@ public class ChartLabelCache {
         return (int)((key >> 2) & (SlotCount - 1));
     }
 
-    private static int HashValueKey(long key) {
-        unchecked {
-            ulong h = (ulong)key * 11400714819323198485UL;
-            return (int)((h >> 55) ^ (h >> 23)) & ChartLabelCache.HashMask;
-        }
-    }
 
-    internal string TextByKey(long key, out int width) {
-        width = 0;
-        if (valTexts == null) { return null; }
-        int slot = ChartLabelCache.HashValueKey(key);
-        string hit = valTexts[slot];
-        if (hit != null && valKeys[slot] == key) { width = valWidths[slot]; return hit; }
-        int slot2 = (slot + 1) & ChartLabelCache.HashMask;
-        hit = valTexts[slot2];
-        if (hit != null && valKeys[slot2] == key) { width = valWidths[slot2]; return hit; }
-        return null;
-    }
 
-    internal void StoreByKey(long key, string text, int width) {
-        if (text == null) { return; }
-        if (valTexts == null) {
-            valKeys = new long[ChartLabelCache.DenseLimit];
-            valTexts = new string[ChartLabelCache.DenseLimit];
-            valWidths = new int[ChartLabelCache.DenseLimit];
-        }
-        int slot = ChartLabelCache.HashValueKey(key);
-        if (valTexts[slot] == null || valKeys[slot] == key) {
-            valKeys[slot] = key;
-            valTexts[slot] = text;
-            valWidths[slot] = width;
-            return;
-        }
-        int slot2 = (slot + 1) & ChartLabelCache.HashMask;
-        valKeys[slot2] = valKeys[slot];
-        valTexts[slot2] = valTexts[slot];
-        valWidths[slot2] = valWidths[slot];
-        valKeys[slot] = key;
-        valTexts[slot] = text;
-        valWidths[slot] = width;
-    }
 
     internal string Text(int index, long key) {
         if (index < 0) { return null; }
