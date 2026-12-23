@@ -64,18 +64,6 @@ public class ChartGeometry {
         rh = height;
     }
 
-    // getLayoutRect（util/layout.ts:263-360）：p = [left,right,top,bottom,width,height]。
-    public static ChartLayoutRect GridGetLayoutRect(List<ChartBoxParam> p, double cw, double ch) {
-        double rx; double ry; double rw; double rh;
-        ChartGeometry.GridGetLayoutRectCoords(p[0], p[1], p[2], p[3], p[4], p[5], cw, ch, out rx, out ry, out rw, out rh);
-        ChartLayoutRect r = new ChartLayoutRect();
-        r.x = rx;
-        r.y = ry;
-        r.width = rw;
-        r.height = rh;
-        return r;
-    }
-
     private static void MergeAxisScalar(
         ref ChartBoxParam t0, ref ChartBoxParam t1, ref ChartBoxParam t2,
         ChartBoxParam n0, ChartBoxParam n1, ChartBoxParam n2
@@ -98,36 +86,6 @@ public class ChartGeometry {
         else if (n1 == null && t1 != null) { r1 = t1; }
         else if (n2 == null && t2 != null) { r2 = t2; }
         t0 = r0; t1 = r1; t2 = r2;
-    }
-
-    // mergeLayoutParam 的单族（names = [size, min, max] 六参下标）。
-    public static void GridMergeOne(int[] names, List<ChartBoxParam> target,
-                             List<ChartBoxParam> newOption) {
-        int i0 = names[0]; int i1 = names[1]; int i2 = names[2];
-        ChartBoxParam t0 = target[i0];
-        ChartBoxParam t1 = target[i1];
-        ChartBoxParam t2 = target[i2];
-        ChartGeometry.MergeAxisScalar(ref t0, ref t1, ref t2, newOption[i0], newOption[i1], newOption[i2]);
-        target[i0] = t0;
-        target[i1] = t1;
-        target[i2] = t2;
-    }
-
-    public static void GridMergeLayoutParam(List<ChartBoxParam> target,
-                                     List<ChartBoxParam> newOption) {
-        ChartBoxParam w0 = target[4]; ChartBoxParam l0 = target[0]; ChartBoxParam r0 = target[1];
-        ChartGeometry.MergeAxisScalar(ref w0, ref l0, ref r0, newOption[4], newOption[0], newOption[1]);
-        target[4] = w0; target[0] = l0; target[1] = r0;
-
-        ChartBoxParam h0 = target[5]; ChartBoxParam t0 = target[2]; ChartBoxParam b0 = target[3];
-        ChartGeometry.MergeAxisScalar(ref h0, ref t0, ref b0, newOption[5], newOption[2], newOption[3]);
-        target[5] = h0; target[2] = t0; target[3] = b0;
-    }
-
-    public static List<ChartBoxParam> GridParamsNew() {
-        List<ChartBoxParam> ps = new List<ChartBoxParam>();
-        for (int i = 0; i < 6; i = i + 1) { ps.Add(null); }
-        return ps;
     }
 
     // 零堆分配网格布局解算：完全在栈标量上完成 mergeLayoutParam + getLayoutRect。

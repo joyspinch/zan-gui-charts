@@ -185,12 +185,6 @@ public partial class Chart {
         Chart.DrawSymbolCode(c, cx, cy, r, Chart.ClassifySymbol(shape), color, borderColor, borderWidth, null);
     }
 
-    public static void DrawSymbolGrad(Canvas c, int cx, int cy, int r, string shape,
-                               int color, int borderColor, int borderWidth,
-                               List<int> gradStops) {
-        Chart.DrawSymbolCode(c, cx, cy, r, Chart.ClassifySymbol(shape), color, borderColor, borderWidth, gradStops);
-    }
-
     public static void DrawSymbolCode(Canvas c, int cx, int cy, int r, int symCode,
                                int color, int borderColor, int borderWidth,
                                List<int> gradStops) {
@@ -373,18 +367,6 @@ public partial class Chart {
         Chart.PolyVerts1000("pin", Chart.polyPinVx, Chart.polyPinVy);
         Chart.polyHeartVx = new List<int>(); Chart.polyHeartVy = new List<int>();
         Chart.PolyVerts1000("heart", Chart.polyHeartVx, Chart.polyHeartVy);
-    }
-
-    public static bool GetPolyVertsCached(string shape, out List<int> vx, out List<int> vy) {
-        Chart.EnsurePolyCache();
-        if (shape == "star" || shape == "star5") { vx = Chart.polyStarVx; vy = Chart.polyStarVy; return true; }
-        if (shape == "star6") { vx = Chart.polyStar6Vx; vy = Chart.polyStar6Vy; return true; }
-        if (shape == "arrow") { vx = Chart.polyArrowVx; vy = Chart.polyArrowVy; return true; }
-        if (shape == "droplet") { vx = Chart.polyDropletVx; vy = Chart.polyDropletVy; return true; }
-        if (shape == "pin" || shape == "emptypin") { vx = Chart.polyPinVx; vy = Chart.polyPinVy; return true; }
-        if (shape == "heart" || shape == "emptyheart") { vx = Chart.polyHeartVx; vy = Chart.polyHeartVy; return true; }
-        vx = null; vy = null;
-        return false;
     }
 
     // 顶点多边形屏幕行扫描线填充（偶奇规则）：直接遍历屏幕像素行（sy），

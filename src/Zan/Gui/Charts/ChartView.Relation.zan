@@ -26,15 +26,6 @@ public partial class ChartView {
         return (int)fp;
     }
 
-    // repulsion/edgeLength 全参缓存形态；指纹把两参折进去，
-    // 声明不同的 demo 不共享缓存。
-    public static ForceLayout CachedForceLayoutK(List<ChartLink> links,
-    int r, int w, int h,
-    int scaling, int gravity,
-    int repulsion, int edgeLength) {
-        return ChartView.CachedForceLayoutKNamed(links, null, r, w, h, scaling, gravity, repulsion, edgeLength);
-    }
-
     public static ForceLayout CachedForceLayoutKNamed(List<ChartLink> links,
     List<string> nodeNames,
     int r, int w, int h,

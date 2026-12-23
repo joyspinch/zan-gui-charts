@@ -177,9 +177,6 @@ public partial class ChartView {
     // 官方缺省 radial），色 = 级色 > 系色 > 图表标签前景；角跨
     // ≥ 4° 且环带厚 ≥ 字高才画，锚定中点半径（绕锚点旋转，
     // 锚为未旋行盒左上角）。
-    public static void SunLabel(App app, ChartSeries s, ChartNode node, int cx, int cy,
-    SunBand band, int a0, int a1, int depth) { ChartView.SunLabelWithBg(app, s, node, cx, cy, band, a0, a1, depth, 0); }
-
     static void SunLabelWithBg(App app, ChartSeries s, ChartNode node, int cx, int cy,
     SunBand band, int a0, int a1, int depth, int sectorBg) {
         if (node.name == null || node.name.Length < 1) { return; }

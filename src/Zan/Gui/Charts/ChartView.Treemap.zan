@@ -369,12 +369,6 @@ public partial class ChartView {
 
     // 父格上带标签（官方 upperLabel 几何 {x+borderWidth, y,
     // w-2·borderWidth, upperHeight}，按底色自动取高对比字色，放不下裁剪）。
-    public static void TmUpperLabel(App app, int x, int y, int w, int hgt, string name) {
-        int ink = Style.Part(app, "chart", "label", "", "", "", Style.SNormal()).FgOr(0);
-        if (ink == 0) { ink = ChartColor.ContrastFg(Chart.PanelSurfaceBg()); }
-        ChartView.TmUpperLabelWithInk(app, x, y, w, hgt, name, ink);
-    }
-
     private static void TmUpperLabelWithInk(App app, int x, int y, int w, int hgt, string name, int ink) {
         if (name == null || name.Length < 1) { return; }
         Canvas c = app.canvas;
@@ -547,14 +541,6 @@ public partial class ChartView {
             ChartView.TmLayout(app, s, child, child.children, depth + 1,
             rc.x, rc.y, rc.w, rc.h, childColor, childSat, rects, idmap);
         }
-    }
-
-    // 矩形树图叶格名称标签（官方 label 缺省 {b} insideTopLeft，
-    // 按单元格底色自动取高对比字色），仅放得下时绘制并裁剪。
-    public static void TreemapCell(App app, int x, int y, int w, int h, string name) {
-        int ink = Style.Part(app, "chart", "label", "", "", "", Style.SNormal()).FgOr(0);
-        if (ink == 0) { ink = ChartColor.ContrastFg(Chart.PanelSurfaceBg()); }
-        ChartView.TreemapCellWithInk(app, x, y, w, h, name, ink);
     }
 
     private static void TreemapCellWithInk(App app, int x, int y, int w, int h, string name, int ink) {
