@@ -10,3 +10,5 @@ __pycache__/
 *.pdb
 .env
 *.DS_Store
+
+.DS_Store
