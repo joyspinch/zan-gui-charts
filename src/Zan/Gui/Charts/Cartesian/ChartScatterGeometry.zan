@@ -278,8 +278,10 @@ internal class ChartScatterGeometry {
         for (int b = 0; b < HitBucketCount; b = b + 1) { bktHead[b] = -1; }
 
         if (this.hitPtNext == null || this.hitPtNext.Length < totalPts) {
-            int cap = this.hitPtNext != null ? this.hitPtNext.Length : 256;
-            while (cap < totalPts) { cap = cap * 2; }
+            long capL = this.hitPtNext != null && this.hitPtNext.Length > 0 ? (long)this.hitPtNext.Length : 256L;
+            while (capL < (long)totalPts) { capL = capL * 2L; }
+            if (capL > 2147483647L) { capL = (long)totalPts; }
+            int cap = (int)capL;
             this.hitPtNext = new int[cap];
             this.hitPtPx = new int[cap];
             this.hitPtPy = new int[cap];
