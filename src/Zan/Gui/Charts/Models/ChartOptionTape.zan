@@ -69,7 +69,8 @@ internal class ChartOptionTape {
     private JsonValue ReadValue(int at) {
         int kind = this.doc.KindAt(at);
         if (kind == 4) {
-            if (this.markers.ContainsKey(at)) { return this.markers[at]; }
+            JsonValue existing = null;
+            if (this.markers.TryGetValue(at, out existing)) { return existing; }
             JsonValue array = JsonValue.NewArray();
             array.items.Reserve(this.doc.Count(at));
             int end = this.doc.NextSibling(at);
@@ -95,8 +96,8 @@ internal class ChartOptionTape {
     }
 
     internal List<string> Categories(JsonValue marker) {
-        if (marker == null || !this.slots.ContainsKey(marker)) { return null; }
-        int at = this.slots[marker];
+        int at = 0;
+        if (marker == null || !this.slots.TryGetValue(marker, out at)) { return null; }
         List<string> cats = new List<string>();
         cats.Reserve(this.doc.Count(at));
         int end = this.doc.NextSibling(at);
@@ -107,8 +108,8 @@ internal class ChartOptionTape {
     }
 
     internal bool AppendScalars(JsonValue marker, ChartSeries series) {
-        if (marker == null || !this.slots.ContainsKey(marker)) { return false; }
-        int at = this.slots[marker];
+        int at = 0;
+        if (marker == null || !this.slots.TryGetValue(marker, out at)) { return false; }
         if (series.type == ChartType.Scatter) {
             series.pointG = 1000;
             series.points.Reserve(series.points.Count + this.doc.Count(at) / 2);

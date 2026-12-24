@@ -106,16 +106,17 @@ public class ChartMaps {
         for (int r = 0; r < e.regions.Count; r = r + 1) {
             ChartMapRegion g = ChartMapRegion.Clone(e.regions[r]);
             if (g == null) { continue; }
-            if (values.ContainsKey(g.name)) {
-                ChartData dt = values[g.name];
+            ChartData dt = null;
+            if (values.TryGetValue(g.name, out dt)) {
                 g.value = dt.val;
                 g.missing = dt.gap;
             }
-            if (overrides.ContainsKey(g.name)) {
-                ChartMapRegion ov = overrides[g.name];
+            ChartMapRegion ov = null;
+            if (overrides.TryGetValue(g.name, out ov)) {
                 g.value = ov.value;
                 g.missing = ov.missing;
-                if (colors.ContainsKey(g.name)) { g.color = colors[g.name]; }
+                int ovColor = 0;
+                if (colors.TryGetValue(g.name, out ovColor)) { g.color = ovColor; }
             }
             merged.Add(g);
         }

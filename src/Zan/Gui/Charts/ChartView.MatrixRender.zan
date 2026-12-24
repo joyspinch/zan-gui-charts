@@ -435,8 +435,10 @@ public partial class ChartView {
         // 边先画（压在节点下），目标端箭头。
         for (int li = 0; li < s.links.Count; li = li + 1) {
             ChartLink lk = s.links[li];
-            int a = nodeIdx.ContainsKey(lk.from) ? nodeIdx[lk.from] : ChartView.MatNodeIndex(s, lk.from);
-            int b = nodeIdx.ContainsKey(lk.to) ? nodeIdx[lk.to] : ChartView.MatNodeIndex(s, lk.to);
+            int a = -1;
+            if (!nodeIdx.TryGetValue(lk.from, out a)) { a = ChartView.MatNodeIndex(s, lk.from); }
+            int b = -1;
+            if (!nodeIdx.TryGetValue(lk.to, out b)) { b = ChartView.MatNodeIndex(s, lk.to); }
             if (a < 0 || b < 0 || a >= n || b >= n) { continue; }
             if (nodePts[a].x < 0 || nodePts[b].x < 0 || a == b) { continue; }
             c.DrawLine(nodePts[a].x, nodePts[a].y, nodePts[b].x, nodePts[b].y, lineCol, lineW);

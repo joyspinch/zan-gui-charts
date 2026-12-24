@@ -36,7 +36,8 @@ public partial class ChartView {
                 JsonValue row = ds.source != null ? ds.source.At(ds.rows[ri]) : null;
                 if (row != null && row.IsArray() && col >= 0 && col < row.Count()) {
                     string gv = row.At(col).AsString("");
-                    if (catIdx.ContainsKey(gv)) { matched = catIdx[gv]; }
+                    int idxHit = 0;
+                    if (catIdx.TryGetValue(gv, out idxHit)) { matched = idxHit; }
                 }
                 rowCats.Add(matched);
             }
