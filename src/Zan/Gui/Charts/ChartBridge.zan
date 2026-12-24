@@ -134,8 +134,9 @@ public class ChartBridge {
         int n = df.Rows();
         for (int r = 0; r < n; r = r + 1) {
             string k = df.GetStr(r, clsAt);
-            if (!groups.ContainsKey(k)) { groups[k] = new List<int>(); order.Add(k); }
-            groups[k].Add(r);
+            List<int> grp = null;
+            if (!groups.TryGetValue(k, out grp)) { grp = new List<int>(); groups[k] = grp; order.Add(k); }
+            grp.Add(r);
         }
         List<ChartSeries> outp = new List<ChartSeries>();
         for (int g = 0; g < order.Count; g = g + 1) {
