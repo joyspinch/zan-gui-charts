@@ -126,9 +126,13 @@ class Program {
             + ":" + Convert.ToString(jt.intervalMs));
             ChartOption jf0 = jt.FrameAt(0);
             int jf0v = 0 - 1;
-            if (jf0 != null) { jf0v = jf0.series[0].data[1].val; }
+            bool jf0Num = false;
+            if (jf0 != null) {
+                jf0v = jf0.series[0].data[1].val;
+                jf0Num = jf0.series[0].data[1].numberSet;
+            }
             Console.WriteLine("jsonFrame:" + Convert.ToString(jf0v)
-            + ":" + Convert.ToString(jf0.series[0].data[1].numberSet));
+            + ":" + Convert.ToString(jf0Num));
 
             // baseOption 顶层含 timeline 节点时 FromJson 仍按普通
             // option 解析外壳（轴/标题），timeline 帧由 ChartTimeline
