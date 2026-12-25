@@ -91,7 +91,8 @@ public partial class ChartView : Control {
         }
     }
 
-    void InitWithOption(ChartOption o, int key, bool isStatic) {
+    void InitWithOption(ChartOption o, int key, bool isStatic, bool slim = false) {
+        if (!slim) { ChartView.InstallAll(); }
         if (o == null) { o = ChartOption.Create(); }
         this.InitLifecycle();
         this.option = o;
@@ -102,7 +103,8 @@ public partial class ChartView : Control {
         this.wid = key;
     }
 
-    void InitWithController(ChartController ctrl, int key) {
+    void InitWithController(ChartController ctrl, int key, bool slim = false) {
+        if (!slim) { ChartView.InstallAll(); }
         this.InitLifecycle();
         this.controller = ctrl;
         if (ctrl != null) {
@@ -120,9 +122,28 @@ public partial class ChartView : Control {
 
     ChartView(bool uninitialized) { }
 
-    public ChartView() { this.InitWithOption(null, WidgetId.Next(), false); }
+    public ChartView() { this.InitWithOption(null, WidgetId.Next(), false, false); }
 
-    public ChartView(ChartOption o) { this.InitWithOption(o, WidgetId.Next(), false); }
+    public ChartView(ChartOption o) { this.InitWithOption(o, WidgetId.Next(), false, false); }
+
+    // 轻量入口（配合 ChartView.InstallCartesian / InstallPolar 等按需装配，支持 --publish 闭世界裁剪未用图表族）。
+    public static ChartView CreateSlim(ChartOption o = null) {
+        ChartView v = new ChartView(true);
+        v.InitWithOption(o, WidgetId.Next(), false, true);
+        return v;
+    }
+
+    public static ChartView CreateSlimKeyed(ChartOption o, int key, bool isStatic = false) {
+        ChartView v = new ChartView(true);
+        v.InitWithOption(o, key, isStatic, true);
+        return v;
+    }
+
+    public static ChartView BindSlim(ChartController controller, int key = 0) {
+        ChartView v = new ChartView(true);
+        v.InitWithController(controller, key != 0 ? key : WidgetId.Next(), true);
+        return v;
+    }
 
     public ChartOption Option {
         get { return this.controller != null ? this.controller.Option() : this.sourceOption; }

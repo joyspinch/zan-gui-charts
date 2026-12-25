@@ -225,21 +225,9 @@ public partial class ChartView {
                 if (points > sourceOption.animationThreshold) { animate = false; break; }
             }
         }
-        // 只让小型矢量地图入场。SVG 和高精度边界直接使用最终帧缓存。
+        // 只让小型矢量地图入场。SVG 和高精度边界直接使用最终帧缓存（经 Geo 槽位分发以支持闭世界裁剪）。
         if (animate && kind == "map") {
-            ChartSeries baseMap = ChartView.MapBaseSeries(option);
-            ChartMapEntry entry = baseMap != null ? ChartMaps.Find(baseMap.mapName) : null;
-            animate = baseMap != null && (entry == null || entry.svg.Length == 0);
-            int vertices = 0;
-            if (animate && baseMap != null) {
-                for (int i = 0; animate && i < baseMap.regions.Count; i++) {
-                    List<ChartMapRing> rings = baseMap.regions[i].rings;
-                    for (int j = 0; j < rings.Count; j++) {
-                        vertices += rings[j].points.Count;
-                        if (vertices > sourceOption.animationThreshold) { animate = false; break; }
-                    }
-                }
-            }
+            animate = ChartView.RunMapAnimateCheck(option, sourceOption.animationThreshold);
         }
         if (replayPending) {
             if (animate) { app.AnimRestart(IdHash.HashInt(wid, 500), sourceOption.animMs); }

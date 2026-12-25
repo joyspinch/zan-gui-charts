@@ -77,46 +77,7 @@ internal class ChartPreparedPanel {
                 if (reserve > 0 && reserve <= h / 3) { Chart.legendBottomReserve = reserve; }
             }
         }
-        panel.statisticalGeometry = ChartStatisticalGeometry.Create(app, option, x, y, w, h);
-        if (kind == "parallel") { panel.parallelGeometry = ChartParallelGeometry.Create(app, option, x, y, w, h, growth, previous != null ? previous.parallelGeometry : null); }
-        if (kind == "k") { panel.candleGeometry = ChartCandleGeometry.Create(app, option, x, y, w, h); }
-        if (kind == "bubbles") { panel.bubbleGeometry = ChartBubbleGeometry.Create(app, option, x, y, w, h); }
-        if (kind == "pictorialBar") { panel.pictorialGeometry = ChartPictorialGeometry.Create(app, option, x, y, w, h); }
-        if (kind == "sunburst") { panel.sunburstGeometry = ChartSunburstGeometry.Create(app, option, x, y, w, h, growth); }
-        if (kind == "wordCloud") { panel.wordCloudGeometry = ChartWordCloudGeometry.Create(app, option, x, y, w, h,
-        previous != null ? previous.wordCloudGeometry : null); }
-        if (kind == "pie" || kind == "rose") { panel.pieGeometry = ChartPieGeometry.Create(app, option, x, y, w, h); }
-        if (kind == "map") {
-            panel.mapGeometry = ChartMapGeometry.Create(app, option, x, y, w, h);
-            if (panel.mapGeometry != null) { panel.mapGeometry.overlay = ChartGeoOverlayGeometry.Create(app, option, panel.mapGeometry, growth); }
-        }
-        if (kind == "radar" || kind == "polar") { panel.radarGeometry = ChartRadarGeometry.Create(app, option, x, y, w, h); }
-        if (kind == "gauge") { panel.gaugeGeometry = ChartGaugeGeometry.Create(app, option, x, y, w, h); }
-        if (kind == "funnel") { panel.funnelGeometry = ChartFunnelGeometry.Create(app, option, x, y, w, h); }
-        if (kind == "treemap") { panel.treemapGeometry = ChartTreemapGeometry.Create(app, option, x, y, w, h, growth); }
-        if (kind == "venn") { panel.vennGeometry = ChartVennGeometry.Create(app, option, x, y, w, h, growth); }
-        if (kind == "eventRiver") { panel.eventRiverGeometry = ChartEventRiverGeometry.Create(app, option, x, y, w, h, growth); }
-        if (kind == "themeRiver") { panel.themeRiverGeometry = ChartThemeRiverGeometry.Create(app, option, x, y, w, h, growth); }
-        if (kind == "sankey") { panel.sankeyGeometry = ChartSankeyGeometry.Create(app, option, x, y, w, h, growth); }
-        if (kind == "force") { panel.forceGeometry = ChartForceGeometry.Create(app, option, x, y, w, h, growth); }
-        if (kind == "chord") { panel.chordGeometry = ChartChordGeometry.Create(app, option, x, y, w, h, growth); }
-        if (kind == "tree") { panel.treeGeometry = ChartTreeGeometry.Create(app, option, x, y, w, h); }
-        if (kind == "heatmap") { panel.heatmapGeometry = ChartHeatmapGeometry.Create(app, option, x, y, w, h); }
-        if (option.matrix != null) { panel.matrixGeometry = ChartMatrixGeometry.Create(app, option, x, y, w, h); }
-        ChartSeries lead = ChartView.LeadSeries(option);
-        // 时间折线的绘制和命中都由 ChartCartesianGeometry 负责。额外的散点
-        // 布局会先截获点击，丢失日内偏移、空值和休市段。
-        if (kind == "scatter" || (kind == "lines" && option.XAxis0().type != ChartAxisType.Time
-            && option.XCategories().Count == 0 && lead != null && lead.points.Count > 0)) {
-            panel.scatterGeometry = ChartScatterGeometry.Create(app, option, x, y, w, h,
-                previous != null ? previous.scatterGeometry : null);
-            if (kind == "scatter") { panel.scatterGeometry.growth = growth; }
-        }
-        panel.horizontalGeometry = ChartHorizontalGeometry.Create(app, option, x, y, w, h);
-        if (panel.horizontalGeometry == null) {
-            panel.cartesianGeometry = ChartCartesianGeometry.Create(app, option, x, y, w, h,
-                previous != null ? previous.cartesianGeometry : null);
-        }
+        ChartView.RunPrepSlots(panel, app, option, x, y, w, h, growth, previous, kind);
         if (option.zoom) {
             int px = 0; int pw = 0; int count = 0;
             if (panel.scatterGeometry != null) { px = panel.scatterGeometry.plotX; pw = panel.scatterGeometry.plotW; count = panel.scatterGeometry.fullN; }
@@ -152,26 +113,26 @@ internal class ChartPreparedPanel {
         return null;
     }
     internal void Release(App app) {
-        if (parallelGeometry != null) { parallelGeometry.Release(app); }
+        ChartView.RunParallelRelease(this, app);
         for (int i = 0; i < panels.Count; i = i + 1) { panels[i].Release(app); }
         for (int i = 0; i < overlays.Count; i = i + 1) { overlays[i].Release(app); }
     }
 
     internal void PrepareComplete(App app) {
-        if (parallelGeometry != null) { parallelGeometry.PrepareComplete(app); }
+        ChartView.RunParallelPrepareComplete(this, app);
         for (int i = 0; i < panels.Count; i = i + 1) { panels[i].PrepareComplete(app); }
         for (int i = 0; i < overlays.Count; i = i + 1) { overlays[i].PrepareComplete(app); }
     }
 
     internal void BeforePaint(App app) {
-        if (parallelGeometry != null) { parallelGeometry.BeforePaint(app); }
+        ChartView.RunParallelBeforePaint(this, app);
         for (int i = 0; i < panels.Count; i = i + 1) { panels[i].BeforePaint(app); }
         for (int i = 0; i < overlays.Count; i = i + 1) { overlays[i].BeforePaint(app); }
     }
 
     internal void ClearHits() {
         hit = null; axisHover = -1;
-        if (themeRiverGeometry != null) { themeRiverGeometry.hoverBand = -1; themeRiverGeometry.hoverTime = -1; }
+        ChartView.RunThemeRiverClearHits(this);
         for (int i = 0; i < panels.Count; i = i + 1) { panels[i].ClearHits(); }
         for (int i = 0; i < overlays.Count; i = i + 1) { overlays[i].ClearHits(); }
     }
@@ -211,40 +172,7 @@ internal class ChartPreparedPanel {
     }
 
     ChartHit BodyHit(App app, int x, int y) {
-        if (pieGeometry != null) {
-            int index = pieGeometry.HitIndex(app, option, x, y, growth);
-            if (index >= 0) {
-                PieSlice slice = pieGeometry.layout.slices[index];
-                ChartSeries series = option.series[slice.seriesIndex];
-                return ChartView.MakeDataHit(series, slice.seriesIndex, slice.dataIndex,
-                slice.name, ChartElementType.PieSlice, x, y, slice.value);
-            }
-        }
-        if (parallelGeometry != null) { return parallelGeometry.Hit(x, y); }
-        if (pictorialGeometry != null) { return pictorialGeometry.Hit(app, option, x, y); }
-        if (sunburstGeometry != null) { return sunburstGeometry.Hit(app, x, y); }
-        if (candleGeometry != null) { return candleGeometry.Hit(app, option, x, y, growth); }
-        if (bubbleGeometry != null) { return bubbleGeometry.Hit(app, option, x, y, growth); }
-        if (statisticalGeometry != null) { return statisticalGeometry.Hit(option, x, y, growth); }
-        if (wordCloudGeometry != null) { return wordCloudGeometry.Hit(x, y, growth); }
-        if (radarGeometry != null) { return radarGeometry.Hit(app, option, x, y, growth); }
-        if (gaugeGeometry != null) { return gaugeGeometry.Hit(option, x, y, growth); }
-        if (funnelGeometry != null) { return funnelGeometry.Hit(option, x, y, growth); }
-        if (mapGeometry != null) { return mapGeometry.Hit(app, option, x, y); }
-        if (treemapGeometry != null) { return treemapGeometry.Hit(option, x, y); }
-        if (vennGeometry != null) { return vennGeometry.Hit(app, option, x, y, growth); }
-        if (eventRiverGeometry != null) { return eventRiverGeometry.Hit(app, option, x, y, growth); }
-        if (themeRiverGeometry != null) { return themeRiverGeometry.Hit(option, x, y, growth); }
-        if (sankeyGeometry != null) { return sankeyGeometry.Hit(app, option, x, y, growth); }
-        if (forceGeometry != null) { return forceGeometry.Hit(app, option, x, y, growth); }
-        if (chordGeometry != null) { return chordGeometry.Hit(app, option, x, y, growth); }
-        if (treeGeometry != null) { return treeGeometry.Hit(app, option, x, y); }
-        if (matrixGeometry != null) { return matrixGeometry.Hit(option, x, y); }
-        if (heatmapGeometry != null) { return heatmapGeometry.Hit(option, x, y); }
-        if (scatterGeometry != null) { return scatterGeometry.Hit(app, option, x, y); }
-        if (horizontalGeometry != null) { return horizontalGeometry.Hit(option, x, y, growth, app); }
-        if (cartesianGeometry != null) { return cartesianGeometry.Hit(app, option, x, y, growth); }
-        return null;
+        return ChartView.RunHitSlots(this, app, x, y);
     }
 }
 

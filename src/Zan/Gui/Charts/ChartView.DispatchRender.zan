@@ -113,7 +113,7 @@ public partial class ChartView {
         ChartSeries leadS = ChartView.LeadSeries(option);
         // 底部图例占位每图清零（不经 DrawPanelI 的视图不背上一图的值）。
         Chart.legendBottomReserve = 0;
-        if (!SeriesRendererRegistry.Dispatch(kind, app, x, y, w, h, option, g)) {
+        if (!SeriesRendererRegistry.DispatchRegistered(kind, app, x, y, w, h, option, g)) {
             ChartView.DrawEmptyState(app, x, y, w, h, option);
         }
         // 同 option 混搭（ECharts 每系列自带坐标系/几何）：面板按

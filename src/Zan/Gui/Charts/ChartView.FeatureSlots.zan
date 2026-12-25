@@ -1,0 +1,501 @@
+using System;
+using System.Collections.Generic;
+using Zan.Gui;
+using Zan.Gui.Charts.Cartesian;
+using Zan.Gui.Charts.Flow;
+using Zan.Gui.Charts.Geo;
+using Zan.Gui.Charts.Hierarchy;
+using Zan.Gui.Charts.Polar;
+using Zan.Gui.Charts.Rendering;
+
+namespace Zan.Gui.Charts;
+
+// 包内分层解耦（CONSTITUTION §1.1 Layer 0 Core 静态功能槽）：
+// ChartPreparedPanel 与 SeriesRendererRegistry 的核心渲染管线只通过本槽位按族分发几何布局、
+// 命中检测、生命周期钩子与绘制器，不直接硬引用 6 大图表族实现。
+// - 既有入口（new ChartView / ChartView.Of / Keyed / Bind）默认调用 InstallAll()，100% 向后兼容；
+// - 轻量入口（ChartView.CreateSlim / CreateSlimKeyed / BindSlim）不触发全量装配，
+//   由调用方按需调用 InstallCartesian / InstallPolar / InstallFinanceAndStats /
+//   InstallHierarchy / InstallFlow / InstallGeo，未装配的图表族在 --publish 闭世界编译中自动整支裁剪。
+internal delegate void ChartPrepSlotFn(ChartPreparedPanel panel, App app, ChartOption option,
+    int x, int y, int w, int h, int growth, ChartPreparedPanel previous, string kind);
+internal delegate ChartHit ChartHitSlotFn(ChartPreparedPanel panel, App app, int x, int y);
+internal delegate void ChartLifecycleSlotFn(ChartPreparedPanel panel, App app);
+internal delegate void ChartClearHitsSlotFn(ChartPreparedPanel panel);
+internal delegate bool ChartMapAnimateCheckFn(ChartOption option, int animThreshold);
+
+public partial class ChartView {
+    static bool sAllChartsInstalled;
+    static bool sCartesianInstalled;
+    static bool sPolarInstalled;
+    static bool sFinanceStatsInstalled;
+    static bool sHierarchyInstalled;
+    static bool sFlowInstalled;
+    static bool sGeoInstalled;
+
+    // 几何准备槽（按图表族独立装配）
+    internal static ChartPrepSlotFn sPrepCartesian;
+    internal static ChartPrepSlotFn sPrepPolar;
+    internal static ChartPrepSlotFn sPrepFinanceStats;
+    internal static ChartPrepSlotFn sPrepHierarchy;
+    internal static ChartPrepSlotFn sPrepFlow;
+    internal static ChartPrepSlotFn sPrepGeo;
+
+    // 命中检测槽（严格保持既有优先级顺序：Polar -> FinanceStats -> Hierarchy -> Geo -> Flow -> Cartesian）
+    internal static ChartHitSlotFn sHitPie;
+    internal static ChartHitSlotFn sHitFinancePrePolar;
+    internal static ChartHitSlotFn sHitSunburst;
+    internal static ChartHitSlotFn sHitFinanceMid;
+    internal static ChartHitSlotFn sHitWordCloud;
+    internal static ChartHitSlotFn sHitPolarNonPie;
+    internal static ChartHitSlotFn sHitGeo;
+    internal static ChartHitSlotFn sHitTreemap;
+    internal static ChartHitSlotFn sHitFlow;
+    internal static ChartHitSlotFn sHitTree;
+    internal static ChartHitSlotFn sHitMatrixHeat;
+    internal static ChartHitSlotFn sHitCartesian;
+
+    // 生命周期 / 状态清理 / 地图动画判定槽
+    internal static ChartLifecycleSlotFn sParallelRelease;
+    internal static ChartLifecycleSlotFn sParallelPrepareComplete;
+    internal static ChartLifecycleSlotFn sParallelBeforePaint;
+    internal static ChartClearHitsSlotFn sThemeRiverClearHits;
+    internal static ChartMapAnimateCheckFn sMapAnimateCheck;
+
+    // ---- 1. 笛卡尔基础图表族（Line / Bar / HBar / Stacked / Area / Scatter / Waterfall / LinesCustom / Graphic） ----
+    public static void InstallCartesian() {
+        if (ChartView.sCartesianInstalled) { return; }
+        ChartView.sCartesianInstalled = true;
+
+        SeriesRendererRegistry.RegisterBuiltin("bar", (App a, int x, int y, int w, int h, ChartOption o, int g) => {
+            ChartView.DrawBars(a, x, y, w, h, o, g, false, false);
+        });
+        SeriesRendererRegistry.RegisterBuiltin("hbar", (App a, int x, int y, int w, int h, ChartOption o, int g) => {
+            ChartView.DrawBars(a, x, y, w, h, o, g, false, true);
+        });
+        SeriesRendererRegistry.RegisterBuiltin("barStacked", (App a, int x, int y, int w, int h, ChartOption o, int g) => {
+            ChartView.DrawBars(a, x, y, w, h, o, g, true, false);
+        });
+        SeriesRendererRegistry.RegisterBuiltin("barStackedHbar", (App a, int x, int y, int w, int h, ChartOption o, int g) => {
+            ChartView.DrawBars(a, x, y, w, h, o, g, true, true);
+        });
+        SeriesRendererRegistry.RegisterBuiltin("stackedArea", (App a, int x, int y, int w, int h, ChartOption o, int g) => {
+            ChartView.DrawStackedArea(a, x, y, w, h, o, g);
+        });
+        SeriesRendererRegistry.RegisterBuiltin("lines", (App a, int x, int y, int w, int h, ChartOption o, int g) => {
+            ChartView.DrawLines(a, x, y, w, h, o, g);
+        });
+        SeriesRendererRegistry.RegisterBuiltin("scatter", (App a, int x, int y, int w, int h, ChartOption o, int g) => {
+            ChartView.DrawScatter(a, x, y, w, h, o, g);
+        });
+        SeriesRendererRegistry.RegisterBuiltin("waterfall", (App a, int x, int y, int w, int h, ChartOption o, int g) => {
+            ChartView.DrawWaterfall(a, x, y, w, h, o, g);
+        });
+        SeriesRendererRegistry.RegisterBuiltin("linesCustom", (App a, int x, int y, int w, int h, ChartOption o, int g) => {
+            ChartView.DrawLinesCustom(a, x, y, w, h, o, g);
+        });
+        SeriesRendererRegistry.RegisterBuiltin("graphic", (App a, int x, int y, int w, int h, ChartOption o, int g) => {
+            ChartView.DrawGraphic(a, x, y, w, h, o, g);
+        });
+
+        ChartView.sPrepCartesian = ChartView.PrepCartesianSlot;
+        ChartView.sHitCartesian = ChartView.HitCartesianSlot;
+    }
+
+    static void PrepCartesianSlot(ChartPreparedPanel panel, App app, ChartOption option,
+    int x, int y, int w, int h, int growth, ChartPreparedPanel previous, string kind) {
+        ChartSeries lead = ChartView.LeadSeries(option);
+        if (kind == "scatter" || (kind == "lines" && option.XAxis0().type != ChartAxisType.Time
+            && option.XCategories().Count == 0 && lead != null && lead.points.Count > 0)) {
+            panel.scatterGeometry = ChartScatterGeometry.Create(app, option, x, y, w, h,
+                previous != null ? previous.scatterGeometry : null);
+            if (kind == "scatter") { panel.scatterGeometry.growth = growth; }
+        }
+        panel.horizontalGeometry = ChartHorizontalGeometry.Create(app, option, x, y, w, h);
+        if (panel.horizontalGeometry == null) {
+            panel.cartesianGeometry = ChartCartesianGeometry.Create(app, option, x, y, w, h,
+                previous != null ? previous.cartesianGeometry : null);
+        }
+    }
+
+    static ChartHit HitCartesianSlot(ChartPreparedPanel panel, App app, int x, int y) {
+        if (panel.scatterGeometry != null) { return panel.scatterGeometry.Hit(app, panel.option, x, y); }
+        if (panel.horizontalGeometry != null) { return panel.horizontalGeometry.Hit(panel.option, x, y, panel.growth, app); }
+        if (panel.cartesianGeometry != null) { return panel.cartesianGeometry.Hit(app, panel.option, x, y, panel.growth); }
+        return null;
+    }
+
+    // ---- 2. 极坐标与仪表图表族（Pie / Rose / Radar / Polar / PolarCoord / RadialBars / Gauge / Funnel） ----
+    public static void InstallPolar() {
+        if (ChartView.sPolarInstalled) { return; }
+        ChartView.sPolarInstalled = true;
+
+        SeriesRenderHandler pieHandler = (App a, int x, int y, int w, int h, ChartOption o, int g) => {
+            ChartView.DrawPie(a, x, y, w, h, o, o.pieLabels, g);
+        };
+        SeriesRendererRegistry.RegisterBuiltin("pie", pieHandler);
+        SeriesRendererRegistry.RegisterBuiltin("rose", pieHandler);
+        SeriesRendererRegistry.RegisterBuiltin("polarCoord", (App a, int x, int y, int w, int h, ChartOption o, int g) => {
+            ChartView.DrawPolarCoord(a, x, y, w, h, o, g);
+        });
+        SeriesRendererRegistry.RegisterBuiltin("gauge", (App a, int x, int y, int w, int h, ChartOption o, int g) => {
+            ChartView.DrawGauge(a, x, y, w, h, o, g);
+        });
+        SeriesRendererRegistry.RegisterBuiltin("radar", (App a, int x, int y, int w, int h, ChartOption o, int g) => {
+            ChartView.DrawPolar(a, x, y, w, h, o, g);
+        });
+        SeriesRendererRegistry.RegisterBuiltin("funnel", (App a, int x, int y, int w, int h, ChartOption o, int g) => {
+            ChartSeries leadS = ChartView.LeadSeries(o);
+            bool pyramid = leadS != null && leadS.sort == "ascending";
+            ChartView.DrawFunnel(a, x, y, w, h, o, g, pyramid);
+        });
+        SeriesRendererRegistry.RegisterBuiltin("radialBars", (App a, int x, int y, int w, int h, ChartOption o, int g) => {
+            ChartView.DrawRadialBars(a, x, y, w, h, o, g);
+        });
+
+        ChartView.sPrepPolar = ChartView.PrepPolarSlot;
+        ChartView.sHitPie = ChartView.HitPieSlot;
+        ChartView.sHitPolarNonPie = ChartView.HitPolarNonPieSlot;
+    }
+
+    static void PrepPolarSlot(ChartPreparedPanel panel, App app, ChartOption option,
+    int x, int y, int w, int h, int growth, ChartPreparedPanel previous, string kind) {
+        if (kind == "pie" || kind == "rose") { panel.pieGeometry = ChartPieGeometry.Create(app, option, x, y, w, h); }
+        if (kind == "radar" || kind == "polar") { panel.radarGeometry = ChartRadarGeometry.Create(app, option, x, y, w, h); }
+        if (kind == "gauge") { panel.gaugeGeometry = ChartGaugeGeometry.Create(app, option, x, y, w, h); }
+        if (kind == "funnel") { panel.funnelGeometry = ChartFunnelGeometry.Create(app, option, x, y, w, h); }
+    }
+
+    static ChartHit HitPieSlot(ChartPreparedPanel panel, App app, int x, int y) {
+        if (panel.pieGeometry != null) {
+            int index = panel.pieGeometry.HitIndex(app, panel.option, x, y, panel.growth);
+            if (index >= 0) {
+                PieSlice slice = panel.pieGeometry.layout.slices[index];
+                ChartSeries series = panel.option.series[slice.seriesIndex];
+                return ChartView.MakeDataHit(series, slice.seriesIndex, slice.dataIndex,
+                    slice.name, ChartElementType.PieSlice, x, y, slice.value);
+            }
+        }
+        return null;
+    }
+
+    static ChartHit HitPolarNonPieSlot(ChartPreparedPanel panel, App app, int x, int y) {
+        if (panel.radarGeometry != null) { return panel.radarGeometry.Hit(app, panel.option, x, y, panel.growth); }
+        if (panel.gaugeGeometry != null) { return panel.gaugeGeometry.Hit(panel.option, x, y, panel.growth); }
+        if (panel.funnelGeometry != null) { return panel.funnelGeometry.Hit(panel.option, x, y, panel.growth); }
+        return null;
+    }
+
+    // ---- 3. 金融与统计图表族（K / Box / Error / Bubbles / PictorialBar / Heatmap / Matrix / Calendar / Parallel） ----
+    public static void InstallFinanceAndStats() {
+        if (ChartView.sFinanceStatsInstalled) { return; }
+        ChartView.sFinanceStatsInstalled = true;
+
+        SeriesRendererRegistry.RegisterBuiltin("bubbles", (App a, int x, int y, int w, int h, ChartOption o, int g) => {
+            ChartView.DrawBubbles(a, x, y, w, h, o, g);
+        });
+        SeriesRendererRegistry.RegisterBuiltin("calendar", (App a, int x, int y, int w, int h, ChartOption o, int g) => {
+            ChartView.DrawCalendar(a, x, y, w, h, o, g);
+        });
+        SeriesRendererRegistry.RegisterBuiltin("matrix", (App a, int x, int y, int w, int h, ChartOption o, int g) => {
+            ChartView.DrawMatrix(a, x, y, w, h, o, g);
+            if (!o.overlay) { ChartView.MatrixHover(a, x, y, w, h, o); }
+        });
+        SeriesRendererRegistry.RegisterBuiltin("heatmap", (App a, int x, int y, int w, int h, ChartOption o, int g) => {
+            ChartView.DrawHeatmap(a, x, y, w, h, o, g);
+        });
+        SeriesRendererRegistry.RegisterBuiltin("k", (App a, int x, int y, int w, int h, ChartOption o, int g) => {
+            ChartView.DrawCandles(a, x, y, w, h, o, g);
+        });
+        SeriesRendererRegistry.RegisterBuiltin("box", (App a, int x, int y, int w, int h, ChartOption o, int g) => {
+            ChartView.DrawBox(a, x, y, w, h, o, g);
+        });
+        SeriesRendererRegistry.RegisterBuiltin("error", (App a, int x, int y, int w, int h, ChartOption o, int g) => {
+            ChartView.DrawError(a, x, y, w, h, o, g);
+        });
+        SeriesRendererRegistry.RegisterBuiltin("pictorialBar", (App a, int x, int y, int w, int h, ChartOption o, int g) => {
+            ChartView.DrawPictorialBar(a, x, y, w, h, o, g);
+        });
+        SeriesRendererRegistry.RegisterBuiltin("parallel", (App a, int x, int y, int w, int h, ChartOption o, int g) => {
+            ChartView.DrawParallel(a, x, y, w, h, o, g);
+        });
+
+        ChartView.sPrepFinanceStats = ChartView.PrepFinanceStatsSlot;
+        ChartView.sHitFinancePrePolar = ChartView.HitFinancePrePolarSlot;
+        ChartView.sHitFinanceMid = ChartView.HitFinanceMidSlot;
+        ChartView.sHitMatrixHeat = ChartView.HitMatrixHeatSlot;
+        ChartView.sParallelRelease = ChartView.ParallelReleaseSlot;
+        ChartView.sParallelPrepareComplete = ChartView.ParallelPrepareCompleteSlot;
+        ChartView.sParallelBeforePaint = ChartView.ParallelBeforePaintSlot;
+    }
+
+    static void PrepFinanceStatsSlot(ChartPreparedPanel panel, App app, ChartOption option,
+    int x, int y, int w, int h, int growth, ChartPreparedPanel previous, string kind) {
+        panel.statisticalGeometry = ChartStatisticalGeometry.Create(app, option, x, y, w, h);
+        if (kind == "parallel") {
+            panel.parallelGeometry = ChartParallelGeometry.Create(app, option, x, y, w, h, growth,
+                previous != null ? previous.parallelGeometry : null);
+        }
+        if (kind == "k") { panel.candleGeometry = ChartCandleGeometry.Create(app, option, x, y, w, h); }
+        if (kind == "bubbles") { panel.bubbleGeometry = ChartBubbleGeometry.Create(app, option, x, y, w, h); }
+        if (kind == "pictorialBar") { panel.pictorialGeometry = ChartPictorialGeometry.Create(app, option, x, y, w, h); }
+        if (kind == "heatmap") { panel.heatmapGeometry = ChartHeatmapGeometry.Create(app, option, x, y, w, h); }
+        if (option.matrix != null) { panel.matrixGeometry = ChartMatrixGeometry.Create(app, option, x, y, w, h); }
+    }
+
+    static ChartHit HitFinancePrePolarSlot(ChartPreparedPanel panel, App app, int x, int y) {
+        if (panel.parallelGeometry != null) { return panel.parallelGeometry.Hit(x, y); }
+        if (panel.pictorialGeometry != null) { return panel.pictorialGeometry.Hit(app, panel.option, x, y); }
+        return null;
+    }
+
+    static ChartHit HitFinanceMidSlot(ChartPreparedPanel panel, App app, int x, int y) {
+        if (panel.candleGeometry != null) { return panel.candleGeometry.Hit(app, panel.option, x, y, panel.growth); }
+        if (panel.bubbleGeometry != null) { return panel.bubbleGeometry.Hit(app, panel.option, x, y, panel.growth); }
+        if (panel.statisticalGeometry != null) { return panel.statisticalGeometry.Hit(panel.option, x, y, panel.growth); }
+        return null;
+    }
+
+    static ChartHit HitMatrixHeatSlot(ChartPreparedPanel panel, App app, int x, int y) {
+        if (panel.matrixGeometry != null) { return panel.matrixGeometry.Hit(panel.option, x, y); }
+        if (panel.heatmapGeometry != null) { return panel.heatmapGeometry.Hit(panel.option, x, y); }
+        return null;
+    }
+
+    static void ParallelReleaseSlot(ChartPreparedPanel panel, App app) {
+        if (panel.parallelGeometry != null) { panel.parallelGeometry.Release(app); }
+    }
+
+    static void ParallelPrepareCompleteSlot(ChartPreparedPanel panel, App app) {
+        if (panel.parallelGeometry != null) { panel.parallelGeometry.PrepareComplete(app); }
+    }
+
+    static void ParallelBeforePaintSlot(ChartPreparedPanel panel, App app) {
+        if (panel.parallelGeometry != null) { panel.parallelGeometry.BeforePaint(app); }
+    }
+
+    // ---- 4. 层级图表族（Tree / Treemap / Sunburst） ----
+    public static void InstallHierarchy() {
+        if (ChartView.sHierarchyInstalled) { return; }
+        ChartView.sHierarchyInstalled = true;
+
+        SeriesRendererRegistry.RegisterBuiltin("treemap", (App a, int x, int y, int w, int h, ChartOption o, int g) => {
+            ChartView.DrawTreemap(a, x, y, w, h, o, g);
+        });
+        SeriesRendererRegistry.RegisterBuiltin("tree", (App a, int x, int y, int w, int h, ChartOption o, int g) => {
+            ChartView.DrawTree(a, x, y, w, h, o, g);
+        });
+        SeriesRendererRegistry.RegisterBuiltin("sunburst", (App a, int x, int y, int w, int h, ChartOption o, int g) => {
+            ChartView.DrawSunburst(a, x, y, w, h, o, g);
+        });
+
+        ChartView.sPrepHierarchy = ChartView.PrepHierarchySlot;
+        ChartView.sHitSunburst = ChartView.HitSunburstSlot;
+        ChartView.sHitTreemap = ChartView.HitTreemapSlot;
+        ChartView.sHitTree = ChartView.HitTreeSlot;
+    }
+
+    static void PrepHierarchySlot(ChartPreparedPanel panel, App app, ChartOption option,
+    int x, int y, int w, int h, int growth, ChartPreparedPanel previous, string kind) {
+        if (kind == "sunburst") { panel.sunburstGeometry = ChartSunburstGeometry.Create(app, option, x, y, w, h, growth); }
+        if (kind == "treemap") { panel.treemapGeometry = ChartTreemapGeometry.Create(app, option, x, y, w, h, growth); }
+        if (kind == "tree") { panel.treeGeometry = ChartTreeGeometry.Create(app, option, x, y, w, h); }
+    }
+
+    static ChartHit HitSunburstSlot(ChartPreparedPanel panel, App app, int x, int y) {
+        if (panel.sunburstGeometry != null) { return panel.sunburstGeometry.Hit(app, x, y); }
+        return null;
+    }
+
+    static ChartHit HitTreemapSlot(ChartPreparedPanel panel, App app, int x, int y) {
+        if (panel.treemapGeometry != null) { return panel.treemapGeometry.Hit(panel.option, x, y); }
+        return null;
+    }
+
+    static ChartHit HitTreeSlot(ChartPreparedPanel panel, App app, int x, int y) {
+        if (panel.treeGeometry != null) { return panel.treeGeometry.Hit(app, panel.option, x, y); }
+        return null;
+    }
+
+    // ---- 5. 关系流向与词云图表族（Sankey / Force / Chord / Venn / EventRiver / ThemeRiver / WordCloud） ----
+    public static void InstallFlow() {
+        if (ChartView.sFlowInstalled) { return; }
+        ChartView.sFlowInstalled = true;
+
+        SeriesRendererRegistry.RegisterBuiltin("wordCloud", (App a, int x, int y, int w, int h, ChartOption o, int g) => {
+            ChartView.DrawWordCloud(a, x, y, w, h, o, g);
+        });
+        SeriesRendererRegistry.RegisterBuiltin("sankey", (App a, int x, int y, int w, int h, ChartOption o, int g) => {
+            ChartView.DrawSankey(a, x, y, w, h, o, g);
+        });
+        SeriesRendererRegistry.RegisterBuiltin("chord", (App a, int x, int y, int w, int h, ChartOption o, int g) => {
+            ChartView.DrawChord(a, x, y, w, h, o, g);
+        });
+        SeriesRendererRegistry.RegisterBuiltin("force", (App a, int x, int y, int w, int h, ChartOption o, int g) => {
+            ChartView.DrawForce(a, x, y, w, h, o, g);
+        });
+        SeriesRendererRegistry.RegisterBuiltin("venn", (App a, int x, int y, int w, int h, ChartOption o, int g) => {
+            ChartView.DrawVenn(a, x, y, w, h, o, g);
+        });
+        SeriesRendererRegistry.RegisterBuiltin("eventRiver", (App a, int x, int y, int w, int h, ChartOption o, int g) => {
+            ChartView.DrawEventRiver(a, x, y, w, h, o, g);
+        });
+        SeriesRendererRegistry.RegisterBuiltin("themeRiver", (App a, int x, int y, int w, int h, ChartOption o, int g) => {
+            ChartView.DrawThemeRiver(a, x, y, w, h, o, g);
+        });
+
+        ChartView.sPrepFlow = ChartView.PrepFlowSlot;
+        ChartView.sHitWordCloud = ChartView.HitWordCloudSlot;
+        ChartView.sHitFlow = ChartView.HitFlowSlot;
+        ChartView.sThemeRiverClearHits = ChartView.ThemeRiverClearHitsSlot;
+    }
+
+    static void PrepFlowSlot(ChartPreparedPanel panel, App app, ChartOption option,
+    int x, int y, int w, int h, int growth, ChartPreparedPanel previous, string kind) {
+        if (kind == "wordCloud") {
+            panel.wordCloudGeometry = ChartWordCloudGeometry.Create(app, option, x, y, w, h,
+                previous != null ? previous.wordCloudGeometry : null);
+        }
+        if (kind == "venn") { panel.vennGeometry = ChartVennGeometry.Create(app, option, x, y, w, h, growth); }
+        if (kind == "eventRiver") { panel.eventRiverGeometry = ChartEventRiverGeometry.Create(app, option, x, y, w, h, growth); }
+        if (kind == "themeRiver") { panel.themeRiverGeometry = ChartThemeRiverGeometry.Create(app, option, x, y, w, h, growth); }
+        if (kind == "sankey") { panel.sankeyGeometry = ChartSankeyGeometry.Create(app, option, x, y, w, h, growth); }
+        if (kind == "force") { panel.forceGeometry = ChartForceGeometry.Create(app, option, x, y, w, h, growth); }
+        if (kind == "chord") { panel.chordGeometry = ChartChordGeometry.Create(app, option, x, y, w, h, growth); }
+    }
+
+    static ChartHit HitWordCloudSlot(ChartPreparedPanel panel, App app, int x, int y) {
+        if (panel.wordCloudGeometry != null) { return panel.wordCloudGeometry.Hit(x, y, panel.growth); }
+        return null;
+    }
+
+    static ChartHit HitFlowSlot(ChartPreparedPanel panel, App app, int x, int y) {
+        if (panel.vennGeometry != null) { return panel.vennGeometry.Hit(app, panel.option, x, y, panel.growth); }
+        if (panel.eventRiverGeometry != null) { return panel.eventRiverGeometry.Hit(app, panel.option, x, y, panel.growth); }
+        if (panel.themeRiverGeometry != null) { return panel.themeRiverGeometry.Hit(panel.option, x, y, panel.growth); }
+        if (panel.sankeyGeometry != null) { return panel.sankeyGeometry.Hit(app, panel.option, x, y, panel.growth); }
+        if (panel.forceGeometry != null) { return panel.forceGeometry.Hit(app, panel.option, x, y, panel.growth); }
+        if (panel.chordGeometry != null) { return panel.chordGeometry.Hit(app, panel.option, x, y, panel.growth); }
+        return null;
+    }
+
+    static void ThemeRiverClearHitsSlot(ChartPreparedPanel panel) {
+        if (panel.themeRiverGeometry != null) {
+            panel.themeRiverGeometry.hoverBand = -1;
+            panel.themeRiverGeometry.hoverTime = -1;
+        }
+    }
+
+    // ---- 6. 地理地图图表族（Map / GeoOverlay / SVG Map） ----
+    public static void InstallGeo() {
+        if (ChartView.sGeoInstalled) { return; }
+        ChartView.sGeoInstalled = true;
+
+        SeriesRendererRegistry.RegisterBuiltin("map", (App a, int x, int y, int w, int h, ChartOption o, int g) => {
+            ChartView.DrawMap(a, x, y, w, h, o, g);
+        });
+
+        ChartView.sPrepGeo = ChartView.PrepGeoSlot;
+        ChartView.sHitGeo = ChartView.HitGeoSlot;
+        ChartView.sMapAnimateCheck = ChartView.MapAnimateCheckSlot;
+    }
+
+    static void PrepGeoSlot(ChartPreparedPanel panel, App app, ChartOption option,
+    int x, int y, int w, int h, int growth, ChartPreparedPanel previous, string kind) {
+        if (kind == "map") {
+            panel.mapGeometry = ChartMapGeometry.Create(app, option, x, y, w, h);
+            if (panel.mapGeometry != null) {
+                panel.mapGeometry.overlay = ChartGeoOverlayGeometry.Create(app, option, panel.mapGeometry, growth);
+            }
+        }
+    }
+
+    static ChartHit HitGeoSlot(ChartPreparedPanel panel, App app, int x, int y) {
+        if (panel.mapGeometry != null) { return panel.mapGeometry.Hit(app, panel.option, x, y); }
+        return null;
+    }
+
+    static bool MapAnimateCheckSlot(ChartOption option, int animThreshold) {
+        ChartSeries baseMap = ChartView.MapBaseSeries(option);
+        ChartMapEntry entry = baseMap != null ? ChartMaps.Find(baseMap.mapName) : null;
+        bool animate = baseMap != null && (entry == null || entry.svg.Length == 0);
+        int vertices = 0;
+        if (animate && baseMap != null) {
+            for (int i = 0; animate && i < baseMap.regions.Count; i++) {
+                List<ChartMapRing> rings = baseMap.regions[i].rings;
+                for (int j = 0; j < rings.Count; j++) {
+                    vertices += rings[j].points.Count;
+                    if (vertices > animThreshold) { animate = false; break; }
+                }
+            }
+        }
+        return animate;
+    }
+
+    // ---- 7. 全量装配（默认入口与 ECharts JSON 通用场景） ----
+    public static void InstallAll() {
+        if (ChartView.sAllChartsInstalled) { return; }
+        ChartView.sAllChartsInstalled = true;
+        ChartView.InstallCartesian();
+        ChartView.InstallPolar();
+        ChartView.InstallFinanceAndStats();
+        ChartView.InstallHierarchy();
+        ChartView.InstallFlow();
+        ChartView.InstallGeo();
+    }
+
+    // ---- 内部槽位分发辅助（仅调用已装配的非空槽位） ----
+    internal static void RunPrepSlots(ChartPreparedPanel panel, App app, ChartOption option,
+    int x, int y, int w, int h, int growth, ChartPreparedPanel previous, string kind) {
+        ChartPrepSlotFn fn;
+        fn = ChartView.sPrepFinanceStats; if (fn != null) { fn(panel, app, option, x, y, w, h, growth, previous, kind); }
+        fn = ChartView.sPrepHierarchy; if (fn != null) { fn(panel, app, option, x, y, w, h, growth, previous, kind); }
+        fn = ChartView.sPrepFlow; if (fn != null) { fn(panel, app, option, x, y, w, h, growth, previous, kind); }
+        fn = ChartView.sPrepPolar; if (fn != null) { fn(panel, app, option, x, y, w, h, growth, previous, kind); }
+        fn = ChartView.sPrepGeo; if (fn != null) { fn(panel, app, option, x, y, w, h, growth, previous, kind); }
+        fn = ChartView.sPrepCartesian; if (fn != null) { fn(panel, app, option, x, y, w, h, growth, previous, kind); }
+    }
+
+    internal static ChartHit RunHitSlots(ChartPreparedPanel panel, App app, int x, int y) {
+        ChartHit hit;
+        ChartHitSlotFn fn;
+        fn = ChartView.sHitPie; if (fn != null) { hit = fn(panel, app, x, y); if (hit != null) { return hit; } }
+        fn = ChartView.sHitFinancePrePolar; if (fn != null) { hit = fn(panel, app, x, y); if (hit != null) { return hit; } }
+        fn = ChartView.sHitSunburst; if (fn != null) { hit = fn(panel, app, x, y); if (hit != null) { return hit; } }
+        fn = ChartView.sHitFinanceMid; if (fn != null) { hit = fn(panel, app, x, y); if (hit != null) { return hit; } }
+        fn = ChartView.sHitWordCloud; if (fn != null) { hit = fn(panel, app, x, y); if (hit != null) { return hit; } }
+        fn = ChartView.sHitPolarNonPie; if (fn != null) { hit = fn(panel, app, x, y); if (hit != null) { return hit; } }
+        fn = ChartView.sHitGeo; if (fn != null) { hit = fn(panel, app, x, y); if (hit != null) { return hit; } }
+        fn = ChartView.sHitTreemap; if (fn != null) { hit = fn(panel, app, x, y); if (hit != null) { return hit; } }
+        fn = ChartView.sHitFlow; if (fn != null) { hit = fn(panel, app, x, y); if (hit != null) { return hit; } }
+        fn = ChartView.sHitTree; if (fn != null) { hit = fn(panel, app, x, y); if (hit != null) { return hit; } }
+        fn = ChartView.sHitMatrixHeat; if (fn != null) { hit = fn(panel, app, x, y); if (hit != null) { return hit; } }
+        fn = ChartView.sHitCartesian; if (fn != null) { hit = fn(panel, app, x, y); if (hit != null) { return hit; } }
+        return null;
+    }
+
+    internal static void RunParallelRelease(ChartPreparedPanel panel, App app) {
+        ChartLifecycleSlotFn fn = ChartView.sParallelRelease;
+        if (fn != null) { fn(panel, app); }
+    }
+
+    internal static void RunParallelPrepareComplete(ChartPreparedPanel panel, App app) {
+        ChartLifecycleSlotFn fn = ChartView.sParallelPrepareComplete;
+        if (fn != null) { fn(panel, app); }
+    }
+
+    internal static void RunParallelBeforePaint(ChartPreparedPanel panel, App app) {
+        ChartLifecycleSlotFn fn = ChartView.sParallelBeforePaint;
+        if (fn != null) { fn(panel, app); }
+    }
+
+    internal static void RunThemeRiverClearHits(ChartPreparedPanel panel) {
+        ChartClearHitsSlotFn fn = ChartView.sThemeRiverClearHits;
+        if (fn != null) { fn(panel); }
+    }
+
+    internal static bool RunMapAnimateCheck(ChartOption option, int animThreshold) {
+        ChartMapAnimateCheckFn fn = ChartView.sMapAnimateCheck;
+        return fn != null && fn(option, animThreshold);
+    }
+}
