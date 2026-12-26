@@ -8,11 +8,12 @@ namespace Zan.Gui.Charts;
 public class HeatGridGeom {
     public int gx; public int gy; public int gw; public int gh;
     public int cols; public int rows;
-    public List<string> xCats; public List<string> yCats;
-    public List<int> ramp;
+    public List<string> xCats = new List<string>();
+    public List<string> yCats = new List<string>();
+    public List<int>? ramp = null;
     public double dLo; public double dHi;
     public int split;
-    internal HeatCellIndex cells;
+    internal HeatCellIndex? cells = null;
 
     public static HeatGridGeom Of() {
         HeatGridGeom geo = new HeatGridGeom();

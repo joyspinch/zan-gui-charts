@@ -7,22 +7,22 @@ namespace Zan.Gui.Charts.Flow;
 internal class ChartForceGeometry {
     internal int pad;
     internal int top;
-    internal ChartSeries lead;
+    internal ChartSeries? lead = null;
     internal int legendW;
     internal int areaW;
     internal int areaH;
     internal int r;
     internal int ox;
     internal int oy;
-    internal List<string> nodeNames;
-    internal ForceLayout layout;
+    internal List<string> nodeNames = new List<string>();
+    internal ForceLayout layout = new ForceLayout();
     internal int tweenN;
-    internal List<int> twX;
-    internal List<int> twY;
+    internal List<int>? twX = null;
+    internal List<int>? twY = null;
     internal int nn;
-    internal List<int> px;
-    internal List<int> py;
-    internal List<bool> nodeHid;
+    internal List<int> px = new List<int>();
+    internal List<int> py = new List<int>();
+    internal List<bool> nodeHid = new List<bool>();
     internal int maxVal;
     internal int linkCol0;
     internal int nodeCol0;
@@ -91,10 +91,10 @@ internal class ChartForceGeometry {
             for (int ti = 0; ti < nCnt; ti = ti + 1) {
                 int sx = layout.startCoords[ti].x;
                 int sy = layout.startCoords[ti].y;
-                twX.Add(sx + (layout.nodes[ti].x - sx) * g / 1000);
-                twY.Add(sy + (layout.nodes[ti].y - sy) * g / 1000);
+                if (twX != null) { twX.Add(sx + (layout.nodes[ti].x - sx) * g / 1000); }
+                if (twY != null) { twY.Add(sy + (layout.nodes[ti].y - sy) * g / 1000); }
             }
-            tweenN = twX.Count;
+            tweenN = twX != null ? twX.Count : 0;
         }
         ForceLayout.ApplyShapes(layout, lead.tree,
         lead.forceMinRadius, lead.forceMaxRadius);
@@ -141,7 +141,7 @@ internal class ChartForceGeometry {
         linkCol0 = lead.forceLinkColor;
         nodeCol0 = lead.forceNodeColor;
     }
-    internal ChartHit Hit(App app, ChartOption o, int mx, int my, int g) {
+    internal ChartHit? Hit(App app, ChartOption o, int mx, int my, int g) {
         if (g <= 0 || lead == null || lead.hidden || lead.silent) { return null; }
         int nodeR = app.Scale(5);
         if (lead.symbolSize > 0) { nodeR = app.Scale(lead.symbolSize) / 2; }

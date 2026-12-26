@@ -5,20 +5,20 @@ using System;
 namespace Zan.Gui.Charts;
 
 public class ChartGeo {
-    public string map;  // 注册表地图名
+    public string map = "";  // 注册表地图名
     public bool roam;  // 漫游（缩放/平移）
     public bool labelShow;  // label.show：区域名标签
-    public ChartTextStyle labelSt;  // geo.label 文本样式（textBorder*/textShadow*，
-    public string selectedMode;  // ""/"single" | "multiple" | "false"
+    public ChartTextStyle? labelSt = null; // geo.label 文本样式（textBorder*/textShadow*，
+    public string selectedMode = "";  // ""/"single" | "multiple" | "false"
     public int areaColor;  // itemStyle.areaColor；0 = 不覆盖
     public int borderColor;  // itemStyle.borderColor；0 = 不覆盖
     public int borderWidth;  // itemStyle.borderWidth（官方缺省 0.5）；
                          // -1 = 未声明（渲染器落官方缺省）
-    public List<ChartMapRegion> regions;  // regions[] 覆盖（stub 或带 ring）
+    public List<ChartMapRegion> regions = new List<ChartMapRegion>();  // regions[] 覆盖（stub 或带 ring）
     public double aspectScale;  // 纵横比映射（官方缺省 0.75）
     public double zoom;  // 地图初始缩放比例（官方缺省 1.0）
-    public string layoutCenter;  // 相对容器定位中心（如 ['50%', '50%']）
-    public string layoutSize;  // 地图大小（如 '100%' 或数值）
+    public string layoutCenter = "";  // 相对容器定位中心（如 ['50%', '50%']）
+    public string layoutSize = "";  // 地图大小（如 '100%' 或数值）
     // matrix 锚定（mini-bar-geo 的 10 面州地图逐格落位）。
     public bool matAnchor;
     public int mx0; public int mx1;
@@ -58,7 +58,8 @@ public class ChartGeo {
         g.my0 = this.my0; g.my1 = this.my1;
         g.roam = this.roam;
         g.labelShow = this.labelShow;
-        g.labelSt = this.labelSt != null ? this.labelSt.Clone() : null;
+        ChartTextStyle? lst = this.labelSt;
+        g.labelSt = lst != null ? lst.Clone() : null;
         g.selectedMode = this.selectedMode;
         g.areaColor = this.areaColor;
         g.borderColor = this.borderColor;

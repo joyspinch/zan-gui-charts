@@ -26,7 +26,7 @@ public static class ChartSkin {
 
     // 切换当前图表皮肤；"default" 或未知名清除全局覆写（释放 CSS 主题与皮肤色板）。
     public static void SetCurrent(string name) {
-        string next = null;
+        string next = "";
         if (name != null && name != "" && name != "default" && ChartSkin.IndexOf(name) >= 0) { next = name; }
         if (ChartSkin.current != next) { ChartSkin.current = next; ChartSkin.generation = ChartSkin.generation + 1; }
     }

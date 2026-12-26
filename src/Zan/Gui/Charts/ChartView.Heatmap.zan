@@ -16,7 +16,7 @@ public partial class ChartView {
     // 命中提示始终实时）。
     public static void DrawHeatmap(App app, int x, int y, int w, int h,
     ChartOption o, int g) {
-        ChartHeatmapGeometry prepared = ChartView.PreparedHeatmap(app, o, x, y, w, h);
+        ChartHeatmapGeometry? prepared = ChartView.PreparedHeatmap(app, o, x, y, w, h);
         if (prepared == null) { return; }
         if (prepared.cartesian) {
             ChartView.DrawHeatmapGridCore(app, x, y, w, h, o, g);
@@ -72,9 +72,9 @@ public partial class ChartView {
         int pad = t.paddingMedium;
         int top = ChartView.PanelHead(app, x, y, w, h, o.title);
 
-        ChartHeatmapGeometry geometry = ChartView.PreparedHeatmap(app, o, x, y, w, h);
+        ChartHeatmapGeometry? geometry = ChartView.PreparedHeatmap(app, o, x, y, w, h);
         if (geometry == null) { return; }
-        HeatGridGeom grid = geometry.grid;
+        HeatGridGeom? grid = geometry.grid;
         if (grid == null || grid.rows < 1 || grid.cols < 1) { return; }
         int rows = grid.rows; int cols = grid.cols;
 
@@ -152,9 +152,9 @@ public partial class ChartView {
     // 热力图悬停覆盖层：高亮指针下的单元格并
     // 显示其值。在 DrawHeatmapCore（或 RenderCached
     // 恢复）之后绘制，缓存主体在鼠标移动时无需重绘。
-    internal static ChartHeatmapGeometry PreparedHeatmap(App app, ChartOption o, int x, int y, int w, int h) {
-        ChartPreparedPanel panel = ChartView.PaintPanel(o, x, y, w, h);
-        ChartHeatmapGeometry geometry = panel != null ? panel.heatmapGeometry : null;
+    internal static ChartHeatmapGeometry? PreparedHeatmap(App app, ChartOption o, int x, int y, int w, int h) {
+        ChartPreparedPanel? panel = ChartView.PaintPanel(o, x, y, w, h);
+        ChartHeatmapGeometry? geometry = panel != null ? panel.heatmapGeometry : null;
         return geometry;
     }
 
@@ -162,13 +162,14 @@ public partial class ChartView {
         ChartView.DrawPreparedHeatmapHover(app, o, ChartView.PreparedHeatmap(app, o, x, y, w, h), x + w);
     }
 
-    static void DrawPreparedHeatmapHover(App app, ChartOption o, ChartHeatmapGeometry geometry, int right) {
+    static void DrawPreparedHeatmapHover(App app, ChartOption o, ChartHeatmapGeometry? geometry, int right) {
         int mx = ChartView.PointerX(app); int my = ChartView.PointerY(app);
-        ChartHit hit = ChartView.PaintHit(app, ChartElementType.HeatmapCell);
+        ChartHit? hit = ChartView.PaintHit(app, ChartElementType.HeatmapCell);
         if (hit == null || hit.elementType != ChartElementType.HeatmapCell) { return; }
-        if (geometry == null || geometry.grid == null) { return; }
+        if (geometry == null) { return; }
+        HeatGridGeom? grid = geometry.grid;
+        if (grid == null) { return; }
         if (hit.seriesIndex < 0 || hit.seriesIndex >= o.series.Count) { return; }
-        HeatGridGeom grid = geometry.grid;
         ChartSeries series = o.series[hit.seriesIndex];
         if (hit.dataIndex < 0 || hit.dataIndex >= series.Count()) { return; }
         if (geometry.cartesian && hit.dataIndex >= series.data.Count) { return; }
@@ -204,14 +205,15 @@ public partial class ChartView {
     static int HeatColor(HeatGridGeom grid, ChartSeries series, int index, int bg, int growth) {
         if (index < series.data.Count && series.data[index].color != 0) { return series.data[index].color; }
         double value = series.Number(index);
-        if (grid.ramp != null && grid.ramp.Count >= 2) { return ChartView.HeatmapGridColorAt(grid, value, growth); }
+        List<int>? gr = grid.ramp;
+        if (gr != null && gr.Count >= 2) { return ChartView.HeatmapGridColorAt(grid, value, growth); }
         double ratio = grid.dHi > grid.dLo ? (value - grid.dLo) / (grid.dHi - grid.dLo) : 1.0;
         ratio = Math.Clamp(ratio, 0.0, 1.0);
         return ColorMath.LerpColor(bg, series.color, (int)(ratio * growth));
     }
 
     // 使用准备阶段的可见数据包络，一次确定网格与取色值域。
-    public static HeatGridGeom HeatmapGridGeomFromFacts(App app, int x, int y, int w, int h,
+    public static HeatGridGeom? HeatmapGridGeomFromFacts(App app, int x, int y, int w, int h,
     ChartOption o, int top,
     int maxX, int maxY,
     double eLo, double eHi) {
@@ -288,7 +290,7 @@ public partial class ChartView {
 
     // 色带取色原语（直角与矩阵两条热力车道共用）：参数与语义同上，
     // 与具体几何类解耦。
-    public static int MatColorAt(List<int> ramp, double dLo, double dHi, int split,
+    public static int MatColorAt(List<int>? ramp, double dLo, double dHi, int split,
     double v, int g) {
         if (ramp == null || ramp.Count < 2) { return 0; }
         double span = dHi - dLo;
@@ -346,10 +348,13 @@ public partial class ChartView {
     ChartOption o, int g) {
         Canvas c = app.canvas;
         int top = ChartView.PanelHead(app, x, y, w, h, o.title);
-        ChartHeatmapGeometry hp = ChartView.PreparedHeatmap(app, o, x, y, w, h);
-        if (hp == null || hp.grid == null || hp.grid.cells == null) { return; }
-        HeatGridGeom geo = hp.grid;
-        int f = ChartView.VisualInputFold(geo.cells.fingerprint, o);
+        ChartHeatmapGeometry? hp = ChartView.PreparedHeatmap(app, o, x, y, w, h);
+        if (hp == null) { return; }
+        HeatGridGeom? geo = hp.grid;
+        if (geo == null) { return; }
+        HeatCellIndex? geoCells = geo.cells;
+        if (geoCells == null) { return; }
+        int f = ChartView.VisualInputFold(geoCells.fingerprint, o);
         f = ChartView.FoldHash(f, geo.gx); f = ChartView.FoldHash(f, geo.gy);
         f = ChartView.FoldHash(f, geo.gw); f = ChartView.FoldHash(f, geo.gh);
         f = ChartView.FoldHash(f, app.Scale(100));
@@ -427,7 +432,8 @@ public partial class ChartView {
         }
 
         // 只遍历实际数据；空洞和被覆盖的格子都不绘制。与命中共用位置表。
-        HeatCellIndex cells = geo.cells != null ? geo.cells : HeatCellIndex.Build(o, geo);
+        HeatCellIndex? geoCells = geo.cells;
+        HeatCellIndex cells = geoCells != null ? geoCells : HeatCellIndex.Build(o, geo);
         int cellBg = Style.Part(app, "chart", "cell", "", "", "", Style.SNormal()).BgOr(0);
         int fs = ChartFonts.SeriesLabel(app);
         // 先留出两侧间隔再测字，避免窄格中的单个数字连成整串。

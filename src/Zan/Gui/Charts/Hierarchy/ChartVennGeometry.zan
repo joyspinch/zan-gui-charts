@@ -7,7 +7,7 @@ namespace Zan.Gui.Charts.Hierarchy;
 internal class ChartVennGeometry {
     internal int pad;
     internal int top;
-    internal ChartSeries lead;
+    internal ChartSeries? lead = null;
     internal int areaW;
     internal int areaH;
     internal int minGap;
@@ -15,9 +15,9 @@ internal class ChartVennGeometry {
     internal int gap;
     internal int cx0;
     internal int cy0;
-    internal VennLayout layout;
-    internal VennCircle A;
-    internal VennCircle B;
+    internal VennLayout layout = new VennLayout();
+    internal VennCircle A = new VennCircle();
+    internal VennCircle B = new VennCircle();
     int x; int w;
 
     internal static ChartVennGeometry Create(App app, ChartOption o, int x, int y, int w, int h, int g) {
@@ -47,7 +47,7 @@ internal class ChartVennGeometry {
         B = layout.b;
         if (A.r < 1 && B.r < 1) { return; }
     }
-    internal ChartHit Hit(App app, ChartOption o, int mx, int my, int g) {
+    internal ChartHit? Hit(App app, ChartOption o, int mx, int my, int g) {
         if (lead == null || lead.hidden || lead.silent || layout == null) { return null; }
         bool insideVenn = mx >= x + pad && mx < x + w - pad
         && my >= top && my < top + areaH;

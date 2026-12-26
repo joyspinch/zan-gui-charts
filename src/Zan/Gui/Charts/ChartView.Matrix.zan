@@ -12,7 +12,7 @@ public partial class ChartView {
 
     // 盒布局单边：数值 px / "N%"（ParseBoxParam 两种 kind），缺省
     // 盒尺寸的 10%（官方 MatrixModel.defaultOption 四边 '10%'）。
-    public static int MatSide(ChartBoxParam p, int full, int dfltPct) {
+    public static int MatSide(ChartBoxParam? p, int full, int dfltPct) {
         if (p == null || p.kind == 0) { return full * dfltPct / 100; }
         if (p.kind == 1) { return (int)(p.num + 0.5); }
         if (p.kind == 2) { return (int)((double)full * p.num / 100.0 + 0.5); }
@@ -24,7 +24,7 @@ public partial class ChartView {
     // 明单位（官方 restSize/restCellsCount）。total = 该向盒尺寸
     // （百分比声明的基准，官方 parseSizeOption 同源）。
     public static List<double> MatUnitSizes(int bandCount, bool bandShow,
-    ChartBoxParam levelSize,
+    ChartBoxParam? levelSize,
     int leafCount, List<ChartBoxParam> sizes,
     int total) {
         List<double> ws = new List<double>();
@@ -124,9 +124,9 @@ public partial class ChartView {
     // 寸）+ 取色域。值包络由调用方扫好传入（核心层与指纹合同一趟，
     // 悬停层走 HeatFactsScan 兜底）。数据不成盒（rw/rh 过小）返回
     // null。
-    public static MatGeom MatLayout(App app, int x, int y, int w, int h, int top,
+    public static MatGeom? MatLayout(App app, int x, int y, int w, int h, int top,
     ChartOption o, double eLo, double eHi) {
-        ChartMatrixSpec m = o.matrix;
+        ChartMatrixSpec? m = o.matrix;
         if (m == null) { return null; }
         MatGeom geo = MatGeom.Of();
         int ph = (y + h) - top;
@@ -145,18 +145,20 @@ public partial class ChartView {
         // width/height 声明覆盖对面边推导；left "center" / top
         // "middle" 随声明生效（官方 parseSizeOption：width 百分比对
         // 容器宽，center = 居中安放）。
-        if (m.wRaw != null && m.wRaw.kind == 1) {
-            geo.rw = (int)(m.wRaw.num + 0.5);
+        ChartBoxParam? mw = m.wRaw;
+        if (mw != null && mw.kind == 1) {
+            geo.rw = (int)(mw.num + 0.5);
             if (m.leftCenter) { geo.rx = x + (w - geo.rw) / 2; }
-        } else if (m.wRaw != null && m.wRaw.kind == 2) {
-            geo.rw = (int)((double)w * m.wRaw.num / 100.0 + 0.5);
+        } else if (mw != null && mw.kind == 2) {
+            geo.rw = (int)((double)w * mw.num / 100.0 + 0.5);
             if (m.leftCenter) { geo.rx = x + (w - geo.rw) / 2; }
         }
-        if (m.hRaw != null && m.hRaw.kind == 1) {
-            geo.rh = (int)(m.hRaw.num + 0.5);
+        ChartBoxParam? mh = m.hRaw;
+        if (mh != null && mh.kind == 1) {
+            geo.rh = (int)(mh.num + 0.5);
             if (m.topMiddle) { geo.ry = top + (ph - geo.rh) / 2; }
-        } else if (m.hRaw != null && m.hRaw.kind == 2) {
-            geo.rh = (int)((double)ph * m.hRaw.num / 100.0 + 0.5);
+        } else if (mh != null && mh.kind == 2) {
+            geo.rh = (int)((double)ph * mh.num / 100.0 + 0.5);
             if (m.topMiddle) { geo.ry = top + (ph - geo.rh) / 2; }
         }
         if (geo.rw < 8 || geo.rh < 8) { return null; }
@@ -222,7 +224,7 @@ public partial class ChartView {
     }
 
     // 盒单边声明的指纹折叠（kind 区分 px/%，num ×100 保两位小数）。
-    public static int MatBoxFold(ChartBoxParam p) {
+    public static int MatBoxFold(ChartBoxParam? p) {
         if (p == null) { return 0; }
         return p.kind * 17 + (int)(p.num * 100.0);
     }
@@ -234,7 +236,7 @@ public partial class ChartView {
     // 探针）不缓存。
     public static void DrawMatrix(App app, int x, int y, int w, int h,
     ChartOption o, int g) {
-        ChartMatrixSpec m = o.matrix;
+        ChartMatrixSpec? m = o.matrix;
         if (m == null || m.xLeaves < 1 || m.yLeaves < 1
         || m.xLevels < 1 || m.yLevels < 1) { return; }
         Canvas c = app.canvas;
@@ -298,8 +300,9 @@ public partial class ChartView {
             }
             fl = (fl * 31L + (long)s.symbolSize + (long)(s.color != 0 ? s.color : 0)
             + (long)lineCol + (long)lineW * 3L) % 2000000000L;
-            fl = (fl * 31L + (long)(s.radius == null ? 0
-            : s.radius.amount * (s.radius.percent ? 13 : 17))
+            ChartScalar? srad = s.radius;
+            fl = (fl * 31L + (long)(srad == null ? 0
+            : srad.amount * (srad.percent ? 13 : 17))
             + (long)s.startAngle) % 2000000000L;
             fl = (long)ChartView.MatTextFold((int)fl, s.matCX);
             fl = (long)ChartView.MatTextFold((int)fl, s.matCY);
@@ -326,8 +329,9 @@ public partial class ChartView {
         && c.RestoreRect(x, top, w, (y + h) - top, slot);
         c.PushClip(x, top, w, (y + h) - top);
         if (!cached) {
-            ChartPreparedPanel panel = ChartView.PaintPanel(o, x, y, w, h);
-            MatGeom geo = panel != null && panel.matrixGeometry != null ? panel.matrixGeometry.layout : null;
+            ChartPreparedPanel? panel = ChartView.PaintPanel(o, x, y, w, h);
+            ChartMatrixGeometry? mg = panel != null ? panel.matrixGeometry : null;
+            MatGeom? geo = mg != null ? mg.layout : null;
             if (geo != null) {
                 ChartView.DrawMatrixBody(app, o, m, geo, g);
                 if (g >= 1000) { c.SnapshotRect(x, top, w, (y + h) - top, slot); app.StateSet(Chart.CacheKey(slot), f); }

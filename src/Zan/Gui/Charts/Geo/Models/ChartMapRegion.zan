@@ -5,11 +5,11 @@ using System;
 namespace Zan.Gui.Charts;
 
 public class ChartMapRegion {
-    public string name;
+    public string name = "";
     public int value;
     public bool missing;  // 底图仅含几何，且业务数据未提供数值。
     public int color;  // 0 = 由 value 映射到连续色域
-    public List<ChartMapRing> rings;
+    public List<ChartMapRing> rings = new List<ChartMapRing>();
 
     // 构造地图区域（颜色由 value 映射到连续色域）。
     public static ChartMapRegion Of(string name, int value, List<ChartMapRing> rings) {
@@ -45,7 +45,7 @@ public class ChartMapRegion {
         return copy;
     }
 
-    public static ChartMapRegion Clone(ChartMapRegion src) {
+    public static ChartMapRegion? Clone(ChartMapRegion src) {
         if (src == null) { return null; }
         return src.Clone();
     }

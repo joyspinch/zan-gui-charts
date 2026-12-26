@@ -12,10 +12,10 @@ public class ChartHit {
     public ChartElementType elementType;
     // 命中的系列下标/名称；未命中具体数据时为 -1/空串。
     public int seriesIndex;
-    public string seriesName;
+    public string seriesName = "";
     // 命中的数据项下标/名称（饼图为扇区、地图为区域）。
     public int dataIndex;
-    public string dataName;
+    public string dataName = "";
     // 整数值（value 字段未数值化时有效）。
     public int value;
     public bool numberValueSet;
@@ -64,19 +64,19 @@ public class ChartHit {
             && this.dataIndex == other.dataIndex;
     }
 
-    public static bool Same(ChartHit a, ChartHit b) {
+    public static bool Same(ChartHit? a, ChartHit? b) {
         if (a == null || b == null) { return a == b; }
         return a.Same(b);
     }
 
     // 深复制命中（含全部数值扩展字段与轴下标）。
-    public ChartHit Clone() { return this.Copy(); }
-    public static ChartHit Clone(ChartHit src) { return ChartHit.Copy(src); }
-    public ChartHit Copy() { return ChartHit.Copy(this); }
+    public ChartHit Clone() { ChartHit? c = this.Copy(); return c != null ? c : new ChartHit(); }
+    public static ChartHit? Clone(ChartHit? src) { return ChartHit.Copy(src); }
+    public ChartHit? Copy() { return ChartHit.Copy(this); }
 
     // 深复制命中（含全部数值扩展字段与轴下标）；src 为 null
     // 时返回 null。
-    public static ChartHit Copy(ChartHit src) {
+    public static ChartHit? Copy(ChartHit? src) {
         if (src == null) { return null; }
         ChartHit h = ChartHit.Of(src.elementType, src.seriesIndex,
             src.seriesName, src.dataIndex, src.dataName, src.value,

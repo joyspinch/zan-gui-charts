@@ -58,7 +58,8 @@ public partial class ChartSeries {
         s.events = ChartSeries.CloneList(this.events, (ev) => ev != null ? ev.Clone() : null);
         s.marks = ChartSeries.CloneList(this.marks, (mp) => mp != null ? mp.Clone() : null);
         s.markLines = ChartSeries.CloneList(this.markLines, (ml) => ml != null ? ml.Clone() : null);
-        s.markLabelSt = this.markLabelSt != null ? this.markLabelSt.Clone() : null;
+        ChartTextStyle? mls = this.markLabelSt;
+        s.markLabelSt = mls != null ? mls.Clone() : null;
         s.nodeCoords = ChartSeries.CloneList(this.nodeCoords, (nc) => nc != null ? new ChartNodeCoord(nc.x, nc.y) : null);
         s.graphCats = ChartSeries.CopyList(this.graphCats);
         s.geoLines = ChartSeries.CloneList(this.geoLines,
@@ -94,7 +95,8 @@ public partial class ChartSeries {
         this.roseType = src.roseType; this.startAngle = src.startAngle; this.endAngle = src.endAngle;
         this.clockWise = src.clockWise;
         this.polarIndex = src.polarIndex;
-        this.center = src.center != null ? src.center.Clone() : null;
+        ChartPosition? srcCenter = src.center;
+        this.center = srcCenter != null ? srcCenter.Clone() : null;
         this.radius = ChartScalar.CopyOrClone(src.radius, this.radius);
         this.radiusInner = ChartScalar.CopyOrClone(src.radiusInner, this.radiusInner);
         this.selectedOffset = src.selectedOffset; this.padAngle = src.padAngle; this.barWidth = src.barWidth;
@@ -121,9 +123,11 @@ public partial class ChartSeries {
         this.treeExpandCollapse = src.treeExpandCollapse;
         this.custom = src.custom;
         this.emphasisFocus = src.emphasisFocus;
-        if (src.treeLine == null) { this.treeLine = null; }
-        else if (this.treeLine == null || this.treeLine == src.treeLine) { this.treeLine = src.treeLine.Clone(); }
-        else { this.treeLine.CopyFrom(src.treeLine); }
+        ChartLineStyle? stl = src.treeLine;
+        ChartLineStyle? ttl = this.treeLine;
+        if (stl == null) { this.treeLine = null; }
+        else if (ttl == null || ttl == stl) { this.treeLine = stl.Clone(); }
+        else { ttl.CopyFrom(stl); }
         this.piePerPoint = src.piePerPoint;
         this.selectedMode = src.selectedMode; this.forceScaling = src.forceScaling;
         this.mapName = src.mapName; this.geoIndex = src.geoIndex;

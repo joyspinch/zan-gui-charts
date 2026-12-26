@@ -7,11 +7,11 @@ namespace Zan.Gui.Charts.Flow;
 internal class ChartEventRiverGeometry {
     internal int pad;
     internal int top;
-    internal ChartSeries lead;
+    internal ChartSeries? lead = null;
     internal int legendW;
-    internal List<string> legNames;
+    internal List<string> legNames = new List<string>();
     internal int contentH;
-    internal EventRiverLayout layout;
+    internal EventRiverLayout layout = new EventRiverLayout();
     internal int n;
     internal int plotW;
     internal int revealFront;
@@ -50,7 +50,7 @@ internal class ChartEventRiverGeometry {
         if (plotW < 4) { plotW = 4; }
         revealFront = x + pad + plotW * g / 1000;
     }
-    internal ChartHit Hit(App app, ChartOption o, int mx, int my, int g) {
+    internal ChartHit? Hit(App app, ChartOption o, int mx, int my, int g) {
         if (lead == null || lead.hidden || lead.silent || layout == null) { return null; }
         // 命中严格对应当前帧已绘出的矩形带：x 不得越过
         // revealFront，y 不再额外扩张振幅热区。

@@ -8,7 +8,7 @@ public class ChartRenderContext {
     // 本帧工具箱占用的右上角宽度；DrawPanelI / PanelHead 让开它。
     public int toolReserve;
     // 本帧 option（图例子字段 orient/selectedMode/formatter 的来源）；
-    public ChartOption legendOpt;
+    public ChartOption? legendOpt = null;
     // 本帧水平图例占用的底部高度
     public int legendBottomReserve;
     // dataZoom 滑条预留带
@@ -18,32 +18,32 @@ public class ChartRenderContext {
     // 多 grid 子面板滑条跳过标记
     public bool zoomBarHidden;
     // 本帧活跃宿主 App（弱引用，供调色板/标题/空心符号等零分配读取主题）
-    public weak App activeApp;
+    public weak App? activeApp = null;
     internal bool hasPanelBg;
     internal int cachedPanelBg;
     // 单帧 CSS 调色板缓存（8 档 series-1..8，由 Reset 随帧清零，无静态弱引用）
     internal int palCacheBgGen = -1;
     internal int palCacheMenuIdx = -1;
     internal string palCacheThemeName = "";
-    internal int[] palCacheColors;
+    internal int[] palCacheColors = new int[0];
     // 单帧复用几何顶点缓冲（Zero-Alloc 避免渲染高频重复创建临时 List）
-    public List<int> pooledPx;
-    public List<int> pooledPy;
+    public List<int> pooledPx = new List<int>();
+    public List<int> pooledPy = new List<int>();
 
     // 通用零分配槽位（整型布局、坐标计算与解叠池）
-    public List<int> scratchI1;
-    public List<int> scratchI2;
-    public List<int> scratchI3;
-    public List<int> scratchI4;
-    public List<int> scratchI5;
-    public List<int> scratchI6;
-    public List<int> scratchI7;
-    public List<int> scratchI8;
-    public List<double> scratchD1;
-    public List<string> scratchS1;
-    public List<ChartTextStyle> scratchTs1;
-    public List<ChartSeries> scratchSer1;
-    public List<ChartMapPoint> scratchPoly1;
+    public List<int> scratchI1 = new List<int>();
+    public List<int> scratchI2 = new List<int>();
+    public List<int> scratchI3 = new List<int>();
+    public List<int> scratchI4 = new List<int>();
+    public List<int> scratchI5 = new List<int>();
+    public List<int> scratchI6 = new List<int>();
+    public List<int> scratchI7 = new List<int>();
+    public List<int> scratchI8 = new List<int>();
+    public List<double> scratchD1 = new List<double>();
+    public List<string> scratchS1 = new List<string>();
+    public List<ChartTextStyle> scratchTs1 = new List<ChartTextStyle>();
+    public List<ChartSeries> scratchSer1 = new List<ChartSeries>();
+    public List<ChartMapPoint> scratchPoly1 = new List<ChartMapPoint>();
 
     public ChartRenderContext() { this.EnsureScratch(); }
 
@@ -78,7 +78,7 @@ public class ChartRenderContext {
         this.palCacheBgGen = -1;
         this.palCacheMenuIdx = -1;
         this.palCacheThemeName = "";
-        this.palCacheColors = null;
+        this.palCacheColors = new int[0];
         this.EnsureScratch();
         this.pooledPx.Clear();
         this.pooledPy.Clear();

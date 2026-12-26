@@ -15,7 +15,7 @@ internal class ChartOptionTape {
 
     internal ChartOptionTape(JsonDoc doc) { this.doc = doc; }
 
-    internal JsonValue ReadOption() {
+    internal JsonValue? ReadOption() {
         int root = this.doc.root;
         if (this.doc.MaxValueDepth() > JsonReader.MaxDepth || this.doc.KindAt(root) != 5) { return null; }
         this.Select(this.doc.Get(root, "series"), true);
@@ -69,7 +69,7 @@ internal class ChartOptionTape {
     private JsonValue ReadValue(int at) {
         int kind = this.doc.KindAt(at);
         if (kind == 4) {
-            JsonValue existing = null;
+            JsonValue existing;
             if (this.markers.TryGetValue(at, out existing)) { return existing; }
             JsonValue array = JsonValue.NewArray();
             array.items.Reserve(this.doc.Count(at));
@@ -95,7 +95,7 @@ internal class ChartOptionTape {
         return JsonValue.FromDoc(this.doc, at);
     }
 
-    internal List<string> Categories(JsonValue marker) {
+    internal List<string>? Categories(JsonValue marker) {
         int at = 0;
         if (marker == null || !this.slots.TryGetValue(marker, out at)) { return null; }
         List<string> cats = new List<string>();

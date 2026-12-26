@@ -9,7 +9,7 @@ public class ChartVisualPiece {
     public bool hasHi; public int hi; public bool hiIncl;
     public bool hasEq; public int eq;
     public int color;
-    public string label;
+    public string label = "";
 
     public static ChartVisualPiece Of() {
         return new ChartVisualPiece { hasLo = false, lo = 0, loIncl = true,

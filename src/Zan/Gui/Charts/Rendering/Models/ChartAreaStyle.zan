@@ -7,10 +7,10 @@ namespace Zan.Gui.Charts;
 
 public class ChartAreaStyle {
     public int color;
-    public string type;
+    public string type = "";
     public int alpha;
     public bool alphaSet;  // 显式透明与默认填充使用不同语义。
-    public List<int> gradStops;
+    public List<int>? gradStops = null;
 
     public static ChartAreaStyle Create() {
         return new ChartAreaStyle { color = 0, type = "default", gradStops = null, alpha = 0 };

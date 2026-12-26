@@ -13,8 +13,8 @@ internal class ChartScatterGeometry {
     internal int fullN;
     internal int i0;
     internal int i1;
-    internal ChartSpan xsp;
-    internal ChartSpan ysp;
+    internal ChartSpan xsp = new ChartSpan();
+    internal ChartSpan ysp = new ChartSpan();
     internal int xLo;
     internal int yLo;
     internal int maxXN;
@@ -35,8 +35,8 @@ internal class ChartScatterGeometry {
     internal int dSpan;
     internal int xSpan;
     internal int ySpan;
-    internal ChartAxis sxa;
-    internal ChartAxis sya;
+    internal ChartAxis sxa = new ChartAxis();
+    internal ChartAxis sya = new ChartAxis();
     internal bool sxaIsVL;
     internal bool syaIsVL;
     internal bool syaLine;
@@ -58,16 +58,16 @@ internal class ChartScatterGeometry {
     private int hitIndexState;
     private int hitIndexGrowth;
     private int hitMaxEffR;
-    private int[] hitBucketHead;
-    private int[] hitPtNext;
-    private int[] hitPtPx;
-    private int[] hitPtPy;
-    private int[] hitPtEffR;
-    private int[] hitPtSer;
-    private int[] hitPtDataIdx;
+    private int[] hitBucketHead = new int[0];
+    private int[] hitPtNext = new int[0];
+    private int[] hitPtPx = new int[0];
+    private int[] hitPtPy = new int[0];
+    private int[] hitPtEffR = new int[0];
+    private int[] hitPtSer = new int[0];
+    private int[] hitPtDataIdx = new int[0];
 
     internal static ChartScatterGeometry Create(App app, ChartOption o, int x, int y, int w, int h,
-    ChartScatterGeometry previous = null) {
+    ChartScatterGeometry? previous = null) {
         ChartScatterGeometry geometry = previous != null ? previous : new ChartScatterGeometry();
         geometry.Build(app, o, x, y, w, h);
         return geometry;
@@ -390,7 +390,7 @@ internal class ChartScatterGeometry {
         return sh;
     }
 
-    internal ChartHit Hit(App app, ChartOption o, int mx, int my) {
+    internal ChartHit? Hit(App app, ChartOption o, int mx, int my) {
         if (mx < plotX || mx >= plotX + plotW || my < plotY || my >= plotY + plotH) { return null; }
         this.EnsureHitIndex(app, o);
         if (this.hitIndexState == 1) {

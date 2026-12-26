@@ -9,12 +9,12 @@ public class MatGeom {
     public int xBands; public int yBands;
     public int xLeaves; public int yLeaves;
     public int unitsX; public int unitsY;
-    public List<int> xStarts;
-    public List<int> yStarts;
+    public List<int> xStarts = new List<int>();
+    public List<int> yStarts = new List<int>();
     public int bodyL; public int bodyT;
     public int panelX; public int panelY;
     public int panelW; public int panelH;
-    public List<int> ramp;
+    public List<int>? ramp = null;
     public double dLo; public double dHi;
     public int split;
 

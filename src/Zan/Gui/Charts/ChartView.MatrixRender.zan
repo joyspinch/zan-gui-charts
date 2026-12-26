@@ -48,7 +48,8 @@ public partial class ChartView {
         // 系列填色：heatmap 系列按格域上色（组名格 = 合并域整填）。
         // 无色带时回退系列色。逐格数值标签（series.label.show）在
         // 格子放得下时才画。
-        bool useRamp = geo.ramp != null && geo.ramp.Count >= 2;
+        List<int>? geoRamp = geo.ramp;
+        bool useRamp = geoRamp != null && geoRamp.Count >= 2;
         for (int si = 0; si < o.series.Count; si = si + 1) {
             ChartSeries s = o.series[si];
             if (s.hidden || (s.type != ChartType.Heatmap && s.type != ChartType.Scatter)) { continue; }
@@ -359,8 +360,9 @@ public partial class ChartView {
                 // 配色：逐项 itemStyle.color > 逐项 color > 系列色
                 // （calendar-pie 同款次序）。
                 int col = baseColor;
-                if (d.itemStyle != null && d.itemStyle.normal.color != 0) {
-                    col = d.itemStyle.normal.color;
+                ChartItemStyle? dis = d.itemStyle;
+                if (dis != null && dis.normal.color != 0) {
+                    col = dis.normal.color;
                 } else if (d.color != 0) { col = d.color; }
                 c.FillSector(ccx, ccy, 0, r, a0, a1, col);
                 acc = acc + sweep;
@@ -496,16 +498,17 @@ public partial class ChartView {
     // miss 才现算（布局纯整数推导，无文本测宽，代价可忽略）。
     public static void MatrixHover(App app, int x, int y, int w, int h,
     ChartOption o) {
-        ChartHit hit = ChartView.PaintHit(app, ChartElementType.HeatmapCell);
-        ChartPreparedPanel panel = ChartView.PaintPanel(o, x, y, w, h);
-        ChartMatrixGeometry geometry = panel != null ? panel.matrixGeometry : null;
-        ChartMatrixSpec m = o.matrix;
-        if (hit == null || geometry == null || geometry.layout == null || m == null
+        ChartHit? hit = ChartView.PaintHit(app, ChartElementType.HeatmapCell);
+        ChartPreparedPanel? panel = ChartView.PaintPanel(o, x, y, w, h);
+        ChartMatrixGeometry? geometry = panel != null ? panel.matrixGeometry : null;
+        ChartMatrixSpec? m = o.matrix;
+        if (hit == null || geometry == null || m == null
         || hit.seriesIndex < 0 || hit.seriesIndex >= o.series.Count) { return; }
+        MatGeom? geo = geometry.layout;
+        if (geo == null) { return; }
         ChartSeries hs = o.series[hit.seriesIndex];
         if (hit.dataIndex < 0 || hit.dataIndex >= hs.data.Count) { return; }
         ChartData hd = hs.data[hit.dataIndex];
-        MatGeom geo = geometry.layout;
         Canvas c = app.canvas;
         int mx = ChartView.PointerX(app); int my = ChartView.PointerY(app);
         int cx;
@@ -519,8 +522,9 @@ public partial class ChartView {
         int ph2;
         ChartView.MatYCellRect(geo, m, hd.heatY, out px, out py, out pw, out ph2);
         int chip = hs.color != 0 ? hs.color : ChartColor.Palette(app.theme, 0);
-        if (geo.ramp != null && geo.ramp.Count >= 2) {
-            chip = ChartView.MatColorAt(geo.ramp, geo.dLo, geo.dHi,
+        List<int>? hramp = geo.ramp;
+        if (hramp != null && hramp.Count >= 2) {
+            chip = ChartView.MatColorAt(hramp, geo.dLo, geo.dHi,
             geo.split, hd.number, 1000);
         }
         int hotBorder = ChartColor.ContrastFg(chip);

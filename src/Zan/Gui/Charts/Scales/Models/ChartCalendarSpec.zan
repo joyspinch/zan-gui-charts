@@ -16,12 +16,12 @@ public class ChartCalendarSpec {
     public int widthPx; public int heightPx;  // 显式 width/height（-1 = 未声明）
 
     // ---- 三种刻度文字（官方默认全部 show:true）----
-    public bool showDayLabel;    public int dayMargin;    public string dayPos;  // "start"/"end"
-    public int dayFirstDay;      public string dayNameMap;  public int dayColor;   public int dayFontSize;
-    public bool showMonthLabel;  public int monthMargin;  public string monthPos;  public string monthAlign;
-    public string monthNameMap;  public int monthColor;   public int monthFontSize;
-    public bool showYearLabel;   public int yearMargin;   public string yearPos;
-    public string yearFormatter; public int yearColor;    public int yearFontSize;
+    public bool showDayLabel;    public int dayMargin;    public string dayPos = "";  // "start"/"end"
+    public int dayFirstDay;      public string dayNameMap = "";  public int dayColor;   public int dayFontSize;
+    public bool showMonthLabel;  public int monthMargin;  public string monthPos = "";  public string monthAlign = "";
+    public string monthNameMap = "";  public int monthColor;   public int monthFontSize;
+    public bool showYearLabel;   public int yearMargin;   public string yearPos = "";
+    public string yearFormatter = ""; public int yearColor;    public int yearFontSize;
 
     // ---- 网格/格线 ----
     public bool showSplitLine;   public int splitColor;   public int splitWidth;

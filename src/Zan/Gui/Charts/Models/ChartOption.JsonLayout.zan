@@ -147,18 +147,20 @@ public partial class ChartOption {
             if (c.isY && o.zoomY == null) { o.zoomY = c; }
         }
         if (o.zooms.Count > 0) { o.zoom = true; }
-        if (o.zoomX != null) {
-            o.zoomStart = o.zoomX.start;
-            o.zoomEnd = o.zoomX.end;
-            o.zoomStartValue = o.zoomX.startValue;
-            o.zoomEndValue = o.zoomX.endValue;
+        ChartZoom? zx = o.zoomX;
+        if (zx != null) {
+            o.zoomStart = zx.start;
+            o.zoomEnd = zx.end;
+            o.zoomStartValue = zx.startValue;
+            o.zoomEndValue = zx.endValue;
         }
-        if (o.zoomY != null) {
-            if (o.zoomY.start < 0) { o.zoomY.start = 0; }
-            if (o.zoomY.start > 100) { o.zoomY.start = 100; }
-            if (o.zoomY.end < 0) { o.zoomY.end = 0; }
-            if (o.zoomY.end > 100) { o.zoomY.end = 100; }
-            if (o.zoomY.end < o.zoomY.start) { int t2 = o.zoomY.start; o.zoomY.start = o.zoomY.end; o.zoomY.end = t2; }
+        ChartZoom? zy = o.zoomY;
+        if (zy != null) {
+            if (zy.start < 0) { zy.start = 0; }
+            if (zy.start > 100) { zy.start = 100; }
+            if (zy.end < 0) { zy.end = 0; }
+            if (zy.end > 100) { zy.end = 100; }
+            if (zy.end < zy.start) { int t2 = zy.start; zy.start = zy.end; zy.end = t2; }
         }
     }
 
@@ -207,7 +209,7 @@ public partial class ChartOption {
         JsonValue lf = z["labelFormatter"];
         if (lf.IsString()) { c.labelFormatter = lf.AsString(""); }
         JsonValue hi = z.Get("handleIcon");
-        if (hi != null) { c.handleIcon = hi.AsString(null); }
+        if (hi != null) { c.handleIcon = hi.AsString(""); }
         ChartOption.ParseZoomBoxPct(z.Get("height"), c, 1);
         ChartOption.ParseZoomBoxPct(z.Get("width"), c, 2);
         ChartOption.ParseZoomBoxPct(z.Get("top"), c, 3);

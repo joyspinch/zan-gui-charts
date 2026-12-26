@@ -18,7 +18,7 @@ public partial class ChartOption {
         if (cs.data.Count == 0 && cs.points.Count == 0
             && cs.candles.Count == 0 && cs.boxes.Count == 0 && o.datasets.Count > 0
             && (cs.type != ChartType.Custom || cs.custom == "box")) {
-            ChartJsonDataset ds2 = s.Has("datasetId")
+            ChartJsonDataset? ds2 = s.Has("datasetId")
                 ? ChartJsonDataset.ById(o.datasets, s.Str("datasetId", ""))
                 : ChartJsonDataset.At(o.datasets, s.Int("datasetIndex", 0));
             if (ds2 != null && ds2.RowCount() > 0) {
@@ -303,7 +303,7 @@ public partial class ChartOption {
                     rmatS.showSymbol = cs.showSymbol;
                     rmatS.polarIndex = cs.polarIndex;
                     rmatS.z = cs.z;
-                    if (cs.itemStyle != null) { rmatS.itemStyle = ChartItemStyle.Clone(cs.itemStyle); }
+                    if (cs.itemStyle != null) { rmatS.itemStyle = cs.itemStyle.Clone(); }
                     if (rmatIt2.IsObject()) {
                         if (rmatIt2.Has("symbol")) {
                             rmatS.symbol = ChartKinds.SymbolSanitize(

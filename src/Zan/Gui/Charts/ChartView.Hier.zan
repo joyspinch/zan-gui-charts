@@ -31,10 +31,11 @@ public partial class ChartView {
     ChartOption o, int g) {
         Canvas c = app.canvas;
         Theme t = app.theme;
-        ChartPreparedPanel panel = ChartView.PaintPanel(o, x, y, w, h);
-        ChartSankeyGeometry geometry = panel != null ? panel.sankeyGeometry : null;
-        if (geometry == null || geometry.nodes == null
-        || geometry.lead == null || geometry.lead.hidden) { return; }
+        ChartPreparedPanel? panel = ChartView.PaintPanel(o, x, y, w, h);
+        ChartSankeyGeometry? geometry = panel != null ? panel.sankeyGeometry : null;
+        if (geometry == null || geometry.nodes == null) { return; }
+        ChartSeries? sankeyLead = geometry.lead;
+        if (sankeyLead == null || sankeyLead.hidden) { return; }
         ChartView.PanelHead(app, x, y, w, h, o.title);
         List<ChartSeries> series = geometry.series;
         List<ChartLink> links = geometry.links;
@@ -54,8 +55,8 @@ public partial class ChartView {
         // 先查悬停节点/连线，驱动非关联节点/连线淡化与焦点高亮（不依赖 showTooltip）。
         int mx = ChartView.PointerX(app);
         int my = ChartView.PointerY(app);
-        ChartHit linkHit = ChartView.PaintHit(app, ChartElementType.Link);
-        ChartHit nodeHit = ChartView.PaintHit(app, ChartElementType.Node);
+        ChartHit? linkHit = ChartView.PaintHit(app, ChartElementType.Link);
+        ChartHit? nodeHit = ChartView.PaintHit(app, ChartElementType.Node);
         int bestL = linkHit != null && linkHit.dataIndex >= 0 && linkHit.dataIndex < links.Count ? linkHit.dataIndex : -1;
         int hotNode = nodeHit != null && nodeHit.dataIndex >= 0 && nodeHit.dataIndex < nodes.Count ? nodeHit.dataIndex : -1;
         bool hasHot = bestL >= 0 || hotNode >= 0;
@@ -205,7 +206,7 @@ public partial class ChartView {
         // 用一个大数）；initialTreeDepth>=0 → 声明值；否则官方缺省 2
         // （TreeSeries.ts:293）。
         public static int TreeExpandDepth(ChartOption o, int fullDepth) {
-            ChartSeries lead = ChartView.LeadSeries(o);
+            ChartSeries? lead = ChartView.LeadSeries(o);
             if (lead == null) { return 2; }
             if (!lead.treeExpandCollapse) { return fullDepth + 1; }
             if (lead.initialTreeDepth < 0) { return fullDepth + 1; }
@@ -316,8 +317,8 @@ public partial class ChartView {
         ChartOption o, int g) {
             Canvas c = app.canvas;
             Chart.DrawPanelI(app, x, y, w, h, o.legendTextColor, o.title, o.series, o.iwid, o.showLegend);
-            ChartPreparedPanel panel = ChartView.PaintPanel(o, x, y, w, h);
-            ChartWordCloudGeometry geometry = panel != null ? panel.wordCloudGeometry : null;
+            ChartPreparedPanel? panel = ChartView.PaintPanel(o, x, y, w, h);
+            ChartWordCloudGeometry? geometry = panel != null ? panel.wordCloudGeometry : null;
             if (geometry == null) { return; }
             int ax = geometry.x; int ay = geometry.y;
             int aw = geometry.w; int ah = geometry.h;
@@ -339,7 +340,7 @@ public partial class ChartView {
                 }
             }
             c.PopClip();
-            ChartHit hit = ChartView.PaintHit(app, ChartElementType.WordTag);
+            ChartHit? hit = ChartView.PaintHit(app, ChartElementType.WordTag);
             if (hit != null && o.showTooltip && hit.seriesIndex >= 0 && hit.seriesIndex < o.series.Count) {
                 ChartSeries hs = o.series[hit.seriesIndex];
                 int chip = hs.color != 0 ? hs.color : ChartColor.Palette(app.theme, hit.dataIndex);
@@ -547,10 +548,11 @@ public partial class ChartView {
         // hover tooltip + Node 点击（拖拽超过阈值时吞掉 click）。
         public static void DrawTree(App app, int x, int y, int w, int h,
         ChartOption o, int g) {
-            ChartPreparedPanel panel = ChartView.PaintPanel(o, x, y, w, h);
-            ChartTreeGeometry geometry = panel != null ? panel.treeGeometry : null;
-            if (geometry == null || geometry.lead == null || geometry.lead.hidden
-            || geometry.layout.Count == 0) { return; }
+            ChartPreparedPanel? panel = ChartView.PaintPanel(o, x, y, w, h);
+            ChartTreeGeometry? geometry = panel != null ? panel.treeGeometry : null;
+            if (geometry == null || geometry.layout.Count == 0) { return; }
+            ChartSeries? treeLead = geometry.lead;
+            if (treeLead == null || treeLead.hidden) { return; }
             ChartView.PanelHead(app, x, y, w, h, o.title);
             PaintTree(app, o, geometry, g);
             foreach (ChartTreeGeometry part in geometry.siblings) { PaintTree(app, o, part, g); }
@@ -559,7 +561,7 @@ public partial class ChartView {
         private static void PaintTree(App app, ChartOption o, ChartTreeGeometry geometry, int g) {
             Canvas c = app.canvas;
             Theme t = app.theme;
-            ChartSeries lead = geometry.lead;
+            ChartSeries? lead = geometry.lead;
             int ax = geometry.ax; int ay = geometry.ay;
             int aw = geometry.aw; int ah = geometry.ah;
             int hintFs = geometry.hintFs;
@@ -588,10 +590,13 @@ public partial class ChartView {
             int eW = 0;
             int eShadow = 0;
             if (lead != null) {
-                eCol = lead.treeLine.color;
-                eType = lead.treeLine.type;
-                eW = lead.treeLine.width;
-                eShadow = lead.treeLine.shadowColor;
+                ChartLineStyle? tl = lead.treeLine;
+                if (tl != null) {
+                    eCol = tl.color;
+                    eType = tl.type;
+                    eW = tl.width;
+                    eShadow = tl.shadowColor;
+                }
                 if (eCol == 0 && eType.Length < 1
                 && lead.itemStyle != null && lead.itemStyle.normal != null
                 && lead.itemStyle.normal.lineStyle != null) {
@@ -638,13 +643,13 @@ public partial class ChartView {
                 } else { c.DrawPolyline(exs, eys, linkCol, ewpx); }
             }
 
-            ChartHit hit = ChartView.PaintHit(app, ChartElementType.Node);
+            ChartHit? hit = ChartView.PaintHit(app, ChartElementType.Node);
             int treeHover = (hit != null && hit.seriesIndex == ChartView.SeriesIndexOf(o, lead) && app.StateGet(Chart.TreeDraggingKey(o.iwid), 0) == 0) ? hit.dataIndex : -1;
             int treeRingBg = Chart.PanelSurfaceBg();
             bool treeDark = app.HostIsDark();
             for (int j = 0; j < layout.Count; j = j + 1) {
                 TreeLayoutNode item = layout[j];
-                ChartNode n = item.node;
+                ChartNode? n = item.node;
                 int nx = item.x;
                 int ny = item.y;
                 if (nx + rad < ax || nx - rad > ax + aw
@@ -674,7 +679,7 @@ public partial class ChartView {
                 int my = ChartView.PointerY(app);
                 int best = hit.dataIndex;
                 if (best >= 0 && best < layout.Count) {
-                    ChartNode hn = layout[best].node;
+                    ChartNode? hn = layout[best].node;
                     if (!layout[best].showLabel && !o.showTooltip) {
                         ChartView.DrawTextClamped(c, layout[best].labelX, layout[best].labelY,
                             ChartView.TreeNodeName(hn), lblCol, fs, ax, ay, aw, ah);

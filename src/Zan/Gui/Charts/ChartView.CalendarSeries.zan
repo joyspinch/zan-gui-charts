@@ -317,8 +317,9 @@ public partial class ChartView {
             if (day < spec.rangeT0 || day > spec.rangeT1) { continue; }
             // 配色：逐项 itemStyle.color > 逐项 color > 系列色。
             int col = baseColor;
-            if (it.itemStyle != null && it.itemStyle.normal.color != 0) {
-                col = it.itemStyle.normal.color;
+            ChartItemStyle? itIs = it.itemStyle;
+            if (itIs != null && itIs.normal.color != 0) {
+                col = itIs.normal.color;
             } else if (it.color != 0) { col = it.color; }
             int cx = 0; int cyy = 0;
             ChartView.CalendarCellTL(spec, rectX, rectY, cellW, cellH, fweek,

@@ -9,7 +9,7 @@ namespace Zan.Gui.Charts;
 public class PieSlice {
     public int value;
     public int color;
-    public string name;
+    public string name = "";
     public int seriesIndex;
     public int dataIndex;
     public int a0;

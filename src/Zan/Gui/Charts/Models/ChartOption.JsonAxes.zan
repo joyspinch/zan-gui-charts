@@ -156,8 +156,9 @@ public partial class ChartOption {
     }
 
     public static void BuildHierarchyFromDataset(ChartJsonDataset ds, ChartSeries cs) {
-        if (ds == null || ds.source == null || !ds.source.IsArray()) { return; }
-        JsonValue src = ds.source;
+        JsonValue? srcMaybe = ds != null ? ds.source : null;
+        if (srcMaybe == null || !srcMaybe.IsArray()) { return; }
+        JsonValue src = srcMaybe;
         int n = src.Count();
         if (n == 0) { return; }
         JsonValue item0 = src.At(0);
@@ -407,7 +408,7 @@ public partial class ChartOption {
 
     public static ChartTitleSpec ParseTitleOne(JsonValue tit) { return ChartOption.ParseTitleOne(tit, null); }
 
-    public static ChartTitleSpec ParseTitleOne(JsonValue tit, ChartOption o) {
+    public static ChartTitleSpec ParseTitleOne(JsonValue tit, ChartOption? o) {
         ChartTitleSpec ts = ChartTitleSpec.Of();
         ts.text = tit.Str("text", "");
         ts.sub = tit.Str("subtext", "");

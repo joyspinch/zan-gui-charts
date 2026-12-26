@@ -5,8 +5,8 @@ namespace Zan.Gui.Charts;
 
 // 两圆韦恩图布局
 public class VennLayout {
-    public VennCircle a;
-    public VennCircle b;
+    public VennCircle a = new VennCircle();
+    public VennCircle b = new VennCircle();
     public int d;
     public int overlap;
     public bool contained;

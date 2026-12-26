@@ -6,7 +6,7 @@ namespace Zan.Gui.Charts;
 
 // visualMap splitList 命名区间实体
 public class ChartRangeSplit {
-    public string label;
+    public string label = "";
     public int lo;
     public int hi;
 

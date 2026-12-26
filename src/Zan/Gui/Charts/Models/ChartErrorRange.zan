@@ -14,7 +14,7 @@ internal class ChartErrorRange {
     internal int high;
     internal bool category;
 
-    internal static ChartErrorRange Parse(JsonValue row, int index, JsonValue xs, JsonValue ys) {
+    internal static ChartErrorRange? Parse(JsonValue row, int index, JsonValue xs, JsonValue ys) {
         if (row == null || !row.IsArray() || xs == null || ys == null || !ys.IsArray()) { return null; }
         bool cat = xs.IsNumber() && ys.Count() == 2;
         if (!cat && (!xs.IsArray() || xs.Count() != 3 || ys.Count() != 3)) { return null; }

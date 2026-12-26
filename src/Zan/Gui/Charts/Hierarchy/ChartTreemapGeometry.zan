@@ -5,13 +5,13 @@ using Zan.Gui.Charts;
 namespace Zan.Gui.Charts.Hierarchy;
 
 internal class ChartTreemapGeometry {
-    internal ChartSeries series;
+    internal ChartSeries? series = null;
     internal int x; internal int y; internal int w; internal int h; internal int background;
     internal List<TmRect> rects = new List<TmRect>();
     internal static ChartTreemapGeometry Create(App app, ChartOption o, int x, int y, int w, int h, int growth) {
         ChartTreemapGeometry geometry = new ChartTreemapGeometry();
         geometry.series = ChartView.LeadSeries(o);
-        ChartSeries series = geometry.series;
+        ChartSeries? series = geometry.series;
         if (series == null || series.hidden || series.tree == null || series.tree.Count == 0) { return geometry; }
         int top = Chart.HeadBandBottom(app, y, o.title); int pad = app.theme.paddingMedium;
         int width = w - pad * 2; int height = y + h - pad - top;
@@ -25,7 +25,7 @@ internal class ChartTreemapGeometry {
         0, -1, geometry.rects, ids);
         return geometry;
     }
-    internal TmRect HitRect(int px, int py) {
+    internal TmRect? HitRect(int px, int py) {
         if (!ChartView.TreemapContains(px, py, x, y, w, h, 0)) { return null; }
         for (int i = rects.Count - 1; i >= 0; i = i - 1) {
             TmRect item = rects[i];
@@ -33,9 +33,9 @@ internal class ChartTreemapGeometry {
         }
         return null;
     }
-    internal ChartHit Hit(ChartOption o, int px, int py) {
+    internal ChartHit? Hit(ChartOption o, int px, int py) {
         if (series == null || series.hidden || series.silent) { return null; }
-        TmRect item = this.HitRect(px, py); if (item == null) { return null; }
+        TmRect? item = this.HitRect(px, py); if (item == null) { return null; }
         ChartHit hit = ChartHit.Of(ChartElementType.Node, ChartView.SeriesIndexOf(o, series), series.name,
         ChartView.TmNodeIndex(series.tree, item.node), ChartView.TreeNodeName(item.node), ChartView.TreemapValue(item.node), px, py);
         hit.axisIndex = series.axisIndex; return hit;

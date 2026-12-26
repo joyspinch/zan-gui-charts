@@ -102,7 +102,7 @@ public partial class ChartView {
     // lead 是合成后的 isGeoBase 载体系列，但 label 样式声明在
     // geo 组件上（ParseGeoOne 已存进 ChartGeo.labelSt）；非 geo
     // 合成图（type=Map 直配）回落系列自己的 label。都没有 = null。
-    public static ChartTextStyle GeoLabelStyle(ChartOption o, ChartSeries lead) {
+    public static ChartTextStyle? GeoLabelStyle(ChartOption o, ChartSeries lead) {
         for (int i = 0; i < o.geos.Count; i = i + 1) {
             if (o.geos[i].labelSt != null) { return o.geos[i].labelSt; }
         }
@@ -112,13 +112,14 @@ public partial class ChartView {
     public static void DrawMap(App app, int x, int y, int w, int h, ChartOption o, int g) {
         Canvas c = app.canvas;
         Theme t = app.theme;
-        ChartPreparedPanel panel = ChartView.PaintPanel(o, x, y, w, h);
-        ChartMapGeometry geometry = panel != null ? panel.mapGeometry : null;
+        ChartPreparedPanel? panel = ChartView.PaintPanel(o, x, y, w, h);
+        ChartMapGeometry? geometry = panel != null ? panel.mapGeometry : null;
         if (geometry == null) { return; }
         ChartView.PanelHead(app, x, y, w, h, o.title);
         int pad = geometry.pad;
-        ChartSeries lead = geometry.series;
-        ChartMapEntry mapEntry = geometry.entry;
+        ChartSeries? lead = geometry.series;
+        if (lead == null) { return; }
+        ChartMapEntry? mapEntry = geometry.entry;
         bool svgMode = geometry.svg;
         int plotX = geometry.x; int plotY = geometry.y;
         int plotW = geometry.w; int plotH = geometry.h;
@@ -190,7 +191,7 @@ public partial class ChartView {
 
         int mx = ChartView.PointerX(app);
         int my = ChartView.PointerY(app);
-        ChartHit regionHit = ChartView.PaintHit(app, ChartElementType.MapRegion);
+        ChartHit? regionHit = ChartView.PaintHit(app, ChartElementType.MapRegion);
         int hit = regionHit != null ? regionHit.dataIndex : -1;
         ChartView.DrawMapSelectionAndHover(app, c, o, lead, layout,
             plotX, plotY, plotW, plotH, vMin, vMax, alpha, hit, svgMode);
@@ -269,11 +270,11 @@ public partial class ChartView {
     }
 
     private static void DrawMapBaseUncached(App app, Canvas c, ChartOption o, ChartSeries lead,
-    ChartMapEntry mapEntry, MapLayout layout, bool svgMode, int plotX, int plotY, int plotW, int plotH,
+    ChartMapEntry? mapEntry, MapLayout layout, bool svgMode, int plotX, int plotY, int plotW, int plotH,
     int vMin, int vMax, int alpha, int bg, int g, int slot, int fp) {
         int n = layout.polys.Count;
         c.FillRect(plotX, plotY, plotW, plotH, bg);
-        if (svgMode) {
+        if (svgMode && mapEntry != null) {
             string ukey = "mem:chartmap:" + lead.mapName + "@" + plotW + "x" + plotH;
             if (Canvas.ImageWidth(ukey) <= 0) { Canvas.ImageLoadSvg(ukey, mapEntry.svg, plotW, plotH); }
             if (Canvas.ImageWidth(ukey) > 0) {
@@ -300,7 +301,7 @@ public partial class ChartView {
             if (lead.labelShow) {
                 int fg2 = Style.Part(app, "chart", "", "", "", "", Style.SNormal()).FgOr(0);
                 int fs = ChartFonts.SeriesLabel(app);
-                ChartTextStyle gls = ChartView.GeoLabelStyle(o, lead);
+                ChartTextStyle? gls = ChartView.GeoLabelStyle(o, lead);
                 for (int i = 0; i < n; i = i + 1) {
                     MapPolygon p = layout.polys[i];
                     if (p.hole) { continue; }
@@ -495,10 +496,10 @@ public partial class ChartView {
         public static void DrawGeoOverlay(App app, ChartOption o, MapLayout layout,
         int plotX, int plotY, int plotW, int plotH,
         bool svgUnits, int g) {
-            ChartPreparedPanel panel = ChartView.paintingPanel;
-            if (panel != null && panel.mapGeometry != null && panel.mapGeometry.overlay != null) {
-                panel.mapGeometry.overlay.Draw(app, o);
-            }
+            ChartPreparedPanel? panel = ChartView.paintingPanel;
+            ChartMapGeometry? mg = panel != null ? panel.mapGeometry : null;
+            ChartGeoOverlayGeometry? ov = mg != null ? mg.overlay : null;
+            if (ov != null) { ov.Draw(app, o); }
         }
 
         // 地图/弦图共用的 markPoint 图钉：引线 + 圆点 + 文本，

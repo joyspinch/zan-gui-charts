@@ -400,7 +400,8 @@ public partial class Chart {
         }
         if (x0Line) {
             int x0col = x0.axisLineColor != 0 ? x0.axisLineColor : sAxis.BgOr(0);
-            if (f.brkX != null && f.brkX.Count > 0) {
+            List<ChartBreak>? brkX = f.brkX;
+            if (brkX != null && brkX.Count > 0) {
                 Chart.DrawAxisLineBands(c, f.plotX, xLineY, f.plotW, false,
                     px1, x0col, Chart.BrkPixelBands(f, 2));
             } else { c.FillRect(f.plotX, xLineY, f.plotW, px1, x0col); }
@@ -492,7 +493,8 @@ public partial class Chart {
                 if (!x0.labelShow) { continue; }
                 string xs2 = Chart.Commas(xv);
                 if (x0.labelFormatter.Length > 0) { xs2 = x0.labelFormatter.Replace("{value}", xs2); }
-                string xs2m = x0.labelSt != null && x0.labelSt.rich != null ? Chart.RichStrip(xs2) : xs2;
+                ChartTextStyle? x0ls = x0.labelSt;
+                string xs2m = x0ls != null && x0ls.rich != null ? Chart.RichStrip(xs2) : xs2;
                 int lw = Canvas.MeasureText(xs2m, fs);
                 int lx = gx - lw / 2;
                 if (lx < plotX) { lx = plotX; }
@@ -500,13 +502,14 @@ public partial class Chart {
                 Chart.DrawAxisLabel(app, c, x0, xs2, lx, xly, x0Col, fs);
             }
         } else if (f.isTime) {
-            List<int> tts = f.clock == null ? Chart.TimeTicks(f.timeMin, f.timeMax, 6) : null;
-            int timeCount = f.clock != null ? f.clock.ticks.Count : tts.Count;
+            ChartTimeScale? clk = f.clock;
+            List<int> tts = clk == null ? Chart.TimeTicks(f.timeMin, f.timeMax, 6) : new List<int>();
+            int timeCount = clk != null ? clk.ticks.Count : tts.Count;
             bool timeGridX = o.showGrid && x0.showGrid;
             int lastTimeRight = int.MinValue;
             int timeGap = app.Scale(6);
             for (int ti = 0; ti < timeCount; ti = ti + 1) {
-                int tx = f.clock != null ? f.clock.Pixel(f.clock.ticks[ti], plotX, plotW) : f.XOfTime(tts[ti]);
+                int tx = clk != null ? clk.Pixel(clk.ticks[ti], plotX, plotW) : f.XOfTime(tts[ti]);
                 if (timeGridX && tx > plotX && tx < plotX + plotW) { c.FillRect(tx, plotY, px1, plotH, gridColX); }
                 if (x0.axisTickShow) {
                     int xtlen = x0.axisTickLength > 0 ? app.Scale(x0.axisTickLength) : app.Scale(5);
@@ -516,9 +519,10 @@ public partial class Chart {
                     c.FillRect(tx - xtw / 2, xty0, xtw, xtlen, xtcol);
                 }
                 if (!x0.labelShow) { continue; }
-                string ls = f.clock != null ? f.clock.Label(f.clock.ticks[ti], false) : Chart.TimeLabel(tts[ti]);
+                string ls = clk != null ? clk.Label(clk.ticks[ti], false) : Chart.TimeLabel(tts[ti]);
                 if (x0.labelFormatter.Length > 0) { ls = x0.labelFormatter.Replace("{value}", ls); }
-                string lsm = x0.labelSt != null && x0.labelSt.rich != null ? Chart.RichStrip(ls) : ls;
+                ChartTextStyle? x0ls2 = x0.labelSt;
+                string lsm = x0ls2 != null && x0ls2.rich != null ? Chart.RichStrip(ls) : ls;
                 int lw = Canvas.MeasureText(lsm, fs);
                 int lx = tx - lw / 2;
                 if (lx < plotX) { lx = plotX; }
@@ -577,7 +581,8 @@ public partial class Chart {
                 int ci = tickShown[ti5];
                 string lab = labels[ci];
                 if (x0.labelFormatter.Length > 0) { lab = x0.labelFormatter.Replace("{value}", lab); }
-                bool labRich = x0.labelSt != null && x0.labelSt.rich != null;
+                ChartTextStyle? x0ls3 = x0.labelSt;
+                bool labRich = x0ls3 != null && x0ls3.rich != null;
                 string labm = labRich ? Chart.RichStrip(lab) : lab;
                 int cxs = f.CatLeft(ci, n);
                 int cellW = f.CatWidth(ci, n);

@@ -213,7 +213,7 @@ public partial class ChartView {
         if (o.markAreas.Count < 1) { return; }
         Canvas c = app.canvas;
         int fs = ChartFonts.SeriesLabel(app);
-        ChartSeries maLead = ChartView.LeadSeries(o);
+        ChartSeries? maLead = ChartView.LeadSeries(o);
         int maYAx = maLead != null ? maLead.axisIndex : 0;
         ChartView.PushPlotClip(app, f.plotX, f.plotY, f.plotW, f.plotH);
         for (int i = 0; i < o.markAreas.Count; i = i + 1) {
@@ -382,7 +382,8 @@ public partial class ChartView {
                     // span / plotW，FracText 除回（toFixed(2)-0 同形）。
                     long xvF = (long)f.xLo * 1000L
                     + (long)(mx - f.plotX) * ((long)f.xHi - (long)f.xLo) * 1000L / (long)f.plotW;
-                    string xText = f.clock != null ? f.clock.Label(f.clock.AtPixel(mx - f.plotX, f.plotW), true) : Chart.FracText((int)xvF);
+                    ChartTimeScale? clk = f.clock;
+                    string xText = clk != null ? clk.Label(clk.AtPixel(mx - f.plotX, f.plotW), true) : Chart.FracText((int)xvF);
                     string coord = "( " + xText
                     + " , " + f.ValueTextAtY(my, yAx) + " )";
                     int tw = Canvas.MeasureText(coord, fs);
@@ -402,14 +403,15 @@ public partial class ChartView {
             }
         }
         if (g <= 0) { return; }
-        ChartHit best = ChartView.PaintHit(app, ChartElementType.ScatterPoint);
+        ChartHit? best = ChartView.PaintHit(app, ChartElementType.ScatterPoint);
         if (best == null) { best = ChartView.PaintHit(app, ChartElementType.LinePoint); }
         if (best == null) { return; }
         List<TooltipRow> rows = new List<TooltipRow>();
         int swCol = best.seriesIndex >= 0 && best.seriesIndex < series.Count
             ? ChartColor.SeriesPaintColor(series[best.seriesIndex], app.theme, best.seriesIndex)
             : ChartColor.Palette(app.theme, 0);
-        string xTxt = f.clock != null ? f.clock.Label((long)best.xValue, true) : best.xValueSet
+        ChartTimeScale? clk2 = f.clock;
+        string xTxt = clk2 != null ? clk2.Label((long)best.xValue, true) : best.xValueSet
             ? Chart.FracText((int)(best.xValue * 1000.0 + (best.xValue >= 0 ? 0.5 : -0.5)))
             : Chart.Commas((int)best.xValue);
         string yTxt = best.numberValueSet

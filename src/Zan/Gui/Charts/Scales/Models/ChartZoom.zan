@@ -39,11 +39,11 @@ public class ChartZoom {
     public int dbLineColor;  // dataBackground.lineStyle.color；0 = 缺省 accent30
     public int selDbAreaColor;  // selectedDataBackground.areaStyle.color；0 = 缺省
     public int selDbLineColor;  // selectedDataBackground.lineStyle.color；0 = 缺省 accent40
-    public string startValue;  // 类目定位窗口起点（"" = 未声明）
-    public string endValue;  // 类目定位窗口终点
-    public string labelFormatter;  // null = 未声明；"" = 抑制标签；含 {value} 占位
-    public string handleIcon;  // null = 官方缺省 grip；声明 path 时引擎仍画缺省形
-    public string filterMode;  // 过滤模式："filter"（缺省）| "weakFilter" | "empty" | "none"
+    public string startValue = "";  // 类目定位窗口起点（"" = 未声明）
+    public string endValue = "";  // 类目定位窗口终点
+    public string? labelFormatter = null; // null = 未声明；"" = 抑制标签；含 {value} 占位
+    public string? handleIcon = null; // null = 官方缺省 grip；声明 path 时引擎仍画缺省形
+    public string filterMode = "";  // 过滤模式："filter"（缺省）| "weakFilter" | "empty" | "none"
     public bool zoomOnMouseWheel;  // 滚轮缩放控制（缺省 true）
     public bool moveOnMouseMove;  // 鼠标移动平移控制（缺省 true）
     public bool moveOnMouseWheel;  // 滚轮平移控制（缺省 false）

@@ -5,11 +5,11 @@ using Zan.Gui.Charts;
 namespace Zan.Gui.Charts.Widgets;
 
 internal class ChartTimelineLayout {
-    internal Rect play;
-    internal Rect previous;
-    internal Rect next;
-    internal Rect track;
-    internal List<Rect> dots;
+    internal Rect play = new Rect(0, 0, 0, 0);
+    internal Rect previous = new Rect(0, 0, 0, 0);
+    internal Rect next = new Rect(0, 0, 0, 0);
+    internal Rect track = new Rect(0, 0, 0, 0);
+    internal List<Rect> dots = new List<Rect>();
     internal int dotRadius;
     internal int dotY;
 

@@ -5,9 +5,9 @@ using Zan.Gui.Charts;
 namespace Zan.Gui.Charts.Flow;
 
 internal class ChartMatrixGeometry {
-    internal MatGeom layout;
+    internal MatGeom? layout = null;
 
-    internal static ChartMatrixGeometry Create(App app, ChartOption o, int x, int y, int w, int h) {
+    internal static ChartMatrixGeometry? Create(App app, ChartOption o, int x, int y, int w, int h) {
         if (o.matrix == null) { return null; }
         ChartMatrixGeometry geometry = new ChartMatrixGeometry();
         int maxX = -1; int maxY = -1; double low = 0.0; double high = 0.0;
@@ -17,9 +17,9 @@ internal class ChartMatrixGeometry {
         return geometry;
     }
 
-    internal ChartHit Hit(ChartOption o, int x, int y) {
-        MatGeom geo = layout;
-        ChartMatrixSpec matrix = o.matrix;
+    internal ChartHit? Hit(ChartOption o, int x, int y) {
+        MatGeom? geo = layout;
+        ChartMatrixSpec? matrix = o.matrix;
         if (geo == null || matrix == null || x < geo.bodyL || x >= geo.rx + geo.rw
         || y < geo.bodyT || y >= geo.ry + geo.rh) { return null; }
         int col = -1;
@@ -35,7 +35,7 @@ internal class ChartMatrixGeometry {
             if (y >= y0 && y < y1) { row = ri; break; }
         }
         if (col < 0 || row < 0) { return null; }
-        ChartHit hit = null;
+        ChartHit? hit = null;
         for (int si = 0; si < o.series.Count; si = si + 1) {
             ChartSeries series = o.series[si];
             if (series.hidden || series.silent || (series.type != ChartType.Heatmap && series.type != ChartType.Scatter)) { continue; }

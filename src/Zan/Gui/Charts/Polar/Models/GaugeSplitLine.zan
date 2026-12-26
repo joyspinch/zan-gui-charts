@@ -8,7 +8,7 @@ namespace Zan.Gui.Charts;
 public class GaugeSplitLine {
     public bool show;
     public int length;
-    public ChartLineStyle lineStyle;
+    public ChartLineStyle lineStyle = new ChartLineStyle();
 
     public static GaugeSplitLine Create() {
         return new GaugeSplitLine {

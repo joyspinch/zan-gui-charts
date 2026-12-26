@@ -8,9 +8,10 @@ namespace Zan.Gui.Charts.Flow;
 internal class ChartParallelGeometry {
     internal int dimensions; internal int top; internal int font;
     internal int x; internal int y; internal int w; internal int h;
-    internal List<int> low; internal List<int> high;
-    internal List<int> columns;
-    internal List<int> categoryColumns;
+    internal List<int> low = new List<int>();
+    internal List<int> high = new List<int>();
+    internal List<int> columns = new List<int>();
+    internal List<int>? categoryColumns = null;
     internal List<ChartParallelPath> rows = new List<ChartParallelPath>();
     internal int fingerprint;
     internal int slot = -1;
@@ -20,11 +21,11 @@ internal class ChartParallelGeometry {
     internal bool stream;
     internal bool completeFrame;
     bool completeSnapshot;
-    internal weak App host;
-    internal static List<ChartParallelGeometry> pending;
+    internal weak App? host = null;
+    internal static List<ChartParallelGeometry>? pending = null;
 
-    internal static ChartParallelGeometry Create(App app, ChartOption o, int x, int y, int w, int h,
-    int growth, ChartParallelGeometry previous) {
+    internal static ChartParallelGeometry? Create(App app, ChartOption o, int x, int y, int w, int h,
+    int growth, ChartParallelGeometry? previous) {
         Theme t = app.theme; List<ChartSeries> series = o.series;
         // 维数：优先 parallelAxis 声明；缺省按数据最长行推断。
         int dims = o.parAxes.Count;
@@ -231,11 +232,12 @@ internal class ChartParallelGeometry {
     internal void Release(App app) {
         if (app != null && slot >= 0) { app.canvas.ReleaseSlot(slot); }
         slot = -1;
-        if (ChartParallelGeometry.pending != null) {
-            for (int i = ChartParallelGeometry.pending.Count - 1; i >= 0; i = i - 1) {
-                if (ChartParallelGeometry.pending[i] == this) { ChartParallelGeometry.pending.RemoveAt(i); }
+        List<ChartParallelGeometry>? pend = ChartParallelGeometry.pending;
+        if (pend != null) {
+            for (int i = pend.Count - 1; i >= 0; i = i - 1) {
+                if (pend[i] == this) { pend.RemoveAt(i); }
             }
-            if (ChartParallelGeometry.pending.Count == 0) { ChartParallelGeometry.pending = null; }
+            if (pend.Count == 0) { ChartParallelGeometry.pending = null; }
         }
     }
 
@@ -252,25 +254,27 @@ internal class ChartParallelGeometry {
         start = committed;
         int next = committed + 24;
         end = next < rows.Count ? next : rows.Count;
-        if (ChartParallelGeometry.pending == null) { ChartParallelGeometry.pending = new List<ChartParallelGeometry>(); }
-        if (!ChartParallelGeometry.pending.Contains(this)) { ChartParallelGeometry.pending.Add(this); }
+        List<ChartParallelGeometry>? pend = ChartParallelGeometry.pending;
+        if (pend == null) { pend = new List<ChartParallelGeometry>(); ChartParallelGeometry.pending = pend; }
+        if (!pend.Contains(this)) { pend.Add(this); }
         ChartView.EnsurePresentTail();
         if (end < rows.Count) { app.RequestAnimationFrame(16); }
     }
 
     internal static void Flush(App app) {
-        if (ChartParallelGeometry.pending == null) { return; }
-        for (int i = ChartParallelGeometry.pending.Count - 1; i >= 0; i = i - 1) {
-            ChartParallelGeometry item = ChartParallelGeometry.pending[i];
-            App owner = item.host;
+        List<ChartParallelGeometry>? pend = ChartParallelGeometry.pending;
+        if (pend == null) { return; }
+        for (int i = pend.Count - 1; i >= 0; i = i - 1) {
+            ChartParallelGeometry item = pend[i];
+            App? owner = item.host;
             if (owner != null && owner.isRunning && owner != app) { continue; }
-            ChartParallelGeometry.pending.RemoveAt(i);
+            pend.RemoveAt(i);
             if (owner != null && owner.isRunning && item.slot >= 0 && item.end > item.committed) {
                 app.canvas.SnapshotRect(item.x, item.y, item.w, item.h, item.slot);
                 item.committed = item.end;
             }
         }
-        if (ChartParallelGeometry.pending.Count == 0) { ChartParallelGeometry.pending = null; }
+        if (pend.Count == 0) { ChartParallelGeometry.pending = null; }
     }
 
     internal void Draw(App app) {
@@ -285,9 +289,9 @@ internal class ChartParallelGeometry {
         if (completeFrame) { app.canvas.SnapshotRect(x, y, w, h, slot); completeSnapshot = true; }
     }
 
-    internal ChartHit Hit(int px, int py) {
+    internal ChartHit? Hit(int px, int py) {
         int radius2 = hitRadius * hitRadius;
-        ChartParallelPath bestRow = null;
+        ChartParallelPath? bestRow = null;
         int bestD2 = radius2 + 1;
         for (int i = 0; i < end; i = i + 1) {
             ChartParallelPath row = rows[i]; if (row.silent || row.xs.Count < 2) { continue; }
@@ -317,5 +321,5 @@ internal class ChartParallelPath {
     internal int seriesIndex; internal int dataIndex;
     internal int color; internal int width;
     internal bool silent;
-    internal string name;
+    internal string name = "";
 }

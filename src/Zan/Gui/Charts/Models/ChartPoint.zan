@@ -18,15 +18,15 @@ public class ChartPoint {
         if (scale < 1) { scale = 1; }
         return (long)y * 1000L / (long)scale + fractionY;
     }
-    internal ChartData labelItem;
+    internal ChartData? labelItem = null;
     public int size;  // 逐点 symbolSize；sizeSet=false 时忽略
     public bool sizeSet;
     public int color;  // 逐点颜色；0 = 继承系列颜色
-    public string name;  // ECharts data[i].name——系列 labelShow 时的逐点
+    public string name = "";  // ECharts data[i].name——系列 labelShow 时的逐点
                  // 标签文本（formatter {b}，散点省名标注等用）
 
     // 可选的底图联动键，与展示名称独立。留空时仅触发散点事件。
-    public string regionName;
+    public string regionName = "";
 
     // 输入经纬度（度）和实际业务值；直径按逻辑像素指定，0 不显示。
     public static ChartPoint GeoBubble(string name, double longitude, double latitude, int value, int diameter, string regionName = "") {
@@ -51,9 +51,10 @@ public class ChartPoint {
     // 深复制；src 为 null 时返回 null。
     // 面向对象深复制实例方法。
     public ChartPoint Clone() {
+        ChartData? li = this.labelItem;
         return new ChartPoint { x = this.x, y = this.y, z = this.z, size = this.size,
             dayMillis = this.dayMillis, fractionY = this.fractionY, gap = this.gap,
             sizeSet = this.sizeSet, color = this.color, name = this.name, regionName = this.regionName,
-            labelItem = this.labelItem != null ? this.labelItem.Clone() : null };
+            labelItem = li != null ? li.Clone() : null };
     }
 }

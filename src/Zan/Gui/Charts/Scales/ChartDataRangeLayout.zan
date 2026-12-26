@@ -20,7 +20,7 @@ internal class ChartDataRangeLayout {
     internal int handle;
     internal List<ChartLegendEntry> splits = new List<ChartLegendEntry>();
 
-    internal static ChartDataRangeLayout Create(App app, ChartOption o, int x, int y, int w, int h) {
+    internal static ChartDataRangeLayout? Create(App app, ChartOption o, int x, int y, int w, int h) {
         if (!o.dataRangeShow || o.iwid == 0) { return null; }
         ChartDataRangeLayout layout = new ChartDataRangeLayout();
         int pad = ChartViewDataRange.Pad(app);

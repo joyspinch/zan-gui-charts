@@ -3,12 +3,12 @@ using System;
 namespace Zan.Gui.Charts;
 
 public partial class ChartOption {
-    private List<ChartAxis> xAxisPool;
-    private List<ChartAxis> yAxisPool;
+    private List<ChartAxis> xAxisPool = new List<ChartAxis>();
+    private List<ChartAxis> yAxisPool = new List<ChartAxis>();
 
     public ChartOption(ChartOption source) { this.CopyScalarAndBorrowedFieldsFrom(source); }
 
-    private static List<T> CopyListCond<T>(List<T> src, bool always) {
+    private static List<T> CopyListCond<T>(List<T>? src, bool always) {
         if (!always && src != null && src.Count == 0) { return src; }
         List<T> dst = new List<T>(src != null ? src.Count : 0);
         if (src != null) {
@@ -228,12 +228,12 @@ public partial class ChartOption {
         List<ChartAxis> prevXAxes = dst.xAxes;
         List<ChartAxis> prevYAxes = dst.yAxes;
         List<ChartSeries> prevSeries = dst.series;
-        List<ChartSeries> prevDecl = dst.declOrder;
-        ChartBoxParam prevGL = dst.gridLeftRaw; ChartBoxParam prevGR = dst.gridRightRaw;
-        ChartBoxParam prevGT = dst.gridTopRaw; ChartBoxParam prevGB = dst.gridBottomRaw;
-        ChartBoxParam prevGW = dst.gridWidthRaw; ChartBoxParam prevGH = dst.gridHeightRaw;
-        ChartBoxParam prevOBL = dst.obLeftRaw; ChartBoxParam prevOBR = dst.obRightRaw;
-        ChartBoxParam prevOBT = dst.obTopRaw; ChartBoxParam prevOBB = dst.obBottomRaw;
+        List<ChartSeries>? prevDecl = dst.declOrder;
+        ChartBoxParam? prevGL = dst.gridLeftRaw; ChartBoxParam? prevGR = dst.gridRightRaw;
+        ChartBoxParam? prevGT = dst.gridTopRaw; ChartBoxParam? prevGB = dst.gridBottomRaw;
+        ChartBoxParam? prevGW = dst.gridWidthRaw; ChartBoxParam? prevGH = dst.gridHeightRaw;
+        ChartBoxParam? prevOBL = dst.obLeftRaw; ChartBoxParam? prevOBR = dst.obRightRaw;
+        ChartBoxParam? prevOBT = dst.obTopRaw; ChartBoxParam? prevOBB = dst.obBottomRaw;
         dst.CopyScalarAndBorrowedFieldsFrom(this);
         dst.gridLeftRaw = ChartBoxParam.CopyOrClone(this.gridLeftRaw, prevGL);
         dst.gridRightRaw = ChartBoxParam.CopyOrClone(this.gridRightRaw, prevGR);
@@ -260,16 +260,16 @@ public partial class ChartOption {
 
     ChartOption CopyContainers(bool frame) {
         ChartOption o = new ChartOption(this);
-        o.gridLeftRaw = this.gridLeftRaw != null ? this.gridLeftRaw.Clone() : null;
-        o.gridRightRaw = this.gridRightRaw != null ? this.gridRightRaw.Clone() : null;
-        o.gridTopRaw = this.gridTopRaw != null ? this.gridTopRaw.Clone() : null;
-        o.gridBottomRaw = this.gridBottomRaw != null ? this.gridBottomRaw.Clone() : null;
-        o.gridWidthRaw = this.gridWidthRaw != null ? this.gridWidthRaw.Clone() : null;
-        o.gridHeightRaw = this.gridHeightRaw != null ? this.gridHeightRaw.Clone() : null;
-        o.obLeftRaw = this.obLeftRaw != null ? this.obLeftRaw.Clone() : null;
-        o.obRightRaw = this.obRightRaw != null ? this.obRightRaw.Clone() : null;
-        o.obTopRaw = this.obTopRaw != null ? this.obTopRaw.Clone() : null;
-        o.obBottomRaw = this.obBottomRaw != null ? this.obBottomRaw.Clone() : null;
+        o.gridLeftRaw = ChartBoxParam.CopyOrClone(this.gridLeftRaw, null);
+        o.gridRightRaw = ChartBoxParam.CopyOrClone(this.gridRightRaw, null);
+        o.gridTopRaw = ChartBoxParam.CopyOrClone(this.gridTopRaw, null);
+        o.gridBottomRaw = ChartBoxParam.CopyOrClone(this.gridBottomRaw, null);
+        o.gridWidthRaw = ChartBoxParam.CopyOrClone(this.gridWidthRaw, null);
+        o.gridHeightRaw = ChartBoxParam.CopyOrClone(this.gridHeightRaw, null);
+        o.obLeftRaw = ChartBoxParam.CopyOrClone(this.obLeftRaw, null);
+        o.obRightRaw = ChartBoxParam.CopyOrClone(this.obRightRaw, null);
+        o.obTopRaw = ChartBoxParam.CopyOrClone(this.obTopRaw, null);
+        o.obBottomRaw = ChartBoxParam.CopyOrClone(this.obBottomRaw, null);
         this.PopulateSharedContainersInto(o, !frame);
         o.xAxes = ChartOption.CloneListCond(this.xAxes, (ax) => ax != null ? ax.Clone(frame) : null, true);
         o.yAxes = ChartOption.CloneListCond(this.yAxes, (ay) => ay != null ? ay.Clone(frame) : null, true);
@@ -280,16 +280,20 @@ public partial class ChartOption {
             return o;
         }
         o.zooms = ChartOption.CloneListCond(this.zooms, (z) => z != null ? z.Clone() : null, true);
-        o.zoomX = this.zoomX != null ? this.zoomX.Clone() : null;
-        o.zoomY = this.zoomY != null ? this.zoomY.Clone() : null;
+        ChartZoom? zx = this.zoomX;
+        ChartZoom? zy = this.zoomY;
+        o.zoomX = zx != null ? zx.Clone() : null;
+        o.zoomY = zy != null ? zy.Clone() : null;
         o.series = ChartOption.CloneListCond(this.series, (s) => s != null ? s.Clone() : null, true);
         o.declOrder = null;
-        if (this.series != null && this.declOrder != null && this.declOrder.Count == this.series.Count) {
-            o.declOrder = new List<ChartSeries>(this.declOrder.Count);
-            for (int di = 0; di < this.declOrder.Count; di = di + 1) {
-                int si = ChartView.SeriesIndexOf(this, this.declOrder[di]);
-                if (si >= 0) { o.declOrder.Add(o.series[si]); }
+        List<ChartSeries>? srcDecl = this.declOrder;
+        if (this.series != null && srcDecl != null && srcDecl.Count == this.series.Count) {
+            List<ChartSeries> dstDecl = new List<ChartSeries>(srcDecl.Count);
+            for (int di = 0; di < srcDecl.Count; di = di + 1) {
+                int si = ChartView.SeriesIndexOf(this, srcDecl[di]);
+                if (si >= 0) { dstDecl.Add(o.series[si]); }
             }
+            o.declOrder = dstDecl;
         }
         if (this.legendData != null) { o.legendData = ChartOption.CopyListCond(this.legendData, true); }
         if (this.backgroundGradStops != null) { o.backgroundGradStops = ChartOption.CopyListCond(this.backgroundGradStops, true); }

@@ -108,7 +108,7 @@ public partial class ChartView {
     // 环会挡住所有外环指针）；叶节点校验指针距离落在环带
     // [rStart, rEnd]。nodes 为深度 depth 的兄弟组（虚拟根语义，
     // lead.tree 条目 = 深度 1）。
-    public static ChartSunburstHit SunburstHit(App app, ChartSeries s, int cx, int cy,
+    public static ChartSunburstHit? SunburstHit(App app, ChartSeries s, int cx, int cy,
     int rMax, int rPer, List<ChartNode> nodes, int depth,
     int a0, int a1, int sweepMax, int px, int py) {
         if (nodes == null || nodes.Count < 1) { return null; }
@@ -155,7 +155,7 @@ public partial class ChartView {
         int ring = depth > 0 ? depth - 1 : 0;
         b.rStart = ring * rPer;
         b.rEnd = (ring + 1) * rPer;
-        ChartLevel lv = ChartView.TmLevel(s, depth);
+        ChartLevel? lv = ChartView.TmLevel(s, depth);
         if (lv != null) {
             if (lv.r0Pct >= 0) { b.rStart = lv.r0Pct * rMax / 1000; }
             else if (lv.r0 >= 0) { b.rStart = app.Scale(lv.r0); }
@@ -184,7 +184,7 @@ public partial class ChartView {
         if (node.name == null || node.name.Length < 1) { return; }
         int span = a1 - a0;
         if (span < 4 || band.rEnd - band.rStart < 1) { return; }
-        ChartLevel lv = ChartView.TmLevel(s, depth);
+        ChartLevel? lv = ChartView.TmLevel(s, depth);
         int mode = lv != null && lv.labelMode != 0 ? lv.labelMode
         : (s.sunLabelMode != 0 ? s.sunLabelMode : 1);
         int color = lv != null && lv.labelColor != 0 ? lv.labelColor
@@ -232,25 +232,26 @@ public partial class ChartView {
     public static void DrawSunburst(App app, int x, int y, int w, int h,
     ChartOption o, int g) {
         Canvas c = app.canvas;
-        ChartSeries lead = ChartView.LeadSeries(o);
+        ChartSeries? lead = ChartView.LeadSeries(o);
         if (lead == null || lead.hidden || lead.tree == null || lead.tree.Count < 1) { return; }
         int top = ChartView.PanelHead(app, x, y, w, h, o.title);
-        ChartPreparedPanel panel = ChartView.PaintPanel(o, x, y, w, h);
-        ChartSunburstGeometry geometry = panel != null ? panel.sunburstGeometry : null;
+        ChartPreparedPanel? panel = ChartView.PaintPanel(o, x, y, w, h);
+        ChartSunburstGeometry? geometry = panel != null ? panel.sunburstGeometry : null;
         if (geometry == null) { return; }
         int cx = geometry.cx; int cy = geometry.cy;
         int rMax = geometry.radius; int rPer = geometry.ringHeight; int sweepMax = geometry.sweep;
         ChartView.SunRingList(app, lead, cx, cy, rMax, rPer, lead.tree, 1,
         0, 360, sweepMax, 0);
 
-        ChartHit hit = ChartView.PaintHit(app, ChartElementType.Node);
-        ChartSunburstHit hovered = geometry.hovered;
+        ChartHit? hit = ChartView.PaintHit(app, ChartElementType.Node);
+        ChartSunburstHit? hovered = geometry.hovered;
         if (hit != null && hovered != null) {
             SunBand band = ChartView.SunBandOf(app, lead, hovered.depth, rMax, rPer);
             int inner = band.rEnd - app.Scale(2);
             if (inner < band.rStart) { inner = band.rStart; }
-            int chipCol = hovered.node != null && hovered.node.color != 0
-                ? hovered.node.color
+            ChartNode? hNode = hovered.node;
+            int chipCol = hNode != null && hNode.color != 0
+                ? hNode.color
                 : ChartColor.Palette(app.theme, hovered.depth > 0 ? hovered.depth - 1 : 0);
             c.FillSector(cx, cy, inner, band.rEnd, hovered.start, hovered.end,
             ChartColor.ContrastFg(chipCol));
@@ -276,7 +277,7 @@ public partial class ChartView {
             for (int i = 0; i < nodes.Count; i = i + 1) { total = total + nodes[i].Total(); }
             if (total < 1) { return; }
             SunBand band = ChartView.SunBandOf(app, s, depth, rMax, rPer);
-            ChartLevel lv = ChartView.TmLevel(s, depth);
+            ChartLevel? lv = ChartView.TmLevel(s, depth);
             int a = a0;
             for (int i = 0; i < nodes.Count; i = i + 1) {
                 ChartNode k = nodes[i];

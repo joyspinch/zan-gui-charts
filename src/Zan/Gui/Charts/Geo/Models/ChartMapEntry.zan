@@ -6,14 +6,14 @@ namespace Zan.Gui.Charts;
 
 // 已注册地图：echarts registerMap 的对应物。
 public class ChartMapEntry {
-    public string name;
-    public string svg;
+    public string name = "";
+    public string svg = "";
     public double vx;
     public double vy;
     public double vw;
     public double vh;
     public bool scanned;
-    public List<ChartMapRegion> regions;
+    public List<ChartMapRegion> regions = new List<ChartMapRegion>();
 
     public static ChartMapEntry Of(string name) {
         ChartMapEntry e = new ChartMapEntry();

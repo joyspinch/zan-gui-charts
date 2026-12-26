@@ -327,7 +327,7 @@ public partial class ChartView {
     public static void FillBandFxGrad(Canvas c, List<int> topX, List<int> topY,
     List<int> botX, List<int> botY, int color,
     bool gradient, int topA, int botA, int solidA,
-    List<int> gradStops) {
+    List<int>? gradStops) {
         int cnt = topX.Count;
         if (cnt < 2) { return; }
         int bcnt = botX.Count;
@@ -383,7 +383,7 @@ public partial class ChartView {
     ChartOption o, int g) {
         Canvas c = app.canvas;
         List<ChartSeries> series = o.series;
-        ChartCartesianGeometry geometry = ChartCartesianGeometry.For(app, o, x, y, w, h);
+        ChartCartesianGeometry? geometry = ChartCartesianGeometry.For(app, o, x, y, w, h);
         if (geometry == null) { return; }
         int axisN = geometry.axisCount;
         bool noCatX = axisN > 0;
@@ -407,7 +407,7 @@ public partial class ChartView {
         int half = step / 2;
         // 拐点符号 auto 抽稀：与 DrawLines 同语义（符号只落在显示
         // 标签的主刻度上）。
-        List<int> symTicks = null;
+        List<int>? symTicks = null;
         if (winLabels.Count > 0 && o.XAxis0().type == ChartAxisType.Category) {
             symTicks = Chart.CategoryTicks(f, winLabels,
             ChartFonts.SeriesLabel(app), f.plotX, app.Scale(6),
@@ -534,7 +534,7 @@ public partial class ChartView {
                     // 时间值对：x 取首条可见带 points 的系列（epoch 天
                     // 走 XOfTime；数值对走 ValueXF 定点直通）——与
                     // DrawLines geoMode 1 同一映射。堆叠组共享 x。
-                    ChartSeries xsSrc = null;
+                    ChartSeries? xsSrc = null;
                     for (int xsi = 0; xsi < series.Count; xsi = xsi + 1) {
                         if (!series[xsi].hidden && series[xsi].points.Count > 0) { xsSrc = series[xsi]; break; }
                     }
@@ -612,7 +612,7 @@ public partial class ChartView {
                     ? s.itemStyle.normal.areaStyle.color : s.color;
                 int ba = s.itemStyle.normal.areaStyle.alpha;
                 if (ba == 0 && !s.itemStyle.normal.areaStyle.alphaSet) { ba = 179; }
-                List<int> aGrad = s.itemStyle.normal.areaStyle.gradStops;
+                List<int>? aGrad = s.itemStyle.normal.areaStyle.gradStops;
                 bool isGrad = o.gradient || (aGrad != null && aGrad.Count >= 2);
                 int fa = isGrad ? (ba * 150 / 255) : ba;
                 int fb = isGrad ? (ba * 40 / 255) : ba;
@@ -621,7 +621,7 @@ public partial class ChartView {
                     bandCol, isGrad, fa, fb, isGrad ? (ba * 90 / 255) : ba, aGrad);
             }
             if (rt.Count > 1 && !s.itemStyle.normal.lineStyle.transparent) {
-                List<int> grad = s.itemStyle.normal.lineStyle.gradStops;
+                List<int>? grad = s.itemStyle.normal.lineStyle.gradStops;
                 if (grad != null && grad.Count >= 2) {
                     int x0f = topFx[0];
                     int spanF = topFx[topFx.Count - 1] - x0f;
@@ -655,7 +655,7 @@ public partial class ChartView {
     }
 
     private static void DrawStackedAreaSymbols(App app, Canvas c, ChartOption o, ChartFrame f,
-    ChartSeries s, List<int> symTicks, int n, int i0, List<int> xs, List<int> topY, int strokeCol) {
+    ChartSeries s, List<int>? symTicks, int n, int i0, List<int> xs, List<int> topY, int strokeCol) {
         int rad = app.Scale(3);
         int nr = s.symbolSize > 0 ? app.Scale(Chart.SymbolRadius(s.symbolSize, 0)) : rad;
         bool thinSym3 = ChartView.ThinSymbolsFor(o, s, f, symTicks, n, i0, app);
@@ -676,7 +676,7 @@ public partial class ChartView {
             if (sym2 == "none" || sym2 == "pass") { continue; }
             bool ovSym3 = oi2 < s.data.Count && s.data[oi2].symbol.Length > 0;
             if (!ovSym3 && s.symbol.Length == 0 && s.showSymbol == 0) { continue; }
-            if (thinSym3 && s.symbol.Length == 0 && s.showSymbol < 0 && !ovSym3) {
+            if (thinSym3 && symTicks != null && s.symbol.Length == 0 && s.showSymbol < 0 && !ovSym3) {
                 while (tickCur3 < symTicks.Count && symTicks[tickCur3] < u) { tickCur3 = tickCur3 + 1; }
                 if (tickCur3 >= symTicks.Count || symTicks[tickCur3] != u) { continue; }
             }

@@ -18,7 +18,7 @@ public class PolarAxisSpec {
     public bool endAngleSet;
     public bool clockwise;
     public bool boundaryGap;
-    public List<string> cats;
+    public List<string> cats = new List<string>();
 
     public static PolarAxisSpec Of(bool angle) {
         PolarAxisSpec a = new PolarAxisSpec();

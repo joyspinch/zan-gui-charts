@@ -56,12 +56,12 @@ public partial class ChartTimeline : Control {
 
     public int FrameCount() { return this.frames.Count; }
 
-    public ChartOption FrameAt(int index) {
+    public ChartOption? FrameAt(int index) {
         if (index < 0 || index >= this.frames.Count) { return null; }
         return this.frames[index];
     }
 
-    public ChartOption Current(int index) { return this.FrameAt(ChartTimeline.Clamp(index, this.frames.Count)); }
+    public ChartOption? Current(int index) { return this.FrameAt(ChartTimeline.Clamp(index, this.frames.Count)); }
 
     public int CurrentIndex() { return ChartTimeline.TimelineIdxOf(this.App, this.WidgetId(), this.frames.Count); }
 
@@ -137,7 +137,8 @@ public partial class ChartTimeline : Control {
     public static int Height(App app) { return app.Scale(26); }
 
     void DrawFrame(App app) {
-        ChartTimelineLayout layout = inputLayout;
+        ChartTimelineLayout? layout = inputLayout;
+        if (layout == null) { return; }
         int count = this.frames.Count;
         if (layout == null || count < 1 || layout.dots.Count != count) { return; }
         Canvas canvas = app.canvas;

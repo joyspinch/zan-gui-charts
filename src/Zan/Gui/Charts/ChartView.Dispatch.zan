@@ -9,13 +9,14 @@ public partial class ChartView {
     // 标志位 —— innerPct、roseType、sort、hbar、custom）。
     // N7：ZSort 重排绘制序后，主导系列仍按**声明序**取（declOrder
     // 快照）——官方每系列自带 view，面板主导型不随 z 漂移。
-    public static ChartSeries LeadSeries(ChartOption o) {
-        if (o.declOrder != null && o.declOrder.Count > 0
-        && o.declOrder.Count == o.series.Count) {
-            for (int d = 0; d < o.declOrder.Count; d = d + 1) {
-                if (!o.declOrder[d].hidden) { return o.declOrder[d]; }
+    public static ChartSeries? LeadSeries(ChartOption o) {
+        List<ChartSeries>? declOrder = o.declOrder;
+        if (declOrder != null && declOrder.Count > 0
+        && declOrder.Count == o.series.Count) {
+            for (int d = 0; d < declOrder.Count; d = d + 1) {
+                if (!declOrder[d].hidden) { return declOrder[d]; }
             }
-            return o.declOrder[0];
+            return declOrder[0];
         }
         if (o.series.Count < 1) { return null; }
         for (int i = 0; i < o.series.Count; i = i + 1) {
@@ -29,7 +30,7 @@ public partial class ChartView {
     // 真正的区域表在 ChartModel 合成的 isGeoBase 系列里；直接写
     // series[].type="map" 的形态则由该系列自己带几何。优先取可见的
     // isGeoBase，其次取首个可见且真的带 regions 的 Map 系列。
-    public static ChartSeries MapBaseSeries(ChartOption o) {
+    public static ChartSeries? MapBaseSeries(ChartOption o) {
         if (o == null || o.series.Count < 1) { return null; }
         for (int i = 0; i < o.series.Count; i = i + 1) {
             ChartSeries s = o.series[i];
@@ -44,7 +45,7 @@ public partial class ChartView {
     }
 
     // target 系列在 o.series 中的下标（引用相等）；无则 -1。
-    public static int SeriesIndexOf(ChartOption o, ChartSeries target) {
+    public static int SeriesIndexOf(ChartOption o, ChartSeries? target) {
         if (o == null || target == null) { return 0 - 1; }
         for (int i = 0; i < o.series.Count; i = i + 1) {
             if (o.series[i] == target) { return i; }
@@ -57,7 +58,7 @@ public partial class ChartView {
     // 笛卡尔系列族则逐序列混用）。全部隐藏时仍用首条系列类型，
     // 保留坐标轴/图例，而不是整图变成空状态。
     public static ChartType LeadType(ChartOption o) {
-        ChartSeries s = ChartView.LeadSeries(o);
+        ChartSeries? s = ChartView.LeadSeries(o);
         return s != null ? s.type : ChartType.Line;
     }
 
@@ -127,12 +128,17 @@ public partial class ChartView {
             if (order[i] != i) { idem = false; break; }
         }
         if (idem) { return; }
-        if (o.declOrder == null || o.declOrder.Count != o.series.Count) {
+        List<ChartSeries>? declOrder = o.declOrder;
+        if (declOrder == null || declOrder.Count != o.series.Count) {
             List<ChartSeries> decl = new List<ChartSeries>();
             for (int i = 0; i < o.series.Count; i = i + 1) { decl.Add(o.series[i]); }
             o.declOrder = decl;
+            declOrder = decl;
         }
-        for (int i = 0; i < order.Count; i = i + 1) { o.series[i] = o.declOrder[order[i]]; }
+        List<ChartSeries>? activeDecl = o.declOrder;
+        if (activeDecl != null) {
+            for (int i = 0; i < order.Count; i = i + 1) { o.series[i] = activeDecl[order[i]]; }
+        }
     }
 
     // 渲染器分发键：每个 ChartType 和 custom kind 都映射到
@@ -178,7 +184,7 @@ public partial class ChartView {
         // series[0] 恰好是合成底图载体（isGeoBase）而走 map。
         if (o.geos.Count > 0) { return "map"; }
         ChartType t = ChartView.LeadType(o);
-        ChartSeries leadS = ChartView.LeadSeries(o);
+        ChartSeries? leadS = ChartView.LeadSeries(o);
         if (t == ChartType.Pie && leadS != null && leadS.piePerPoint) {
             // 以饼代点（mix7）：饼几何由散点面板按点坐标逐个绘制，
             // 面板本身仍是散点坐标系。

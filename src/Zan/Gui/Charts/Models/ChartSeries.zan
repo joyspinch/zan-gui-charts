@@ -4,13 +4,13 @@ using Zan.Gui;
 namespace Zan.Gui.Charts;
 
 public partial class ChartSeries {
-    public string name;
+    public string name = "";
     public ChartType type;
     public int axisIndex;  // 0 = 左/主 Y 轴，1 = 右/次 Y 轴
     public int xIndex;  // ECharts series.xAxisIndex（多 grid 布局分组）
     public bool visBlocked;  // lineStyle.color 显式声明（visualMap 不覆盖线色）
     public int stack;  // 0 = 无；共享正 id 的系列堆叠在一起
-    public string stackName;  // ECharts 堆叠组：同名系列堆叠
+    public string stackName = "";  // ECharts 堆叠组：同名系列堆叠
     // 组内哪些系列参与累加。源码
     // processor/dataStack.ts:112 缺省 "samesign"——只同号累加（正堆上正、
     // 负堆下负）；"all" 无视符号、"positive"/"negative" 只累加指定符号。
@@ -21,23 +21,23 @@ public partial class ChartSeries {
     public bool areaStyle;  // ECharts line.areaStyle.show：填充折线下方区域
     public bool endLabelShow;  // ECharts line.endLabel.show：线尾标注
     public int endLabelDistance;  // endLabel.distance：与线尾端点的间距（px）
-    public string endLabelFormatter;  // endLabel.formatter：'{a}' 占位系列名
-    public string step;  // ECharts line.step: "" | "start" | "middle" | "end"
-    public string sort;  // ECharts funnel.sort："descending"（默认）| "ascending"（金字塔）
-    public ChartScalar boxRight;
-    public ChartScalar boxBottom;
+    public string endLabelFormatter = "";  // endLabel.formatter：'{a}' 占位系列名
+    public string step = "";  // ECharts line.step: "" | "start" | "middle" | "end"
+    public string sort = "";  // ECharts funnel.sort："descending"（默认）| "ascending"（金字塔）
+    public ChartScalar? boxRight = null;
+    public ChartScalar? boxBottom = null;
     public bool boxCenterX;
     public int labelBleedMargin;
-    public ChartScalar boxLeft;   // ECharts 系列盒模型 left（如 funnel.left: '5%'）
-    public ChartScalar boxTop;    // ECharts 系列盒模型 top（如 funnel.top: '50%'）
-    public ChartScalar boxWidth;  // ECharts 系列盒模型 width（如 funnel.width: '40%'）
-    public ChartScalar boxHeight; // ECharts 系列盒模型 height（如 funnel.height: '45%'）
-    public string roseType;  // ECharts pie.roseType："" | "radius" | "area"（玫瑰图）
-    public ChartPosition center;  // ECharts pie.center：['25%', 200]——null = 未设，
+    public ChartScalar? boxLeft = null; // ECharts 系列盒模型 left（如 funnel.left: '5%'）
+    public ChartScalar? boxTop = null; // ECharts 系列盒模型 top（如 funnel.top: '50%'）
+    public ChartScalar? boxWidth = null; // ECharts 系列盒模型 width（如 funnel.width: '40%'）
+    public ChartScalar? boxHeight = null; // ECharts 系列盒模型 height（如 funnel.height: '45%'）
+    public string roseType = ""; // ECharts pie.roseType："" | "radius" | "area"（玫瑰图）
+    public ChartPosition? center = null; // ECharts pie.center：['25%', 200]——null = 未设，
                             // 多系列共享圆心；Px 的 y 相对绘图区顶
-    public ChartScalar radius;  // ECharts pie.radius 外径：'55%' | 80（null = 未设，
+    public ChartScalar? radius = null;  // ECharts pie.radius 外径：'55%' | 80（null = 未设，
                             // % 相对 min(绘图区宽,高)/2）
-    public ChartScalar radiusInner;  // radius [min, max] 的 min（环内径，null = 未设）
+    public ChartScalar? radiusInner = null;  // radius [min, max] 的 min（环内径，null = 未设）
     public int startAngle;  // ECharts pie.startAngle：数学角（0=3点钟，逆时针增）。
                      // 默认 90 = 12 点钟起始；内部换算为顺时针偏移 90-值。
     public int endAngle;  // pie.endAngle，Auto() 表示整圆
@@ -70,23 +70,23 @@ public partial class ChartSeries {
     // 的系列侧输入）。字符串原样保留 `'N%'` / 数值两种形态，布局期才按
     // 带宽用 parsePercent 折算：上面几个折算成 int 的字段在 300/7 = 42.857
     // 这类带宽上丢精度，柱宽因此系统性偏差。"" = 选项缺省。
-    public string barWidthRaw;
-    public string barGapRaw;
-    public string barCategoryGapRaw;
-    public string barMinWidthRaw;
-    public string barMaxWidthRaw;
+    public string barWidthRaw = "";
+    public string barGapRaw = "";
+    public string barCategoryGapRaw = "";
+    public string barMinWidthRaw = "";
+    public string barMaxWidthRaw = "";
     public bool large;  // ECharts bar.large：大数据量退化渲染标志
     public int largeThreshold;  // ECharts bar.largeThreshold（缺省 400）
     public bool silent;  // ECharts series.silent：true = 不响应鼠标命中（不出
                      // tooltip），图形照画（waterfall2 占位柱）
-    public string symbol;  // ECharts series.symbol 形状族（Sanitized：circle/emptyCircle/
+    public string symbol = "";  // ECharts series.symbol 形状族（Sanitized：circle/emptyCircle/
                      // rectangle/diamond/triangle；"" = 按族默认）
     public int symbolSize;  // ECharts series.symbolSize 像素；0 = 自动（族默认）
     public int pointG;  // 点坐标放大器：points 的 x/y 存的是值×pointG（定点），
                      // 渲染/量程/命中/tooltip 统一除回——ECharts 小数坐标
                      // （scatter3 的 (Math.random()*10).toFixed(3)）在 int
                      // 管线里这样承载；1 = 原值（缺省，除法跳过）。
-    public string symbolSizeFn;  // ECharts symbolSize:function(val){...} 的确定性替代：
+    public string symbolSizeFn = "";  // ECharts symbolSize:function(val){...} 的确定性替代：
                          // "y"      -> 半径 = y 值（平方根比例可选）
                          // "ySqrt"  -> 半径 = ISqrt(y)（面积∝值，气泡图常用）
                          // "x"|"xSqrt" 同理按 x；"zSqrt" 按第三维面积映射，非正数不画
@@ -102,25 +102,25 @@ public partial class ChartSeries {
     public int backgroundColor;  // backgroundStyle.color；0 = 网格线色
     public int innerPct;  // 饼图环形孔占外半径的百分比（0 = 实心饼）
     public bool hbar;  // 柱状图布局：水平绘制（ECharts 交换 value-x/category-y）
-    public string treeOrient;
+    public string treeOrient = "";
     public int initialTreeDepth;  // ECharts tree.initialTreeDepth；-1 = 显式全展开；缺省 2（TreeSeries.ts:293）
     public bool treeExpandCollapse;  // ECharts tree.expandAndCollapse；缺省 true，false = 全展开
  // ECharts tree.orient："" = 垂直 | "horizontal"
-    public ChartLineStyle treeLine;  // ECharts tree itemStyle.normal.lineStyle：
+    public ChartLineStyle? treeLine = null;  // ECharts tree itemStyle.normal.lineStyle：
                              // shadow*；color 0 且 type "" = 现状直角网格色
     public bool piePerPoint;  // ECharts mix7「以饼代点」：散点坐标系里逐点画
                       // 小饼。同 option 内所有 piePerPoint 系列按下标
                       // 配对——圆心取首个系列 points[i] 的 (x,y) 值
                       // 坐标，半径取 points[i].size，扇区值取各系列
                       // points[i].z、各用系列色
-    public string custom;  // ChartType.Custom 的扩展渲染器："box" | "error" |
-    public string emphasisFocus;  // ECharts series.emphasis.focus："series" =
+    public string custom = "";  // ChartType.Custom 的扩展渲染器："box" | "error" |
+    public string emphasisFocus = "";  // ECharts series.emphasis.focus："series" =
                      // 悬停本系列时其余系列渐隐（ECharts 6 fadeFocus
                      // 语义：非悬停系列描边/填充乘残alpha，本系列
                      // 加粗），"" = 无高亮聚焦。渲染端读
                      // Chart.EmphHoverKey(iwid) 的悬停系列下标。
-    public string selectedMode;
-    public string mapName;  // ECharts series.map：注册表地图名（"" = 未用）；
+    public string selectedMode = "";
+    public string mapName = "";  // ECharts series.map：注册表地图名（"" = 未用）；
                      // 渲染前由 ChartMaps.BindSeries 注入区域几何
     public int geoIndex;  // ECharts series.geoIndex：绑定的 geo 组件下标
     public bool isGeoBase;  // geo 组件合成的底图载体系列（非用户声明）
@@ -132,10 +132,10 @@ public partial class ChartSeries {
     public int mapBorderW;  // -1 未声明 / >=0 半径像素（四舍五入）
     public int mapBorderC;  // 0 = 官方缺省 #b7b9be；否则用户声明色
     // ---- pictorialBar（custom == "pictorialBar"）----
-    public string picSymbol;  // 原始 symbol 串：内置形状名 / path:// / image://
-    public string picRepeat;  // symbolRepeat："true" | "fixed" | ""
+    public string picSymbol = "";  // 原始 symbol 串：内置形状名 / path:// / image://
+    public string picRepeat = "";  // symbolRepeat："true" | "fixed" | ""
     public bool picClip;  // symbolClip：符号裁到值高
-    public string picPos;  // symbolPosition："start"（默认）| "end"
+    public string picPos = "";  // symbolPosition："start"（默认）| "end"
     public int picBound;  // symbolBoundingData 标量（0 = 用轴最大值）
     public int picW;  // symbolSize 宽（像素形态）
     public int picH;  // symbolSize 高（像素形态）
@@ -147,10 +147,10 @@ public partial class ChartSeries {
     public int picOffYPct;  // symbolOffset 纵向 % 相对自身高（0 无百分比）
     public bool picOffSet;  // series 级是否声明了 symbolOffset
     // ---- parallel / themeRiver ----
-    public List<ChartParallelRow> parallelRows;  // parallel：每行一个强类型实体（主表示）
-    public List<List<int>> parRows;  // 平行坐标每行维值扁平投影数组
-    public List<ChartRiverPoint> riverPoints;  // themeRiver：逐点强类型数据实体
-    public List<string> riverNames;  // themeRiver：名字表（图例 + 调色板）
+    public List<ChartParallelRow> parallelRows = new List<ChartParallelRow>();  // parallel：每行一个强类型实体（主表示）
+    public List<List<int>> parRows = new List<List<int>>();  // 平行坐标每行维值扁平投影数组
+    public List<ChartRiverPoint> riverPoints = new List<ChartRiverPoint>();  // themeRiver：逐点强类型数据实体
+    public List<string> riverNames = new List<string>();  // themeRiver：名字表（图例 + 调色板）
     // ---- 批 6：force / chord / funnel / wordCloud 参数化 ----
     public int forceScaling;  // ECharts force.scaling（%）；100 = 现状
     public int forceGravity;  // ECharts force.gravity（%）；100 = 现状
@@ -160,17 +160,17 @@ public partial class ChartSeries {
     public int forceMaxRadius;  // ECharts force.maxRadius（px 节点半径上限）
     public int forceNodeColor;  // force.nodeStyle.color；0 = 逐节点调色板
     public int forceLinkColor;  // force.linkStyle.color；0 = 调色板半透明
-    public string forceLinkSymbol;  // force.linkSymbol："arrow" = 目标端箭头；
+    public string forceLinkSymbol = "";  // force.linkSymbol："arrow" = 目标端箭头；
                             // ""/none = 无（现状）
-    public string chordRibbonType;  // ECharts chord ribbonType："path" = 细线；"" = 弧带
+    public string chordRibbonType = "";  // ECharts chord ribbonType："path" = 细线；"" = 弧带
     public int chordSort;  // ECharts chord.sort：0 首现 | 1 descending | 2 ascending
     public bool chordSortSub;  // ECharts chord.sortSub：子弧按值降序
     public int chordGapDeg;  // 外环节点间隙（度）；-1 = 自动（2，拥挤归 0）
     public int chordRingWidthPct;  // 外环宽（占半径 %）；0 = 默认 22
-    public List<List<int>> matrix;  // ECharts chord.matrix：n×n 权重阵；非空时与
+    public List<List<int>> matrix = new List<List<int>>();  // ECharts chord.matrix：n×n 权重阵；非空时与
                             // data[i].name 组成节点（含对角自环），展开为
                             // links 渲染（links 非空时优先用 links）
-    public string funnelAlign;  // ECharts funnel.funnelAlign：""=center | left | right
+    public string funnelAlign = "";  // ECharts funnel.funnelAlign：""=center | left | right
     public int funnelGap;  // 漏斗层间隙 px；-1 = 默认 0（官方层间无缝衔接）
     public bool funnelPercent;  // 标签/提示行值后追加「（x%）」转化率
     public int maxSizePct;  // ECharts funnel.maxSize '80%'：最宽层占宽百分比（0=100）
@@ -179,16 +179,16 @@ public partial class ChartSeries {
                             // （0 = 直线；200 = 0.2，二次贝塞尔弯曲连线）
     public int wcMinFontSize;  // wordCloud sizeRange[0] px；0 = 默认 Scale(11)
     public int wcMaxFontSize;  // wordCloud sizeRange[1] px；0 = 默认自适应
-    public string wcRotate;  // wordCloud.rotate："vary" = 横向/竖向交替；"" = 现状
-    public string wcRotateList;  // wordCloud.rotate 自定义角度集，逗号分隔（"0,45,-45"）；
+    public string wcRotate = "";  // wordCloud.rotate："vary" = 横向/竖向交替；"" = 现状
+    public string wcRotateList = "";  // wordCloud.rotate 自定义角度集，逗号分隔（"0,45,-45"）；
                             // 非空时优先于 wcRotate（ECharts textRotation 数组）
-    public ChartItemStyle itemStyle;  // ECharts series.itemStyle：normal / emphasis
-    public ChartTextStyle label;  // ECharts series.label 的静态样式
+    public ChartItemStyle itemStyle = ChartItemStyle.Create();  // ECharts series.itemStyle：normal / emphasis
+    public ChartTextStyle label = ChartTextStyle.Create();  // ECharts series.label 的静态样式
     public bool labelShow;  // series.label.show；渲染器可选择显示数据值
     public bool pieLabels;  // 系列级内标百分比（多饼同板逐系列开关，
                               // 覆盖 option.pieLabels；false = 跟随 option）
-    public string labelFmt;  // ECharts label.formatter 模板：{a}=系列名 {b}=类目 {c}=值
-    public string labelPos;  // ECharts label.position："top"/"bottom"/"insideTop"/
+    public string labelFmt = "";  // ECharts label.formatter 模板：{a}=系列名 {b}=类目 {c}=值
+    public string labelPos = "";  // ECharts label.position："top"/"bottom"/"insideTop"/
     public int labelShowT;  // label.show 三态：-1 未声明 / 0 false / 1 true。
                               // 缺省随系列型（ECharts PieSeries.ts:269 饼
                               // =true；线柱=false），故存原始三态由渲染器解
@@ -207,31 +207,31 @@ public partial class ChartSeries {
                               // "left"/"right"/"insideLeft"/"insideRight"；"" = 渲染器缺省
     public bool valueAnimation;  // label.valueAnimation（数值动画标志）
     public int labelMinMargin;  // label.minMargin（防重叠最小间距）
-    public string dataGroupId;  // series.dataGroupId
+    public string dataGroupId = "";  // series.dataGroupId
     public int progressive;  // series.progressive
     public int progressiveThreshold;  // series.progressiveThreshold
     public int edgeSymbolSize;  // graph.edgeSymbolSize
     public bool avoidLabelOverlap;  // pie.avoidLabelOverlap（缺省 true）
     public bool clip;  // series.clip（缺省 true）
-    public string sampling;  // series.sampling
+    public string sampling = "";  // series.sampling
     // 渲染期缓存（不参与克隆/序列化）：抽稀后保留点的原下标、逐点标签文本与宽度。
-    internal List<int> sampleIdx;
-    internal ChartLabelCache labelCache;
+    internal List<int>? sampleIdx = null;
+    internal ChartLabelCache? labelCache = null;
     public bool realtimeSort;  // bar.realtimeSort
     public bool legendHoverLink;  // series.legendHoverLink（缺省 true）
-    public string nodeAlign;  // sankey.nodeAlign
+    public string nodeAlign = "";  // sankey.nodeAlign
     public int singleAxisIndex;  // series.singleAxisIndex
     public bool polyline;  // lines.polyline
-    public string showEffectOn;  // effectScatter.showEffectOn
-    public List<ChartData> data;
-    public List<Candle> candles;  // 蜡烛图种类
-    public List<Bubble> bubbles;  // 气泡图种类
-    public List<BoxItem> boxes;  // 箱线图种类
-    internal List<ChartErrorRange> ranges;
-    public List<ErrorItem> errors;  // 误差条种类
-    public List<ChartPoint> points;  // 散点图种类
-    public List<ChartNode> tree;  // Treemap / Sunburst（层级根列表）
-    public List<ChartLevel> levels;  // N3 levels 分级样式（treemap/sunburst 逐级）
+    public string showEffectOn = "";  // effectScatter.showEffectOn
+    public List<ChartData> data = new List<ChartData>();
+    public List<Candle> candles = new List<Candle>();  // 蜡烛图种类
+    public List<Bubble> bubbles = new List<Bubble>();  // 气泡图种类
+    public List<BoxItem> boxes = new List<BoxItem>();  // 箱线图种类
+    internal List<ChartErrorRange> ranges = new List<ChartErrorRange>();
+    public List<ErrorItem> errors = new List<ErrorItem>();  // 误差条种类
+    public List<ChartPoint> points = new List<ChartPoint>();  // 散点图种类
+    public List<ChartNode> tree = new List<ChartNode>();  // Treemap / Sunburst（层级根列表）
+    public List<ChartLevel> levels = new List<ChartLevel>();  // N3 levels 分级样式（treemap/sunburst 逐级）
     public int visibleMin;  // 官方 10：子格面积阈值；仅 sort 'asc'/'desc'
                                // 时生效（treemapLayout filterByThreshold），
                                // 语料 sort:true = 不排序 = 不裁剪
@@ -253,16 +253,16 @@ public partial class ChartSeries {
     public int visualDimension;  // 官方 0；obama 多维 value 取维
     public int visualMin;  // -1 未声明（value 域下限拓宽）
     public int visualMax;  // -1 未声明
-    public List<ChartLink> links;  // Sankey / Chord / Force 种类
-    public List<ChartMapRegion> regions;  // Map 种类
-    public List<ChartEvent> events;  // Event River 种类
-    public List<ChartMarkPoint> marks;  // markPoint.data（线/柱系列）
-    public string markLabelFmt;  // series 级 markPoint.label.formatter 模板
+    public List<ChartLink> links = new List<ChartLink>();  // Sankey / Chord / Force 种类
+    public List<ChartMapRegion> regions = new List<ChartMapRegion>();  // Map 种类
+    public List<ChartEvent> events = new List<ChartEvent>();  // Event River 种类
+    public List<ChartMarkPoint> marks = new List<ChartMarkPoint>();  // markPoint.data（线/柱系列）
+    public string markLabelFmt = "";  // series 级 markPoint.label.formatter 模板
                           // （bar-rich-text "{a|{a}\n}{b|{b} }{c|{c}}"；
                           // {a}=系列名 {b}=mark name {c}=值）
-    public ChartTextStyle markLabelSt;  // series 级 markPoint.label 富文本/盒样式；
+    public ChartTextStyle? markLabelSt = null;  // series 级 markPoint.label 富文本/盒样式；
                                 // null = 未声明 rich（pin 徽标走原路径）
-    public string markLabelPos;  // markPoint.label.position："right"/"top"（缺省 top）
+    public string markLabelPos = "";  // markPoint.label.position："right"/"top"（缺省 top）
     public int markLabelDist;  // markPoint.label.distance：-1 = 未声明（官方缺省 5）
     public int markSymbolSize;  // series 级 markPoint.symbolSize：-1 = 未声明
                           // （声明后显式 mark 不再画 pin 气球，画小点）
@@ -271,7 +271,7 @@ public partial class ChartSeries {
     public int markOffXPct;  // markPoint.symbolOffset x %
     public int markOffYPct;  // markPoint.symbolOffset y %
     public bool markOffSet;  // series 级 markPoint 是否声明了 symbolOffset
-    public List<ChartMarkLine> markLines;  // markLine.data（阈值/平均线，线/柱系列）
+    public List<ChartMarkLine> markLines = new List<ChartMarkLine>();  // markLine.data（阈值/平均线，线/柱系列）
 
     // series.labelLayout（ECharts 5 标签布局）：绝对 x/y（容器系，像素）
     // 与相对偏移 dx/dy、水平对齐、重叠隐藏与解叠。语料形：dx:-20
@@ -280,15 +280,15 @@ public partial class ChartSeries {
     public int llDy;  // dy：标签 y 偏移（px，缺省 0）
     public int llX;  // x：绝对横位（容器系；LL_UNSET = 未声明）
     public int llY;  // y：绝对纵位（容器系；LL_UNSET = 未声明）
-    public string llAlign;  // align："" | "left" | "center" | "right"
+    public string llAlign = "";  // align："" | "left" | "center" | "right"
     public bool llHideOverlap;  // hideOverlap: true = 与已放标签相交则隐藏
-    public string llMove;  // moveOverlap："" | "shiftX" | "shiftY"
+    public string llMove = "";  // moveOverlap："" | "shiftX" | "shiftY"
     public static int LL_UNSET = 0 - 1000000000;  // labelLayout x/y 未声明哨兵
 
-    public string graphLayout;  // ECharts graph.layout："" | "force" | "none" | "circular"
-    public List<ChartNodeCoord> nodeCoords;  // graph layout:'none' 逐节点坐标实体（主表示，淘汰 nodeX/nodeY 平行列表）
-    public List<string> graphCats;  // graph categories 名称表（图例 + 类别调色板）
-    public string coordSys;  // ECharts series.coordinateSystem："geo" = 地理坐标
+    public string graphLayout = "";  // ECharts graph.layout："" | "force" | "none" | "circular"
+    public List<ChartNodeCoord> nodeCoords = new List<ChartNodeCoord>();  // graph layout:'none' 逐节点坐标实体（主表示，淘汰 nodeX/nodeY 平行列表）
+    public List<string> graphCats = new List<string>();  // graph categories 名称表（图例 + 类别调色板）
+    public string coordSys = "";  // ECharts series.coordinateSystem："geo" = 地理坐标
                           // （散点/lines/graph 系列叠加在地图底图上）；
                           // "calendar" = 日历坐标（日期落在日历格）；
                           // "" = 直角/默认坐标系
@@ -299,15 +299,15 @@ public partial class ChartSeries {
                           // 绘制序键（zlevel*1000+z）
     public int calIndex;  // series.calendarIndex（coordSys == "calendar" 的目标日历）
     public int calCenter;  // calendar 坐标系下 pie.center 的日期（1970 起天序）；-1 = 未给
-    public string matCX;  // matrix 坐标系下 pie.center 的 x 格名（"" = 未锚定）
-    public string matCY;  // matrix 坐标系下 pie.center 的 y 格名
-    public string typeName;  // 原始 ECharts type 字符串（"effectScatter"/"graph"/
+    public string matCX = "";  // matrix 坐标系下 pie.center 的 x 格名（"" = 未锚定）
+    public string matCY = "";  // matrix 坐标系下 pie.center 的 y 格名
+    public string typeName = "";  // 原始 ECharts type 字符串（"effectScatter"/"graph"/
                           // "candlestick"..."）。ChartType 是粗粒度归并
                           // 渲染器需要细分时读它。
-    public List<List<ChartPoint>> geoLines;  // lines(coordSys=geo)：每项一条折线
+    public List<List<ChartPoint>> geoLines = new List<List<ChartPoint>>();  // lines(coordSys=geo)：每项一条折线
                                      // （coords 0.01° 定点，y = -lat×100）
 
-    public GaugeOption gauge;
+    public GaugeOption gauge = GaugeOption.Create();
 
     // 无参构造：安全初始化全部非空集合
     internal bool HasPieBox() {
@@ -392,8 +392,9 @@ public partial class ChartSeries {
         this.zlevel = 0;
         this.initialTreeDepth = 2;
         this.treeExpandCollapse = true;
-        this.treeLine = ChartLineStyle.Of(0, 0);
-        this.treeLine.type = "";
+        ChartLineStyle tlInit = ChartLineStyle.Of(0, 0);
+        tlInit.type = "";
+        this.treeLine = tlInit;
         this.piePerPoint = false;
         this.custom = "";
         this.emphasisFocus = "";
@@ -592,13 +593,13 @@ public class ChartLabelCache {
     List<long> keys = new List<long>();
     List<string> texts = new List<string>();
     List<int> widths = new List<int>();
-    int[] hiIdx;
-    long[] hiKeys;
-    string[] hiTexts;
-    int[] hiWidths;
-    long[] valKeys;
-    string[] valTexts;
-    int[] valWidths;
+    int[] hiIdx = new int[0];
+    long[] hiKeys = new long[0];
+    string[] hiTexts = new string[0];
+    int[] hiWidths = new int[0];
+    long[] valKeys = new long[0];
+    string[] valTexts = new string[0];
+    int[] valWidths = new int[0];
     int lastWidth;
     int fontPx = 0 - 1;
     int precision;
@@ -629,7 +630,7 @@ public class ChartLabelCache {
 
 
 
-    internal string Text(int index, long key) {
+    internal string? Text(int index, long key) {
         if (index < 0) { return null; }
         if (index < ChartLabelCache.DenseLimit) {
             if (index >= keys.Count || keys[index] != key) { return null; }

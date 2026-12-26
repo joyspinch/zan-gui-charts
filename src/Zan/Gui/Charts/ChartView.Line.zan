@@ -106,7 +106,7 @@ public partial class ChartView {
     // `showAllSymbol:true` 直接不去重；`'auto'` 交给
     // CanShowAllSymbolForCategory（能放下就全放）。
     public static bool ThinSymbolsFor(ChartOption o, ChartSeries s, ChartFrame f,
-    List<int> symTicks, int n, int i0, App app) {
+    List<int>? symTicks, int n, int i0, App app) {
         if (symTicks == null) { return false; }
         if (s.showAllSymbol > 0) { return false; }
         if (s.showAllSymbol < 0 && o.XAxis0().type == ChartAxisType.Category) {
@@ -126,7 +126,7 @@ public partial class ChartView {
     // （位置为面板百分比）与图例全图各画一次，子调用不再画。
     public static void DrawMultiGridPanels(App app, int x, int y, int w, int h,
     ChartOption o, int g) {
-        ChartPreparedPanel panel = ChartView.PaintPanel(o, x, y, w, h);
+        ChartPreparedPanel? panel = ChartView.PaintPanel(o, x, y, w, h);
         if (panel != null) { ChartView.PaintMultiPanels(app, panel); }
     }
 
@@ -146,7 +146,7 @@ public partial class ChartView {
 
     // 自上次准备以来改动的全部点可分批声明。只记录范围，准备时读取最终值。
     public void RefreshLineValues(int first, int count, int stride = 1) {
-        ChartCartesianGeometry geometry = preparedPanel != null ? preparedPanel.cartesianGeometry : null;
+        ChartCartesianGeometry? geometry = preparedPanel != null ? preparedPanel.cartesianGeometry : null;
         if (controller != null || geometry == null || geometry.lineSamples == null
             || sourceOption != chromeSnapOption || sourceOption.series.Count != 1
             || (chromeDirtyRev != chromeSnapRev && geometry.changedPoints == 0)) { this.Refresh(); return; }
@@ -166,9 +166,11 @@ public partial class ChartView {
     }
 
     private bool TryInvalidateLineBand(App app) {
-        ChartCartesianGeometry geometry = preparedPanel.cartesianGeometry;
+        ChartPreparedPanel? pp = preparedPanel;
+        if (pp == null) { return false; }
+        ChartCartesianGeometry? geometry = pp.cartesianGeometry;
         ChartOption o = option;
-        if (geometry == null || geometry.paintedLineCount == 0 || preparedPanel.kind != "lines"
+        if (geometry == null || geometry.paintedLineCount == 0 || pp.kind != "lines"
         || sourceOption.series.Count != 1 || o.series.Count != 1 || o.yAxes.Count != 1 || o.XAxis0().type != ChartAxisType.Category
         || o.zoom || o.zooms.Count > 0 || o.toolboxShow || o.connectGroup != 0 || o.markPoint
         || o.showValues || o.dataRangeShow || o.visualMaps.Count > 0 || o.gradient) { return false; }
@@ -181,9 +183,9 @@ public partial class ChartView {
         || s.data.Count != geometry.paintedLineCount || s.data != sourceOption.series[0].data
         || (s.symbol != "" && s.symbol != "circle" && s.symbol != "emptyCircle" && s.symbol != "none")
         || s.labelShow || s.endLabelShow || s.marks.Count > 0 || s.markLines.Count > 0
-        || (s.itemStyle.normal.areaStyle.gradStops != null && s.itemStyle.normal.areaStyle.gradStops.Count >= 2)) {
-            return false;
-        }
+        ) { return false; }
+        List<int>? areaGrad = s.itemStyle.normal.areaStyle.gradStops;
+        if (areaGrad != null && areaGrad.Count >= 2) { return false; }
         // 单调曲线受相邻点包络约束，实色面积在两条曲线以下的覆盖不变。
         // 同时罩住旧线、新线、端点圆环和描边。切换数轴精度时须重画刻度。
         int top = geometry.paintedLineTop;
@@ -214,7 +216,7 @@ public partial class ChartView {
         Canvas c = app.canvas;
         if (o.grids.Count > 1) { ChartView.DrawMultiGridPanels(app, x, y, w, h, o, g); return; }
         List<ChartSeries> series = o.series;
-        ChartCartesianGeometry geometry = ChartCartesianGeometry.For(app, o, x, y, w, h);
+        ChartCartesianGeometry? geometry = ChartCartesianGeometry.For(app, o, x, y, w, h);
         if (geometry == null) { return; }
         int axisN = geometry.axisCount;
         int zoomH = geometry.zoomHeight;
@@ -246,7 +248,7 @@ public partial class ChartView {
         // 无类目 X（数值轴）   → 不抽稀（源码 categoryAxis 不存在时提前 return）
         // 仅类目 X 有标签时才有抽稀基准，雨量图这类 3079 点密集线走抽稀分支。
         // showSymbol=1 全显、=0 隐藏。
-        List<int> symTicks = null;
+        List<int>? symTicks = null;
         if (n == winLabels.Count && o.XAxis0().type == ChartAxisType.Category) {
             symTicks = Chart.CategoryTicks(f, winLabels,
             ChartFonts.SeriesLabel(app), f.plotX, app.Scale(6),
@@ -304,7 +306,7 @@ public partial class ChartView {
                 List<int> pxs = ChartView.scratchPxs; pxs.Clear();
                 List<int> pys = ChartView.scratchPys; pys.Clear();
                 List<bool> gaps = ChartView.scratchGaps; gaps.Clear();
-                List<int> pidx = null;
+                List<int>? pidx = null;
                 if (geoMode == 0) {
                     pidx = ChartView.ProjectCategoryLine(s, f, i0, n, g, pxs, pys, gaps, geometry.SamplesFor(s.data));
                     if (g == 1000 && series.Count == 1 && pidx == null && pys.Count > 0 && pys.Count <= f.plotW) {
@@ -395,7 +397,7 @@ public partial class ChartView {
     }
 
     // 抽稀后第 k 个点在窗口里的原下标（未抽稀时即 k）。
-    static int SourceIndex(List<int> pidx, int k) {
+    static int SourceIndex(List<int>? pidx, int k) {
         if (pidx == null || k < 0 || k >= pidx.Count) { return k; }
         return pidx[k];
     }
@@ -419,7 +421,7 @@ public partial class ChartView {
     }
 
     // 边投影边按像素列取首、峰、谷、末点。原下标相对窗口起点，短系列仍按整个窗口定位。
-    internal static List<int> ProjectCategoryLine(ChartSeries s, ChartFrame f, int i0, int n, int g,
+    internal static List<int>? ProjectCategoryLine(ChartSeries s, ChartFrame f, int i0, int n, int g,
     List<int> pxs, List<int> pys, List<bool> gaps, int[] samples = null) {
         List<ChartData> data = s.data;
         int count = data.Count - i0;
@@ -434,8 +436,9 @@ public partial class ChartView {
             }
             return null;
         }
-        if (s.sampleIdx == null) { s.sampleIdx = new List<int>(); }
-        List<int> pidx = s.sampleIdx;
+        List<int>? pidxMaybe = s.sampleIdx;
+        if (pidxMaybe == null) { pidxMaybe = new List<int>(); s.sampleIdx = pidxMaybe; }
+        List<int> pidx = pidxMaybe;
         pidx.Clear();
         bool onlyMin = s.sampling == "min";
         bool onlyMax = s.sampling == "max";
@@ -507,7 +510,7 @@ public partial class ChartView {
 
     private static void DrawLineSeriesSegments(App app, Canvas c, ChartFrame f, ChartOption o,
     ChartSeries s, int si, int i0, int geoMode, int drawColor, int drawWidth,
-    List<int> pxs, List<int> pys, List<bool> gaps, List<int> pidx) {
+    List<int> pxs, List<int> pys, List<bool> gaps, List<int>? pidx) {
         int ax = s.axisIndex;
         bool smooth = s.smooth == 1 ? true : (s.smooth == 0 ? false : o.smooth);
         bool area = s.areaStyle;
@@ -571,7 +574,7 @@ public partial class ChartView {
                 bool specified = s.itemStyle.normal.areaStyle.alphaSet || areaA > 0;
                 int solidA = specified ? areaA : 56;
                 if (!specified) { areaA = 179; }
-                List<int> areaGrad = s.itemStyle.normal.areaStyle.gradStops;
+                List<int>? areaGrad = s.itemStyle.normal.areaStyle.gradStops;
                 if (areaGrad != null && areaGrad.Count >= 2) {
                     int topY = pathY[0];
                     for (int gyi = 1; gyi < pathY.Count; gyi = gyi + 1) {
@@ -674,21 +677,21 @@ public partial class ChartView {
     }
 
     private static void CollectLineSeriesSymbolsAndLabels(App app, Canvas c, ChartFrame f, ChartOption o,
-    ChartSeries s, int i0, int n, int geoMode, int drawColor, int rad, List<int> symTicks,
-    List<int> pxs, List<int> pys, List<bool> gaps, List<int> pidx,
+    ChartSeries s, int i0, int n, int geoMode, int drawColor, int rad, List<int>? symTicks,
+    List<int> pxs, List<int> pys, List<bool> gaps, List<int>? pidx,
     List<int> symX, List<int> symY, List<int> symR, List<string> symShape,
     List<int> symCol, List<int> symBorderCol, List<int> symBorderW, List<LineEndLabelItem> endLabels) {
         bool showSeriesValues = o.showValues || s.labelShow;
         int labelColor = s.label.color != 0
             ? s.label.color : Style.Part(app, "chart", "label", "", "", "", Style.SNormal()).FgOr(0);
         int labelFs = s.label.fontSize > 0 ? app.Scale(s.label.fontSize) : Style.FontFallback(app, "medium");
-        ChartLabelCache lc = null;
+        ChartLabelCache? lc = null;
         int labelFh = 0;
         int llDxPx = 0;
         int llDyPx = 0;
         int gap2Px = 0;
         bool cullOverlap = false;
-        int[] lblStamp = null;
+        int[]? lblStamp = null;
         int lblEpoch = 0;
         int gridCellW = 24;
         int gridCellH = 14;
@@ -705,10 +708,11 @@ public partial class ChartView {
             cullOverlap = s.llHideOverlap || (pidx != null && pxs.Count > 256);
             if (cullOverlap) {
                 if (ChartView.scratchLabelStamp == null) { ChartView.scratchLabelStamp = new int[16384]; }
-                lblStamp = ChartView.scratchLabelStamp;
+                int[] stampArr = ChartView.scratchLabelStamp;
+                lblStamp = stampArr;
                 ChartView.scratchLabelEpoch = ChartView.scratchLabelEpoch + 1;
                 if (ChartView.scratchLabelEpoch <= 0) {
-                    for (int zi = 0; zi < lblStamp.Length; zi = zi + 1) { lblStamp[zi] = 0; }
+                    for (int zi = 0; zi < stampArr.Length; zi = zi + 1) { stampArr[zi] = 0; }
                     ChartView.scratchLabelEpoch = 1;
                 }
                 lblEpoch = ChartView.scratchLabelEpoch;
@@ -744,7 +748,7 @@ public partial class ChartView {
                 }
                 bool showSym = sym2 != "none" && sym2 != "pass"
                     && (s.symbol.Length > 0 || s.showSymbol != 0 || dataSym);
-                if (showSym && thinSym2 && s.symbol.Length == 0 && s.showSymbol < 0 && !dataSym) {
+                if (showSym && thinSym2 && symTicks != null && s.symbol.Length == 0 && s.showSymbol < 0 && !dataSym) {
                     while (tickCur2 < symTicks.Count && symTicks[tickCur2] < jN) { tickCur2 = tickCur2 + 1; }
                     showSym = tickCur2 < symTicks.Count && symTicks[tickCur2] == jN;
                 }
@@ -777,27 +781,30 @@ public partial class ChartView {
                     double dk = s.Number(oiN);
                     lkey = ((long)(dk * 1000 + (dk >= 0 ? 0.5 : 0 - 0.5)) << 2) | 1L;
                 } else { lkey = ((long)s.Value(oiN) << 2) | 2L; }
+                if (lc == null) { continue; }
                 int slot = lc.Slot(oiN, lkey);
-                string lbl = lc.Text(slot, lkey);
+                string? lbl = lc.Text(slot, lkey);
                 int lw = 0;
+                string lblText;
                 if (lbl != null) {
+                    lblText = lbl;
                     lw = lc.Width(slot);
                 } else {
                     if (geoMode == 1) {
                         int pyVal = s.points[oiN].y;
-                        lbl = s.pointG > 1
+                        lblText = s.pointG > 1
                             ? Chart.FracText((int)((long)pyVal * 1000L / s.pointG))
                             : Chart.Commas(pyVal);
-                    } else { lbl = Chart.SeriesNumText(s, oiN); }
-                    lw = Canvas.MeasureText(lbl, labelFs);
-                    lc.Store(slot, lkey, lbl, lw);
+                    } else { lblText = Chart.SeriesNumText(s, oiN); }
+                    lw = Canvas.MeasureText(lblText, labelFs);
+                    lc.Store(slot, lkey, lblText, lw);
                 }
                 int lx = ptX - lw / 2 + llDxPx;
                 if (lx < f.plotX) { lx = f.plotX; }
                 if (lx + lw > f.plotX + f.plotW) { lx = f.plotX + f.plotW - lw; }
                 int ly = ptY - labelFh - gap2Px + llDyPx;
                 if (ly < f.plotY) { ly = ptY + gap2Px; }
-                ChartView.DrawTextStyled(c, lx, ly, lbl, labelColor, labelFs, s.label);
+                ChartView.DrawTextStyled(c, lx, ly, lblText, labelColor, labelFs, s.label);
             }
         }
         if (s.endLabelShow && geoMode != 2 && pxs.Count > 0) {
@@ -821,10 +828,11 @@ public partial class ChartView {
             Chart.DrawSymbol(c, symX[spi], symY[spi], symR[spi], symShape[spi],
                 symCol[spi], symBorderCol[spi], symBorderW[spi]);
         }
-        if (!ChartView.HoverBlocked(app) && ChartView.activeEventView != null
-            && ChartView.activeEventView.axisHoverIndex >= 0
-            && ChartView.activeEventView.axisHoverIndex < n) {
-            int hIdx = ChartView.activeEventView.axisHoverIndex;
+        ChartView? aev = ChartView.activeEventView;
+        if (!ChartView.HoverBlocked(app) && aev != null
+            && aev.axisHoverIndex >= 0
+            && aev.axisHoverIndex < n) {
+            int hIdx = aev.axisHoverIndex;
             int hAbs = i0 + hIdx;
             int surfBg = Chart.PanelSurfaceBg();
             int haloR = app.Scale(8);
@@ -849,7 +857,8 @@ public partial class ChartView {
             int elFs = ChartFonts.SeriesLabel(app);
             List<int> llPart = ChartView.scratchLlPart; llPart.Clear();
             for (int eli = 0; eli < endLabels.Count; eli = eli + 1) {
-                if (endLabels[eli].series.llMove == "shiftY") { llPart.Add(eli); }
+                ChartSeries? elSer = endLabels[eli].series;
+                if (elSer != null && elSer.llMove == "shiftY") { llPart.Add(eli); }
             }
             if (llPart.Count > 1) {
                 int elh = Canvas.FontHeight(elFs);
@@ -928,7 +937,7 @@ internal class LineEndLabelItem {
     public int y;
     public int color;
     public string text;
-    public ChartSeries series;
+    public ChartSeries? series = null;
 
     public LineEndLabelItem(int x, int y, int color, string text, ChartSeries series) {
         this.x = x;

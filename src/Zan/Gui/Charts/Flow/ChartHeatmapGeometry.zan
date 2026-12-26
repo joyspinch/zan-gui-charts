@@ -6,7 +6,7 @@ using Zan.Gui.Charts.Geo;
 namespace Zan.Gui.Charts.Flow;
 
 internal class ChartHeatmapGeometry {
-    internal HeatGridGeom grid;
+    internal HeatGridGeom? grid = null;
     internal bool cartesian;
     internal int top;
     internal int rowLabelW;
@@ -37,12 +37,13 @@ internal class ChartHeatmapGeometry {
             grid.gw = w - app.theme.paddingMedium * 2 - geometry.rowLabelW;
             grid.gh = y + h - app.theme.paddingMedium - grid.gy;
         }
-        if (geometry.cartesian && geometry.grid != null) { geometry.grid.cells = HeatCellIndex.Build(o, geometry.grid); }
+        HeatGridGeom? ggrid = geometry.grid;
+        if (geometry.cartesian && ggrid != null) { ggrid.cells = HeatCellIndex.Build(o, ggrid); }
         return geometry;
     }
 
-    internal ChartHit Hit(ChartOption o, int x, int y) {
-        HeatGridGeom g = grid;
+    internal ChartHit? Hit(ChartOption o, int x, int y) {
+        HeatGridGeom? g = grid;
         if (g == null || g.rows < 1 || g.cols < 1 || x < g.gx || y < g.gy
         || x >= g.gx + g.gw || y >= g.gy + g.gh) { return null; }
         int col = ChartView.HeatmapIndexAt(x - g.gx, g.gw, g.cols);
@@ -51,7 +52,9 @@ internal class ChartHeatmapGeometry {
         int si = row;
         int di = col;
         if (cartesian) {
-            long entry = g.cells.At(col, row);
+            HeatCellIndex? gCells = g.cells;
+            if (gCells == null) { return null; }
+            long entry = gCells.At(col, row);
             if (entry == 0L) { return null; }
             si = (int)(entry >> 32);
             di = (int)((entry & 4294967295L) - 1L);

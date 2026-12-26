@@ -134,7 +134,7 @@ public class ChartBridge {
         int n = df.Rows();
         for (int r = 0; r < n; r = r + 1) {
             string k = df.GetStr(r, clsAt);
-            List<int> grp = null;
+            List<int> grp;
             if (!groups.TryGetValue(k, out grp)) { grp = new List<int>(); groups[k] = grp; order.Add(k); }
             grp.Add(r);
         }
@@ -155,7 +155,7 @@ public class ChartBridge {
 
     // 把"一表多系列"的结果挂到 option 上，并补上类目轴与数值轴。
     // 已有类目轴时不覆盖（调用方可能自己设过）。
-    public static ChartOption AddGrouped(ChartOption opt, DataFrame df,
+    public static ChartOption? AddGrouped(ChartOption opt, DataFrame df,
     string classCol, string catCol, string valCol, ChartType type) {
         if (opt == null) { return null; }
         List<ChartSeries> series = ChartBridge.GroupedSeries(df,

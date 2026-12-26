@@ -127,8 +127,8 @@ public partial class Chart {
     // 在系列之上——调用点在系列绘制之后。
     public static void DrawBreakAreas(Canvas c, ChartFrame f, ChartAxis ax, int kind) {
         if (ax == null || !ax.breakShow) { return; }
-        List<ChartBreak> brks = f.brkL;
-        List<double> grs = f.brkGapL;
+        List<ChartBreak>? brks = f.brkL;
+        List<double>? grs = f.brkGapL;
         if (kind == 1) { brks = f.brkR; grs = f.brkGapR; }
         if (kind == 2) { brks = f.brkX; grs = f.brkGapX; }
         if (brks == null || brks.Count == 0 || grs == null || grs.Count < brks.Count) { return; }
@@ -224,10 +224,11 @@ public partial class Chart {
     public static void DrawAxisLabel(App app, Canvas c, ChartAxis a, string lab,
                               int bx, int by, int defCol, int fs) {
         int col = a != null && a.labelColor != 0 ? a.labelColor : defCol;
-        if (a != null && a.labelSt != null && a.labelSt.rich != null
+        ChartTextStyle? als = a != null ? a.labelSt : null;
+        if (als != null && als.rich != null
             && lab.IndexOf("{") >= 0) {
             RichBlock blk = ChartView.RichLayout(app,
-                Chart.RichTokenize(lab, a.labelSt), a.labelSt, fs);
+                Chart.RichTokenize(lab, als), als, fs);
             ChartView.RichDraw(app, c, bx, by, blk, col);
             return;
         }
@@ -241,10 +242,11 @@ public partial class Chart {
                                       int rx, int ry, int rw, int rh,
                                       int defCol, int fs) {
         int col = a != null && a.labelColor != 0 ? a.labelColor : defCol;
-        if (a != null && a.labelSt != null && a.labelSt.rich != null
+        ChartTextStyle? als = a != null ? a.labelSt : null;
+        if (als != null && als.rich != null
             && lab.IndexOf("{") >= 0) {
             RichBlock blk = ChartView.RichLayout(app,
-                Chart.RichTokenize(lab, a.labelSt), a.labelSt, fs);
+                Chart.RichTokenize(lab, als), als, fs);
             int bx = rx + (rw - blk.w) / 2;
             int by = ry + (rh - blk.h) / 2;
             ChartView.RichDraw(app, c, bx, by, blk, col);

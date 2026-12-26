@@ -7,7 +7,7 @@ public partial class ChartView {
     // ---- ECharts 5/6 极坐标（angleAxis/radiusAxis 值-值圆框） ----
 
     // angleAxes/radiusAxes 中绑定 polar 0 的轴（未声明 = null）。
-    public static PolarAxisSpec PolarAxisOf(List<PolarAxisSpec> list) {
+    public static PolarAxisSpec? PolarAxisOf(List<PolarAxisSpec> list) {
         if (list == null || list.Count < 1) { return null; }
         return list[0];
     }
@@ -15,7 +15,7 @@ public partial class ChartView {
     // 绑定第 `pi` 个 polar 的轴。ECharts 的极轴按 `polarIndex` 归属
     // （缺省用数组槽位，见 ParsePolarAxisOne），多 polar 时不能都取
     // [0]——polar-endAngle 的两个 polar 各有自己的 angleAxis。
-    public static PolarAxisSpec PolarAxisFor(List<PolarAxisSpec> list, int pi) {
+    public static PolarAxisSpec? PolarAxisFor(List<PolarAxisSpec> list, int pi) {
         if (list == null) { return null; }
         for (int i = 0; i < list.Count; i = i + 1) {
             if (list[i] != null && list[i].polarIndex == pi) { return list[i]; }
@@ -81,13 +81,17 @@ public partial class ChartView {
         int cx = x + pad + areaW / 2;
         int cy = top + areaH / 2;
         int R = ChartView.RadialRadius(areaW, areaH, 80);
-        if (o.polars.Count > 0 && o.polars[0].radius.amount != 0) {
-            int radBase = areaW < areaH ? areaW : areaH;
-            R = ChartView.GaugeScalar(app, o.polars[0].radius, radBase / 2);
-        }
-        if (o.polars.Count > 0 && o.polars[0].center != null) {
-            cx = x + ChartView.GaugeScalar(app, o.polars[0].center.x, w);
-            cy = y + ChartView.GaugeScalar(app, o.polars[0].center.y, h);
+        if (o.polars.Count > 0) {
+            ChartScalar? pr = o.polars[0].radius;
+            if (pr != null && pr.amount != 0) {
+                int radBase = areaW < areaH ? areaW : areaH;
+                R = ChartView.GaugeScalar(app, pr, radBase / 2);
+            }
+            ChartPosition? pc = o.polars[0].center;
+            if (pc != null) {
+                cx = x + ChartView.GaugeScalar(app, pc.x, w);
+                cy = y + ChartView.GaugeScalar(app, pc.y, h);
+            }
         }
         if (R < app.Scale(10)) { R = app.Scale(10); }
         // 内径基准：polar.radius 的百分比同样相对 min(areaW,areaH)/2。
@@ -104,8 +108,8 @@ public partial class ChartView {
         Style.SNormal()).FgOr(0);
         int fs = ChartFonts.AxisLabel(app);
 
-        PolarAxisSpec ax = ChartView.PolarAxisOf(o.angleAxes);
-        PolarAxisSpec rx = ChartView.PolarAxisOf(o.radiusAxes);
+        PolarAxisSpec? ax = ChartView.PolarAxisOf(o.angleAxes);
+        PolarAxisSpec? rx = ChartView.PolarAxisOf(o.radiusAxes);
         int startA = ax != null ? ax.startAngle : 90;
         bool aCat = ax != null && ax.type == ChartAxisType.Category;
         bool aGap = !(ax != null && !ax.boundaryGap);

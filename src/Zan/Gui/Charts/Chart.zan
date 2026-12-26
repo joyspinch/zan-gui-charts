@@ -38,14 +38,14 @@ public partial class Chart {
 
     // 开启一帧图表渲染上下文：顶层直接复用当前池化上下文（零分配），
     // 嵌套重入时压栈隔离外层上下文的 legendOpt / toolReserve / scratch 缓冲。
-    public static ChartRenderContext BeginFrame() {
+    public static ChartRenderContext? BeginFrame() {
         ChartRenderContext prev = Chart.EnsureRenderContext();
         if (Chart.frameDepth == 0) {
             prev.Reset();
             Chart.frameDepth = 1;
             return null;
         }
-        ChartRenderContext nested = null;
+        ChartRenderContext nested;
         if (Chart.contextPool != null && Chart.contextPool.Count > 0) {
             int last = Chart.contextPool.Count - 1;
             nested = Chart.contextPool[last];
@@ -58,7 +58,7 @@ public partial class Chart {
     }
 
     // 结束由 BeginFrame() 开启的帧上下文，清空所有 ARC 引用根并恢复外层上下文。
-    public static void PopFrame(ChartRenderContext prev) {
+    public static void PopFrame(ChartRenderContext? prev) {
         if (Chart.renderContext != null) { Chart.renderContext.Reset(); }
         if (Chart.frameDepth > 0) { Chart.frameDepth = Chart.frameDepth - 1; }
         if (prev != null) {
@@ -105,7 +105,7 @@ public partial class Chart {
     public static int PanelSurfaceBg() {
         ChartRenderContext ctx = Chart.EnsureRenderContext();
         if (ctx.hasPanelBg) { return ctx.cachedPanelBg; }
-        App active = ctx.activeApp;
+        App? active = ctx.activeApp;
         int resolvedBg = (int)0xFFFFFFFF;
         if (active != null) {
             int bg = Style.OfRef(active, "chart", "", Style.SNormal()).BgOr(0);
@@ -187,7 +187,7 @@ public partial class Chart {
 
     public static void DrawSymbolCode(Canvas c, int cx, int cy, int r, int symCode,
                                int color, int borderColor, int borderWidth,
-                               List<int> gradStops) {
+                               List<int>? gradStops) {
         if (symCode == Chart.SymNone) { return; }
         if (r < 1) { r = 1; }
         if (symCode == Chart.SymCircle) {
@@ -219,8 +219,8 @@ public partial class Chart {
             c.DrawCircle(cx, cy, r, color, 1);
         } else {
             Chart.EnsurePolyCache();
-            List<int> vx = null;
-            List<int> vy = null;
+            List<int>? vx = null;
+            List<int>? vy = null;
             if (symCode == Chart.SymStar) { vx = Chart.polyStarVx; vy = Chart.polyStarVy; }
             else if (symCode == Chart.SymStar6) { vx = Chart.polyStar6Vx; vy = Chart.polyStar6Vy; }
             else if (symCode == Chart.SymArrow) { vx = Chart.polyArrowVx; vy = Chart.polyArrowVy; }
@@ -431,10 +431,12 @@ public partial class Chart {
             && f.cachedCatTicksFs == fs && f.cachedCatTicksPlotX == plotX
             && f.cachedCatTicksGap == labelGap) { return f.cachedCatTicks; }
         if (f == null || n < 1 || f.plotW < 1) { return new List<int>(); }
-        bool canAxisCache = x0 != null && x0.cachedTicks != null && x0.cachedTickMeta != null
-            && x0.cachedTickEdge != null && (x0.labelSt == null || x0.labelSt.rich == null);
+        ChartTextStyle? x0ls = x0 != null ? x0.labelSt : null;
+        List<int>? x0Ticks = x0 != null ? x0.cachedTicks : null;
+        bool canAxisCache = x0 != null && x0Ticks != null && x0.cachedTickMeta.Length >= 9
+            && x0.cachedTickEdge.Length >= 4 && (x0ls == null || x0ls.rich == null);
         int bgFlag = f.catBoundaryGap ? 1 : 0;
-        if (canAxisCache) {
+        if (canAxisCache && x0Ticks != null) {
             int[] meta = x0.cachedTickMeta;
             string[] edge = x0.cachedTickEdge;
             if (meta[0] == 1 && meta[1] == n && meta[2] == fs && meta[3] == plotX
@@ -442,17 +444,17 @@ public partial class Chart {
                 && meta[7] == x0.labelRotate && meta[8] == x0.labelInterval
                 && edge[0] == labels[0] && edge[1] == labels[n >> 1]
                 && edge[2] == labels[n - 1] && edge[3] == x0.labelFormatter) {
-                f.cachedCatTicks = x0.cachedTicks;
+                f.cachedCatTicks = x0Ticks;
                 f.cachedCatTicksFs = fs;
                 f.cachedCatTicksPlotX = plotX;
                 f.cachedCatTicksGap = labelGap;
                 f.cachedCatTicksCount = n;
-                return x0.cachedTicks;
+                return x0Ticks;
             }
         }
         List<int> shown;
-        if (canAxisCache && f.cachedCatTicks != x0.cachedTicks) {
-            shown = x0.cachedTicks;
+        if (canAxisCache && x0Ticks != null && f.cachedCatTicks != x0Ticks) {
+            shown = x0Ticks;
             shown.Clear();
         } else { shown = new List<int>(); canAxisCache = false; }
         bool tickX = !f.catBoundaryGap && n > 1;
@@ -467,7 +469,7 @@ public partial class Chart {
             if (x0.labelFormatter.Length > 0) {
                 lab = x0.labelFormatter.Replace("{value}", lab);
             }
-            if (x0.labelSt != null && x0.labelSt.rich != null) { lab = Chart.RichStrip(lab); }
+            if (x0ls != null && x0ls.rich != null) { lab = Chart.RichStrip(lab); }
             int labelW = Canvas.MeasureText(lab, fs);
             int cxs = f.CatLeft(ci, n);
             int cellW = f.CatWidth(ci, n);

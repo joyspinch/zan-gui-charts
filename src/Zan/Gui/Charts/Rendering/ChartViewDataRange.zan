@@ -103,8 +103,8 @@ public class ChartViewDataRange {
         int fg = Style.Part(app, "chart", "axis", "", "", "",
         Style.SNormal()).FgOr(0);
         if (o.dataRangeList.Count > 0) { ChartViewDataRange.DrawSplits(app, c, x, y, w, o, fs, fg); return; }
-        ChartView view = ChartView.activeEventView;
-        ChartDataRangeLayout layout = view != null && view.option == o ? view.rangeLayout : null;
+        ChartView? view = ChartView.activeEventView;
+        ChartDataRangeLayout? layout = view != null && view.option == o ? view.rangeLayout : null;
         if (layout == null) { layout = ChartDataRangeLayout.Create(app, o, x, y, w, h); }
         if (layout == null) { return; }
         int dLo = layout.lo; int dHi = layout.hi;
@@ -145,8 +145,8 @@ public class ChartViewDataRange {
         if (outW < 0) { outW = 0; }
         int handleCol = Style.Part(app, "chart", "zoom-handle", "", "", "", Style.SNormal()).BgOr(fg);
         int handleBorder = Style.Part(app, "chart", "zoom-handle", "", "", "", Style.SNormal()).BorderOr(fg);
-        ChartActionControl loAct = view != null ? view.FindAction(20, 0) : null;
-        ChartActionControl hiAct = view != null ? view.FindAction(21, 0) : null;
+        ChartActionControl? loAct = view != null ? view.FindAction(20, 0) : null;
+        ChartActionControl? hiAct = view != null ? view.FindAction(21, 0) : null;
         bool loHot = loAct != null && loAct.hot;
         bool hiHot = hiAct != null && hiAct.hot;
         bool drDark = app.HostIsDark();
@@ -177,8 +177,8 @@ public class ChartViewDataRange {
     // splitList 形态：横向色块 + 标签，点击切灰。
     public static void DrawSplits(App app, Canvas c, int x, int y, int w,
     ChartOption o, int fs, int fg) {
-        ChartView view = ChartView.activeEventView;
-        ChartDataRangeLayout layout = view != null && view.option == o ? view.rangeLayout : null;
+        ChartView? view = ChartView.activeEventView;
+        ChartDataRangeLayout? layout = view != null && view.option == o ? view.rangeLayout : null;
         if (layout == null) { layout = ChartDataRangeLayout.Create(app, o, x, y, w, ChartViewDataRange.Height(app, o)); }
         if (layout == null) { return; }
         int sw = app.Scale(10);

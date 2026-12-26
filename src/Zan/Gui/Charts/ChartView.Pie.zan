@@ -71,8 +71,8 @@ public partial class ChartView {
         // 画过，这里只叠加几何（mix2/mix3/mix12 同图内嵌饼）。
         int top = y + pad;
         if (!o.overlay) { top = ChartView.PanelHead(app, x, y, w, h, o.title); }
-        ChartPreparedPanel panel = ChartView.PaintPanel(o, x, y, w, h);
-        ChartPieGeometry geometry = panel != null ? panel.pieGeometry : null;
+        ChartPreparedPanel? panel = ChartView.PaintPanel(o, x, y, w, h);
+        ChartPieGeometry? geometry = panel != null ? panel.pieGeometry : null;
         if (geometry == null) { return; }
         PieLayout layout = geometry.layout;
         List<PieSlice> slices = layout.slices;
@@ -87,15 +87,16 @@ public partial class ChartView {
         int rot = layout.rot;
         int sweepMax = 360 * g / 1000;
         int hotSi = -1; int hotDi = -1;
-        for (int i = 0; i < geometry.legend.entries.Count; i = i + 1) {
-            ChartLegendEntry entry = geometry.legend.entries[i];
+        ChartLegendLayout? pieLegend = geometry.legend;
+        if (pieLegend != null) for (int i = 0; i < pieLegend.entries.Count; i = i + 1) {
+            ChartLegendEntry entry = pieLegend.entries[i];
             ChartSeries series = o.series[entry.seriesIndex];
             int color = PieLayout.SliceColor(t, series, entry.dataIndex,
             PieLayout.SlicePalIndex(o, series, entry.dataIndex, entry.seriesIndex * 16 + entry.dataIndex));
             Chart.DrawLegendChip(app, entry.x, entry.y, entry.w, entry.h, color,
             entry.text, series.data[entry.dataIndex].hidden, entry.index);
-            ChartActionControl action = ChartView.activeEventView != null
-            ? ChartView.activeEventView.FindAction(3, entry.index) : null;
+            ChartView? avPie = ChartView.activeEventView;
+            ChartActionControl? action = avPie != null ? avPie.FindAction(3, entry.index) : null;
             if (action != null && action.hot) { hotSi = entry.seriesIndex; hotDi = entry.dataIndex; }
         }
         int mx0 = ChartView.PointerX(app); int my0 = ChartView.PointerY(app);
@@ -218,12 +219,11 @@ public partial class ChartView {
                 ChartSeries bs = o.series[sl.seriesIndex];
                 int bWid = bs.itemStyle.normal.borderWidth;
                 int bCol = bs.itemStyle.normal.borderColor;
-                if (sl.dataIndex >= 0 && sl.dataIndex < bs.data.Count && bs.data[sl.dataIndex].itemStyle != null) {
-                    if (bs.data[sl.dataIndex].itemStyle.normal.borderWidth > 0) {
-                        bWid = bs.data[sl.dataIndex].itemStyle.normal.borderWidth;
-                    }
-                    if (bs.data[sl.dataIndex].itemStyle.normal.borderColor != 0) {
-                        bCol = bs.data[sl.dataIndex].itemStyle.normal.borderColor;
+                if (sl.dataIndex >= 0 && sl.dataIndex < bs.data.Count) {
+                    ChartItemStyle? dis = bs.data[sl.dataIndex].itemStyle;
+                    if (dis != null) {
+                        if (dis.normal.borderWidth > 0) { bWid = dis.normal.borderWidth; }
+                        if (dis.normal.borderColor != 0) { bCol = dis.normal.borderColor; }
                     }
                 }
                 if (bWid > 0 && bCol != 0) {
@@ -257,7 +257,7 @@ public partial class ChartView {
         int fsO = ChartFonts.SeriesLabel(app);
         int lh = Canvas.FontHeight(fsO) + app.Scale(2);
         int outerFg = Style.Part(app, "chart", "label", "", "", "", Style.SNormal()).FgOr(0);
-        Rect activeBox = null;
+        Rect? activeBox = null;
         int labelX = x + pad; int labelY = bodyY;
         int labelW = w - 2 * pad; int labelH = y + h - pad - bodyY;
         for (int p = 0; p < slices.Count; p = p + 1) {
@@ -292,23 +292,24 @@ public partial class ChartView {
             bool outerLabel = sliceLabels && ringCount == 1;
             bool nativeIn = false;
             bool nativeOut = false;
-            ChartTextStyle lblStyle = null;
-            ChartSeries slS = null;
+            ChartTextStyle? lblStyle = null;
+            ChartSeries? slS = null;
             if (sl.seriesIndex >= 0 && sl.seriesIndex < o.series.Count) {
-                slS = o.series[sl.seriesIndex];
-                lblStyle = slS.label;
-                if (sl.dataIndex >= 0 && sl.dataIndex < slS.data.Count && slS.data[sl.dataIndex].dlabel != null) {
-                    lblStyle = slS.data[sl.dataIndex].dlabel;
+                ChartSeries sCur = o.series[sl.seriesIndex];
+                slS = sCur;
+                lblStyle = sCur.label;
+                if (sl.dataIndex >= 0 && sl.dataIndex < sCur.data.Count && sCur.data[sl.dataIndex].dlabel != null) {
+                    lblStyle = sCur.data[sl.dataIndex].dlabel;
                 }
-                if (slS.pieLabels) { showPct = true; }
-                bool legacyForced = showPct && slS.labelShowT == 0 - 1;
-                if (!legacyForced && Chart.PieLabelShows(slS.labelShowT)) {
-                    if (Chart.PieLabelInside(slS.labelPos)) { nativeIn = true; }
+                if (sCur.pieLabels) { showPct = true; }
+                bool legacyForced = showPct && sCur.labelShowT == 0 - 1;
+                if (!legacyForced && Chart.PieLabelShows(sCur.labelShowT)) {
+                    if (Chart.PieLabelInside(sCur.labelPos)) { nativeIn = true; }
                     else { nativeOut = true; }
                 }
             }
             int lblColor = (lblStyle != null && lblStyle.color != 0) ? lblStyle.color : ChartColor.ContrastFg(sl.color);
-            ChartTextStyle richSt = slS != null ? ChartView.PieSliceRichStyle(slS, sl) : null;
+            ChartTextStyle? richSt = slS != null ? ChartView.PieSliceRichStyle(slS, sl) : null;
             int lcx = geoX[ring];
             int lcy = geoY[ring];
             bool popL = sl.selected || (sl.seriesIndex == hotSi && sl.dataIndex == hotDi);
@@ -318,7 +319,7 @@ public partial class ChartView {
                 lcx = geoX[ring] + ChartView.FillDx(midPop) * offPx / 1000;
                 lcy = geoY[ring] + ChartView.FillDy(midPop) * offPx / 1000;
             }
-            if (nativeIn && sl.a1 <= sweepMax) {
+            if (nativeIn && slS != null && sl.a1 <= sweepMax) {
                 int roLblMid = ChartView.PieSliceRo(geoRi[ring], geoRo[ring], sl.roseP);
                 int rLbl = (geoRi[ring] + roLblMid) / 2 + app.Scale(3);
                 int mid = rot + (sl.a0 + sl.a1) / 2;
@@ -359,7 +360,7 @@ public partial class ChartView {
                 bool rightSide = dirX >= 0;
                 int x3 = rightSide ? x2 + len2 : x2 - len2;
                 string rawO = slS != null ? ChartView.PieSliceRaw(slS, sl, pct) : sl.name;
-                RichBlock blkO = null;
+                RichBlock? blkO = null;
                 string txt = rawO;
                 if (richSt != null) {
                     blkO = ChartView.RichLayout(app, Chart.RichTokenize(rawO, richSt), richSt, fsO);
@@ -423,21 +424,22 @@ public partial class ChartView {
         int leaderW = app.Scale(1);
         for (int q = 0; q < labels.Count; q = q + 1) {
             PieOuterLabelEntry item = labels[q];
-            int tyo = item.block != null ? item.yc - item.block.h / 2 : Canvas.CenterTextYAt(item.yc, fsO);
+            RichBlock? blk = item.block;
+            int tyo = blk != null ? item.yc - blk.h / 2 : Canvas.CenterTextYAt(item.yc, fsO);
             if (tyo < bodyY) { tyo = bodyY; }
-            int blkH = item.block != null ? item.block.h : Canvas.FontHeight(fsO);
+            int blkH = blk != null ? blk.h : Canvas.FontHeight(fsO);
             int tyMax = bodyY + h - blkH;
             if (tyo > tyMax) { tyo = tyMax; }
             int txp = item.tx;
             if (txp < x) { txp = x; }
-            int twQ = item.block != null ? item.block.w : Canvas.MeasureText(item.text, fsO);
+            int twQ = blk != null ? blk.w : Canvas.MeasureText(item.text, fsO);
             if (txp + twQ > x + w) { txp = x + w - twQ; }
             if (item.drawLine) {
                 int lyLine = tyo + blkH / 2;
                 c.DrawLine(item.x1, item.y1, item.x2, lyLine, item.lineColor, leaderW);
                 c.DrawLine(item.x2, lyLine, item.x3, lyLine, item.lineColor, leaderW);
             }
-            if (item.block != null) { ChartView.RichDraw(app, c, txp, tyo, item.block, item.color); }
+            if (blk != null) { ChartView.RichDraw(app, c, txp, tyo, blk, item.color); }
             else { c.DrawText(txp, tyo, item.text, item.color, fsO); }
         }
     }
@@ -528,10 +530,12 @@ public partial class ChartView {
         // 取内容（分色/底色的富文本排版本待富文本层，T4-2）。
         // 逐扇区生效的 rich 样式表：data[i].label 覆盖系列级 label；
         // 无 rich 声明返回 null（走剥壳纯文本路径）。
-        public static ChartTextStyle PieSliceRichStyle(ChartSeries s, PieSlice sl) {
-            ChartTextStyle st = s.label;
-            if (sl.dataIndex >= 0 && sl.dataIndex < s.data.Count
-            && s.data[sl.dataIndex].dlabel != null) { st = s.data[sl.dataIndex].dlabel; }
+        public static ChartTextStyle? PieSliceRichStyle(ChartSeries s, PieSlice sl) {
+            ChartTextStyle? st = s.label;
+            if (sl.dataIndex >= 0 && sl.dataIndex < s.data.Count) {
+                ChartTextStyle? dl = s.data[sl.dataIndex].dlabel;
+                if (dl != null) { st = dl; }
+            }
             if (st != null && st.rich != null) { return st; }
             return null;
         }
@@ -620,12 +624,12 @@ internal class PieOuterLabelEntry {
     public int lineColor;
     public bool drawLine;
     public string text;
-    public RichBlock block;
+    public RichBlock? block = null;
     public int height;
 
     public PieOuterLabelEntry(int x1, int y1, int x2, int x3, int tx, int yc,
                        int side, int color, int lineColor, bool drawLine,
-                       string text, RichBlock block, int height) {
+                       string text, RichBlock? block, int height) {
         this.x1 = x1;
         this.y1 = y1;
         this.x2 = x2;

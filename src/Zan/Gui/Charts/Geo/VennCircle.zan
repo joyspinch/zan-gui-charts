@@ -5,7 +5,7 @@ namespace Zan.Gui.Charts;
 
 // 韦恩图的一个集合圆（布局输出）。
 public class VennCircle {
-    public string name;
+    public string name = "";
     public int value;
     public int cx;
     public int cy;

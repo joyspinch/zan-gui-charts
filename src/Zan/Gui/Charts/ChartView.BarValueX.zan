@@ -166,7 +166,7 @@ public partial class ChartView {
     int color, bool gradient) { ChartView.BarCellGrad(c, x, y, w, h, rad, color, gradient, null, false); }
 
     public static void BarCellGrad(Canvas c, int x, int y, int w, int h, int rad,
-    int color, bool gradient, List<int> gradStops, bool hbar) {
+    int color, bool gradient, List<int>? gradStops, bool hbar) {
         if (h <= 0 || w <= 0) { return; }
         if (gradStops != null && gradStops.Count >= 2) {
             int dir = hbar ? 1 : 0;
@@ -187,12 +187,12 @@ public partial class ChartView {
     // 带四角独立圆角的柱格（itemStyle.borderRadius）。渐变路径
     // 退化为统一半径；实色路径先整块圆角矩形再补平方角。
     public static void BarCellR4(Canvas c, int x, int y, int w, int h,
-    List<int> r4, int radDef,
+    List<int>? r4, int radDef,
     int color, bool gradient) { ChartView.BarCellR4Grad(c, x, y, w, h, r4, radDef, color, gradient, null, false); }
 
     public static void BarCellR4Grad(Canvas c, int x, int y, int w, int h,
-    List<int> r4, int radDef,
-    int color, bool gradient, List<int> gradStops, bool hbar) {
+    List<int>? r4, int radDef,
+    int color, bool gradient, List<int>? gradStops, bool hbar) {
         if (r4 == null || r4.Count < 1 || h <= 0 || w <= 0) {
             ChartView.BarCellGrad(c, x, y, w, h, radDef, color, gradient, gradStops, hbar);
             return;

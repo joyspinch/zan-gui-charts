@@ -17,8 +17,8 @@ public partial class ChartView {
     // 列值由数据源以定点编码（字符串 AsInt 恒 0 无意义），所以
     // 类目查表挂在渲染层，直接查 option 的原始 dataset；没有
     // dataset 的形态（值列就是下标）按数值查 cats。
-    public static List<int> ParCatLookup(ChartOption o) {
-        ChartVisualMap vm = null;
+    public static List<int>? ParCatLookup(ChartOption o) {
+        ChartVisualMap? vm = null;
         for (int vi = 0; vi < o.visualMaps.Count; vi = vi + 1) {
             if (o.visualMaps[vi].vmCats.Count > 0) { vm = o.visualMaps[vi]; break; }
         }
@@ -33,7 +33,8 @@ public partial class ChartView {
             ChartJsonDataset ds = o.datasets[0];
             for (int ri = 0; ri < ds.rows.Count; ri = ri + 1) {
                 int matched = 0 - 1;
-                JsonValue row = ds.source != null ? ds.source.At(ds.rows[ri]) : null;
+                JsonValue? dsSrc = ds.source;
+                JsonValue? row = dsSrc != null ? dsSrc.At(ds.rows[ri]) : null;
                 if (row != null && row.IsArray() && col >= 0 && col < row.Count()) {
                     string gv = row.At(col).AsString("");
                     int idxHit = 0;
@@ -47,9 +48,9 @@ public partial class ChartView {
 
     // 行色判定：类目模式优先（行号查表，查不到走 outOfRange），
     // 数值渐变其次（连续 visualMap），否则系列色。
-    public static int ParRowColor(ChartOption o, List<int> catCols, int baseCol,
+    public static int ParRowColor(ChartOption o, List<int>? catCols, int baseCol,
     int rowIdx, List<int> row) {
-        ChartVisualMap vm = null;
+        ChartVisualMap? vm = null;
         for (int vi = 0; vi < o.visualMaps.Count; vi = vi + 1) {
             ChartVisualMap v = o.visualMaps[vi];
             if (v.vmCats.Count > 0) { vm = v; break; }
@@ -92,8 +93,8 @@ public partial class ChartView {
 
     public static void DrawParallel(App app, int x, int y, int w, int h,
     ChartOption o, int g) {
-        ChartPreparedPanel panel = ChartView.PaintPanel(o, x, y, w, h);
-        ChartParallelGeometry geometry = panel != null ? panel.parallelGeometry : null;
+        ChartPreparedPanel? panel = ChartView.PaintPanel(o, x, y, w, h);
+        ChartParallelGeometry? geometry = panel != null ? panel.parallelGeometry : null;
         if (geometry == null) { return; }
         Canvas c = app.canvas; Theme t = app.theme;
         List<ChartSeries> series = o.series;
@@ -251,7 +252,7 @@ public partial class ChartView {
         if (!geometry.completeFrame) { geometry.Draw(app); }
         // 平行坐标悬停折线高亮 + 维度值提示卡（流式渲染完成后叠加，不污染增量快照）。
         if (!geometry.stream || geometry.committed >= geometry.rows.Count) {
-            ChartHit parHit = ChartView.PaintHit(app, ChartElementType.LinePoint);
+            ChartHit? parHit = ChartView.PaintHit(app, ChartElementType.LinePoint);
             if (parHit != null) {
                 for (int ri = 0; ri < geometry.rows.Count; ri = ri + 1) {
                     ChartParallelPath row = geometry.rows[ri];
@@ -293,13 +294,13 @@ public partial class ChartView {
 
     public static void DrawThemeRiver(App app, int x, int y, int w, int h,
     ChartOption o, int g) {
-        ChartPreparedPanel panel = ChartView.PaintPanel(o, x, y, w, h);
-        ChartThemeRiverGeometry geometry = panel != null ? panel.themeRiverGeometry : null;
+        ChartPreparedPanel? panel = ChartView.PaintPanel(o, x, y, w, h);
+        ChartThemeRiverGeometry? geometry = panel != null ? panel.themeRiverGeometry : null;
         if (geometry == null || geometry.frame == null) { return; }
         ChartFrame frame = geometry.frame;
         Chart.DrawPanelI(app, x, y, w, h, o.legendTextColor, o.title, o.series, o.iwid, o.showLegend);
         Chart.DrawAxes(app, frame, o, geometry.times);
-        ChartHit trHit = ChartView.PaintHit(app, ChartElementType.EventBand);
+        ChartHit? trHit = ChartView.PaintHit(app, ChartElementType.EventBand);
         bool trHasHover = trHit != null && geometry.hoverBand >= 0 && geometry.hoverBand < geometry.bands.Count;
         bool trDark = app.HostIsDark();
         ChartView.PushPlotClip(app, frame.plotX, frame.plotY, frame.plotW, frame.plotH);

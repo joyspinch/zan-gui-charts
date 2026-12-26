@@ -6,11 +6,11 @@ using System;
 namespace Zan.Gui.Charts;
 
 public class ChartRichStyle {
-    public string name;
+    public string name = "";
     public int color;
     public int fontSize;
-    public string fontWeight;
-    public string fontFamily;
+    public string fontWeight = "";
+    public string fontFamily = "";
     // A14 rich 段的 textBorder*/textShadow*（ECharts labelStyle.ts:522,550
     // ——zrender stroke 文本 = 先描边后填充，paint-order:stroke）。
     // borderColor 0 = 无；borderWidth -1 = 未声明；shadowColor 0 = 无。

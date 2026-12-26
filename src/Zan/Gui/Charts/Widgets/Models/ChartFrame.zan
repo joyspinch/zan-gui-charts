@@ -44,7 +44,7 @@ public class ChartFrame {
     public bool leftLog;  // 左轴对数刻度
     public bool rightLog;  // 右轴对数刻度
     public bool isTime;  // X 轴时间刻度
-    internal ChartTimeScale clock;
+    internal ChartTimeScale? clock = null;
     internal int TimeX(ChartPoint point, int scale) {
         if (clock != null) { return clock.Pixel(point.Timestamp(scale), plotX, plotW); }
         return XOfTime(Chart.PointV(point.x, scale));
@@ -69,26 +69,26 @@ public class ChartFrame {
     public int xt;
     public bool leftFrac;
     public bool rightFrac;
-    internal List<int> cachedCatTicks;
+    internal List<int> cachedCatTicks = new List<int>();
     internal int cachedCatTicksFs = -1;
     internal int cachedCatTicksPlotX;
     internal int cachedCatTicksGap;
     internal int cachedCatTicksCount;
     // ---- A15 断轴（axis.breaks）---- 左/右轴各自的解算结果。breaks 空
     // = 无断带，全部映射走原路径（逐像素一致）。
-    public List<ChartBreakResolved> resolvedBrkL;  // 左轴断带强类型实体（包含 gapReal）
-    public List<ChartBreak> brkL;  // 断带定义投影列表（升序、仅界内）
-    public List<double> brkGapL;  // 间隙像素投影列表
+    public List<ChartBreakResolved> resolvedBrkL = new List<ChartBreakResolved>();  // 左轴断带强类型实体（包含 gapReal）
+    public List<ChartBreak> brkL = new List<ChartBreak>();  // 断带定义投影列表（升序、仅界内）
+    public List<double> brkGapL = new List<double>();  // 间隙像素投影列表
     public double brkSpanL;  // 线性（elapsed）总跨度 = 数据跨度 − Σ断带跨度 + ΣgapReal
     public double brkIvL;  // 断轴刻度 interval（BrkNiceExtent 算一次存这里）
-    public List<ChartBreakResolved> resolvedBrkR;  // 右轴断带强类型实体
-    public List<ChartBreak> brkR;  // 断带定义投影列表
-    public List<double> brkGapR;  // 间隙像素投影列表
+    public List<ChartBreakResolved> resolvedBrkR = new List<ChartBreakResolved>();  // 右轴断带强类型实体
+    public List<ChartBreak> brkR = new List<ChartBreak>();  // 断带定义投影列表
+    public List<double> brkGapR = new List<double>();  // 间隙像素投影列表
     public double brkSpanR;
     public double brkIvR;
-    public List<ChartBreakResolved> resolvedBrkX;  // X 数值/时间轴断带强类型实体
-    public List<ChartBreak> brkX;  // 断带定义投影列表
-    public List<double> brkGapX;  // 间隙像素投影列表
+    public List<ChartBreakResolved> resolvedBrkX = new List<ChartBreakResolved>();  // X 数值/时间轴断带强类型实体
+    public List<ChartBreak>? brkX = null; // 断带定义投影列表
+    public List<double>? brkGapX = null; // 间隙像素投影列表
     public double brkSpanX;
 
     // 第 i 类目左缘。用 i*W/n 而不是固定 step，余数摊到末格，
@@ -358,7 +358,8 @@ public class ChartFrame {
     // X 数值轴上数值 v 的像素（轴互换折线 / 值对折线）。
     public int XOfValue(int v) {
         // A15：X 数值轴挂断带时走 elapsed 映射。
-        if (this.brkX != null && this.brkX.Count > 0) { return this.XOfBrk((double)v); }
+        List<ChartBreak>? bx = this.brkX;
+        if (bx != null && bx.Count > 0) { return this.XOfBrk((double)v); }
         return Chart.ValueX(this.plotX, this.plotW, this.xLo, this.xHi, v);
     }
 
@@ -507,7 +508,8 @@ public class ChartFrame {
         if (clock != null) { return clock.Pixel((long)t * 86400000L, plotX, plotW); }
         // A15：时间轴断带（intraday-breaks-1/2、matrix-stock 的周内闭市段）：
         // epoch-ms 值走 elapsed 映射，闭市段整段收敛到 gapReal 宽。
-        if (this.brkX != null && this.brkX.Count > 0) { return this.XOfBrk((double)t); }
+        List<ChartBreak>? bxt = this.brkX;
+        if (bxt != null && bxt.Count > 0) { return this.XOfBrk((double)t); }
         int lo = this.timeMin;
         int hi = this.timeMax;
         long span = (long)hi - (long)lo;

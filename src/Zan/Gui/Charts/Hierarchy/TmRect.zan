@@ -5,7 +5,7 @@ namespace Zan.Gui.Charts;
 
 // treemap squarify 布局矩形：绘制与命中共用同一份几何。
 public class TmRect {
-    public ChartNode node;
+    public ChartNode? node = null;
     public int depth;
     public int x;
     public int y;
@@ -18,7 +18,7 @@ public class TmRect {
     internal int borderWidth;
     internal int upperHeight;
 
-    public static TmRect Of(ChartNode node, int depth, int x, int y, int w, int h) {
+    public static TmRect Of(ChartNode? node, int depth, int x, int y, int w, int h) {
         TmRect r = new TmRect();
         r.node = node;
         r.depth = depth;

@@ -6,15 +6,15 @@ namespace Zan.Gui.Charts.Hierarchy;
 
 internal class ChartWordCloudGeometry {
     internal int x; internal int y; internal int w; internal int h;
-    internal ChartSeries series;
+    internal ChartSeries? series = null;
     internal int seriesIndex;
-    internal List<WordCloudItem> items;
+    internal List<WordCloudItem> items = new List<WordCloudItem>();
     int fingerprint;
 
     internal static ChartWordCloudGeometry Create(App app, ChartOption o, int x, int y, int w, int h,
-    ChartWordCloudGeometry previous) {
+    ChartWordCloudGeometry? previous) {
         ChartWordCloudGeometry geometry = new ChartWordCloudGeometry();
-        ChartSeries lead = ChartView.LeadSeries(o);
+        ChartSeries? lead = ChartView.LeadSeries(o);
         geometry.series = lead; geometry.seriesIndex = ChartView.SeriesIndexOf(o, lead);
         geometry.items = new List<WordCloudItem>();
         int top = Chart.PanelContentTop(app, x, y, w, o.title, o.series, o.showLegend);
@@ -41,7 +41,8 @@ internal class ChartWordCloudGeometry {
         }
         fp = (fp * 31L + (long)app.bgThemeGen + (long)app.ThemeMenuIndex()) % 2000000000L;
         geometry.fingerprint = (int)((fp % 2000000000L + 2000000000L) % 2000000000L);
-        if (previous != null && previous.series != null && previous.series.data == lead.data
+        ChartSeries? prevSeries = previous != null ? previous.series : null;
+        if (previous != null && prevSeries != null && prevSeries.data == lead.data
         && previous.fingerprint == geometry.fingerprint) {
             geometry.items = previous.items;
         } else {
@@ -51,7 +52,7 @@ internal class ChartWordCloudGeometry {
         return geometry;
     }
 
-    internal ChartHit Hit(int px, int py, int growth) {
+    internal ChartHit? Hit(int px, int py, int growth) {
         if (series == null || series.hidden || series.silent || growth <= 0
         || px < x || px >= x + w || py < y || py >= y + h) { return null; }
         for (int i = items.Count - 1; i >= 0; i = i - 1) {

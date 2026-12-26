@@ -18,8 +18,8 @@ namespace Zan.Gui.Charts;
 //   由调用方按需调用 InstallCartesian / InstallPolar / InstallFinanceAndStats /
 //   InstallHierarchy / InstallFlow / InstallGeo，未装配的图表族在 --publish 闭世界编译中自动整支裁剪。
 internal delegate void ChartPrepSlotFn(ChartPreparedPanel panel, App app, ChartOption option,
-    int x, int y, int w, int h, int growth, ChartPreparedPanel previous, string kind);
-internal delegate ChartHit ChartHitSlotFn(ChartPreparedPanel panel, App app, int x, int y);
+    int x, int y, int w, int h, int growth, ChartPreparedPanel? previous, string kind);
+internal delegate ChartHit? ChartHitSlotFn(ChartPreparedPanel panel, App app, int x, int y);
 internal delegate void ChartLifecycleSlotFn(ChartPreparedPanel panel, App app);
 internal delegate void ChartClearHitsSlotFn(ChartPreparedPanel panel);
 internal delegate bool ChartMapAnimateCheckFn(ChartOption option, int animThreshold);
@@ -34,33 +34,33 @@ public partial class ChartView {
     static bool sGeoInstalled;
 
     // 几何准备槽（按图表族独立装配）
-    internal static ChartPrepSlotFn sPrepCartesian;
-    internal static ChartPrepSlotFn sPrepPolar;
-    internal static ChartPrepSlotFn sPrepFinanceStats;
-    internal static ChartPrepSlotFn sPrepHierarchy;
-    internal static ChartPrepSlotFn sPrepFlow;
-    internal static ChartPrepSlotFn sPrepGeo;
+    internal static ChartPrepSlotFn? sPrepCartesian = null;
+    internal static ChartPrepSlotFn? sPrepPolar = null;
+    internal static ChartPrepSlotFn? sPrepFinanceStats = null;
+    internal static ChartPrepSlotFn? sPrepHierarchy = null;
+    internal static ChartPrepSlotFn? sPrepFlow = null;
+    internal static ChartPrepSlotFn? sPrepGeo = null;
 
     // 命中检测槽（严格保持既有优先级顺序：Polar -> FinanceStats -> Hierarchy -> Geo -> Flow -> Cartesian）
-    internal static ChartHitSlotFn sHitPie;
-    internal static ChartHitSlotFn sHitFinancePrePolar;
-    internal static ChartHitSlotFn sHitSunburst;
-    internal static ChartHitSlotFn sHitFinanceMid;
-    internal static ChartHitSlotFn sHitWordCloud;
-    internal static ChartHitSlotFn sHitPolarNonPie;
-    internal static ChartHitSlotFn sHitGeo;
-    internal static ChartHitSlotFn sHitTreemap;
-    internal static ChartHitSlotFn sHitFlow;
-    internal static ChartHitSlotFn sHitTree;
-    internal static ChartHitSlotFn sHitMatrixHeat;
-    internal static ChartHitSlotFn sHitCartesian;
+    internal static ChartHitSlotFn? sHitPie = null;
+    internal static ChartHitSlotFn? sHitFinancePrePolar = null;
+    internal static ChartHitSlotFn? sHitSunburst = null;
+    internal static ChartHitSlotFn? sHitFinanceMid = null;
+    internal static ChartHitSlotFn? sHitWordCloud = null;
+    internal static ChartHitSlotFn? sHitPolarNonPie = null;
+    internal static ChartHitSlotFn? sHitGeo = null;
+    internal static ChartHitSlotFn? sHitTreemap = null;
+    internal static ChartHitSlotFn? sHitFlow = null;
+    internal static ChartHitSlotFn? sHitTree = null;
+    internal static ChartHitSlotFn? sHitMatrixHeat = null;
+    internal static ChartHitSlotFn? sHitCartesian = null;
 
     // 生命周期 / 状态清理 / 地图动画判定槽
-    internal static ChartLifecycleSlotFn sParallelRelease;
-    internal static ChartLifecycleSlotFn sParallelPrepareComplete;
-    internal static ChartLifecycleSlotFn sParallelBeforePaint;
-    internal static ChartClearHitsSlotFn sThemeRiverClearHits;
-    internal static ChartMapAnimateCheckFn sMapAnimateCheck;
+    internal static ChartLifecycleSlotFn? sParallelRelease = null;
+    internal static ChartLifecycleSlotFn? sParallelPrepareComplete = null;
+    internal static ChartLifecycleSlotFn? sParallelBeforePaint = null;
+    internal static ChartClearHitsSlotFn? sThemeRiverClearHits = null;
+    internal static ChartMapAnimateCheckFn? sMapAnimateCheck = null;
 
     // ---- 1. 笛卡尔基础图表族（Line / Bar / HBar / Stacked / Area / Scatter / Waterfall / LinesCustom / Graphic） ----
     public static void InstallCartesian() {
@@ -103,13 +103,14 @@ public partial class ChartView {
     }
 
     static void PrepCartesianSlot(ChartPreparedPanel panel, App app, ChartOption option,
-    int x, int y, int w, int h, int growth, ChartPreparedPanel previous, string kind) {
-        ChartSeries lead = ChartView.LeadSeries(option);
+    int x, int y, int w, int h, int growth, ChartPreparedPanel? previous, string kind) {
+        ChartSeries? lead = ChartView.LeadSeries(option);
         if (kind == "scatter" || (kind == "lines" && option.XAxis0().type != ChartAxisType.Time
             && option.XCategories().Count == 0 && lead != null && lead.points.Count > 0)) {
-            panel.scatterGeometry = ChartScatterGeometry.Create(app, option, x, y, w, h,
+            ChartScatterGeometry? sg = ChartScatterGeometry.Create(app, option, x, y, w, h,
                 previous != null ? previous.scatterGeometry : null);
-            if (kind == "scatter") { panel.scatterGeometry.growth = growth; }
+            panel.scatterGeometry = sg;
+            if (kind == "scatter" && sg != null) { sg.growth = growth; }
         }
         panel.horizontalGeometry = ChartHorizontalGeometry.Create(app, option, x, y, w, h);
         if (panel.horizontalGeometry == null) {
@@ -118,10 +119,13 @@ public partial class ChartView {
         }
     }
 
-    static ChartHit HitCartesianSlot(ChartPreparedPanel panel, App app, int x, int y) {
-        if (panel.scatterGeometry != null) { return panel.scatterGeometry.Hit(app, panel.option, x, y); }
-        if (panel.horizontalGeometry != null) { return panel.horizontalGeometry.Hit(panel.option, x, y, panel.growth, app); }
-        if (panel.cartesianGeometry != null) { return panel.cartesianGeometry.Hit(app, panel.option, x, y, panel.growth); }
+    static ChartHit? HitCartesianSlot(ChartPreparedPanel panel, App app, int x, int y) {
+        ChartScatterGeometry? sg = panel.scatterGeometry;
+        if (sg != null) { return sg.Hit(app, panel.option, x, y); }
+        ChartHorizontalGeometry? hg = panel.horizontalGeometry;
+        if (hg != null) { return hg.Hit(panel.option, x, y, panel.growth, app); }
+        ChartCartesianGeometry? cg = panel.cartesianGeometry;
+        if (cg != null) { return cg.Hit(app, panel.option, x, y, panel.growth); }
         return null;
     }
 
@@ -145,7 +149,7 @@ public partial class ChartView {
             ChartView.DrawPolar(a, x, y, w, h, o, g);
         });
         SeriesRendererRegistry.RegisterBuiltin("funnel", (App a, int x, int y, int w, int h, ChartOption o, int g) => {
-            ChartSeries leadS = ChartView.LeadSeries(o);
+            ChartSeries? leadS = ChartView.LeadSeries(o);
             bool pyramid = leadS != null && leadS.sort == "ascending";
             ChartView.DrawFunnel(a, x, y, w, h, o, g, pyramid);
         });
@@ -159,18 +163,19 @@ public partial class ChartView {
     }
 
     static void PrepPolarSlot(ChartPreparedPanel panel, App app, ChartOption option,
-    int x, int y, int w, int h, int growth, ChartPreparedPanel previous, string kind) {
+    int x, int y, int w, int h, int growth, ChartPreparedPanel? previous, string kind) {
         if (kind == "pie" || kind == "rose") { panel.pieGeometry = ChartPieGeometry.Create(app, option, x, y, w, h); }
         if (kind == "radar" || kind == "polar") { panel.radarGeometry = ChartRadarGeometry.Create(app, option, x, y, w, h); }
         if (kind == "gauge") { panel.gaugeGeometry = ChartGaugeGeometry.Create(app, option, x, y, w, h); }
         if (kind == "funnel") { panel.funnelGeometry = ChartFunnelGeometry.Create(app, option, x, y, w, h); }
     }
 
-    static ChartHit HitPieSlot(ChartPreparedPanel panel, App app, int x, int y) {
-        if (panel.pieGeometry != null) {
-            int index = panel.pieGeometry.HitIndex(app, panel.option, x, y, panel.growth);
+    static ChartHit? HitPieSlot(ChartPreparedPanel panel, App app, int x, int y) {
+        ChartPieGeometry? pg = panel.pieGeometry;
+        if (pg != null) {
+            int index = pg.HitIndex(app, panel.option, x, y, panel.growth);
             if (index >= 0) {
-                PieSlice slice = panel.pieGeometry.layout.slices[index];
+                PieSlice slice = pg.layout.slices[index];
                 ChartSeries series = panel.option.series[slice.seriesIndex];
                 return ChartView.MakeDataHit(series, slice.seriesIndex, slice.dataIndex,
                     slice.name, ChartElementType.PieSlice, x, y, slice.value);
@@ -179,10 +184,13 @@ public partial class ChartView {
         return null;
     }
 
-    static ChartHit HitPolarNonPieSlot(ChartPreparedPanel panel, App app, int x, int y) {
-        if (panel.radarGeometry != null) { return panel.radarGeometry.Hit(app, panel.option, x, y, panel.growth); }
-        if (panel.gaugeGeometry != null) { return panel.gaugeGeometry.Hit(panel.option, x, y, panel.growth); }
-        if (panel.funnelGeometry != null) { return panel.funnelGeometry.Hit(panel.option, x, y, panel.growth); }
+    static ChartHit? HitPolarNonPieSlot(ChartPreparedPanel panel, App app, int x, int y) {
+        ChartRadarGeometry? rg = panel.radarGeometry;
+        if (rg != null) { return rg.Hit(app, panel.option, x, y, panel.growth); }
+        ChartGaugeGeometry? gg = panel.gaugeGeometry;
+        if (gg != null) { return gg.Hit(panel.option, x, y, panel.growth); }
+        ChartFunnelGeometry? fg = panel.funnelGeometry;
+        if (fg != null) { return fg.Hit(panel.option, x, y, panel.growth); }
         return null;
     }
 
@@ -230,7 +238,7 @@ public partial class ChartView {
     }
 
     static void PrepFinanceStatsSlot(ChartPreparedPanel panel, App app, ChartOption option,
-    int x, int y, int w, int h, int growth, ChartPreparedPanel previous, string kind) {
+    int x, int y, int w, int h, int growth, ChartPreparedPanel? previous, string kind) {
         panel.statisticalGeometry = ChartStatisticalGeometry.Create(app, option, x, y, w, h);
         if (kind == "parallel") {
             panel.parallelGeometry = ChartParallelGeometry.Create(app, option, x, y, w, h, growth,
@@ -243,35 +251,45 @@ public partial class ChartView {
         if (option.matrix != null) { panel.matrixGeometry = ChartMatrixGeometry.Create(app, option, x, y, w, h); }
     }
 
-    static ChartHit HitFinancePrePolarSlot(ChartPreparedPanel panel, App app, int x, int y) {
-        if (panel.parallelGeometry != null) { return panel.parallelGeometry.Hit(x, y); }
-        if (panel.pictorialGeometry != null) { return panel.pictorialGeometry.Hit(app, panel.option, x, y); }
+    static ChartHit? HitFinancePrePolarSlot(ChartPreparedPanel panel, App app, int x, int y) {
+        ChartParallelGeometry? plg = panel.parallelGeometry;
+        if (plg != null) { return plg.Hit(x, y); }
+        ChartPictorialGeometry? picg = panel.pictorialGeometry;
+        if (picg != null) { return picg.Hit(app, panel.option, x, y); }
         return null;
     }
 
-    static ChartHit HitFinanceMidSlot(ChartPreparedPanel panel, App app, int x, int y) {
-        if (panel.candleGeometry != null) { return panel.candleGeometry.Hit(app, panel.option, x, y, panel.growth); }
-        if (panel.bubbleGeometry != null) { return panel.bubbleGeometry.Hit(app, panel.option, x, y, panel.growth); }
-        if (panel.statisticalGeometry != null) { return panel.statisticalGeometry.Hit(panel.option, x, y, panel.growth); }
+    static ChartHit? HitFinanceMidSlot(ChartPreparedPanel panel, App app, int x, int y) {
+        ChartCandleGeometry? kcg = panel.candleGeometry;
+        if (kcg != null) { return kcg.Hit(app, panel.option, x, y, panel.growth); }
+        ChartBubbleGeometry? bg = panel.bubbleGeometry;
+        if (bg != null) { return bg.Hit(app, panel.option, x, y, panel.growth); }
+        ChartStatisticalGeometry? stg = panel.statisticalGeometry;
+        if (stg != null) { return stg.Hit(panel.option, x, y, panel.growth); }
         return null;
     }
 
-    static ChartHit HitMatrixHeatSlot(ChartPreparedPanel panel, App app, int x, int y) {
-        if (panel.matrixGeometry != null) { return panel.matrixGeometry.Hit(panel.option, x, y); }
-        if (panel.heatmapGeometry != null) { return panel.heatmapGeometry.Hit(panel.option, x, y); }
+    static ChartHit? HitMatrixHeatSlot(ChartPreparedPanel panel, App app, int x, int y) {
+        ChartMatrixGeometry? mg = panel.matrixGeometry;
+        if (mg != null) { return mg.Hit(panel.option, x, y); }
+        ChartHeatmapGeometry? hmg = panel.heatmapGeometry;
+        if (hmg != null) { return hmg.Hit(panel.option, x, y); }
         return null;
     }
 
     static void ParallelReleaseSlot(ChartPreparedPanel panel, App app) {
-        if (panel.parallelGeometry != null) { panel.parallelGeometry.Release(app); }
+        ChartParallelGeometry? plg = panel.parallelGeometry;
+        if (plg != null) { plg.Release(app); }
     }
 
     static void ParallelPrepareCompleteSlot(ChartPreparedPanel panel, App app) {
-        if (panel.parallelGeometry != null) { panel.parallelGeometry.PrepareComplete(app); }
+        ChartParallelGeometry? plg = panel.parallelGeometry;
+        if (plg != null) { plg.PrepareComplete(app); }
     }
 
     static void ParallelBeforePaintSlot(ChartPreparedPanel panel, App app) {
-        if (panel.parallelGeometry != null) { panel.parallelGeometry.BeforePaint(app); }
+        ChartParallelGeometry? plg = panel.parallelGeometry;
+        if (plg != null) { plg.BeforePaint(app); }
     }
 
     // ---- 4. 层级图表族（Tree / Treemap / Sunburst） ----
@@ -296,24 +314,27 @@ public partial class ChartView {
     }
 
     static void PrepHierarchySlot(ChartPreparedPanel panel, App app, ChartOption option,
-    int x, int y, int w, int h, int growth, ChartPreparedPanel previous, string kind) {
+    int x, int y, int w, int h, int growth, ChartPreparedPanel? previous, string kind) {
         if (kind == "sunburst") { panel.sunburstGeometry = ChartSunburstGeometry.Create(app, option, x, y, w, h, growth); }
         if (kind == "treemap") { panel.treemapGeometry = ChartTreemapGeometry.Create(app, option, x, y, w, h, growth); }
         if (kind == "tree") { panel.treeGeometry = ChartTreeGeometry.Create(app, option, x, y, w, h); }
     }
 
-    static ChartHit HitSunburstSlot(ChartPreparedPanel panel, App app, int x, int y) {
-        if (panel.sunburstGeometry != null) { return panel.sunburstGeometry.Hit(app, x, y); }
+    static ChartHit? HitSunburstSlot(ChartPreparedPanel panel, App app, int x, int y) {
+        ChartSunburstGeometry? sbg = panel.sunburstGeometry;
+        if (sbg != null) { return sbg.Hit(app, x, y); }
         return null;
     }
 
-    static ChartHit HitTreemapSlot(ChartPreparedPanel panel, App app, int x, int y) {
-        if (panel.treemapGeometry != null) { return panel.treemapGeometry.Hit(panel.option, x, y); }
+    static ChartHit? HitTreemapSlot(ChartPreparedPanel panel, App app, int x, int y) {
+        ChartTreemapGeometry? tmg = panel.treemapGeometry;
+        if (tmg != null) { return tmg.Hit(panel.option, x, y); }
         return null;
     }
 
-    static ChartHit HitTreeSlot(ChartPreparedPanel panel, App app, int x, int y) {
-        if (panel.treeGeometry != null) { return panel.treeGeometry.Hit(app, panel.option, x, y); }
+    static ChartHit? HitTreeSlot(ChartPreparedPanel panel, App app, int x, int y) {
+        ChartTreeGeometry? tg = panel.treeGeometry;
+        if (tg != null) { return tg.Hit(app, panel.option, x, y); }
         return null;
     }
 
@@ -351,7 +372,7 @@ public partial class ChartView {
     }
 
     static void PrepFlowSlot(ChartPreparedPanel panel, App app, ChartOption option,
-    int x, int y, int w, int h, int growth, ChartPreparedPanel previous, string kind) {
+    int x, int y, int w, int h, int growth, ChartPreparedPanel? previous, string kind) {
         if (kind == "wordCloud") {
             panel.wordCloudGeometry = ChartWordCloudGeometry.Create(app, option, x, y, w, h,
                 previous != null ? previous.wordCloudGeometry : null);
@@ -364,25 +385,33 @@ public partial class ChartView {
         if (kind == "chord") { panel.chordGeometry = ChartChordGeometry.Create(app, option, x, y, w, h, growth); }
     }
 
-    static ChartHit HitWordCloudSlot(ChartPreparedPanel panel, App app, int x, int y) {
-        if (panel.wordCloudGeometry != null) { return panel.wordCloudGeometry.Hit(x, y, panel.growth); }
+    static ChartHit? HitWordCloudSlot(ChartPreparedPanel panel, App app, int x, int y) {
+        ChartWordCloudGeometry? wcg = panel.wordCloudGeometry;
+        if (wcg != null) { return wcg.Hit(x, y, panel.growth); }
         return null;
     }
 
-    static ChartHit HitFlowSlot(ChartPreparedPanel panel, App app, int x, int y) {
-        if (panel.vennGeometry != null) { return panel.vennGeometry.Hit(app, panel.option, x, y, panel.growth); }
-        if (panel.eventRiverGeometry != null) { return panel.eventRiverGeometry.Hit(app, panel.option, x, y, panel.growth); }
-        if (panel.themeRiverGeometry != null) { return panel.themeRiverGeometry.Hit(panel.option, x, y, panel.growth); }
-        if (panel.sankeyGeometry != null) { return panel.sankeyGeometry.Hit(app, panel.option, x, y, panel.growth); }
-        if (panel.forceGeometry != null) { return panel.forceGeometry.Hit(app, panel.option, x, y, panel.growth); }
-        if (panel.chordGeometry != null) { return panel.chordGeometry.Hit(app, panel.option, x, y, panel.growth); }
+    static ChartHit? HitFlowSlot(ChartPreparedPanel panel, App app, int x, int y) {
+        ChartVennGeometry? vg = panel.vennGeometry;
+        if (vg != null) { return vg.Hit(app, panel.option, x, y, panel.growth); }
+        ChartEventRiverGeometry? erg = panel.eventRiverGeometry;
+        if (erg != null) { return erg.Hit(app, panel.option, x, y, panel.growth); }
+        ChartThemeRiverGeometry? trg = panel.themeRiverGeometry;
+        if (trg != null) { return trg.Hit(panel.option, x, y, panel.growth); }
+        ChartSankeyGeometry? skg = panel.sankeyGeometry;
+        if (skg != null) { return skg.Hit(app, panel.option, x, y, panel.growth); }
+        ChartForceGeometry? fg = panel.forceGeometry;
+        if (fg != null) { return fg.Hit(app, panel.option, x, y, panel.growth); }
+        ChartChordGeometry? chg = panel.chordGeometry;
+        if (chg != null) { return chg.Hit(app, panel.option, x, y, panel.growth); }
         return null;
     }
 
     static void ThemeRiverClearHitsSlot(ChartPreparedPanel panel) {
-        if (panel.themeRiverGeometry != null) {
-            panel.themeRiverGeometry.hoverBand = -1;
-            panel.themeRiverGeometry.hoverTime = -1;
+        ChartThemeRiverGeometry? trg = panel.themeRiverGeometry;
+        if (trg != null) {
+            trg.hoverBand = -1;
+            trg.hoverTime = -1;
         }
     }
 
@@ -401,23 +430,25 @@ public partial class ChartView {
     }
 
     static void PrepGeoSlot(ChartPreparedPanel panel, App app, ChartOption option,
-    int x, int y, int w, int h, int growth, ChartPreparedPanel previous, string kind) {
+    int x, int y, int w, int h, int growth, ChartPreparedPanel? previous, string kind) {
         if (kind == "map") {
-            panel.mapGeometry = ChartMapGeometry.Create(app, option, x, y, w, h);
-            if (panel.mapGeometry != null) {
-                panel.mapGeometry.overlay = ChartGeoOverlayGeometry.Create(app, option, panel.mapGeometry, growth);
+            ChartMapGeometry? mg = ChartMapGeometry.Create(app, option, x, y, w, h);
+            panel.mapGeometry = mg;
+            if (mg != null) {
+                mg.overlay = ChartGeoOverlayGeometry.Create(app, option, mg, growth);
             }
         }
     }
 
-    static ChartHit HitGeoSlot(ChartPreparedPanel panel, App app, int x, int y) {
-        if (panel.mapGeometry != null) { return panel.mapGeometry.Hit(app, panel.option, x, y); }
+    static ChartHit? HitGeoSlot(ChartPreparedPanel panel, App app, int x, int y) {
+        ChartMapGeometry? mg = panel.mapGeometry;
+        if (mg != null) { return mg.Hit(app, panel.option, x, y); }
         return null;
     }
 
     static bool MapAnimateCheckSlot(ChartOption option, int animThreshold) {
-        ChartSeries baseMap = ChartView.MapBaseSeries(option);
-        ChartMapEntry entry = baseMap != null ? ChartMaps.Find(baseMap.mapName) : null;
+        ChartSeries? baseMap = ChartView.MapBaseSeries(option);
+        ChartMapEntry? entry = baseMap != null ? ChartMaps.Find(baseMap.mapName) : null;
         bool animate = baseMap != null && (entry == null || entry.svg.Length == 0);
         int vertices = 0;
         if (animate && baseMap != null) {
@@ -446,8 +477,8 @@ public partial class ChartView {
 
     // ---- 内部槽位分发辅助（仅调用已装配的非空槽位） ----
     internal static void RunPrepSlots(ChartPreparedPanel panel, App app, ChartOption option,
-    int x, int y, int w, int h, int growth, ChartPreparedPanel previous, string kind) {
-        ChartPrepSlotFn fn;
+    int x, int y, int w, int h, int growth, ChartPreparedPanel? previous, string kind) {
+        ChartPrepSlotFn? fn = null;
         fn = ChartView.sPrepFinanceStats; if (fn != null) { fn(panel, app, option, x, y, w, h, growth, previous, kind); }
         fn = ChartView.sPrepHierarchy; if (fn != null) { fn(panel, app, option, x, y, w, h, growth, previous, kind); }
         fn = ChartView.sPrepFlow; if (fn != null) { fn(panel, app, option, x, y, w, h, growth, previous, kind); }
@@ -456,9 +487,9 @@ public partial class ChartView {
         fn = ChartView.sPrepCartesian; if (fn != null) { fn(panel, app, option, x, y, w, h, growth, previous, kind); }
     }
 
-    internal static ChartHit RunHitSlots(ChartPreparedPanel panel, App app, int x, int y) {
-        ChartHit hit;
-        ChartHitSlotFn fn;
+    internal static ChartHit? RunHitSlots(ChartPreparedPanel panel, App app, int x, int y) {
+        ChartHit? hit = null;
+        ChartHitSlotFn? fn = null;
         fn = ChartView.sHitPie; if (fn != null) { hit = fn(panel, app, x, y); if (hit != null) { return hit; } }
         fn = ChartView.sHitFinancePrePolar; if (fn != null) { hit = fn(panel, app, x, y); if (hit != null) { return hit; } }
         fn = ChartView.sHitSunburst; if (fn != null) { hit = fn(panel, app, x, y); if (hit != null) { return hit; } }
@@ -475,27 +506,27 @@ public partial class ChartView {
     }
 
     internal static void RunParallelRelease(ChartPreparedPanel panel, App app) {
-        ChartLifecycleSlotFn fn = ChartView.sParallelRelease;
+        ChartLifecycleSlotFn? fn = ChartView.sParallelRelease;
         if (fn != null) { fn(panel, app); }
     }
 
     internal static void RunParallelPrepareComplete(ChartPreparedPanel panel, App app) {
-        ChartLifecycleSlotFn fn = ChartView.sParallelPrepareComplete;
+        ChartLifecycleSlotFn? fn = ChartView.sParallelPrepareComplete;
         if (fn != null) { fn(panel, app); }
     }
 
     internal static void RunParallelBeforePaint(ChartPreparedPanel panel, App app) {
-        ChartLifecycleSlotFn fn = ChartView.sParallelBeforePaint;
+        ChartLifecycleSlotFn? fn = ChartView.sParallelBeforePaint;
         if (fn != null) { fn(panel, app); }
     }
 
     internal static void RunThemeRiverClearHits(ChartPreparedPanel panel) {
-        ChartClearHitsSlotFn fn = ChartView.sThemeRiverClearHits;
+        ChartClearHitsSlotFn? fn = ChartView.sThemeRiverClearHits;
         if (fn != null) { fn(panel); }
     }
 
     internal static bool RunMapAnimateCheck(ChartOption option, int animThreshold) {
-        ChartMapAnimateCheckFn fn = ChartView.sMapAnimateCheck;
+        ChartMapAnimateCheckFn? fn = ChartView.sMapAnimateCheck;
         return fn != null && fn(option, animThreshold);
     }
 }

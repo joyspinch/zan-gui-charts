@@ -7,8 +7,8 @@ namespace Zan.Gui.Charts;
 // 仪表盘轴标签
 public class GaugeAxisLabel {
     public bool show;
-    public string formatter;
-    public ChartTextStyle textStyle;
+    public string formatter = "";
+    public ChartTextStyle textStyle = ChartTextStyle.Create();
 
     public static GaugeAxisLabel Create() {
         return new GaugeAxisLabel { show = true, formatter = "", textStyle = ChartTextStyle.Create() };

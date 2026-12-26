@@ -5,8 +5,8 @@ using Zan.Gui.Charts;
 namespace Zan.Gui.Charts.Cartesian;
 
 internal class ChartPictorialGeometry {
-    internal ChartFrame frame;
-    internal List<string> labels;
+    internal ChartFrame frame = new ChartFrame();
+    internal List<string> labels = new List<string>();
 
     internal static ChartPictorialGeometry Create(App app, ChartOption option, int x, int y, int w, int h) {
         ChartPictorialGeometry geometry = new ChartPictorialGeometry();
@@ -26,7 +26,7 @@ internal class ChartPictorialGeometry {
         return geometry;
     }
 
-    internal ChartHit Hit(App app, ChartOption option, int px, int py) {
+    internal ChartHit? Hit(App app, ChartOption option, int px, int py) {
         int count = labels.Count;
         if (count < 1 || px < frame.plotX || px >= frame.plotX + frame.plotW
         || py < frame.plotY || py >= frame.plotY + frame.plotH) { return null; }
@@ -40,7 +40,7 @@ internal class ChartPictorialGeometry {
         if (width < 2) { width = 2; }
         int bx = frame.CatLeft(index, count);
         int bw = frame.CatWidth(index, count);
-        ChartHit hit = null;
+        ChartHit? hit = null;
         int slot = 0;
         for (int si = 0; si < option.series.Count; si = si + 1) {
             ChartSeries series = option.series[si];

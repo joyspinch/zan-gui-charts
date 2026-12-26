@@ -9,12 +9,12 @@ public class ChartLineStyle {
     public int color;
     public int color0;  // ECharts K线：阴线影线/边框色（与 color 配对）
     public int width;
-    public string type;
+    public string type = "";
     public int shadowColor;
     public int shadowBlur;
     public int shadowOffsetX;
     public int shadowOffsetY;
-    public List<int> gradStops;
+    public List<int>? gradStops = null;
     public bool transparent;
     public int alpha;
 
@@ -35,9 +35,11 @@ public class ChartLineStyle {
             alpha = this.alpha };
         ls.shadowOffsetX = this.shadowOffsetX;
         ls.shadowOffsetY = this.shadowOffsetY;
-        if (this.gradStops != null) {
-            ls.gradStops = new List<int>();
-            for (int i = 0; i < this.gradStops.Count; i = i + 1) { ls.gradStops.Add(this.gradStops[i]); }
+        List<int>? gs = this.gradStops;
+        if (gs != null) {
+            List<int> copyGs = new List<int>();
+            for (int i = 0; i < gs.Count; i = i + 1) { copyGs.Add(gs[i]); }
+            ls.gradStops = copyGs;
         }
         return ls;
     }
@@ -56,11 +58,18 @@ public class ChartLineStyle {
         this.shadowColor = src.shadowColor; this.shadowBlur = src.shadowBlur;
         this.shadowOffsetX = src.shadowOffsetX; this.shadowOffsetY = src.shadowOffsetY;
         this.transparent = src.transparent; this.alpha = src.alpha;
-        if (src.gradStops != null) {
-            if (this.gradStops == null || this.gradStops == src.gradStops) {
-                this.gradStops = new List<int>();
-            } else { this.gradStops.Clear(); }
-            for (int i = 0; i < src.gradStops.Count; i = i + 1) { this.gradStops.Add(src.gradStops[i]); }
+        List<int>? srcGs = src.gradStops;
+        if (srcGs != null) {
+            List<int>? curGs = this.gradStops;
+            List<int> dstGs;
+            if (curGs == null || curGs == srcGs) {
+                dstGs = new List<int>();
+                this.gradStops = dstGs;
+            } else {
+                dstGs = curGs;
+                dstGs.Clear();
+            }
+            for (int i = 0; i < srcGs.Count; i = i + 1) { dstGs.Add(srcGs[i]); }
         } else { this.gradStops = null; }
     }
 }

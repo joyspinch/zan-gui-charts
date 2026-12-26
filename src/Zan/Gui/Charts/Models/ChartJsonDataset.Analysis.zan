@@ -332,8 +332,9 @@ public partial class ChartJsonDataset {
         }
         int col = ds.ColumnOf(cfg.Get("dimension"));
         if (col < 0) { return true; }
-        if (ds.source == null || !ds.source.IsArray() || absRow < 0 || absRow >= ds.source.Count()) { return false; }
-        JsonValue row = ds.source.At(absRow);
+        JsonValue? dsSrc = ds.source;
+        if (dsSrc == null || !dsSrc.IsArray() || absRow < 0 || absRow >= dsSrc.Count()) { return false; }
+        JsonValue row = dsSrc.At(absRow);
         if (row == null) { return false; }
         JsonValue cell = row.IsArray() && col < row.Count() ? row.At(col) : null;
         // ops：'='/='=='/eq、'!='/'ne'、'>'/'gt'、'>='/'gte'、

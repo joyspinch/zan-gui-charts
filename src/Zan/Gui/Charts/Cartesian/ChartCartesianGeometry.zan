@@ -13,31 +13,31 @@ internal struct ChartLineRange {
 
 // Cartesian window and axes are prepared once for both drawing and routed hits.
 internal class ChartCartesianGeometry {
-    internal ChartFrame frame;
-    internal List<string> labels;
+    internal ChartFrame frame = new ChartFrame();
+    internal List<string> labels = new List<string>();
     internal int first;
     internal int last;
     internal int fullCount;
     internal int zoomHeight;
     internal int axisCount;
     internal bool noCategoryX;
-    internal string kind;
+    internal string kind = "";
     internal int maximum;
     // 保存实际绘出的纵向范围。帧投影与外部数据共享列表，改值后已无法从列表还原旧曲线。
     internal int paintedLineCount;
     internal int paintedLineTop;
     internal int paintedLineBottom;
-    internal int[] lineSamples;
+    internal int[] lineSamples = new int[0];
     int fractionalIndex = -1;
     internal bool lineFractional { get { return fractionalIndex >= 0; } }
-    internal List<ChartLineRange> lineChanges;
+    internal List<ChartLineRange> lineChanges = new List<ChartLineRange>();
     internal int changedPoints;
-    List<ChartData> lineData;
+    List<ChartData> lineData = new List<ChartData>();
     int lineVersion;
     internal bool fractionalStack;
     internal double barBand;
-    internal List<ChartBarCol> barColumns;
-    internal List<ChartWaterfallColumn> waterfallColumns;
+    internal List<ChartBarCol> barColumns = new List<ChartBarCol>();
+    internal List<ChartWaterfallColumn> waterfallColumns = new List<ChartWaterfallColumn>();
     internal int waterfallTotal;
     bool cascade;
 
@@ -48,19 +48,19 @@ internal class ChartCartesianGeometry {
         if (progress < 0) { return 0; }
         return progress > 1000 ? 1000 : progress;
     }
-    ChartOption model;
+    ChartOption model = new ChartOption();
     int x;
     int y;
     int w;
     int h;
 
-    internal static ChartCartesianGeometry For(App app, ChartOption o, int x, int y, int w, int h) {
-        ChartPreparedPanel panel = ChartView.PaintPanel(o, x, y, w, h);
+    internal static ChartCartesianGeometry? For(App app, ChartOption o, int x, int y, int w, int h) {
+        ChartPreparedPanel? panel = ChartView.PaintPanel(o, x, y, w, h);
         return panel != null ? panel.cartesianGeometry : null;
     }
 
-    internal static ChartCartesianGeometry Create(App app, ChartOption o, int x, int y, int w, int h,
-    ChartCartesianGeometry previous = null) {
+    internal static ChartCartesianGeometry? Create(App app, ChartOption o, int x, int y, int w, int h,
+    ChartCartesianGeometry? previous = null) {
         string kind = ChartView.DispatchKind(o);
         if (o.grids.Count > 1 || (kind != "lines" && kind != "bar" && kind != "barStacked"
         && kind != "stackedArea" && kind != "waterfall" && kind != "k")) { return null; }
@@ -125,7 +125,8 @@ internal class ChartCartesianGeometry {
 
     // 只在调用方明确声明全部改动时沿用其余点。保留一个小数点的下标，
     // 它变回整数且本批没有其他小数时，重新检查全系列的轴精度。
-    bool UpdateLineSamples(ChartCartesianGeometry previous) {
+    bool UpdateLineSamples(ChartCartesianGeometry? previous) {
+        if (previous == null) { return false; }
         if (lineChanges == null || previous.changedPoints == 0 || previous.SamplesFor(lineData) == null) { return false; }
         foreach (ChartLineRange change in lineChanges) {
             int index = change.first;
@@ -142,7 +143,7 @@ internal class ChartCartesianGeometry {
         return true;
     }
 
-    void PrepareLineSamples(ChartSeries s, ChartCartesianGeometry previous) {
+    void PrepareLineSamples(ChartSeries s, ChartCartesianGeometry? previous) {
         int count = s.data.Count;
         if (s.hidden || s.type != ChartType.Line || s.axisIndex != 0 || s.points.Count != 0
             || (s.ranges != null && s.ranges.Count != 0) || first != 0 || last < count - 1
@@ -282,7 +283,7 @@ internal class ChartCartesianGeometry {
         for (int i = 0; i < indices.Count; i = i + 1) { barColumns[indices[i]] = columns[i]; }
     }
 
-    internal ChartHit Hit(App app, ChartOption o, int px, int py, int growth) {
+    internal ChartHit? Hit(App app, ChartOption o, int px, int py, int growth) {
         ChartFrame f = frame;
         if (f == null || px < f.plotX || px >= f.plotX + f.plotW
         || py < f.plotY || py >= f.plotY + f.plotH) { return null; }
@@ -300,7 +301,7 @@ internal class ChartCartesianGeometry {
             return ChartHit.Of(ChartElementType.Bar, 0, series.name, original, wfName,
             column.total ? waterfallTotal : column.value, px, py);
         }
-        ChartHit best = null;
+        ChartHit? best = null;
         int radius = app.Scale(10);
         long bestDistance = (long)radius * radius + 1L;
         double band = barBand;
@@ -397,7 +398,7 @@ internal class ChartCartesianGeometry {
         for (int si = 0; si < o.series.Count; si = si + 1) {
             ChartSeries series = o.series[si];
             if (series.hidden || series.silent) { continue; }
-            ChartHit candidate = null;
+            ChartHit? candidate = null;
             if (ChartView.IsBarFamily(series.type) && series.points.Count > 0) {
                 candidate = this.HitValueBars(app, series, si, px, py, growth);
             } else if (series.type == ChartType.Scatter && series.data.Count > 0) {
@@ -436,7 +437,7 @@ internal class ChartCartesianGeometry {
         return best;
     }
 
-    ChartHit HitValueBars(App app, ChartSeries series, int si, int px, int py, int growth) {
+    ChartHit? HitValueBars(App app, ChartSeries series, int si, int px, int py, int growth) {
         int pg = series.pointG > 0 ? series.pointG : 1;
         int minimumGap = ChartView.MinPointXGap(series.points, first, last);
         int width = minimumGap > 0
@@ -474,7 +475,7 @@ internal class ChartCartesianGeometry {
         if (hitIdx < 0) { return null; }
         int hvx = Chart.PointV(series.points[hitIdx].x, pg);
         int hvy = Chart.PointV(series.points[hitIdx].y, pg);
-        ChartHit hit = ChartView.MakeDataHit(series, si, hitIdx,
+        ChartHit? hit = ChartView.MakeDataHit(series, si, hitIdx,
             "[" + Convert.ToString(hvx) + ", " + Convert.ToString(hvy) + "]",
             ChartElementType.Bar, px, py, hvy);
         if (hit == null) { return null; }
@@ -506,7 +507,7 @@ internal class ChartCartesianGeometry {
         return frame.YOfFL(fixedValue * growth / 1000L, series.axisIndex);
     }
 
-    internal ChartHit Hit(App app, ChartOption o, int x, int y) { return this.Hit(app, o, x, y, 1000); }
+    internal ChartHit? Hit(App app, ChartOption o, int x, int y) { return this.Hit(app, o, x, y, 1000); }
 }
 
 internal class ChartWaterfallColumn {

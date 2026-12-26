@@ -6,12 +6,12 @@ namespace Zan.Gui.Charts.Hierarchy;
 
 internal class ChartSunburstGeometry {
     internal int cx; internal int cy; internal int radius; internal int ringHeight; internal int sweep;
-    internal ChartSeries series;
+    internal ChartSeries? series = null;
     internal int seriesIndex;
-    internal ChartSunburstHit hovered;
+    internal ChartSunburstHit? hovered = null;
 
-    internal static ChartSunburstGeometry Create(App app, ChartOption option, int x, int y, int w, int h, int growth) {
-        ChartSeries series = ChartView.LeadSeries(option);
+    internal static ChartSunburstGeometry? Create(App app, ChartOption option, int x, int y, int w, int h, int growth) {
+        ChartSeries? series = ChartView.LeadSeries(option);
         if (series == null || series.tree == null || series.tree.Count < 1) { return null; }
         ChartSunburstGeometry geometry = new ChartSunburstGeometry();
         geometry.series = series; geometry.seriesIndex = ChartView.SeriesIndexOf(option, series);
@@ -33,15 +33,18 @@ internal class ChartSunburstGeometry {
         return geometry;
     }
 
-    internal ChartHit Hit(App app, int px, int py) {
+    internal ChartHit? Hit(App app, int px, int py) {
         hovered = null;
-        if (series.hidden || series.silent) { return null; }
-        hovered = ChartView.SunburstHit(app, series, cx, cy, radius, ringHeight,
-        series.tree, 1, 0, 360, sweep, px, py);
-        if (hovered == null) { return null; }
-        ChartHit hit = ChartHit.Of(ChartElementType.Node, seriesIndex, series.name,
-        ChartView.TmNodeIndex(series.tree, hovered.node), hovered.node.name, hovered.value, px, py);
-        hit.axisIndex = series.axisIndex;
+        ChartSeries? s = series;
+        if (s == null || s.hidden || s.silent) { return null; }
+        ChartSunburstHit? found = ChartView.SunburstHit(app, s, cx, cy, radius, ringHeight,
+        s.tree, 1, 0, 360, sweep, px, py);
+        hovered = found;
+        if (found == null) { return null; }
+        ChartNode? fNode = found.node;
+        ChartHit hit = ChartHit.Of(ChartElementType.Node, seriesIndex, s.name,
+        fNode != null ? ChartView.TmNodeIndex(s.tree, fNode) : -1, fNode != null ? fNode.name : "", found.value, px, py);
+        hit.axisIndex = s.axisIndex;
         return hit;
     }
 }

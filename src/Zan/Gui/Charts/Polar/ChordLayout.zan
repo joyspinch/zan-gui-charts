@@ -8,8 +8,8 @@ namespace Zan.Gui.Charts;
 // 每个节点内 incident links（按 link 原序）再分子弧，ribbon
 // 连接源/目标子弧中心。输出节点弧 + ribbon 角度。
 public class ChordLayout {
-    public List<ChordNodeArc> nodes;
-    public List<ChordRibbon> ribbons;
+    public List<ChordNodeArc> nodes = new List<ChordNodeArc>();
+    public List<ChordRibbon> ribbons = new List<ChordRibbon>();
     public int gap;  // 每节点稳定间隙（度）
     public int arcTotal;  // 所有节点弧总度数（= 360 - n*gap）
 

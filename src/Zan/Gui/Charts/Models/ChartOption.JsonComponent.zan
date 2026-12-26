@@ -124,7 +124,7 @@ public partial class ChartOption {
     // grid 数组单项：四边 inset 解析（数字 px / "N%" pct / 关键字
     // 走 raw），外加原始声明供 GridRawRect 精确解算（A16）。
     // media.option 里的组件数组（title/grid）按 id 找项。
-    public static JsonValue MediaEntryById(JsonValue arr, string id) {
+    public static JsonValue? MediaEntryById(JsonValue arr, string id) {
         if (arr == null || !arr.IsArray() || id == null || id.Length < 1) { return null; }
         for (int i = 0; i < arr.Count(); i = i + 1) {
             JsonValue it = arr.At(i);
@@ -148,14 +148,16 @@ public partial class ChartOption {
         if (x0 < 0 || y0 < 0) { return false; }
         if (x1 < x0) { x1 = x0; }
         if (y1 < y0) { y1 = y0; }
-        if (x1 > o.matrix.xLeaves - 1) { x1 = o.matrix.xLeaves - 1; }
-        if (y1 > o.matrix.yLeaves - 1) { y1 = o.matrix.yLeaves - 1; }
-        return x0 <= o.matrix.xLeaves - 1 && y0 <= o.matrix.yLeaves - 1;
+        ChartMatrixSpec? mat = o.matrix;
+        if (mat == null) { return false; }
+        if (x1 > mat.xLeaves - 1) { x1 = mat.xLeaves - 1; }
+        if (y1 > mat.yLeaves - 1) { y1 = mat.yLeaves - 1; }
+        return x0 <= mat.xLeaves - 1 && y0 <= mat.yLeaves - 1;
     }
 
     public static ChartGridSpec ParseGridOne(JsonValue it) { return ChartOption.ParseGridOne(it, null); }
 
-    public static ChartGridSpec ParseGridOne(JsonValue it, ChartOption o) {
+    public static ChartGridSpec ParseGridOne(JsonValue it, ChartOption? o) {
         ChartGridSpec gs = ChartGridSpec.Of();
         gs.id = it.Str("id", "");
         gs.containLabel = it.Bool("containLabel", false);
@@ -244,7 +246,7 @@ public partial class ChartOption {
             vm.maxV = ChartOption.Mul1000(mx);
             vm.maxRaw = ChartOption.RawBound(mx);
         }
-        JsonValue cl = null;
+        JsonValue? cl = null;
         JsonValue ir = v["inRange"];
         if (ir.IsObject()) {
             cl = ir.Get("color");

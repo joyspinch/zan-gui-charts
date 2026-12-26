@@ -7,8 +7,8 @@ namespace Zan.Gui.Charts;
 // 仪表盘标题
 public class GaugeTitle {
     public bool show;
-    public ChartPosition offsetCenter;
-    public ChartTextStyle textStyle;
+    public ChartPosition offsetCenter = new ChartPosition();
+    public ChartTextStyle textStyle = ChartTextStyle.Create();
 
     public static GaugeTitle Create() {
         ChartTextStyle text = ChartTextStyle.Create();

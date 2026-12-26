@@ -1,5 +1,6 @@
 using System;
 using Zan.Gui;
+using Zan.Gui.Charts.Flow;
 using Zan.Gui.Charts.Rendering;
 using Zan.Gui.Charts.Scales;
 using Zan.Gui.Charts.Widgets;
@@ -7,7 +8,7 @@ using Zan.Gui.Charts.Widgets;
 namespace Zan.Gui.Charts;
 
 public partial class ChartView {
-    void PreparePanelChildren(App app, ChartPreparedPanel panel, ChartPreparedPanel prior) {
+    void PreparePanelChildren(App app, ChartPreparedPanel panel, ChartPreparedPanel? prior) {
         ChartOption previous = Chart.legendOpt;
         bool previousGrid = Chart.gridPanelSub;
         bool previousZoom = Chart.zoomBarHidden;
@@ -19,7 +20,7 @@ public partial class ChartView {
         } finally { Chart.legendOpt = previous; Chart.gridPanelSub = previousGrid; Chart.zoomBarHidden = previousZoom; }
     }
 
-    void PrepareMultiPanels(App app, ChartPreparedPanel panel, ChartPreparedPanel prior) {
+    void PrepareMultiPanels(App app, ChartPreparedPanel panel, ChartPreparedPanel? prior) {
         ChartOption o = panel.option;
         int x = panel.x; int y = panel.y; int w = panel.w; int h = panel.h; int g = panel.growth;
         int nG = o.grids.Count;
@@ -28,15 +29,16 @@ public partial class ChartView {
         bool sharedAxes = ChartView.SharedGridChrome(panel);
         if (sharedAxes && o.showLegend) {
             // 明确设置 top 的缩放条已有自己的位置，底部图例仍以整图为基准。
-            ChartZoom slider = Chart.ZoomBarComp(o);
+            ChartZoom? slider = Chart.ZoomBarComp(o);
             int reserve = o.zoom && slider != null && slider.top < 0 && slider.topPct < 0
                 ? Chart.ZoomBandH(app, o, h) : 0;
             panel.legendLayout = ChartLegendLayout.Series(app, x, y, w, h, o.title, o.series, reserve);
         }
         // matrix 锚定形态（⑥-3b）：矩阵骨架整幅先画（自带快照缓存），
         // 格几何现算一份供 grid/geo/title 锚定取矩形。
-        MatGeom mgeo = null;
-        if (o.matrix != null) { mgeo = panel.matrixGeometry != null ? panel.matrixGeometry.layout : null; }
+        MatGeom? mgeo = null;
+        ChartMatrixGeometry? panelMat = panel.matrixGeometry;
+        if (o.matrix != null) { mgeo = panelMat != null ? panelMat.layout : null; }
         for (int gi = 0; gi < nG; gi = gi + 1) {
             ChartGridSpec gs = o.grids[gi];
             // A16：与单格 BuildAxesR 同一解算（GridRawRect）——矩形只
@@ -45,7 +47,7 @@ public partial class ChartView {
             // 形为基准再按自身六参内缩，不参与外壳钳制。
             bool anchored = gs.matAnchor && mgeo != null;
             double grX; double grY; double grW; double grH;
-            if (anchored) {
+            if (anchored && mgeo != null) {
                 int cx0 = ChartView.MatXAt(mgeo, mgeo.yBands + gs.mx0);
                 int cx1 = ChartView.MatXAt(mgeo, mgeo.yBands + gs.mx1 + 1);
                 int cy0 = ChartView.MatYAt(mgeo, mgeo.xBands + gs.my0);
@@ -156,7 +158,7 @@ public partial class ChartView {
                 Chart.zoomBarHidden = true;
             }
             for (int vi3 = 0; vi3 < o.visualMaps.Count; vi3 = vi3 + 1) {
-                ChartVisualMap vm3 = o.visualMaps[vi3] != null ? o.visualMaps[vi3].Clone() : null;
+                ChartVisualMap? vm3 = o.visualMaps[vi3] != null ? o.visualMaps[vi3].Clone() : null;
                 if (vm3 != null) {
                     // 仅对显式指定 seriesIndex 的 visualMap 重映射组内下标；
                     // 通配 -1 保留给各子格（否则多 grid 通配映射被错误屏蔽）。
@@ -172,7 +174,7 @@ public partial class ChartView {
             }
             Chart.gridPanelSub = true;
             try {
-                ChartPreparedPanel priorChild = prior != null && panel.panels.Count < prior.panels.Count
+                ChartPreparedPanel? priorChild = prior != null && panel.panels.Count < prior.panels.Count
                     ? prior.panels[panel.panels.Count] : null;
                 ChartPreparedPanel child = ChartPreparedPanel.Create(app, sub, gx0, gy0, gx1 - gx0, gy1 - gy0, g, priorChild);
                 panel.panels.Add(child);
@@ -191,7 +193,7 @@ public partial class ChartView {
                 int gcy0 = ChartView.MatYAt(mgeo, mgeo.xBands + ge.my0);
                 int gcy1 = ChartView.MatYAt(mgeo, mgeo.xBands + ge.my1 + 1);
                 if (gcx1 - gcx0 < app.Scale(8) || gcy1 - gcy0 < app.Scale(8)) { continue; }
-                ChartSeries carrier = null;
+                ChartSeries? carrier = null;
                 for (int si8 = 0; si8 < o.series.Count; si8 = si8 + 1) {
                     ChartSeries s8 = o.series[si8];
                     if (s8.isGeoBase && s8.geoIndex == gi8) { carrier = s8; break; }
@@ -282,15 +284,17 @@ public partial class ChartView {
             if (series.hidden) { continue; }
             bool pie = series.type == ChartType.Pie && kind != "pie" && kind != "rose" && !series.piePerPoint;
             bool gauge = series.type == ChartType.Gauge && kind != "gauge";
-            bool funnel = series.type == ChartType.Funnel && kind != "funnel" && series.center != null && series.radius != null;
+            ChartPosition? sc = series.center;
+            ChartScalar? sr = series.radius;
+            bool funnel = series.type == ChartType.Funnel && kind != "funnel" && sc != null && sr != null;
             if (!pie && !gauge && !funnel) { continue; }
             List<ChartSeries> selected = new List<ChartSeries>(); selected.Add(series);
             ChartOption option = o.OverlayOption(selected);
             int x = panel.x; int w = panel.w;
-            if (funnel) {
-                w = ChartView.GaugeScalar(app, series.radius, panel.w);
+            if (funnel && sc != null && sr != null) {
+                w = ChartView.GaugeScalar(app, sr, panel.w);
                 if (w < app.Scale(40)) { w = app.Scale(40); }
-                x = panel.x + ChartView.GaugeScalar(app, series.center.x, panel.w) - w / 2;
+                x = panel.x + ChartView.GaugeScalar(app, sc.x, panel.w) - w / 2;
             }
             ChartPreparedPanel child = ChartPreparedPanel.CreateKind(app, option, x, panel.y, w, panel.h, panel.growth, null, pie ? "pie" : (gauge ? "gauge" : "funnel"));
             panel.overlays.Add(child);
@@ -312,7 +316,7 @@ public partial class ChartView {
 
     static void PaintPreparedPanel(App app, ChartPreparedPanel panel) {
         if (panel == null) { return; }
-        ChartPreparedPanel previous = ChartView.paintingPanel;
+        ChartPreparedPanel? previous = ChartView.paintingPanel;
         ChartOption previousOption = Chart.legendOpt;
         bool previousGrid = Chart.gridPanelSub; bool previousZoom = Chart.zoomBarHidden;
         try {
@@ -352,8 +356,9 @@ public partial class ChartView {
             ChartPreparedPanel ov = panel.overlays[oi];
             if (ov != null) { ChartView.PaintPreparedPanel(app, ov); }
         }
-        if (sharedAxes && panel.zoomLayout != null) {
-            Chart.DrawZoomBar(app, o, panel.zoomLayout.x, panel.zoomLayout.w,
+        ChartZoomLayout? pzl = panel.zoomLayout;
+        if (sharedAxes && pzl != null) {
+            Chart.DrawZoomBar(app, o, pzl.x, pzl.w,
                 panel.x, panel.y, panel.w, panel.h, o.iwid, o.XCategories().Count);
         }
         app.canvas.PushClip(panel.x, panel.y, panel.w, panel.h);

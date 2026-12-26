@@ -65,7 +65,7 @@ public class ChartGeoJson {
         JsonValue props = f.Get("properties");
         if (props != null && props.IsObject()) { name = props.Str("name", ""); val = props.Int("value", 0); }
         List<ChartMapRing> rings = new List<ChartMapRing>();
-        JsonValue offs = geo.Get("encodeOffsets");
+        JsonValue? offs = geo.Get("encodeOffsets");
         if (type == "Polygon") {
             ChartGeoJson.Polygon(coords, offs, encoded, scale, rings);
         } else if (type == "MultiPolygon") {
@@ -83,7 +83,7 @@ public class ChartGeoJson {
 
     // 一个部件的环组。encoded 时环是编码串（混入的明文数组环也认），
     // offs 逐环给 [ox, oy] 起点；明文时环是 [[lng,lat],...]。
-    public static void Polygon(JsonValue rings, JsonValue offs, bool encoded, int scale,
+    public static void Polygon(JsonValue rings, JsonValue? offs, bool encoded, int scale,
                         List<ChartMapRing> into) {
         if (rings == null || !rings.IsArray()) { return; }
         for (int r = 0; r < rings.Count(); r = r + 1) {
@@ -92,7 +92,7 @@ public class ChartGeoJson {
             JsonValue ring = rings.At(r);
             bool asEncoded = encoded && ring != null && !ring.IsArray();
             if (asEncoded) {
-                JsonValue off = ChartGeoJson.At(offs, r);
+                JsonValue? off = ChartGeoJson.At(offs, r);
                 if (off == null || !off.IsArray() || off.Count() < 2) { continue; }
                 pts = ChartGeoJson.DecodeRing(ring.AsString(""),
                     off.At(0).AsInt(0), off.At(1).AsInt(0), scale);
@@ -176,14 +176,14 @@ public class ChartGeoJson {
     }
 
     // 取数组第 i 项；v 非数组或 i 越界时返回 null。
-    public static JsonValue At(JsonValue v, int i) {
+    public static JsonValue? At(JsonValue? v, int i) {
         if (v == null || !v.IsArray() || i < 0 || i >= v.Count()) { return null; }
         return v.At(i);
     }
 }
 
 internal class ChartGeoJsonTape {
-    public static List<ChartMapRegion> Parse(JsonDoc doc) {
+    public static List<ChartMapRegion>? Parse(JsonDoc doc) {
         // The lenient reader can stop before a value even when the tape accepts it.
         if (doc.MaxValueDepth() > JsonReader.MaxDepth) { return null; }
         List<ChartMapRegion> regions = new List<ChartMapRegion>();
@@ -241,7 +241,7 @@ internal class ChartGeoJsonTape {
         int offEnd = doc.KindAt(offsets) == 4 ? doc.NextSibling(offsets) : -1;
         int off = doc.FirstChild(offsets);
         for (int r = first; r < end; r = doc.NextSibling(r)) {
-            List<ChartMapPoint> points = null;
+            List<ChartMapPoint>? points = null;
             if (doc.KindAt(r) == 4) {
                 points = ChartGeoJsonTape.ReadPoints(doc, r);
             } else if (encoded && off < offEnd && doc.KindAt(off) == 4 && doc.Count(off) >= 2) {

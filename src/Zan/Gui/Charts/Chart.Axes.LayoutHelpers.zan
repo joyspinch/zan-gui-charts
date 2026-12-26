@@ -129,9 +129,10 @@ public partial class Chart {
             // 文本盒高（官方 12px 文本盒高 12，不是行盒 fh；fallback
             // 度量下 equal font-size）。旋转取旋转后外接盒。
             // axisLabel.fontSize 声明时并集高随字号（bump-chart 16）。
+            ChartTextStyle? x0ls = x0.labelSt;
             int xLblH = x0.labelFontSize > 0 ? app.Scale(x0.labelFontSize)
-            : (x0.labelSt != null && x0.labelSt.fontSize > 0
-            ? app.Scale(x0.labelSt.fontSize) : app.Scale(12));
+            : (x0ls != null && x0ls.fontSize > 0
+            ? app.Scale(x0ls.fontSize) : app.Scale(12));
             if (x0.labelRotate != 0 && labels.Count > 0) {
                 int rotH2 = Chart.RotatedLabelH(rotMaxW, app.Scale(12), x0.labelRotate);
                 if (rotH2 > xLblH) { xLblH = rotH2; }
@@ -283,7 +284,8 @@ public partial class Chart {
                 double bsp3 = 0.0;
                 for (int bi = 0; bi < act3.Count; bi = bi + 1) { bsp3 = bsp3 + (act3[bi].endD - act3[bi].startD); }
                 double gs3 = 0.0;
-                for (int bi = 0; bi < f.brkGapX.Count; bi = bi + 1) { gs3 = gs3 + f.brkGapX[bi]; }
+                List<double>? bgx3 = f.brkGapX;
+                if (bgx3 != null) { for (int bi = 0; bi < bgx3.Count; bi = bi + 1) { gs3 = gs3 + bgx3[bi]; } }
                 f.brkSpanX = sp3 - bsp3 + gs3;
                 if (f.brkSpanX < 1.0) { f.brkSpanX = 1.0; }
             }
@@ -308,7 +310,8 @@ public partial class Chart {
                 double bsp4 = 0.0;
                 for (int bi = 0; bi < act4.Count; bi = bi + 1) { bsp4 = bsp4 + (act4[bi].endD - act4[bi].startD); }
                 double gs4 = 0.0;
-                for (int bi = 0; bi < f.brkGapX.Count; bi = bi + 1) { gs4 = gs4 + f.brkGapX[bi]; }
+                List<double>? bgx4 = f.brkGapX;
+                if (bgx4 != null) { for (int bi = 0; bi < bgx4.Count; bi = bi + 1) { gs4 = gs4 + bgx4[bi]; } }
                 f.brkSpanX = sp4 - bsp4 + gs4;
                 if (f.brkSpanX < 1.0) { f.brkSpanX = 1.0; }
             }

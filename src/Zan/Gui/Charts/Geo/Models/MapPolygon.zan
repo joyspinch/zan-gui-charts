@@ -8,7 +8,7 @@ namespace Zan.Gui.Charts;
 public class MapPolygon {
     public int region;  // 所属区域下标
     public bool hole;  // 洞环（回填背景挖空）
-    public List<ChartMapPoint> points;
+    public List<ChartMapPoint> points = new List<ChartMapPoint>();
     public int minX; public int minY; public int maxX; public int maxY;  // 变换后 bbox（命中加速）
     public int cx; public int cy;  // 环质心（外环用作标签锚点）
 

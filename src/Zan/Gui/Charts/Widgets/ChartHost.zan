@@ -23,8 +23,8 @@ public class ChartHost : Control {
     ChartOption opt;
     string chartType;
     bool widgetToolbox;
-    ButtonGroup toolboxGroup;
-    List<Button> toolboxButtons;
+    ButtonGroup? toolboxGroup = null;
+    List<Button>? toolboxButtons = null;
     int lastToolboxActionsHash;
     int typeSchemaGeneration;
 
@@ -111,9 +111,10 @@ public class ChartHost : Control {
 
     private void EnsureToolboxGroup() {
         if (toolboxGroup == null) {
-            toolboxGroup = new ButtonGroup("chart-toolbox-bar row");
+            ButtonGroup tbgNew = new ButtonGroup("chart-toolbox-bar row");
+            toolboxGroup = tbgNew;
             toolboxButtons = new List<Button>();
-            this.Add(toolboxGroup);
+            this.Add(tbgNew);
         }
     }
 
@@ -131,16 +132,19 @@ public class ChartHost : Control {
             return;
         }
         this.EnsureToolboxGroup();
+        ButtonGroup? tbg = toolboxGroup;
+        List<Button>? tbs = toolboxButtons;
+        if (tbg == null || tbs == null) { return; }
         List<int> ids = ChartToolbox.Actions(opt);
-        if (ids.Count < 1) { toolboxGroup.Visible = false; return; }
+        if (ids.Count < 1) { tbg.Visible = false; return; }
 
         int h = 17;
         unchecked {
             for (int i = 0; i < ids.Count; i = i + 1) { h = h * 31 + (ids[i] + 1); }
         }
         if (h != lastToolboxActionsHash) {
-            toolboxGroup.ClearSegs();
-            toolboxButtons.Clear();
+            tbg.ClearSegs();
+            tbs.Clear();
             string[] icons = new string[]{
                 "table", "chart-line", "chart-bar", "undo", "save", "search" };
                 string[] tips = new string[]{
@@ -155,8 +159,8 @@ public class ChartHost : Control {
                             ChartHost host = owner.Target;
                             if (host != null) { host.OnToolboxAction(act); }
                         });
-                        toolboxButtons.Add(b);
-                        toolboxGroup.AddButton(b);
+                        tbs.Add(b);
+                        tbg.AddButton(b);
                     }
                     lastToolboxActionsHash = h;
                 }
@@ -168,7 +172,7 @@ public class ChartHost : Control {
                     int act = ids[k];
                     bool on = (act == 1 && magic == 1) || (act == 2 && magic == 2)
                     || (act == 5 && zOn != 0);
-                    if (k < toolboxButtons.Count) { toolboxButtons[k].Checked = on; }
+                    if (k < tbs.Count) { tbs[k].Checked = on; }
                 }
 
                 int btn = ChartToolbox.Btn(app);
@@ -179,8 +183,8 @@ public class ChartHost : Control {
                 int baseX = bx + bw - pad - rowW;
                 int baseY = by + pad;
 
-                toolboxGroup.Visible = true;
-                toolboxGroup.Arrange(baseX, baseY, rowW, btn);
+                tbg.Visible = true;
+                tbg.Arrange(baseX, baseY, rowW, btn);
             }
 
             private void OnToolboxAction(int action) {
@@ -242,7 +246,8 @@ public class ChartHost : Control {
                     toolboxButtons.Clear();
                     toolboxButtons = null;
                 }
-                if (toolboxGroup != null) { this.Remove(toolboxGroup); toolboxGroup = null; }
+                ButtonGroup? tbgRem = toolboxGroup;
+                if (tbgRem != null) { this.Remove(tbgRem); toolboxGroup = null; }
                 lastToolboxActionsHash = -1;
             }
 

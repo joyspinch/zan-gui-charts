@@ -7,7 +7,7 @@ namespace Zan.Gui.Charts;
 // 单个源系列的只读绘制快照。保留 source 引用，使渲染器
 // 无需复制数据，同时把继承值和交互状态隔离在当前帧。
 public class ResolvedSeries {
-    public ChartSeries source;
+    public ChartSeries source = new ChartSeries();
     public int color;
     public int lineColor;
     public int lineWidth;
@@ -111,7 +111,7 @@ public class ResolvedSeries {
     // ApplyDataLegend 写 data[].hidden/selected 的系列（pie/rose/
     // funnel 面板与 pie/funnel 覆盖层）必须保持全量克隆，否则
     // 交互态会漏写进长寿缓存的源 option。
-    public ChartSeries Materialize(bool allowShare) {
+    public ChartSeries? Materialize(bool allowShare) {
         ChartSeries src = this.source;
         if (src == null) { return null; }
         bool share = allowShare && src.type != ChartType.Pie
@@ -135,7 +135,7 @@ public class ResolvedSeries {
         return s;
     }
 
-    public ChartSeries MaterializeInto(ChartSeries existing, bool allowShare) {
+    public ChartSeries? MaterializeInto(ChartSeries existing, bool allowShare) {
         ChartSeries src = this.source;
         if (src == null) { return null; }
         bool share = allowShare && src.type != ChartType.Pie

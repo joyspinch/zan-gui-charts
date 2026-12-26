@@ -12,7 +12,7 @@ public class GaugeAnchor {
     public int color;
     public int borderColor;
     public int borderWidth;
-    public string icon;
+    public string icon = "";
 
     public static GaugeAnchor Create() {
         return new GaugeAnchor {

@@ -77,8 +77,8 @@ public class ChartToolbox {
     // 绘制右上角按钮排并处理点击：按钮集合来自 feature 声明掩码
     // （Actions）；悬停显示 tip，开合态叠加数据视图浮层。
     public static void Draw(App app, int x, int y, int w, int h, int wid, ChartOption o) {
-        ChartView view = ChartView.activeEventView;
-        ChartToolboxLayout layout = view != null ? view.toolboxLayout : null;
+        ChartView? view = ChartView.activeEventView;
+        ChartToolboxLayout? layout = view != null ? view.toolboxLayout : null;
         if (layout == null) { return; }
         List<int> ids = layout.actions;
         if (ids.Count < 1) { return; }
@@ -110,7 +110,7 @@ public class ChartToolbox {
             int action = ids[k];
             int bx = baseX + k * (btn + gap);
             int by = baseY;
-            ChartActionControl actionControl = view.FindAction(1, action);
+            ChartActionControl? actionControl = view.FindAction(1, action);
             bool on = (action == 1 && magic == 1) || (action == 2 && magic == 2)
             || (action == 5 && zOn != 0);
             bool hot = actionControl != null && actionControl.hot;
@@ -177,7 +177,7 @@ public class ChartToolbox {
         }
 
 internal class ChartToolboxLayout {
-    internal List<int> actions;
+    internal List<int> actions = new List<int>();
     internal int x;
     internal int y;
     internal int width;

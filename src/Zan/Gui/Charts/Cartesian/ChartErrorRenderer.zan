@@ -6,8 +6,8 @@ namespace Zan.Gui.Charts.Cartesian;
 
 // 使用主系列的可见窗口、裁剪区和坐标变换。散点覆盖区间交点，分类区间覆盖柱顶。
 internal class ChartErrorRenderer {
-    internal static void Draw(App app, Canvas c, List<ChartSeries> series, ChartFrame frame,
-    ChartScatterGeometry scatter, int first, int last, int scale) {
+    internal static void Draw(App app, Canvas c, List<ChartSeries> series, ChartFrame? frame,
+    ChartScatterGeometry? scatter, int first, int last, int scale) {
         for (int si = 0; si < series.Count; si = si + 1) {
             ChartSeries s = series[si];
             if (s.hidden || s.ranges == null) { continue; }

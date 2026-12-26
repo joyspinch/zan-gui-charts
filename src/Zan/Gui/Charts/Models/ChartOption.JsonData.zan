@@ -70,7 +70,7 @@ public partial class ChartOption {
             if (ch != null && ch.IsArray()) { ChartOption.ParseTree(ch, kids); }
             JsonValue vi = it.Get("value");
             int v0 = 0;
-            List<int> vals = null;
+            List<int>? vals = null;
             if (vi != null && vi.IsArray() && vi.Count() > 0) {
                 // obama 形多维 value：visualDimension 取对应维。
                 vals = new List<int>();
@@ -197,8 +197,9 @@ public partial class ChartOption {
             ChartLevel lv = ChartLevel.Of();
             JsonValue col = it.Get("color");
             if (col != null && col.IsArray() && col.Count() > 0) {
-                lv.color = new List<int>();
-                for (int k = 0; k < col.Count(); k = k + 1) { lv.color.Add(ChartOption.ParseColor(col.At(k), 0)); }
+                List<int> lvCol = new List<int>();
+                for (int k = 0; k < col.Count(); k = k + 1) { lvCol.Add(ChartOption.ParseColor(col.At(k), 0)); }
+                lv.color = lvCol;
             }
             JsonValue csat = it.Get("colorSaturation");
             if (csat != null && csat.IsArray() && csat.Count() >= 2) {

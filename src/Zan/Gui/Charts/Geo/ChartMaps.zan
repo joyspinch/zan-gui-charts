@@ -19,7 +19,7 @@ public class ChartMaps {
     }
 
     // 按名查注册表；未注册返回 null。
-    public static ChartMapEntry Find(string name) {
+    public static ChartMapEntry? Find(string name) {
         if (name == null || name.Length == 0) { return null; }
         List<ChartMapEntry> tab = ChartMaps.Table();
         for (int i = 0; i < tab.Count; i = i + 1) {
@@ -65,7 +65,7 @@ public class ChartMaps {
     }
 
     // SVG 地图确保已扫描（幂等；GeoJSON 表是空操作）。
-    public static void EnsureScanned(ChartMapEntry e) {
+    public static void EnsureScanned(ChartMapEntry? e) {
         if (e == null) { return; }
         if (e.svg.Length > 0) { ChartSvgMap.Scan(e); }
     }
@@ -84,7 +84,7 @@ public class ChartMaps {
             }
             if (hasGeo) { return; }
         }
-        ChartMapEntry e = ChartMaps.Find(s.mapName);
+        ChartMapEntry? e = ChartMaps.Find(s.mapName);
         if (e == null) { return; }
         ChartMaps.EnsureScanned(e);
         if (e.regions.Count < 1) { return; }
@@ -104,14 +104,14 @@ public class ChartMaps {
         }
         List<ChartMapRegion> merged = new List<ChartMapRegion>();
         for (int r = 0; r < e.regions.Count; r = r + 1) {
-            ChartMapRegion g = ChartMapRegion.Clone(e.regions[r]);
+            ChartMapRegion? g = ChartMapRegion.Clone(e.regions[r]);
             if (g == null) { continue; }
-            ChartData dt = null;
+            ChartData dt;
             if (values.TryGetValue(g.name, out dt)) {
                 g.value = dt.val;
                 g.missing = dt.gap;
             }
-            ChartMapRegion ov = null;
+            ChartMapRegion ov;
             if (overrides.TryGetValue(g.name, out ov)) {
                 g.value = ov.value;
                 g.missing = ov.missing;

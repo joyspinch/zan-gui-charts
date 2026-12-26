@@ -5,8 +5,8 @@ using Zan.Gui.Charts;
 namespace Zan.Gui.Charts.Hierarchy;
 
 internal class ChartTreeGeometry {
-    internal ChartSeries lead;
-    internal ChartNode root;
+    internal ChartSeries? lead = null;
+    internal ChartNode root = new ChartNode();
     internal int plotTop;
     internal int pad;
     internal int ax;
@@ -117,7 +117,8 @@ internal class ChartTreeGeometry {
             int offset = ChartView.TreeSpan(item, span, leaves);
             int d = depth > 1 ? extent * item.depth / (depth - 1) : extent / 2;
             if (reverse) { d = extent - d; }
-            bool leaf = item.depth == depth - 1 || ChartView.TreeChildCount(item.node) == 0 || item.node.collapsed;
+            ChartNode? itemNode = item.node;
+            bool leaf = item.depth == depth - 1 || itemNode == null || ChartView.TreeChildCount(itemNode) == 0 || itemNode.collapsed;
             bool after = leaf != reverse;
             int lw = item.labelWidth;
             if (radial) {
@@ -159,9 +160,9 @@ internal class ChartTreeGeometry {
         }
     }
 
-    internal ChartHit Hit(App app, ChartOption o, int mx, int my) {
+    internal ChartHit? Hit(App app, ChartOption o, int mx, int my) {
         foreach (ChartTreeGeometry part in siblings) {
-            ChartHit result = part.Hit(app, o, mx, my);
+            ChartHit? result = part.Hit(app, o, mx, my);
             if (result != null) { return result; }
         }
         if (lead == null || lead.hidden || lead.silent || layout.Count == 0) { return null; }
@@ -200,11 +201,11 @@ internal class ChartTreeGeometry {
                 }
             }
             if (best >= 0) {
-                ChartNode hn = layout[best].node;
+                ChartNode? hn = layout[best].node;
                 int nodeSeries = ChartView.SeriesIndexOf(o, lead);
                 // ECharts 节点显式 value（GroupVal）优先于子树累计。
-                int hitVal = hn.Total();
-                if (hn.val > 0) { hitVal = hn.val; }
+                int hitVal = hn != null ? hn.Total() : 0;
+                if (hn != null && hn.val > 0) { hitVal = hn.val; }
                 ChartHit th = ChartHit.Of(ChartElementType.Node,
                 nodeSeries, lead != null ? lead.name : "", best,
                 ChartView.TreeNodeName(hn), hitVal, mx, my);

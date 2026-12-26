@@ -16,8 +16,8 @@ public class ChartPolarBarFrame {
     public double aHi;
     public double rLo;
     public double rHi;
-    public List<string> aCats;
-    public List<string> rCats;
+    public List<string> aCats = new List<string>();
+    public List<string> rCats = new List<string>();
     public int startAngle;  // 角度轴起始角（"顺时针为正"的屏幕角）
     public int endAngle;
     public bool endAngleSet;

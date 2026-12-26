@@ -5,7 +5,7 @@ namespace Zan.Gui.Charts;
 
 public class ChartAxis {
     ChartAxisType type;
-    string title;  // 轴名称（ECharts name），"" = 无
+    string title = "";  // 轴名称（ECharts name），"" = 无
     // 显式下/上界：整型快照 min/max 与高精度浮点 minD/maxD 保持双精度同步；
     // D 后缀是 double 真值：line-easing 写 min:-0.4 / max:1.4，
     // 只留 int 会把 -0.4 截成 0，轴整体错位、刻度全变整数。
@@ -38,12 +38,12 @@ public class ChartAxis {
     bool apLabelShow;  // axisPointer.label.show
     int apLabelBg;  // axisPointer.label.backgroundColor；0 = 主题
     bool apSnap;  // axisPointer.snap
-    string gridId;  // axis.gridId（matrix-sparkline 等多网格引用）
+    string gridId = "";  // axis.gridId（matrix-sparkline 等多网格引用）
     bool showMinLabel;  // axisLabel.showMinLabel（默认 true）
     bool showMaxLabel;  // axisLabel.showMaxLabel（默认 true）
     int breakZigzagZ;  // breakArea.zigzagZ（默认 0）
     int breakZigzagMaxSpan;  // breakArea.zigzagMaxSpan（默认 0）
-    string breakLabelLayout;  // breakArea.breakLabelLayout
+    string breakLabelLayout = "";  // breakArea.breakLabelLayout
     bool splitArea;  // ECharts splitArea.show：数值轴相邻刻度交替底纹
                       // （数值轴默认关——引擎随现行现代 ECharts 标准默认 false）
     int labelRotate;  // ECharts axisLabel.rotate：度（钳 -90..90），0 = 水平
@@ -59,7 +59,7 @@ public class ChartAxis {
     int axisTickLength;  // ECharts axisTick.length：刻度长度（默认 5）
     int axisTickColor;  // ECharts axisTick.lineStyle.color；0 = 走轴线/刻度色
     int axisTickWidth;  // ECharts axisTick.lineStyle.width；0 = 1
-    string nameLocation;  // ECharts nameLocation："start"|"middle"|"end"
+    string nameLocation = "";  // ECharts nameLocation："start"|"middle"|"end"
                          // 官方缺省 'end'（coord/axisDefault.ts:34）
     int nameGap;  // ECharts nameGap：轴名与轴线的像素间距，
                          // 官方缺省 15（coord/axisDefault.ts:47）；
@@ -68,8 +68,8 @@ public class ChartAxis {
     int nameColor;  // ECharts nameTextStyle.color；0 = 走主题色
     int nameFontSize;  // ECharts nameTextStyle.fontSize；-1 = 未声明
     int offset;  // ECharts axis.offset：相对缺省位置的偏移像素（多轴同侧如 multiple-y-axis）
-    string labelFormatter;  // ECharts axisLabel.formatter，"{value} °C" 模板
-    ChartTextStyle labelSt;  // axisLabel 富文本/盒样式表；null = 未声明 rich。
+    string labelFormatter = "";  // ECharts axisLabel.formatter，"{value} °C" 模板
+    ChartTextStyle? labelSt = null;  // axisLabel 富文本/盒样式表；null = 未声明 rich。
                             // intraday-breaks-1 周末置灰。声明了 rich 才建
                             // （ParseTextStyle 单点解析），其余轴渲染不变
     bool labelNegate;  // ECharts axisLabel.formatter 为 function(v){return -v}
@@ -95,10 +95,10 @@ public class ChartAxis {
                        // 本引擎里等价（discourageOnAxisZero 只在
                        // containShape 真的扩过量程时才置位，见 Grid.ts:677）。
     bool show;  // ECharts axis.show：false = 整条轴（线/刻度/标签）不画
-    string position;  // ECharts xAxis/yAxis.position，轴级键（不是
+    string position = "";  // ECharts xAxis/yAxis.position，轴级键（不是
                        // y = "left"/"right"；"" = 未声明（官方缺省
                        // bottom/left，见 Grid.ts:464-479）。
-    string axisId;  // ECharts axis.id：series 经 xAxisId/yAxisId 按名引用
+    string axisId = "";  // ECharts axis.id：series 经 xAxisId/yAxisId 按名引用
     // nice 步长的钳制上下界，只对 interval/time 刻度生效
     // AutoD() = 未声明（源码里的 null 分支）。语义出处
     double minInterval;
@@ -115,16 +115,16 @@ public class ChartAxis {
     bool minorSplitLineShow;
     // 数值/时间轴断带（类目轴不支持，Axis.ts 声明即报错——解析照收、
     // 渲染侧按轴类型忽略）。gapReal 在量程定型后解算。
-    List<ChartBreak> breaks;
+    List<ChartBreak> breaks = new List<ChartBreak>();
     bool breakShow;  // breakArea.show（缺省 true）
     int breakAmp;  // zigzagAmplitude（缺省 4）
     int breakBorderColor;  // itemStyle.borderColor；0 = 主题 #b7b9be
     int breakFillColor;  // itemStyle.color；0 = 白
     int breakOpacityX10;  // itemStyle.opacity ×10（-1 = 未声明 → 6）
-    List<string> categories;
-    internal List<int> cachedTicks;
-    internal int[] cachedTickMeta;
-    internal string[] cachedTickEdge;
+    List<string> categories = new List<string>();
+    internal List<int>? cachedTicks = null;
+    internal int[] cachedTickMeta = new int[0];
+    internal string[] cachedTickEdge = new string[0];
 
     private static ChartAxis CreateDefault(ChartAxisType type) {
         ChartAxis a = new ChartAxis();
@@ -275,8 +275,8 @@ public class ChartAxis {
                 for (int i = 0; i < this.categories.Count; i = i + 1) { a.categories.Add(this.categories[i]); }
             }
             a.cachedTicks = null;
-            a.cachedTickMeta = null;
-            a.cachedTickEdge = null;
+            a.cachedTickMeta = new int[0];
+            a.cachedTickEdge = new string[0];
         }
         return a;
     }
@@ -343,9 +343,11 @@ public class ChartAxis {
         this.nameFontSize = src.nameFontSize;
         this.offset = src.offset;
         this.labelFormatter = src.labelFormatter;
-        if (src.labelSt != null) {
-            if (this.labelSt != null && this.labelSt != src.labelSt) { this.labelSt.CopyFrom(src.labelSt); }
-            else { this.labelSt = src.labelSt.Clone(); }
+        ChartTextStyle? sls = src.labelSt;
+        ChartTextStyle? tls = this.labelSt;
+        if (sls != null) {
+            if (tls != null && tls != sls) { tls.CopyFrom(sls); }
+            else { this.labelSt = sls.Clone(); }
         } else { this.labelSt = null; }
         this.labelNegate = src.labelNegate;
         this.axisLineColor = src.axisLineColor;

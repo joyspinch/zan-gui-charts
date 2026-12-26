@@ -14,14 +14,14 @@ public partial class ChartView {
     // `g` 为动画因子（柱长乘 g，轴范围用最终值）；`baseIdx` 是
     // labels[0] 对应的数据索引（dataZoom 窗口起点）。绘图区几何
     // 以 ChartFrame 返回，供调用方画缩放滑块。
-    public static ChartFrame HBarCore(App app, int x, int y, int w, int h, ChartOption o,
+    public static ChartFrame? HBarCore(App app, int x, int y, int w, int h, ChartOption o,
     List<string> labels, List<ChartSeries> series,
     bool stacked, int g, int baseIdx) {
         Canvas c = app.canvas;
         Theme t = app.theme;
         c.PushClip(x, y, w, h);
-        ChartPreparedPanel panel = ChartView.PaintPanel(o, x, y, w, h);
-        ChartHorizontalGeometry geometry = panel != null ? panel.horizontalGeometry : null;
+        ChartPreparedPanel? panel = ChartView.PaintPanel(o, x, y, w, h);
+        ChartHorizontalGeometry? geometry = panel != null ? panel.horizontalGeometry : null;
         if (geometry == null) { c.PopClip(); return null; }
         int pad = geometry.pad;
         int axisFs = geometry.axisFs;
@@ -86,7 +86,7 @@ public partial class ChartView {
         int rad = app.Scale(2);
         int mx = ChartView.PointerX(app);
         int my = ChartView.PointerY(app);
-        ChartHit hbarHit = ChartView.PaintHit(app, ChartElementType.Bar);
+        ChartHit? hbarHit = ChartView.PaintHit(app, ChartElementType.Bar);
         if (catShow && hbY.labelShow) {
             for (int li = 0; li < n; li = li + 1) {
                 int rowY = plotY + li * rowH;
@@ -96,10 +96,11 @@ public partial class ChartView {
                 if (hbY.labelFormatter.Length > 0) {
                     hlab = hbY.labelFormatter.Replace("{value}", hlab);
                 }
-                if (hbY.labelSt != null && hbY.labelSt.rich != null
+                ChartTextStyle? hbls = hbY.labelSt;
+                if (hbls != null && hbls.rich != null
                 && hlab.IndexOf("{") >= 0) {
                     RichBlock blk = ChartView.RichLayout(app,
-                    Chart.RichTokenize(hlab, hbY.labelSt), hbY.labelSt, axisFs);
+                    Chart.RichTokenize(hlab, hbls), hbls, axisFs);
                     int bx = x + pad + (leftGut - app.Scale(6) - blk.w) / 2;
                     int by = rowY + (rowH - blk.h) / 2;
                     if (bx < x + pad) { bx = x + pad; }
@@ -165,7 +166,7 @@ public partial class ChartView {
     }
 
     private static void DrawHBarStacked(App app, Canvas c, ChartOption o, List<string> labels,
-    List<ChartSeries> series, List<ChartBarCol> hColOf, ChartHit hbarHit,
+    List<ChartSeries> series, List<ChartBarCol> hColOf, ChartHit? hbarHit,
     int plotX, int plotY, int plotW, int rowH, double band, int lo, int hi,
     bool vFrac, int g, int baseIdx, int rad) {
         int n = labels.Count;
@@ -255,14 +256,14 @@ public partial class ChartView {
     }
 
     private static void DrawHBarGrouped(App app, Canvas c, Theme t, ChartOption o, List<string> labels,
-    List<ChartSeries> series, List<ChartBarCol> hColOf, ChartHit hbarHit, StyleBox sLabel,
+    List<ChartSeries> series, List<ChartBarCol> hColOf, ChartHit? hbarHit, StyleBox sLabel,
     int plotX, int plotY, int plotW, int rowH, double band, int lo, int hi,
     bool vFrac, int g, int baseIdx, int rad) {
         int n = labels.Count;
         int ns = series.Count;
         bool showBg2 = false;
         int bgCol2 = 0;
-        List<int> barRad2 = null;
+        List<int>? barRad2 = null;
         for (int ps2 = 0; ps2 < ns; ps2 = ps2 + 1) {
             ChartSeries pc2 = series[ps2];
             if (!pc2.hidden) {
@@ -321,15 +322,15 @@ public partial class ChartView {
                         ? series[si].itemStyle.emphasis.color : ChartColor.HoverTint(fill, app.HostIsDark());
                 }
                 int corners = toRight ? Corner.Right() : Corner.Left();
-                List<int> cellGradH = series[si].itemStyle.normal.gradStops;
-                if (ndi < series[si].data.Count && series[si].data[ndi].itemStyle != null
-                    && series[si].data[ndi].itemStyle.normal.gradStops != null
-                    && series[si].data[ndi].itemStyle.normal.gradStops.Count >= 2) {
-                    cellGradH = series[si].data[ndi].itemStyle.normal.gradStops;
+                List<int>? cellGradH = series[si].itemStyle.normal.gradStops;
+                ChartItemStyle? dIsH = ndi < series[si].data.Count ? series[si].data[ndi].itemStyle : null;
+                if (dIsH != null) {
+                    List<int>? dgs = dIsH.normal.gradStops;
+                    if (dgs != null && dgs.Count >= 2) { cellGradH = dgs; }
                 }
-                if (hov && series[si].itemStyle.emphasis.gradStops != null
-                    && series[si].itemStyle.emphasis.gradStops.Count >= 2) {
-                    cellGradH = series[si].itemStyle.emphasis.gradStops;
+                List<int>? egs = series[si].itemStyle.emphasis.gradStops;
+                if (hov && egs != null && egs.Count >= 2) {
+                    cellGradH = egs;
                 }
                 if (bw > 0) {
                     if (barRad2 == null && cellGradH == null) {
@@ -362,7 +363,7 @@ public partial class ChartView {
     }
 
     private static void DrawHBarTooltip(App app, Canvas c, ChartOption o, ChartPreparedPanel panel,
-    List<string> labels, List<ChartSeries> series, ChartHit hbarHit,
+    List<string> labels, List<ChartSeries> series, ChartHit? hbarHit,
     int plotX, int plotY, int plotW, int rowH, int baseIdx, int mx, int my) {
         int n = labels.Count;
         if (!o.showTooltip || n <= 0 || rowH <= 0) { return; }
@@ -415,8 +416,8 @@ public partial class ChartView {
     ChartOption o, int g) {
         Canvas c = app.canvas;
         Theme t = app.theme;
-        ChartPreparedPanel panel = ChartView.PaintPanel(o, x, y, w, h);
-        ChartCartesianGeometry geometry = panel != null ? panel.cartesianGeometry : null;
+        ChartPreparedPanel? panel = ChartView.PaintPanel(o, x, y, w, h);
+        ChartCartesianGeometry? geometry = panel != null ? panel.cartesianGeometry : null;
         if (geometry == null || geometry.waterfallColumns == null || o.series.Count < 1) { return; }
         List<ChartSeries> series = o.series;
         ChartSeries s = series[0];

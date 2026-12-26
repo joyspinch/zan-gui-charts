@@ -27,14 +27,15 @@ internal class ChartGaugeGeometry {
             int innerR = ChartView.GaugeScalar(app, gauge.innerRadius, radius);
             if (innerR < 0) { innerR = 0; }
             if (innerR > radius) { innerR = radius; }
-            geometry.xs.Add(x + pad + ChartView.GaugeScalar(app, gauge.center.x, bodyW));
-            geometry.ys.Add(top + ChartView.GaugeScalar(app, gauge.center.y, bodyH));
+            ChartPosition? gc = gauge.center;
+            geometry.xs.Add(x + pad + (gc != null ? ChartView.GaugeScalar(app, gc.x, bodyW) : bodyW / 2));
+            geometry.ys.Add(top + (gc != null ? ChartView.GaugeScalar(app, gc.y, bodyH) : bodyH / 2));
             geometry.radii.Add(radius); geometry.innerRadii.Add(innerR); geometry.seriesIndices.Add(i);
         }
         return geometry;
     }
 
-    internal ChartHit Hit(ChartOption o, int x, int y, int growth) {
+    internal ChartHit? Hit(ChartOption o, int x, int y, int growth) {
         if (growth <= 0) { return null; }
         for (int i = radii.Count - 1; i >= 0; i = i - 1) {
             long dx = x - xs[i]; long dy = y - ys[i];

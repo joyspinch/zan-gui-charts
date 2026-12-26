@@ -7,10 +7,10 @@ namespace Zan.Gui.Charts;
 // 图表几何与投影计算核心（ChartGeometry）。
 // 包含 Grid 盒模型解算与布局矩形收缩。
 public class ChartGeometry {
-    private static ChartBoxParam defaultLeftPct15;
-    private static ChartBoxParam defaultRightPct10;
-    private static ChartBoxParam defaultTopPx65;
-    private static ChartBoxParam defaultBottomPx80;
+    private static ChartBoxParam? defaultLeftPct15 = null;
+    private static ChartBoxParam? defaultRightPct10 = null;
+    private static ChartBoxParam? defaultTopPx65 = null;
+    private static ChartBoxParam? defaultBottomPx80 = null;
 
     private static void EnsureDefaultParams() {
         if (ChartGeometry.defaultLeftPct15 == null) {
@@ -22,17 +22,17 @@ public class ChartGeometry {
     }
 
     // hasValue（mergeLayoutParam 尾部）：!= null 且 != 'auto'。
-    public static bool BoxParamHasValue(ChartBoxParam p) { return p != null && p.HasValue(); }
+    public static bool BoxParamHasValue(ChartBoxParam? p) { return p != null && p.HasValue(); }
 
     // parsePositionOption：百分比 = parseFloat/100*base，数值串 parseFloat。
-    public static double GridParsePercent(ChartBoxParam p, double base1, out bool wrote) {
+    public static double GridParsePercent(ChartBoxParam? p, double base1, out bool wrote) {
         if (p == null) { wrote = false; return 0.0; }
         return p.ParsePercent(base1, out wrote);
     }
 
     public static void GridGetLayoutRectCoords(
-        ChartBoxParam p0, ChartBoxParam p1, ChartBoxParam p2,
-        ChartBoxParam p3, ChartBoxParam p4, ChartBoxParam p5,
+        ChartBoxParam? p0, ChartBoxParam? p1, ChartBoxParam? p2,
+        ChartBoxParam? p3, ChartBoxParam? p4, ChartBoxParam? p5,
         double cw, double ch,
         out double rx, out double ry, out double rw, out double rh
     ) {
@@ -46,12 +46,12 @@ public class ChartGeometry {
         if (!wH) { height = ch - bottom - top; }
         if (!wL) { left = cw - right - width; }
         if (!wT) { top = ch - bottom - height; }
-        ChartBoxParam lh = p0 != null ? p0 : p1;
+        ChartBoxParam? lh = p0 != null ? p0 : p1;
         if (lh != null && lh.kind == 3) {
             if (lh.kw == "center") { left = cw / 2.0 - width / 2.0; }
             else if (lh.kw == "right") { left = cw - width; }
         }
-        ChartBoxParam tv = p2 != null ? p2 : p3;
+        ChartBoxParam? tv = p2 != null ? p2 : p3;
         if (tv != null && tv.kind == 3) {
             if (tv.kw == "middle" || tv.kw == "center") { top = ch / 2.0 - height / 2.0; }
             else if (tv.kw == "bottom") { top = ch - height; }
@@ -65,12 +65,12 @@ public class ChartGeometry {
     }
 
     private static void MergeAxisScalar(
-        ref ChartBoxParam t0, ref ChartBoxParam t1, ref ChartBoxParam t2,
-        ChartBoxParam n0, ChartBoxParam n1, ChartBoxParam n2
+        ref ChartBoxParam? t0, ref ChartBoxParam? t1, ref ChartBoxParam? t2,
+        ChartBoxParam? n0, ChartBoxParam? n1, ChartBoxParam? n2
     ) {
-        ChartBoxParam m0 = n0 != null ? n0 : t0;
-        ChartBoxParam m1 = n1 != null ? n1 : t1;
-        ChartBoxParam m2 = n2 != null ? n2 : t2;
+        ChartBoxParam? m0 = n0 != null ? n0 : t0;
+        ChartBoxParam? m1 = n1 != null ? n1 : t1;
+        ChartBoxParam? m2 = n2 != null ? n2 : t2;
         int newValueCount = (ChartGeometry.BoxParamHasValue(n0) ? 1 : 0)
             + (ChartGeometry.BoxParamHasValue(n1) ? 1 : 0)
             + (ChartGeometry.BoxParamHasValue(n2) ? 1 : 0);
@@ -79,9 +79,9 @@ public class ChartGeometry {
             + (ChartGeometry.BoxParamHasValue(m2) ? 1 : 0);
         if (mergedValueCount == 2 || newValueCount == 0) { t0 = m0; t1 = m1; t2 = m2; return; }
         if (newValueCount >= 2) { t0 = n0; t1 = n1; t2 = n2; return; }
-        ChartBoxParam r0 = n0;
-        ChartBoxParam r1 = n1;
-        ChartBoxParam r2 = n2;
+        ChartBoxParam? r0 = n0;
+        ChartBoxParam? r1 = n1;
+        ChartBoxParam? r2 = n2;
         if (n0 == null && t0 != null) { r0 = t0; }
         else if (n1 == null && t1 != null) { r1 = t1; }
         else if (n2 == null && t2 != null) { r2 = t2; }
@@ -90,14 +90,14 @@ public class ChartGeometry {
 
     // 零堆分配网格布局解算：完全在栈标量上完成 mergeLayoutParam + getLayoutRect。
     public static void GridRawRectCoords(
-        ChartBoxParam l, ChartBoxParam r,
-        ChartBoxParam t, ChartBoxParam b,
-        ChartBoxParam w, ChartBoxParam h,
+        ChartBoxParam? l, ChartBoxParam? r,
+        ChartBoxParam? t, ChartBoxParam? b,
+        ChartBoxParam? w, ChartBoxParam? h,
         double cw, double ch,
         bool nullDefaults,
         out double rx, out double ry, out double rw, out double rh
     ) {
-        ChartBoxParam p0; ChartBoxParam p1; ChartBoxParam p2; ChartBoxParam p3;
+        ChartBoxParam? p0 = null; ChartBoxParam? p1 = null; ChartBoxParam? p2 = null; ChartBoxParam? p3 = null;
         if (nullDefaults) {
             p0 = l; p1 = r; p2 = t; p3 = b;
         } else {
@@ -107,8 +107,8 @@ public class ChartGeometry {
             p2 = t != null ? t : ChartGeometry.defaultTopPx65;
             p3 = b != null ? b : ChartGeometry.defaultBottomPx80;
         }
-        ChartBoxParam p4 = w;
-        ChartBoxParam p5 = h;
+        ChartBoxParam? p4 = w;
+        ChartBoxParam? p5 = h;
         ChartGeometry.MergeAxisScalar(ref p4, ref p0, ref p1, w, l, r);
         ChartGeometry.MergeAxisScalar(ref p5, ref p2, ref p3, h, t, b);
         ChartGeometry.GridGetLayoutRectCoords(p0, p1, p2, p3, p4, p5, cw, ch, out rx, out ry, out rw, out rh);
@@ -145,9 +145,9 @@ public class ChartGeometry {
         } else { rh = newH; ry = ry + mTop; }
     }
 
-    public static ChartLayoutRect GridRawRect(ChartBoxParam l, ChartBoxParam r,
-                                       ChartBoxParam t, ChartBoxParam b,
-                                       ChartBoxParam w, ChartBoxParam h,
+    public static ChartLayoutRect GridRawRect(ChartBoxParam? l, ChartBoxParam? r,
+                                       ChartBoxParam? t, ChartBoxParam? b,
+                                       ChartBoxParam? w, ChartBoxParam? h,
                                        double cw, double ch,
                                        bool nullDefaults) {
         double rx; double ry; double rw; double rh;

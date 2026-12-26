@@ -15,15 +15,15 @@ public class ChartGridSpec {
     // A16：原始声明（parsePercent 语义的 px / "N%" / 关键字）。
     // 多宫格与 DrawFrame 家族走 GridRawRect 精确解算；lPct/lPx 等
     // 旧字段保留给 scatter-matrix 快路径与缓存指纹。
-    public ChartBoxParam lRaw;
-    public ChartBoxParam tRaw;
-    public ChartBoxParam rRaw;
-    public ChartBoxParam bRaw;
-    public ChartBoxParam wRaw;
-    public ChartBoxParam hRaw;
+    public ChartBoxParam? lRaw = null;
+    public ChartBoxParam? tRaw = null;
+    public ChartBoxParam? rRaw = null;
+    public ChartBoxParam? bRaw = null;
+    public ChartBoxParam? wRaw = null;
+    public ChartBoxParam? hRaw = null;
     // matrix 锚定（coordinateSystem:"matrix"）：coord 归一成叶子域
     // [mx0..mx1] × [my0..my1]，格矩形即 grid 矩形（再按自身六参内缩）。
-    public string id;  // grid.id：轴/系列的 gridId 串接引用
+    public string id = "";  // grid.id：轴/系列的 gridId 串接引用
     public bool matAnchor;
     public int mx0; public int mx1;
     public int my0; public int my1;

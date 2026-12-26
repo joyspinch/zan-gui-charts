@@ -23,11 +23,11 @@ internal class ChartHorizontalGeometry {
     internal bool vFrac;
     internal bool stacked;
     internal double band;
-    internal List<string> labels;
-    internal List<ChartSeries> series;
-    internal List<ChartBarCol> columns;
+    internal List<string> labels = new List<string>();
+    internal List<ChartSeries> series = new List<ChartSeries>();
+    internal List<ChartBarCol> columns = new List<ChartBarCol>();
 
-    internal static ChartHorizontalGeometry Create(App app, ChartOption o, int x, int y, int w, int h) {
+    internal static ChartHorizontalGeometry? Create(App app, ChartOption o, int x, int y, int w, int h) {
         string kind = ChartView.DispatchKind(o);
         if (kind != "hbar" && kind != "barStackedHbar") { return null; }
         Theme t = app.theme;
@@ -212,9 +212,9 @@ internal class ChartHorizontalGeometry {
         return geometry;
     }
 
-    internal ChartHit Hit(ChartOption option, int px, int py, int growth, App app) {
+    internal ChartHit? Hit(ChartOption option, int px, int py, int growth, App app) {
         if (px < plotX || px >= plotX + plotW || py < plotY || py >= plotY + plotH) { return null; }
-        ChartHit hit = null;
+        ChartHit? hit = null;
         for (int i = 0; i < labels.Count; i = i + 1) {
             int index = baseIdx + i;
             for (int si = 0; si < series.Count; si = si + 1) {

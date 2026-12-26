@@ -68,7 +68,7 @@ public partial class ChartView {
         int revealAlpha = ChartView.FinanceRevealAlpha(g);
         int mx = ChartView.PointerX(app);
         int my = ChartView.PointerY(app);
-        ChartHit preparedHit = ChartView.PaintHit(app, ChartElementType.BoxPlot);
+        ChartHit? preparedHit = ChartView.PaintHit(app, ChartElementType.BoxPlot);
         int hovK = preparedHit != null ? preparedHit.dataIndex : -1;
         int hovS = -1;
         if (preparedHit != null && preparedHit.seriesIndex >= 0 && preparedHit.seriesIndex < o.series.Count) {
@@ -395,7 +395,7 @@ public partial class ChartView {
             // 误差点的 Hover/MouseOut/Click 事件。
             int mx = ChartView.PointerX(app);
             int my = ChartView.PointerY(app);
-            ChartHit hit = ChartView.PaintHit(app, ChartElementType.ErrorBar);
+            ChartHit? hit = ChartView.PaintHit(app, ChartElementType.ErrorBar);
             if (hit != null && hit.dataIndex >= 0 && hit.dataIndex < n) {
                 int tIdx = hit.dataIndex;
                 if (o.showTooltip) {

@@ -232,11 +232,11 @@ public partial class Chart {
             || cs.type == ChartType.Funnel) && cs.type != leadT;
             if (cs.type == ChartType.Pie && cs.piePerPoint) { ov = true; }
             if (lo != null && ov) { continue; }
-            if (lo != null && lo.legendData != null
-            && lo.legendData.Count > 0) {
+            List<string>? lData = lo != null ? lo.legendData : null;
+            if (lData != null && lData.Count > 0) {
                 bool white = false;
-                for (int wl = 0; wl < lo.legendData.Count; wl = wl + 1) {
-                    if (lo.legendData[wl] == cs.name) { white = true; break; }
+                for (int wl = 0; wl < lData.Count; wl = wl + 1) {
+                    if (lData[wl] == cs.name) { white = true; break; }
                 }
                 if (!white) { continue; }
             }
@@ -392,8 +392,8 @@ public partial class Chart {
             Style.SNormal());
             int lgFs = ChartFonts.Legend(app);
             int rowH = Canvas.FontHeight(lgFs) + app.Scale(6);
-            ChartPreparedPanel panel = ChartView.paintingPanel;
-            ChartLegendLayout legend = panel != null ? panel.legendLayout : null;
+            ChartPreparedPanel? panel = ChartView.paintingPanel;
+            ChartLegendLayout? legend = panel != null ? panel.legendLayout : null;
             if (legend == null) { return Chart.PanelContentTop(app, x, y, w, title, series, showLegend); }
             for (int pi = 0; pi < legend.entries.Count; pi = pi + 1) {
                 ChartLegendEntry entry = legend.entries[pi];
@@ -415,7 +415,8 @@ public partial class Chart {
                 int iconW = app.Scale(25);
                 int cy = lgY + rowH / 2;
                 // 图例悬停反馈胶囊：交互态轻提亮，视觉上立即传达可点击/双击孤立。
-                if (ChartView.activeEventView != null && ChartView.activeEventView.hoverLegendSeries == p) {
+                ChartView? aev = ChartView.activeEventView;
+                if (aev != null && aev.hoverLegendSeries == p) {
                     int pillPad = app.Scale(4);
                     int pillCol = ChartColor.WithAlpha(swCol != 0 ? swCol : txtCol, app.HostIsDark() ? 38 : 24);
                     c.FillRoundRect(xCur - pillPad, lgY, entry.w + pillPad * 2, rowH, t.borderRadiusSmall, pillCol);

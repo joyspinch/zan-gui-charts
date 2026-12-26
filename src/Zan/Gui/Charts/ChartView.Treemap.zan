@@ -8,7 +8,7 @@ namespace Zan.Gui.Charts;
 // ChartView.Treemap.zan - 矩形树图（Treemap）与旭日图（Sunburst）视图渲染器
 public partial class ChartView {
     // 节点安全名（null → ""）。
-    public static string TreeNodeName(ChartNode n) {
+    public static string TreeNodeName(ChartNode? n) {
         if (n == null || n.name == null) { return ""; }
         return n.name;
     }
@@ -22,7 +22,7 @@ public partial class ChartView {
     // Treemap 面积只接受正值（负值/零值不占像素）；有子节点时取
     // 子树累计和，且累计和饱和到 int 上限，避免异常输入把布局
     // 边界推进到负数或溢出。
-    public static int TreemapValue(ChartNode n) {
+    public static int TreemapValue(ChartNode? n) {
         if (n == null) { return 0; }
         int kids = n.children == null ? 0 : n.children.Count;
         if (kids == 0) { return n.val > 0 ? n.val : 0; }
@@ -65,9 +65,11 @@ public partial class ChartView {
     // visibleMin 不生效（官方 filterByThreshold 前置条件），语料
     // 数据已按序给出。`g` 为出现动画进度（千分值 0..1000）。
     public static void DrawTreemap(App app, int x, int y, int w, int h, ChartOption o, int g) {
-        ChartPreparedPanel panel = ChartView.PaintPanel(o, x, y, w, h);
-        ChartTreemapGeometry geometry = panel != null ? panel.treemapGeometry : null;
-        if (geometry == null || geometry.series == null) { return; }
+        ChartPreparedPanel? panel = ChartView.PaintPanel(o, x, y, w, h);
+        ChartTreemapGeometry? geometry = panel != null ? panel.treemapGeometry : null;
+        if (geometry == null) { return; }
+        ChartSeries? tmSeries = geometry.series;
+        if (tmSeries == null) { return; }
         ChartView.PanelHead(app, x, y, w, h, o.title);
         Canvas c = app.canvas;
         c.FillRect(geometry.x, geometry.y, geometry.w, geometry.h, geometry.background);
@@ -88,8 +90,8 @@ public partial class ChartView {
             }
         }
         c.PopClip();
-        if (ChartView.HoverBlocked(app) || geometry.series.silent || geometry.series.hidden) { return; }
-        TmRect hover = geometry.HitRect(ChartView.PointerX(app), ChartView.PointerY(app));
+        if (ChartView.HoverBlocked(app) || tmSeries.silent || tmSeries.hidden) { return; }
+        TmRect? hover = geometry.HitRect(ChartView.PointerX(app), ChartView.PointerY(app));
         if (hover == null) { return; }
         int hoverStroke = ChartColor.ContrastFg(hover.fill);
         c.DrawRoundRect(hover.x, hover.y, hover.w, hover.h, 0, hoverStroke, app.Scale(2));
@@ -117,7 +119,7 @@ public partial class ChartView {
     }
 
     // 虚拟根语义的全树 preorder 下标（命中事件 dataIndex）。
-    public static int TmNodeIndex(List<ChartNode> nodes, ChartNode target) {
+    public static int TmNodeIndex(List<ChartNode> nodes, ChartNode? target) {
         if (nodes == null || target == null) { return 0 - 1; }
         int offset = 0;
         for (int i = 0; i < nodes.Count; i = i + 1) {
@@ -130,7 +132,7 @@ public partial class ChartView {
     }
 
     // levels[min(depth, levels.Count-1)]；无 levels 返回 null。
-    public static ChartLevel TmLevel(ChartSeries s, int depth) {
+    public static ChartLevel? TmLevel(ChartSeries s, int depth) {
         if (s == null || s.levels == null || s.levels.Count < 1) { return null; }
         if (depth < 0) { depth = 0; }
         if (depth >= s.levels.Count) { depth = s.levels.Count - 1; }
@@ -141,8 +143,9 @@ public partial class ChartView {
     public static bool TmAnyLevelColor(ChartSeries s) {
         if (s.levels == null) { return false; }
         for (int i = 0; i < s.levels.Count; i = i + 1) {
-            if (s.levels[i] != null && s.levels[i].color != null
-            && s.levels[i].color.Count > 0) { return true; }
+            ChartLevel? lvItem = s.levels[i];
+            List<int>? lvCol = lvItem != null ? lvItem.color : null;
+            if (lvCol != null && lvCol.Count > 0) { return true; }
         }
         return false;
     }
@@ -152,7 +155,7 @@ public partial class ChartView {
     // 「级0 无级色时注入全局调色板」语义下，深度 0（或 levels 全空
     // 的钳位路径）用主题调色板；更深无声明 → null（继承父级）。
     public static TmStyle TmStyleOf(App app, ChartSeries s, int depth) {
-        ChartLevel lv = ChartView.TmLevel(s, depth);
+        ChartLevel? lv = ChartView.TmLevel(s, depth);
         TmStyle st = new TmStyle();
         int sc = app.Scale(1);
         if (lv != null && lv.borderWidth >= 0) { st.borderWidth = lv.borderWidth * sc; }
@@ -183,12 +186,14 @@ public partial class ChartView {
         else if (s.tmUpperHeight >= 0) { uhRaw = s.tmUpperHeight; }
         int uh = st.upperShow == 1 ? app.Scale(uhRaw) : 0;
         st.upperHeight = st.borderWidth > uh ? st.borderWidth : uh;
-        if (lv != null && lv.color != null && lv.color.Count > 0) {
-            st.color = lv.color;
+        List<int>? lvCol = lv != null ? lv.color : null;
+        if (lvCol != null && lvCol.Count > 0) {
+            st.color = lvCol;
         } else if (s.levels.Count < 1
         || (depth == 0 && !ChartView.TmAnyLevelColor(s))) {
-            st.color = new List<int>();
-            for (int pi = 0; pi < 9; pi = pi + 1) { st.color.Add(ChartColor.Palette(app.theme, pi)); }
+            List<int> pal = new List<int>();
+            for (int pi = 0; pi < 9; pi = pi + 1) { pal.Add(ChartColor.Palette(app.theme, pi)); }
+            st.color = pal;
         }
         st.colorMappingBy = lv != null ? lv.colorMappingBy : 0;
         return st;
@@ -205,7 +210,8 @@ public partial class ChartView {
     // dim > 0 = 多维 value 对应维原始值（treemap-visual 维 3）。
     public static double TmNodeValue(ChartNode n, int dim) {
         if (n == null) { return 0; }
-        if (dim > 0 && n.vals != null && dim < n.vals.Count) { return n.vals[dim]; }
+        List<int>? nvals = n.vals;
+        if (dim > 0 && nvals != null && dim < nvals.Count) { return nvals[dim]; }
         return ChartView.TreemapValue(n);
     }
 
@@ -388,7 +394,7 @@ public partial class ChartView {
     // 按级映射子色并递归；叶子填充 + 描边 + 标签。rects 收集全部格子
     // （父先子后，倒序即命中序）。self = 当前节点（虚拟根传 null），
     // nodes = 其子列表（虚拟根传 lead.tree）。
-    internal static void TmLayout(App app, ChartSeries s, ChartNode self,
+    internal static void TmLayout(App app, ChartSeries s, ChartNode? self,
     List<ChartNode> nodes, int depth,
     int rx, int ry, int rw, int rh,
     int desigColor, int desigSat,
@@ -506,7 +512,7 @@ public partial class ChartView {
 
         // ---- 官方 buildVisualMapping：color 数组 > (单色 ×
         // colorSaturation 域)；映射不到则子级继承 designated ----
-        List<int> colorRange = st.color;
+        List<int>? colorRange = st.color;
         bool useSatRange = (colorRange == null || colorRange.Count < 1)
         && st.hasColorSat == 1 && color != 0;
         if (colorRange != null && colorRange.Count < 1) { colorRange = null; }

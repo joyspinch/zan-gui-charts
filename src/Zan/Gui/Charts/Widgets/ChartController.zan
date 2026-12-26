@@ -8,13 +8,13 @@ namespace Zan.Gui.Charts;
 // SetOption 整体替换并重置 Restore 基线；ShowLoading/SetEmptyMessage
 // 等只切状态字。每次变更递增 Version 并抛 DataChanged。
 public class ChartController {
-    public ChartOption option;
-    public ChartOption initialOption;
+    public ChartOption? option = null;
+    public ChartOption? initialOption = null;
     public int version;
-    public string status;
-    public string statusMessage;
+    public string status = "";
+    public string statusMessage = "";
     public bool disposed;
-    public ChartEventHub eventHub;
+    public ChartEventHub eventHub = new ChartEventHub();
 
     // 构造 controller。option 为 null 时用空 ChartOption 兜底；
     // initialOption 快照作为 Restore() 的基线。
@@ -33,10 +33,11 @@ public class ChartController {
 
     // 当前 option（内部引用，勿改写——改数据走 SetData/AppendData，
     // 整体替换走 SetOption）。
-    public ChartOption Option() { return this.option; }
+    public ChartOption? Option() { return this.option; }
     // 返回当前 option 的深复制，调用方不能通过返回值改写 controller。
-    public ChartOption GetOption() {
-        if (this.option != null) { return this.option.Clone(); }
+    public ChartOption? GetOption() {
+        ChartOption? opt = this.option;
+        if (opt != null) { return opt.Clone(); }
         return null;
     }
     // 每次 mutation（SetOption/SetData/Append/Clear/Restore/状态切换）
@@ -107,7 +108,7 @@ public class ChartController {
         this.RaiseEvent(e);
     }
 
-    ChartSeries MutableSeries(int index) {
+    ChartSeries? MutableSeries(int index) {
         if (disposed || option == null || option.series == null
         || index < 0 || index >= option.series.Count) { return null; }
         return option.series[index];
@@ -118,9 +119,12 @@ public class ChartController {
         this.statusMessage = "";
         if (checkEmpty) {
             this.status = "empty";
-            for (int i = 0; i < option.series.Count; i = i + 1) {
-                ChartSeries series = option.series[i];
-                if (series != null && series.HasPayload()) { this.status = "ready"; break; }
+            ChartOption? opt = this.option;
+            if (opt != null) {
+                for (int i = 0; i < opt.series.Count; i = i + 1) {
+                    ChartSeries series = opt.series[i];
+                    if (series != null && series.HasPayload()) { this.status = "ready"; break; }
+                }
             }
         }
         this.version = this.version + 1;
@@ -128,8 +132,8 @@ public class ChartController {
     }
 
     // 替换标量数据。null 等价于 ClearData，越界时不修改版本。
-    public void SetData(int seriesIndex, List<ChartData> data) {
-        ChartSeries series = this.MutableSeries(seriesIndex);
+    public void SetData(int seriesIndex, List<ChartData>? data) {
+        ChartSeries? series = this.MutableSeries(seriesIndex);
         if (series == null) { return; }
         if (data == null) { series.ClearPayload(); }
         else { series.data = data; }
@@ -137,7 +141,7 @@ public class ChartController {
     }
 
     public void AppendData(int seriesIndex, List<ChartData> data) {
-        ChartSeries series = this.MutableSeries(seriesIndex);
+        ChartSeries? series = this.MutableSeries(seriesIndex);
         if (series == null || data == null || data.Count == 0) { return; }
         // 传入系列自身的数据表时，循环边界不能随追加增长。
         int n = data.Count;
@@ -148,7 +152,7 @@ public class ChartController {
 
     // 直接写目标表，批量追加只发一次通知。
     public void AppendValues(int seriesIndex, List<int> values) {
-        ChartSeries series = this.MutableSeries(seriesIndex);
+        ChartSeries? series = this.MutableSeries(seriesIndex);
         if (series == null || values == null || values.Count == 0) { return; }
         if (series.data == null) { series.data = new List<ChartData>(); }
         for (int i = 0; i < values.Count; i = i + 1) { series.data.Add(ChartData.Of(values[i])); }
@@ -159,9 +163,10 @@ public class ChartController {
 
     // 清空所有系列的数据，保留 option 的图表类型、样式和轴配置。
     public void Clear() {
-        if (this.disposed || this.option == null || this.option.series == null) { return; }
-        for (int i = 0; i < this.option.series.Count; i = i + 1) {
-            if (this.option.series[i] != null) { this.option.series[i].ClearPayload(); }
+        ChartOption? opt = this.option;
+        if (this.disposed || opt == null) { return; }
+        for (int i = 0; i < opt.series.Count; i = i + 1) {
+            if (opt.series[i] != null) { opt.series[i].ClearPayload(); }
         }
         this.status = "empty";
         this.statusMessage = "";
@@ -173,7 +178,8 @@ public class ChartController {
     // （SetData/Append）不在快照基线内，会被一并丢弃。
     public void Restore() {
         if (this.disposed) { return; }
-        this.option = this.initialOption != null ? this.initialOption.Clone() : null;
+        ChartOption? initOpt = this.initialOption;
+        this.option = initOpt != null ? initOpt.Clone() : null;
         this.status = "ready";
         this.statusMessage = "";
         this.version = this.version + 1;

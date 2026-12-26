@@ -6,7 +6,7 @@ namespace Zan.Gui.Charts;
 
 public partial class Chart {
     // 强类型实体主方法：elapsed 映射。
-    public static double BrkElapsedItems(List<ChartBreakResolvedItem> items, double v) {
+    public static double BrkElapsedItems(List<ChartBreakResolvedItem>? items, double v) {
         if (items == null) { return v; }
         double elapsed = 0.0;
         double lastEnd = 0.0;
@@ -32,7 +32,7 @@ public partial class Chart {
     }
 
     // 强类型实体主方法：逆映射。
-    public static double BrkUnelapsedItems(List<ChartBreakResolvedItem> items, double e) {
+    public static double BrkUnelapsedItems(List<ChartBreakResolvedItem>? items, double e) {
         if (items == null) { return e; }
         double lastElapsedEnd = 0.0;
         double lastBreakEnd = 0.0;
@@ -64,7 +64,7 @@ public partial class Chart {
     // v ≤ brk.vmax 且 v > brk.vmin → 断带内线性映射进 gapReal 停；
     // v ≤ brk.vmin → 加 (v - lastBreakEnd) 停；否则跳过整个断带
     // （加 vmin-lastBreakEnd+gapReal）。断带外尾部补 (v-lastBreakEnd)。
-    public static double BrkElapsed(List<ChartBreak> breaks, List<double> gapReals,
+    public static double BrkElapsed(List<ChartBreak>? breaks, List<double>? gapReals,
                              double v) {
         if (breaks == null || gapReals == null) { return v; }
         List<ChartBreakResolvedItem> items = new List<ChartBreakResolvedItem>();
@@ -237,7 +237,7 @@ public partial class Chart {
     // A15：断带的像素区间（升序、钳在绘图区内）。kind：0=左值轴
     // 1=右值轴（区间是 y 段），2=X 数值/时间轴（区间是 x 段）。
     public static List<int> BrkPixelBands(ChartFrame f, int kind) {
-        List<ChartBreak> brks = f.brkL;
+        List<ChartBreak>? brks = f.brkL;
         if (kind == 1) { brks = f.brkR; }
         if (kind == 2) { brks = f.brkX; }
         List<int> bands = new List<int>();

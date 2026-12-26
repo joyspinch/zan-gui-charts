@@ -8,12 +8,12 @@ namespace Zan.Gui.Charts.Polar;
 internal class ChartChordGeometry {
     internal int pad;
     internal int top;
-    internal ChartSeries lead;
-    internal ChordLayout layout;
-    internal List<ChartLink> links;
+    internal ChartSeries? lead = null;
+    internal ChordLayout layout = new ChordLayout();
+    internal List<ChartLink> links = new List<ChartLink>();
     internal int nn;
     internal int nr;
-    internal List<bool> nodeHid;
+    internal List<bool> nodeHid = new List<bool>();
     internal int hoverNode;
     internal int dataNode;
     internal int dataRibbon;
@@ -126,7 +126,7 @@ internal class ChartChordGeometry {
         ringW = lead.chordRingWidthPct > 0 ? lead.chordRingWidthPct : 22;
         rInner0 = r * (100 - ringW) / 100;
     }
-    internal ChartHit Hit(App app, ChartOption o, int mxH, int myH, int g) {
+    internal ChartHit? Hit(App app, ChartOption o, int mxH, int myH, int g) {
         if (g <= 0 || lead == null || lead.hidden || lead.silent) { return null; }
         int dataNode = -1; int dataRibbon = -1; int hoverNode = -1;
         int hoverRibbon = 0 - 1;

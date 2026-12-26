@@ -8,7 +8,7 @@ public class ChartData {
     int val;
     double number;
     bool numberSet;
-    string name;  // "" = 继承系列名称
+    string name = "";  // "" = 继承系列名称
     int color;  // 0 = 继承系列颜色
     bool hidden;  // 饼图扇区隐藏（不进 total/角度/tooltip）
     bool selected;  // 饼图扇区静态选中：沿中角外偏 selectedOffset
@@ -18,24 +18,24 @@ public class ChartData {
     int offY;  // ECharts symbolOffset 逐项纵向偏移（px）
     bool offSet;  // 是否声明了 symbolOffset
     bool gap;  // ECharts data 项 '-'（断线）：不画点/不连线/不进极值
-    string symbol;  // ECharts 逐项 symbol 覆盖（"" = 继承系列）
-    string labelText;  // ECharts data[i].label.formatter 结果覆盖：非空时数值
+    string symbol = "";  // ECharts 逐项 symbol 覆盖（"" = 继承系列）
+    string labelText = "";  // ECharts data[i].label.formatter 结果覆盖：非空时数值
                       // 标签直接显示该文本（bar10 Forecast 的标签是两系
                       // 列之和，模板无法表达）
     int labelSide;  // ECharts label.position 逐项覆盖：0 = 继承系列，
                       // 1 = 左、2 = 右（bar8 正负交错标签）
     bool labelHide;  // ECharts data[i].label.show=false：graph 节点标签
                       // 逐点隐藏（les-miserables 仅 5 个枢纽节点显标）
-    string labelFmtT;  // ECharts data[i].label.formatter **模板**（含 {a}{b}
+    string labelFmtT = "";  // ECharts data[i].label.formatter **模板**（含 {a}{b}
                       // {c}{d} 或 rich 标记，pie-rich-text 的 {title|{b}}
                       // 多行底板标签）；"" = 跟随系列模板。与 labelText
                       // 区分：那是无令牌的成品文本（bar10 两系列之和）。
-    ChartTextStyle dlabel;  // ECharts data[i].label 完整文本样式（color/
+    ChartTextStyle? dlabel = null;  // ECharts data[i].label 完整文本样式（color/
                       // fontSize/rich/盒底板），非 null 时饼标签按它
                       // 渲染（覆盖系列级 label）；null = 跟随系列。
     bool hasCat;  // graph 节点声明了 category（下文 cat 生效）
     int cat;  // graph 节点类别下标（颜色 = 类别调色板）
-    ChartItemStyle itemStyle;  // ECharts data 项逐根 itemStyle（bar-data-color
+    ChartItemStyle? itemStyle = null;  // ECharts data 项逐根 itemStyle（bar-data-color
                               // 的逐柱颜色、bar-stack-borderRadius 的逐柱
                               // 圆角）；null = 跟随系列 itemStyle。渲染器
                               // 只读 normal 态，读前须判空。
@@ -141,12 +141,14 @@ public class ChartData {
         d.gap = this.gap; d.symbol = this.symbol;
         d.labelText = this.labelText; d.labelSide = this.labelSide;
         d.labelFmtT = this.labelFmtT;
-        d.dlabel = this.dlabel != null ? this.dlabel.Clone() : null;
+        ChartTextStyle? dl = this.dlabel;
+        d.dlabel = dl != null ? dl.Clone() : null;
         d.labelHide = this.labelHide;
         d.calDay = this.calDay;
         d.heatX = this.heatX; d.heatY = this.heatY;
         d.hasCat = this.hasCat; d.cat = this.cat;
-        d.itemStyle = this.itemStyle != null ? this.itemStyle.Clone() : null;
+        ChartItemStyle? isty = this.itemStyle;
+        d.itemStyle = isty != null ? isty.Clone() : null;
         return d;
     }
 }

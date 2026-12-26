@@ -69,7 +69,7 @@ internal class ChartGeoOverlayGeometry {
                     }
                 }
             }
-            ChartVisualMap sizeMap = null; ChartVisualMap colorMap = null;
+            ChartVisualMap? sizeMap = null; ChartVisualMap? colorMap = null;
             for (int vi = 0; vi < option.visualMaps.Count; vi = vi + 1) {
                 ChartVisualMap mapOption = option.visualMaps[vi];
                 if (mapOption.type != 0 || (mapOption.seriesIndex >= 0 && mapOption.seriesIndex != userIndex)) { continue; }
@@ -125,12 +125,13 @@ internal class ChartGeoOverlayGeometry {
         return result;
     }
 
-    internal ChartHit Hit(int px, int py) {
+    internal ChartHit? Hit(int px, int py) {
         for (int si = series.Count - 1; si >= 0; si = si - 1) {
             ChartGeoSeries item = series[si];
-            if (item.series.silent) { continue; }
+            ChartSeries? itemSeries = item.series;
+            if (itemSeries == null || itemSeries.silent) { continue; }
             // 保留图层优先级，同层重叠时选择最近圆心，等距取后绘制的点。
-            ChartGeoPoint nearest = null;
+            ChartGeoPoint? nearest = null;
             int distance = 0;
             for (int pi = item.points.Count - 1; pi >= 0; pi = pi - 1) {
                 ChartGeoPoint p = item.points[pi];
@@ -143,7 +144,7 @@ internal class ChartGeoOverlayGeometry {
                 }
             }
             if (nearest != null) {
-                ChartHit hit = ChartHit.Of(ChartElementType.ScatterPoint, item.index, item.series.name,
+                ChartHit hit = ChartHit.Of(ChartElementType.ScatterPoint, item.index, itemSeries.name,
                     nearest.index, nearest.name, nearest.value, nearest.x, nearest.y);
                 hit.numberValueSet = true; hit.numberValue = nearest.value; return hit;
             }
@@ -152,7 +153,7 @@ internal class ChartGeoOverlayGeometry {
                 ChartGeoPath path = item.paths[li];
                 for (int pi = 0; pi + 1 < path.xs.Count; pi = pi + 1) {
                     if (ChartView.DistToSeg(px, py, path.xs[pi], path.ys[pi], path.xs[pi + 1], path.ys[pi + 1]) < hitPadding) {
-                        return ChartHit.Of(ChartElementType.LinePoint, item.index, item.series.name, path.index, path.name, 0, px, py);
+                        return ChartHit.Of(ChartElementType.LinePoint, item.index, itemSeries.name, path.index, path.name, 0, px, py);
                     }
                 }
             }
@@ -163,13 +164,16 @@ internal class ChartGeoOverlayGeometry {
     internal void Draw(App app, ChartOption option) {
         Canvas canvas = app.canvas;
         canvas.PushClip(x, y, w, h);
-        ChartHit hit = ChartView.PaintHit(app, ChartElementType.ScatterPoint);
-        ChartHit pathHit = ChartView.PaintHit(app, ChartElementType.LinePoint);
-        ChartGeoPoint hovered = null;
+        ChartHit? hit = ChartView.PaintHit(app, ChartElementType.ScatterPoint);
+        ChartHit? pathHit = ChartView.PaintHit(app, ChartElementType.LinePoint);
+        ChartGeoPoint? hovered = null;
         string metric = "";
         bool isDark = app.HostIsDark();
         for (int si = 0; si < series.Count; si = si + 1) {
-            ChartGeoSeries item = series[si]; int lineColor = ChartColor.WithAlpha(item.color, item.alpha);
+            ChartGeoSeries item = series[si];
+            ChartSeries? itemSeries = item.series;
+            if (itemSeries == null) { continue; }
+            int lineColor = ChartColor.WithAlpha(item.color, item.alpha);
             if (item.dash > 0) {
                 for (int li = 0; li < item.paths.Count; li = li + 1) {
                     ChartGeoPath path = item.paths[li];
@@ -180,7 +184,7 @@ internal class ChartGeoOverlayGeometry {
                     if (pathActive && option.showTooltip) {
                         List<TooltipRow> prows = new List<TooltipRow>();
                         if (path.name.Length > 0) { prows.Add(TooltipRow.Of(0, path.name)); }
-                        prows.Add(TooltipRow.KeyVal(item.color, item.series.name.Length > 0 ? item.series.name : "Path",
+                        prows.Add(TooltipRow.KeyVal(item.color, itemSeries.name.Length > 0 ? itemSeries.name : "Path",
                             Convert.ToString(path.xs.Count) + " pts"));
                         ChartView.TooltipCard(app, ChartView.PointerX(app), ChartView.PointerY(app), x + w, prows);
                     }
@@ -198,7 +202,7 @@ internal class ChartGeoOverlayGeometry {
                         if (option.showTooltip) {
                             List<TooltipRow> prows = new List<TooltipRow>();
                             if (path.name.Length > 0) { prows.Add(TooltipRow.Of(0, path.name)); }
-                            prows.Add(TooltipRow.KeyVal(item.color, item.series.name.Length > 0 ? item.series.name : "Path",
+                            prows.Add(TooltipRow.KeyVal(item.color, itemSeries.name.Length > 0 ? itemSeries.name : "Path",
                                 Convert.ToString(path.xs.Count) + " pts"));
                             ChartView.TooltipCard(app, ChartView.PointerX(app), ChartView.PointerY(app), x + w, prows);
                         }
@@ -206,17 +210,17 @@ internal class ChartGeoOverlayGeometry {
                     }
                 }
             }
-            ChartItemStateStyle normal = item.series.itemStyle != null ? item.series.itemStyle.normal : null;
+            ChartItemStateStyle? normal = itemSeries.itemStyle != null ? itemSeries.itemStyle.normal : null;
             int border = normal != null && normal.borderColor != 0 ? ChartColor.WithAlpha(normal.borderColor, item.alpha) : 0;
             int width = normal != null && normal.borderWidth > 0 ? app.Scale(normal.borderWidth) : 0;
             for (int pi = 0; pi < item.points.Count; pi = pi + 1) {
                 ChartGeoPoint p = item.points[pi];
                 bool ptActive = hit != null && hit.seriesIndex == item.index && hit.dataIndex == p.index;
-                if (ptActive) { hovered = p; metric = item.series.name; }
+                if (ptActive) { hovered = p; metric = itemSeries.name; }
                 else {
                     Chart.DrawSymbol(canvas, p.x, p.y, p.radius, "circle", ChartColor.WithAlpha(p.color, item.alpha), border, width);
                 }
-                if (item.series.labelShow && p.name.Length > 0 && (item.series.labelPos == "right" || item.series.labelPos.Length == 0)) {
+                if (itemSeries.labelShow && p.name.Length > 0 && (itemSeries.labelPos == "right" || itemSeries.labelPos.Length == 0)) {
                     ChartView.DrawTextClamped(canvas, p.x + p.radius + labelGap, Canvas.CenterTextYAt(p.y, font), p.name, labelColor, font, x, y, w, h);
                 }
             }
@@ -240,17 +244,17 @@ internal class ChartGeoPath {
     internal List<int> xs = new List<int>();
     internal List<int> ys = new List<int>();
     internal int index;
-    internal string name;
+    internal string name = "";
 }
 
 internal class ChartGeoPoint {
     internal int x; internal int y; internal int radius;
     internal int color; internal int index; internal int value;
-    internal string name;
+    internal string name = "";
 }
 
 internal class ChartGeoSeries {
-    internal ChartSeries series;
+    internal ChartSeries? series = null;
     internal int index;
     internal int color; internal int alpha; internal int width;
     internal int dash; internal int gap;

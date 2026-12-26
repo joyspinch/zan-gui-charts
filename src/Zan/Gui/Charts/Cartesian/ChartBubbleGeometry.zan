@@ -20,7 +20,7 @@ internal class ChartBubbleGeometry {
     internal int plotH;
     internal int maxW;
 
-    internal static ChartBubbleGeometry Create(App app, ChartOption o, int x, int y, int w, int h) {
+    internal static ChartBubbleGeometry? Create(App app, ChartOption o, int x, int y, int w, int h) {
         int pad = app.theme.paddingMedium;
         int axisFs = ChartFonts.AxisLabel(app);
         int plotTop = Chart.PanelContentTop(app, x, y, w, o.title, o.series, o.showLegend);
@@ -95,11 +95,11 @@ internal class ChartBubbleGeometry {
         return geometry;
     }
 
-    internal ChartHit Hit(App app, ChartOption option, int px, int py, int growth) {
+    internal ChartHit? Hit(App app, ChartOption option, int px, int py, int growth) {
         if (growth <= 0 || px < plotX || px >= plotX + plotW || py < plotY || py >= plotY + plotH) { return null; }
         int root = ChartView.ISqrt(maxW);
         if (root < 1) { root = 1; }
-        ChartHit best = null;
+        ChartHit? best = null;
         long distance = 0;
         for (int si = 0; si < option.series.Count; si = si + 1) {
             ChartSeries series = option.series[si];
@@ -116,10 +116,11 @@ internal class ChartBubbleGeometry {
                 long current = dx * dx + dy * dy;
                 if (radius > 0 && current <= (long)grab * grab && (best == null || current <= distance)) {
                     distance = current;
-                    best = ChartHit.Of(ChartElementType.ScatterPoint, si, series.name, i,
+                    ChartHit hit = ChartHit.Of(ChartElementType.ScatterPoint, si, series.name, i,
                     "#" + Convert.ToString(i + 1), bubble.y, px, py);
-                    best.xValueSet = true; best.xValue = bubble.x;
-                    best.yValueSet = true; best.yValue = bubble.y; best.axisIndex = series.axisIndex;
+                    hit.xValueSet = true; hit.xValue = bubble.x;
+                    hit.yValueSet = true; hit.yValue = bubble.y; hit.axisIndex = series.axisIndex;
+                    best = hit;
                 }
             }
         }

@@ -5,13 +5,13 @@ using Zan.Gui.Charts;
 namespace Zan.Gui.Charts.Hierarchy;
 
 internal class ChartSankeyGeometry {
-    internal List<ChartSeries> series;
-    internal ChartSeries lead;
+    internal List<ChartSeries> series = new List<ChartSeries>();
+    internal ChartSeries? lead = null;
     internal int leadSeriesIndex;
-    internal List<ChartLink> links;
+    internal List<ChartLink> links = new List<ChartLink>();
     internal int top;
     internal int pad;
-    internal List<SankeyNodeLayout> nodes;
+    internal List<SankeyNodeLayout> nodes = new List<SankeyNodeLayout>();
     internal int li;
     internal int relaxRounds;
     internal int maxLayer;
@@ -144,7 +144,7 @@ internal class ChartSankeyGeometry {
         maxFlow = 1; maxTh = app.Scale(10);
         for (int i = 0; i < links.Count; i = i + 1) { if (links[i].val > maxFlow) { maxFlow = links[i].val; } }
     }
-    internal ChartHit Hit(App app, ChartOption o, int mx, int my, int g) {
+    internal ChartHit? Hit(App app, ChartOption o, int mx, int my, int g) {
         if (g <= 0 || nodes == null || lead == null || lead.hidden || lead.silent) { return null; }
         bool insideSankey = mx >= x + pad && mx < x + w - pad
         && my >= top && my < top + areaH;

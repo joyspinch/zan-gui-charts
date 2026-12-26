@@ -12,9 +12,9 @@ public class GaugeDetail {
     public int borderColor;
     public int width;
     public int height;
-    public ChartPosition offsetCenter;
-    public string formatter;
-    public ChartTextStyle textStyle;
+    public ChartPosition offsetCenter = new ChartPosition();
+    public string formatter = "";
+    public ChartTextStyle textStyle = ChartTextStyle.Create();
     public bool valueAnimation;
 
     public static GaugeDetail Create() {

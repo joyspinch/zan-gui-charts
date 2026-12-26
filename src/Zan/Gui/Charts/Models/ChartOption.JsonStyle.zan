@@ -54,20 +54,21 @@ public partial class ChartOption {
         // label.rich：对象键序 = 声明序（JsonValue keys 保序）。
         JsonValue rv = v["rich"];
         if (rv.IsObject()) {
-            text.rich = new List<ChartRichStyle>();
+            List<ChartRichStyle> richList = new List<ChartRichStyle>();
             for (int i = 0; i < rv.keys.Count; i = i + 1) {
                 ChartRichStyle rs = ChartRichStyle.Create();
                 rs.name = rv.keys[i];
                 ChartOption.ParseRichStyle(rv.vals[i], rs);
-                text.rich.Add(rs);
+                richList.Add(rs);
             }
+            text.rich = richList;
         }
     }
 
     // padding：number → 四边；[v,h] → 纵横；[t,r,b,l] → 逐边。
     // 写入 text（非 null）或 rs（非 null）的 pad 四字段。负值合法
     // （gauge-speed 的 [0,0,-20,10]），按四舍五入（远离零）取整。
-    public static void ParsePaddingInto(JsonValue pv, ChartTextStyle text, ChartRichStyle rs) {
+    public static void ParsePaddingInto(JsonValue pv, ChartTextStyle? text, ChartRichStyle? rs) {
         int t = 0 - 1;
         int r = 0 - 1;
         int b = 0 - 1;
@@ -163,10 +164,10 @@ public partial class ChartOption {
     }
 
     // 通用颜色/渐变色解析辅助：渐变对象写入 stops 并取首停兜底色，普通色交 ParseColor。
-    public static int ParseColorOrGrad(JsonValue cv, int currentColor, ref List<int> stopsOut) {
+    public static int ParseColorOrGrad(JsonValue cv, int currentColor, ref List<int>? stopsOut) {
         if (cv == null) { return currentColor; }
         if (cv.IsObject()) {
-            List<int> stops = ChartOption.ParseGradStops(cv);
+            List<int>? stops = ChartOption.ParseGradStops(cv);
             if (stops != null && stops.Count > 0) { stopsOut = stops; return stops[0]; }
             return currentColor;
         }
@@ -222,7 +223,7 @@ public partial class ChartOption {
     // 解析 [x,y] 数组为标量坐标；元素不足两个或非数组时返回 dflt。
     // dflt 允许 null（cs.center 等字段语义就是 null = 未设）：此时
     // 元素缺失用 Auto 兜底，不能解引用 dflt。
-    public static ChartPosition ParsePoint(JsonValue v, ChartPosition dflt) {
+    public static ChartPosition? ParsePoint(JsonValue v, ChartPosition? dflt) {
         if (v == null || !v.IsArray() || v.Count() < 2) { return dflt; }
         if (dflt == null) {
             // ECharts center 缺省即 ['50%','50%']，元素缺失按它兜底。
@@ -328,7 +329,8 @@ public partial class ChartOption {
         JsonValue title = v["title"];
         if (title.IsObject()) {
             gauge.title.show = title.Bool("show", gauge.title.show);
-            gauge.title.offsetCenter = ChartOption.ParsePoint(title.Get("offsetCenter"), gauge.title.offsetCenter);
+            ChartPosition? titleOff = ChartOption.ParsePoint(title.Get("offsetCenter"), gauge.title.offsetCenter);
+            if (titleOff != null) { gauge.title.offsetCenter = titleOff; }
             ChartOption.ParseTextStyle(title.Get("textStyle"), gauge.title.textStyle);
             ChartOption.ParseTextStyle(title, gauge.title.textStyle);
         }
@@ -342,7 +344,8 @@ public partial class ChartOption {
             if (detail.Has("borderColor")) { gauge.detail.borderColor = ChartOption.ParseColor(detail["borderColor"], gauge.detail.borderColor); }
             gauge.detail.width = detail.Int("width", gauge.detail.width);
             gauge.detail.height = detail.Int("height", gauge.detail.height);
-            gauge.detail.offsetCenter = ChartOption.ParsePoint(detail.Get("offsetCenter"), gauge.detail.offsetCenter);
+            ChartPosition? detailOff = ChartOption.ParsePoint(detail.Get("offsetCenter"), gauge.detail.offsetCenter);
+            if (detailOff != null) { gauge.detail.offsetCenter = detailOff; }
             gauge.detail.formatter = detail.Str("formatter", gauge.detail.formatter);
             ChartOption.ParseTextStyle(detail.Get("textStyle"), gauge.detail.textStyle);
             // ECharts 5 把样式键直接挂在 detail 上（gauge-speed 的
@@ -380,8 +383,8 @@ public partial class ChartOption {
 
     // 解析 itemStyle：顶层字段并入 normal，再叠加
     // normal/emphasis 子对象（ECharts 的紧凑与完整两种形式）。
-    public static void ParseItemStyle(JsonValue v, ChartItemStyle style) {
-        if (v == null || !v.IsObject()) { return; }
+    public static void ParseItemStyle(JsonValue v, ChartItemStyle? style) {
+        if (style == null || v == null || !v.IsObject()) { return; }
         // {normal: {...}, emphasis: {...}}.
         ChartOption.ParseItemStateStyle(v, style.normal);
         ChartOption.ParseItemStateStyle(v.Get("normal"), style.normal);

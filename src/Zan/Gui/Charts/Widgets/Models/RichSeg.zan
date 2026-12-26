@@ -6,9 +6,9 @@ using System;
 namespace Zan.Gui.Charts;
 
 public class RichSeg {
-    public string text;
+    public string text = "";
     public int line;  // 行号 0..
-    public ChartRichStyle st;  // null = 纯文本段
+    public ChartRichStyle? st = null; // null = 纯文本段
     public int x;
     public int y;
     public int w;

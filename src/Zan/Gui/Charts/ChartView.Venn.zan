@@ -17,12 +17,12 @@ public partial class ChartView {
     ChartOption o, int g) {
         Canvas c = app.canvas;
         Theme t = app.theme;
-        ChartPreparedPanel panel = ChartView.PaintPanel(o, x, y, w, h);
-        ChartVennGeometry geometry = panel != null ? panel.vennGeometry : null;
+        ChartPreparedPanel? panel = ChartView.PaintPanel(o, x, y, w, h);
+        ChartVennGeometry? geometry = panel != null ? panel.vennGeometry : null;
         if (geometry == null) { return; }
         if (geometry.layout == null) { return; }
         ChartView.PanelHead(app, x, y, w, h, o.title);
-        ChartSeries lead = geometry.lead;
+        ChartSeries? lead = geometry.lead;
         if (lead == null || lead.hidden) { return; }
         int pad = geometry.pad;
         int top = geometry.top;
@@ -38,7 +38,7 @@ public partial class ChartView {
 
         int mx = ChartView.PointerX(app);
         int my = ChartView.PointerY(app);
-        ChartHit hit = ChartView.PaintHit(app, ChartElementType.VennCircle);
+        ChartHit? hit = ChartView.PaintHit(app, ChartElementType.VennCircle);
         int hitIdx = hit != null ? hit.dataIndex : -1;
         bool vennDark = app.HostIsDark();
         int fillA = (hitIdx == 0 || hitIdx == 2) ? ChartColor.HoverTint(colA, vennDark) : colA;
@@ -99,8 +99,8 @@ public partial class ChartView {
     }
 
     // 集合名：data 项 name，缺失时用回退名。
-    public static string VennName(ChartSeries s, int i, string fallback) {
-        if (s.data.Count > i && s.data[i].name.Length > 0) { return s.data[i].name; }
+    public static string VennName(ChartSeries? s, int i, string fallback) {
+        if (s != null && s.data.Count > i && s.data[i].name.Length > 0) { return s.data[i].name; }
         return fallback;
     }
 

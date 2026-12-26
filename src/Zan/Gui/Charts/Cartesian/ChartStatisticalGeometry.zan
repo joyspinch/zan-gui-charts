@@ -5,13 +5,13 @@ using Zan.Gui.Charts;
 namespace Zan.Gui.Charts.Cartesian;
 
 internal class ChartStatisticalGeometry {
-    internal ChartFrame frame;
+    internal ChartFrame frame = new ChartFrame();
     internal bool horizontal;
     internal List<int> seriesIndices = new List<int>();
     internal int count;
     internal bool boxes;
 
-    internal static ChartStatisticalGeometry Create(App app, ChartOption o, int x, int y, int w, int h) {
+    internal static ChartStatisticalGeometry? Create(App app, ChartOption o, int x, int y, int w, int h) {
         string kind = ChartView.DispatchKind(o);
         if (kind != "box" && kind != "error") { return null; }
         ChartStatisticalGeometry geometry = new ChartStatisticalGeometry();
@@ -47,7 +47,7 @@ internal class ChartStatisticalGeometry {
         return geometry;
     }
 
-    internal ChartHit Hit(ChartOption o, int x, int y, int growth) {
+    internal ChartHit? Hit(ChartOption o, int x, int y, int growth) {
         ChartFrame f = frame;
         if (growth <= 0 || f == null || count < 1 || x < f.plotX || x >= f.plotX + f.plotW
         || y < f.plotY || y >= f.plotY + f.plotH) { return null; }

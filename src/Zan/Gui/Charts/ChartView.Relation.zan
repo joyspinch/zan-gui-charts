@@ -44,7 +44,7 @@ public partial class ChartView {
             for (int ni = 0; ni < nodeNames.Count; ni = ni + 1) { fp = (long)ChartView.FoldStr((int)fp, nodeNames[ni], 29); }
         }
         if (ChartView.forceCache == null) { ChartView.forceCache = new List<ForceLayoutCache>(); }
-        ForceLayout hit = ForceLayoutCache.Lookup(ChartView.forceCache, (int)fp);
+        ForceLayout? hit = ForceLayoutCache.Lookup(ChartView.forceCache, (int)fp);
         if (hit != null) { return hit; }
         ForceLayout layout = ForceLayout.OfKNamed(links, nodeNames, r, w, h, scaling, gravity, repulsion, edgeLength);
         ForceLayoutCache.Store(ChartView.forceCache, (int)fp, layout, 4);
@@ -62,14 +62,14 @@ public partial class ChartView {
     ChartOption o, int g) {
         Canvas c = app.canvas;
         Theme t = app.theme;
-        ChartPreparedPanel panel = ChartView.PaintPanel(o, x, y, w, h);
-        ChartChordGeometry geometry = panel != null ? panel.chordGeometry : null;
+        ChartPreparedPanel? panel = ChartView.PaintPanel(o, x, y, w, h);
+        ChartChordGeometry? geometry = panel != null ? panel.chordGeometry : null;
         if (geometry == null) { return; }
-        if (geometry.lead == null) { return; }
+        ChartSeries? lead = geometry.lead;
+        if (lead == null) { return; }
         ChartView.PanelHead(app, x, y, w, h, o.title);
         int pad = geometry.pad;
         int top = geometry.top;
-        ChartSeries lead = geometry.lead;
         ChordLayout layout = geometry.layout;
         if (layout == null) { return; }
         List<ChartLink> links = geometry.links;
@@ -103,8 +103,8 @@ public partial class ChartView {
         int mxH = ChartView.PointerX(app);
         int myH = ChartView.PointerY(app);
         int sweepMax = 360 * g / 1000;
-        ChartHit nodeHit = ChartView.PaintHit(app, ChartElementType.Node);
-        ChartHit ribbonHit = ChartView.PaintHit(app, ChartElementType.Link);
+        ChartHit? nodeHit = ChartView.PaintHit(app, ChartElementType.Node);
+        ChartHit? ribbonHit = ChartView.PaintHit(app, ChartElementType.Link);
         dataNode = nodeHit != null ? nodeHit.dataIndex : -1;
         dataRibbon = ribbonHit != null ? ribbonHit.dataIndex : -1;
         if (dataNode >= 0) { hoverNode = dataNode; }
@@ -380,14 +380,14 @@ public partial class ChartView {
             ChartOption o, int g) {
                 Canvas c = app.canvas;
                 Theme t = app.theme;
-                ChartPreparedPanel panel = ChartView.PaintPanel(o, x, y, w, h);
-                ChartForceGeometry geometry = panel != null ? panel.forceGeometry : null;
+                ChartPreparedPanel? panel = ChartView.PaintPanel(o, x, y, w, h);
+                ChartForceGeometry? geometry = panel != null ? panel.forceGeometry : null;
                 if (geometry == null) { return; }
-                if (geometry.lead == null) { return; }
+                ChartSeries? lead = geometry.lead;
+                if (lead == null) { return; }
                 ChartView.PanelHead(app, x, y, w, h, o.title);
                 int pad = geometry.pad;
                 int top = geometry.top;
-                ChartSeries lead = geometry.lead;
                 int legendW = geometry.legendW;
                 int areaW = geometry.areaW;
                 int areaH = geometry.areaH;
@@ -397,8 +397,8 @@ public partial class ChartView {
                 List<string> nodeNames = geometry.nodeNames;
                 ForceLayout layout = geometry.layout;
                 int tweenN = geometry.tweenN;
-                List<int> twX = geometry.twX;
-                List<int> twY = geometry.twY;
+                List<int>? twX = geometry.twX;
+                List<int>? twY = geometry.twY;
                 int nn = geometry.nn;
                 List<int> px = geometry.px;
                 List<int> py = geometry.py;
@@ -413,7 +413,7 @@ public partial class ChartView {
                 if (lead.symbolSize > 0) { nodeR = app.Scale(lead.symbolSize) / 2; }
                 int mx = ChartView.PointerX(app);
                 int my = ChartView.PointerY(app);
-                ChartHit hit = ChartView.PaintHit(app, ChartElementType.Node);
+                ChartHit? hit = ChartView.PaintHit(app, ChartElementType.Node);
                 int hoverNode = hit != null ? hit.dataIndex : -1;
 
                 // 边：先画普通边，再盖悬停高亮；linkSymbol 'arrow' 在
@@ -639,10 +639,10 @@ public partial class ChartView {
 // 同一次弹簧模拟，避免滚动/悬停帧反复重算 O(n²) 迭代。
 internal class ForceLayoutCache {
     public int fp;
-    public ForceLayout layout;
+    public ForceLayout layout = new ForceLayout();
     static int evictCursor = 0;
     // 指纹命中则返回缓存布局；未命中返回 null。
-    public static ForceLayout Lookup(List<ForceLayoutCache> cache, int fp) {
+    public static ForceLayout? Lookup(List<ForceLayoutCache> cache, int fp) {
         for (int i = 0; i < cache.Count; i = i + 1) {
             if (cache[i].fp == fp) { return cache[i].layout; }
         }

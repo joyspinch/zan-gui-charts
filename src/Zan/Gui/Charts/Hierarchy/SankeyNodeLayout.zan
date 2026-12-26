@@ -9,7 +9,7 @@ namespace Zan.Gui.Charts;
 // 桑基图节点布局：按最长路径分层的层号 + 累计流量决定的
 // 高度与 x/y 落点（见 ChartView.DrawSankey）。
 public class SankeyNodeLayout {
-    public string name;
+    public string name = "";
     public int layer;
     public int flowOut;
     public int flowIn;

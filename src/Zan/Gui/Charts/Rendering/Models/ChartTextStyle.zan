@@ -8,15 +8,15 @@ namespace Zan.Gui.Charts;
 public class ChartTextStyle {
     public int color;
     public int fontSize;
-    public string fontStyle;
-    public string fontWeight;
-    public string fontFamily;
+    public string fontStyle = "";
+    public string fontWeight = "";
+    public string fontFamily = "";
     public int shadowColor;
     public int shadowBlur;
     public int shadowOffsetX;
     public int shadowOffsetY;
-    public string align;
-    public string verticalAlign;
+    public string align = "";
+    public string verticalAlign = "";
     // -1 = 未声明；颜色 0 = 无。offset/blur 与 Canvas 无模糊的现实下
     // 按描边渲染（见 ChartView.DrawTextStyled）。
     public int tbColor;
@@ -28,7 +28,7 @@ public class ChartTextStyle {
     public int lineHeight;  // label 级 lineHeight：段未声明自身 lineHeight 时的
                     // 行高缺省（gauge-speed detail.lineHeight 40）；
                     // -1 = 未声明
-    public List<ChartRichStyle> rich;
+    public List<ChartRichStyle>? rich = null;
     public int boxBg;  // label.backgroundColor（整块底板）；0 = 无
     public int boxBorder;  // label.borderColor；0 = 无
     public int boxBorderW;  // label.borderWidth；-1 未声明
@@ -103,11 +103,19 @@ public class ChartTextStyle {
         this.boxBorderW = src.boxBorderW; this.boxRadius = src.boxRadius;
         this.padT = src.padT; this.padR = src.padR;
         this.padB = src.padB; this.padL = src.padL;
-        if (src.rich != null) {
-            if (this.rich == null || this.rich == src.rich) { this.rich = new List<ChartRichStyle>(); }
-            else { this.rich.Clear(); }
-            for (int i = 0; i < src.rich.Count; i = i + 1) {
-                ChartRichStyle a = src.rich[i];
+        List<ChartRichStyle>? srcRich = src.rich;
+        if (srcRich != null) {
+            List<ChartRichStyle>? curRich = this.rich;
+            List<ChartRichStyle> dstRich;
+            if (curRich == null || curRich == srcRich) {
+                dstRich = new List<ChartRichStyle>();
+                this.rich = dstRich;
+            } else {
+                dstRich = curRich;
+                dstRich.Clear();
+            }
+            for (int i = 0; i < srcRich.Count; i = i + 1) {
+                ChartRichStyle a = srcRich[i];
                 ChartRichStyle b = new ChartRichStyle();
                 b.name = a.name; b.color = a.color; b.fontSize = a.fontSize;
                 b.fontWeight = a.fontWeight; b.fontFamily = a.fontFamily;
@@ -120,7 +128,7 @@ public class ChartTextStyle {
                 b.radTL = a.radTL; b.radTR = a.radTR; b.radBR = a.radBR; b.radBL = a.radBL;
                 b.padT = a.padT; b.padR = a.padR; b.padB = a.padB; b.padL = a.padL;
                 b.width = a.width; b.height = a.height;
-                this.rich.Add(b);
+                dstRich.Add(b);
             }
         } else { this.rich = null; }
     }

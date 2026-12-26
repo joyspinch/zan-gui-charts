@@ -19,7 +19,7 @@ public class ChartScalar {
         return new ChartScalar { amount = this.amount, percent = this.percent };
     }
 
-    public static ChartScalar CopyOrClone(ChartScalar src, ChartScalar dst) {
+    public static ChartScalar? CopyOrClone(ChartScalar? src, ChartScalar? dst) {
         if (src == null) { return null; }
         if (dst != null && dst != src) {
             dst.amount = src.amount;

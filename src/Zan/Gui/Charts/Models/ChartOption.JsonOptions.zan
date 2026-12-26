@@ -7,7 +7,7 @@ namespace Zan.Gui.Charts;
 
 public partial class ChartOption {
     // B-ID166(C6): 自 FromJsonValue 提取(原位顺序保留,纯搬家零逻辑改动)。
-    private static void ParseTitleInto(ChartOption o, JsonValue v, JsonValue mediaOpt) {
+    private static void ParseTitleInto(ChartOption o, JsonValue v, JsonValue? mediaOpt) {
         JsonValue tj = v["title"];
         if (tj.IsArray()) {
             // title 数组（line-gradient 双标题）：逐项位置/文本。
@@ -18,7 +18,7 @@ public partial class ChartOption {
                 if (mediaOpt != null && ts.id.Length > 0) {
                     // media 缺省项按 id 覆盖 coord（grid-layout 的响应
                     // 式骨架：根声明只有 id+文本，coord 在缺省项里）。
-                    JsonValue tov = ChartOption.MediaEntryById(
+                    JsonValue? tov = ChartOption.MediaEntryById(
                         mediaOpt.Get("title"), ts.id);
                     if (tov != null) {
                         int tax0; int tax1; int tay0; int tay1;
@@ -54,7 +54,7 @@ public partial class ChartOption {
     }
 
     // B-ID166(C6): 自 FromJsonValue 提取(原位顺序保留,纯搬家零逻辑改动)。
-    private static void ParseGridMediaInto(ChartOption o, JsonValue mediaOpt) {
+    private static void ParseGridMediaInto(ChartOption o, JsonValue? mediaOpt) {
         if (mediaOpt != null) {
             // media 缺省项按 id 覆盖 grid coord（grid-layout 骨架）。
             JsonValue gov = mediaOpt["grid"];
@@ -62,7 +62,7 @@ public partial class ChartOption {
                 for (int gi9 = 0; gi9 < o.grids.Count; gi9 = gi9 + 1) {
                     ChartGridSpec gs9 = o.grids[gi9];
                     if (gs9.id.Length < 1) { continue; }
-                    JsonValue g9 = ChartOption.MediaEntryById(gov, gs9.id);
+                    JsonValue? g9 = ChartOption.MediaEntryById(gov, gs9.id);
                     if (g9 == null) { continue; }
                     int gax0; int gax1; int gay0; int gay1;
                     if (ChartOption.MatAnchorCoord(g9.Get("coord"), o,
@@ -392,21 +392,26 @@ public partial class ChartOption {
             JsonValue dimj = dj["dimensions"];
             if (dimj.IsArray()) {
                 ds.dims = new List<string>();
+                List<string>? dsDims = ds.dims;
+                if (dsDims == null) { dsDims = new List<string>(); ds.dims = dsDims; }
+                List<string> dimsList = dsDims;
                 for (int di2 = 0; di2 < dimj.Count(); di2 = di2 + 1) {
                     JsonValue dim = dimj.At(di2);
-                    ds.dims.Add(dim.IsObject() ? dim.Str("name", "") : dim.AsString(""));
+                    dimsList.Add(dim.IsObject() ? dim.Str("name", "") : dim.AsString(""));
                 }
             }
-            ds.source = dj.Get("source");
-            if (ds.source != null && ds.source.IsArray()) {
-                for (int ri = 0; ri < ds.source.Count(); ri = ri + 1) { ds.rows.Add(ri); }
+            JsonValue? srcVal = dj.Get("source");
+            ds.source = srcVal;
+            if (srcVal != null && srcVal.IsArray()) {
+                for (int ri = 0; ri < srcVal.Count(); ri = ri + 1) { ds.rows.Add(ri); }
                 // 无表头推断：首行与数据行同构（全数值观测行等）。
-                ds.noHdr = !ChartJsonDataset.HeaderEvidence(ds.source);
+                ds.noHdr = !ChartJsonDataset.HeaderEvidence(srcVal);
                 // 对象行没有表头。未给 dimensions 时固定首行键序，后续行按键读取。
-                if (ds.dims == null && ds.source.Count() > 0 && ds.source.At(0).IsObject()) {
-                    JsonValue first = ds.source.At(0);
-                    ds.dims = new List<string>();
-                    for (int col = 0; col < first.Count(); col = col + 1) { ds.dims.Add(first.KeyAt(col)); }
+                if (ds.dims == null && srcVal.Count() > 0 && srcVal.At(0).IsObject()) {
+                    JsonValue first = srcVal.At(0);
+                    List<string> autoDims = new List<string>();
+                    for (int col = 0; col < first.Count(); col = col + 1) { autoDims.Add(first.KeyAt(col)); }
+                    ds.dims = autoDims;
                 }
             }
             // transform 的上游（ECharts sourceManager 语义）：
@@ -414,7 +419,7 @@ public partial class ChartOption {
             // 默认 datasetIndex 0。
             JsonValue trj = dj.Get("transform");
             if (trj != null) {
-                ChartJsonDataset from = null;
+                ChartJsonDataset? from = null;
                 if (dj.Has("fromDatasetId")) {
                     from = ChartJsonDataset.ById(o.datasets, dj.Str("fromDatasetId", ""));
                 } else if (dj.Has("fromDatasetIndex")) {
@@ -442,7 +447,7 @@ public partial class ChartOption {
                 }
             } else if (dj.Has("fromTransformResult")) {
                 // 只有 fromTransformResult：克隆上游第 N 个变换结果。
-                ChartJsonDataset from2 = null;
+                ChartJsonDataset? from2 = null;
                 if (dj.Has("fromDatasetId")) {
                     from2 = ChartJsonDataset.ById(o.datasets, dj.Str("fromDatasetId", ""));
                 } else if (dj.Has("fromDatasetIndex")) {

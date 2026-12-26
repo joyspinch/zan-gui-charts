@@ -455,7 +455,7 @@ internal class ChartSvgMap {
 // 文本区间数字游标：SVG 属性/路径里的十进制数流（分隔符任意，
 // 负号直接拼在前一个数后也是新数，如 "10-5" = [10, -5]）。
 internal class ChartSvgCursor {
-    public string s;
+    public string s = "";
     public int i;
     public int to;
     public bool any;  // 最近一次 NextNum 是否真的读到数字
@@ -563,8 +563,8 @@ internal class ChartSvgCursor {
 // 光栅底图与折线覆盖共用同一仿射、像素对齐。
 // 扫出的一个形状：区域名 + 折线化环组（环内含洞标记）。
 internal class ChartSvgShape {
-    public string name;
-    public List<ChartMapRing> rings;
+    public string name = "";
+    public List<ChartMapRing> rings = new List<ChartMapRing>();
 
     public static ChartSvgShape Of(string name, List<ChartMapRing> rings) {
         ChartSvgShape s = new ChartSvgShape();

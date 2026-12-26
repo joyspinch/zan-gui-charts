@@ -5,7 +5,7 @@ using System;
 namespace Zan.Gui.Charts;
 
 public class ErrorItem {
-    public string label;
+    public string label = "";
     public int y;
     public int err;
     // 构造一个误差条项（值 y、对称误差 ±err、分类标签）。

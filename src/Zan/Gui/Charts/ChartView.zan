@@ -12,13 +12,13 @@ namespace Zan.Gui.Charts;
 // 只是共享同一坐标系的不同类型系列。
 public partial class ChartView : Control {
     public override string Kind() { return "ChartView"; }
-    ChartOption option;
-    ChartOption sourceOption;
-    ChartOption initialOption;
-    ChartController controller;
-    string directStatus;
-    string directStatusMessage;
-    ResolvedChart resolved;
+    ChartOption option = new ChartOption();
+    ChartOption sourceOption = new ChartOption();
+    ChartOption? initialOption = null;
+    ChartController? controller = null;
+    string directStatus = "";
+    string directStatusMessage = "";
+    ResolvedChart? resolved = null;
     bool staticFrame;
     // 每个图表稳定的动画键。默认为新 WidgetId，但
     // 即时模式/虚拟化列表中的调用方（控件 id 顺序随
@@ -31,9 +31,9 @@ public partial class ChartView : Control {
 
     // 保留式生命周期通知。图表仍由 Render 驱动，但调用方
     // 可以在创建后订阅，不必改写每个 renderer 的交互分支。
-    public UiEvent Resized;
-    public UiEvent Updated;
-    public UiEvent Disposed;
+    public UiEvent Resized = new UiEvent();
+    public UiEvent Updated = new UiEvent();
+    public UiEvent Disposed = new UiEvent();
     int lastRenderW;
     int lastRenderH;
     int directVersion;
@@ -41,13 +41,13 @@ public partial class ChartView : Control {
     int lastDirectVersion;
     bool hasRendered;
     bool disposed;
-    ChartEventHub eventHub;
-    ChartHit currentHit;
-    internal ChartHit lastHoverHit;
+    ChartEventHub eventHub = new ChartEventHub();
+    ChartHit? currentHit = null;
+    internal ChartHit? lastHoverHit = null;
     internal bool lastHoverOver;
-    static ChartView activeEventView;
+    static ChartView? activeEventView = null;
 
-    public ChartHit LastHoverHit() { return this.lastHoverHit; }
+    public ChartHit? LastHoverHit() { return this.lastHoverHit; }
 
     // 初始化保留式生命周期字段（事件、动画/版本跟踪、事件 hub）。
     void InitLifecycle() {
@@ -91,14 +91,14 @@ public partial class ChartView : Control {
         }
     }
 
-    void InitWithOption(ChartOption o, int key, bool isStatic, bool slim = false) {
+    void InitWithOption(ChartOption? o, int key, bool isStatic, bool slim = false) {
         if (!slim) { ChartView.InstallAll(); }
-        if (o == null) { o = ChartOption.Create(); }
+        ChartOption opt = o != null ? o : ChartOption.Create();
         this.InitLifecycle();
-        this.option = o;
+        this.option = opt;
         this.controller = null;
-        this.sourceOption = o;
-        this.initialOption = o.Clone();
+        this.sourceOption = opt;
+        this.initialOption = opt.Clone();
         this.staticFrame = isStatic;
         this.wid = key;
     }
@@ -108,7 +108,8 @@ public partial class ChartView : Control {
         this.InitLifecycle();
         this.controller = ctrl;
         if (ctrl != null) {
-            this.option = ctrl.Option();
+            ChartOption? ctrlOpt = ctrl.Option();
+            this.option = ctrlOpt != null ? ctrlOpt : ChartOption.Create();
             this.sourceOption = this.option;
             this.initialOption = ctrl.GetOption();
         } else {
@@ -146,7 +147,7 @@ public partial class ChartView : Control {
     }
 
     public ChartOption Option {
-        get { return this.controller != null ? this.controller.Option() : this.sourceOption; }
+        get { ChartController? ctrl = this.controller; return ctrl != null ? ctrl.Option() : this.sourceOption; }
         set { this.SetOption(value); }
     }
 
@@ -158,7 +159,8 @@ public partial class ChartView : Control {
         if (this.disposed) { return; }
         this.controller = next;
         if (next != null) {
-            this.option = next.Option();
+            ChartOption? nextOpt = next.Option();
+            this.option = nextOpt != null ? nextOpt : ChartOption.Create();
             this.sourceOption = this.option;
             this.initialOption = next.GetOption();
             this.lastControllerVersion = 0 - 1;
@@ -230,8 +232,8 @@ public partial class ChartView : Control {
     void RaiseInteraction(ChartInteractionEvent eventArgs) {
         if (this.disposed || eventArgs == null) { return; }
         this.eventHub.Raise(eventArgs);
-        if (this.controller != null
-        && eventArgs.type != ChartEventType.DataChanged) { this.controller.RaiseEvent(eventArgs); }
+        ChartController? ctrl = this.controller;
+        if (ctrl != null && eventArgs.type != ChartEventType.DataChanged) { ctrl.RaiseEvent(eventArgs); }
     }
 
     // 只派发给自身 eventHub，不转发 controller（本地回声用）。
@@ -243,7 +245,7 @@ public partial class ChartView : Control {
     // 渲染器侧事件出口：转发给当前帧的 activeEventView
     // （即时模式渲染器没有 view 引用时使用）。
     public static void RaiseActive(ChartInteractionEvent eventArgs) {
-        if (ChartView.activeEventView != null) { ChartView.activeEventView.RaiseInteraction(eventArgs); }
+        ChartView? av = ChartView.activeEventView; if (av != null) { av.RaiseInteraction(eventArgs); }
     }
 
     // 构造仅带类型/wid/像素坐标的图表级事件载荷。
@@ -278,15 +280,16 @@ public partial class ChartView : Control {
 
     // Retained pointer ownership + modal/overlay eligibility fence all body feedback, including tooltips.
     public static bool HoverBlocked(App app) {
-        return app == null || ChartView.activeEventView == null
-        || !ChartView.activeEventView.pointerInside || !ChartView.activeEventView.pointerBody
-        || !app.IsPointerEligible(ChartView.activeEventView);
+        ChartView? av = ChartView.activeEventView;
+        return app == null || av == null
+        || !av.pointerInside || !av.pointerBody
+        || !app.IsPointerEligible(av);
     }
 
     // 构造数据点命中：数据项名取 s.data[dataIndex].name（无则用
     // fallbackName），并携带 number 值与系列 axisIndex。
     // s 为 null 时返回 null。
-    public static ChartHit MakeDataHit(ChartSeries s, int seriesIndex, int dataIndex,
+    public static ChartHit? MakeDataHit(ChartSeries? s, int seriesIndex, int dataIndex,
     string fallbackName, ChartElementType elementType,
     int px, int py, int value) {
         if (s == null) { return null; }
@@ -307,7 +310,7 @@ public partial class ChartView : Control {
     // Item tooltip consumes the same retained hit that routed input published.
     internal static void DrawCategoryItemTooltip(App app, ChartFrame frame, ChartOption model) {
         if (frame == null || model == null || !model.showTooltip || model.tooltipTrigger != "item") { return; }
-        ChartHit hit = ChartView.PaintHit(app, ChartElementType.LinePoint);
+        ChartHit? hit = ChartView.PaintHit(app, ChartElementType.LinePoint);
         if (hit == null) { hit = ChartView.PaintHit(app, ChartElementType.Bar); }
         if (hit == null) { hit = ChartView.PaintHit(app, ChartElementType.ScatterPoint); }
         if (hit == null || hit.seriesIndex < 0 || hit.seriesIndex >= model.series.Count) { return; }
@@ -348,10 +351,10 @@ public partial class ChartView : Control {
     void DispatchPointerEvents(App app, int x, int y, int w, int h,
     string statusNow) {
         bool over = statusNow == "ready" && this.pointerInside && this.pointerBody;
-        ChartHit hit = over ? this.currentHit : null;
+        ChartHit? hit = over ? this.currentHit : null;
         if (hit != null) { hit.pixelX = this.pointerX; hit.pixelY = this.pointerY; }
         bool wasOver = this.lastHoverOver;
-        ChartHit prevHit = this.lastHoverHit;
+        ChartHit? prevHit = this.lastHoverHit;
         bool entered = over && !wasOver;
         bool left = !over && wasOver;
         bool hitChanged = !ChartHit.Same(prevHit, hit);
@@ -393,8 +396,8 @@ public partial class ChartView : Control {
 
     // 返回 option 快照；controller 绑定和直接 option 两种模式都不暴露
     // 内部可变对象。
-    public ChartOption GetOption() {
-        if (this.controller != null) { return this.controller.GetOption(); }
+    public ChartOption? GetOption() {
+        ChartController? ctrl = this.controller; if (ctrl != null) { return ctrl.GetOption(); }
         if (this.sourceOption != null) { return this.sourceOption.Clone(); }
         return new ChartOption();
     }
@@ -403,14 +406,14 @@ public partial class ChartView : Control {
     // "disposed"（controller 绑定模式透传 controller 状态）。
     public string Status() {
         if (this.disposed) { return "disposed"; }
-        if (this.controller != null) { return this.controller.Status(); }
+        ChartController? ctrl = this.controller; if (ctrl != null) { return ctrl.Status(); }
         return this.directStatus;
     }
 
     // 伴随状态的补充消息（SetEmptyMessage/SetErrorMessage 等设置）。
     public string StatusMessage() {
         if (this.disposed) { return ""; }
-        if (this.controller != null) { return this.controller.StatusMessage(); }
+        ChartController? ctrl = this.controller; if (ctrl != null) { return ctrl.StatusMessage(); }
         return this.directStatusMessage;
     }
 
@@ -420,7 +423,7 @@ public partial class ChartView : Control {
     // 替换 option；绑定 controller 时保留 controller 身份。
     public void SetOption(ChartOption next) {
         if (this.disposed || next == null) { return; }
-        if (this.controller != null) { this.controller.SetOption(next); }
+        ChartController? ctrl = this.controller; if (ctrl != null) { ctrl.SetOption(next); }
         else {
             this.sourceOption = next; this.option = next;
             this.initialOption = next.Clone();
@@ -438,9 +441,9 @@ public partial class ChartView : Control {
     // 并触发 Restore 事件（controller 模式转发 controller.Restore）。
     public void Restore() {
         if (this.disposed) { return; }
-        if (this.controller != null) { this.controller.Restore(); }
+        ChartController? ctrl = this.controller; if (ctrl != null) { ctrl.Restore(); }
         else {
-            this.sourceOption = this.initialOption != null ? this.initialOption.Clone() : null; this.option = this.sourceOption;
+            ChartOption? initOpt = this.initialOption; this.sourceOption = initOpt != null ? initOpt.Clone() : null; this.option = this.sourceOption;
             this.directStatus = "ready"; this.directStatusMessage = "";
             this.directVersion = this.directVersion + 1;
             ChartInteractionEvent re = ChartInteractionEvent.Of(
@@ -454,7 +457,7 @@ public partial class ChartView : Control {
     // 清空所有系列的普通及专用数据并把状态置 "empty"（不销毁系列外壳）。
     public void Clear() {
         if (this.disposed) { return; }
-        if (this.controller != null) { this.controller.Clear(); }
+        ChartController? ctrl = this.controller; if (ctrl != null) { ctrl.Clear(); }
         else {
             if (this.sourceOption != null && this.sourceOption.series != null) {
                 for (int i = 0; i < this.sourceOption.series.Count; i = i + 1) {
@@ -478,28 +481,28 @@ public partial class ChartView : Control {
     // 置 "loading" 状态并显示 message（Render 时由状态层覆盖呈现）。
     public void ShowLoading(string message) {
         if (this.disposed) { return; }
-        if (this.controller != null) { this.controller.ShowLoading(message); this.Invalidate(); }
+        ChartController? ctrl = this.controller; if (ctrl != null) { ctrl.ShowLoading(message); this.Invalidate(); }
         else { this.SetDirectStatus("loading", message); }
     }
 
     // 结束 loading，恢复 "ready"。
     public void HideLoading() {
         if (this.disposed) { return; }
-        if (this.controller != null) { this.controller.HideLoading(); this.Invalidate(); }
+        ChartController? ctrl = this.controller; if (ctrl != null) { ctrl.HideLoading(); this.Invalidate(); }
         else { this.SetDirectStatus("ready", ""); }
     }
 
     // 置 "empty" 状态并自定义空态文案。
     public void SetEmptyMessage(string message) {
         if (this.disposed) { return; }
-        if (this.controller != null) { this.controller.SetEmptyMessage(message); this.Invalidate(); }
+        ChartController? ctrl = this.controller; if (ctrl != null) { ctrl.SetEmptyMessage(message); this.Invalidate(); }
         else { this.SetDirectStatus("empty", message); }
     }
 
     // 置 "error" 状态并自定义错误文案。
     public void SetErrorMessage(string message) {
         if (this.disposed) { return; }
-        if (this.controller != null) { this.controller.SetErrorMessage(message); this.Invalidate(); }
+        ChartController? ctrl = this.controller; if (ctrl != null) { ctrl.SetErrorMessage(message); this.Invalidate(); }
         else { this.SetDirectStatus("error", message); }
     }
 
@@ -528,8 +531,7 @@ public partial class ChartView : Control {
         this.InvalidateTooltip();
         this.tipRows = null;
         if (this.App != null && this.App.layerTooltipOwner == this) {
-            this.App.layerTooltipOwner = null;
-            this.App.layerTooltip = null;
+            this.App.layerTooltipFrame = 0;
         }
         if (this.Disposed.Count() > 0) { this.Disposed.Raise(); }
         this.Resized.Clear(); this.Updated.Clear();
@@ -552,9 +554,10 @@ public partial class ChartView : Control {
             if ((s >= 220 && s < 240) || (s >= 250 && s < 290)) { continue; }
             int candKey = IdHash.HashInt(s, 300);
             bool inUse = false;
-            if (ChartView.cachedEntries != null) {
-                for (int i = 0; i < ChartView.cachedEntries.Count; i = i + 1) {
-                    if (ChartView.cachedEntries[i].key == candKey) { inUse = true; break; }
+            List<ChartCacheOwner>? ce = ChartView.cachedEntries;
+            if (ce != null) {
+                for (int i = 0; i < ce.Count; i = i + 1) {
+                    if (ce[i].key == candKey) { inUse = true; break; }
                 }
             }
             if (!inUse) { return s; }

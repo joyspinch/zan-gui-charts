@@ -5,14 +5,14 @@ using System;
 namespace Zan.Gui.Charts;
 
 public class ChartMarkPoint {
-    public string kind;
-    public string name;  // ECharts data 项的 name（最大值/最小值/…），tooltip 用
+    public string kind = "";
+    public string name = "";  // ECharts data 项的 name（最大值/最小值/…），tooltip 用
     public int dataIndex;
     public int xValue;
     public int yValue;
-    public string label;
+    public string label = "";
     public int color;  // 0 = 继承系列颜色
-    public string symbol;  // ECharts symbol（"emptyCircle"/"star"/…）；"" = 默认实心圆
+    public string symbol = "";  // ECharts symbol（"emptyCircle"/"star"/…）；"" = 默认实心圆
     public int size;  // ECharts symbolSize；sizeSet=false 时用引擎默认
     public int offX;  // ECharts symbolOffset 逐项横向偏移（px）
     public int offY;  // ECharts symbolOffset 逐项纵向偏移（px）

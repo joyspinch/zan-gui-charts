@@ -6,8 +6,8 @@ using System;
 namespace Zan.Gui.Charts;
 
 public class RichBlock {
-    public List<RichSeg> segs;
-    public ChartTextStyle st;
+    public List<RichSeg> segs = new List<RichSeg>();
+    public ChartTextStyle st = ChartTextStyle.Create();
     public int w;
     public int h;
     public int lines;

@@ -8,22 +8,23 @@ using Zan.Gui.Charts.Flow;
 namespace Zan.Gui.Charts;
 
 public partial class ChartView {
-    static List<ChartToolboxSave> toolboxSaves;
+    static List<ChartToolboxSave>? toolboxSaves = null;
 
     internal static void EnsurePresentTail() { App.AddPresentTail(ChartView.FlushPresentation); }
 
     static void FlushPresentation(App app) {
         ChartParallelGeometry.Flush(app);
-        if (ChartView.toolboxSaves != null) {
-            for (int i = ChartView.toolboxSaves.Count - 1; i >= 0; i = i - 1) {
-                ChartToolboxSave request = ChartView.toolboxSaves[i];
-                App owner = request.app;
-                if (owner == null || !owner.isRunning) { ChartView.toolboxSaves.RemoveAt(i); continue; }
+        List<ChartToolboxSave>? saves = ChartView.toolboxSaves;
+        if (saves != null) {
+            for (int i = saves.Count - 1; i >= 0; i = i - 1) {
+                ChartToolboxSave request = saves[i];
+                App? owner = request.app;
+                if (owner == null || !owner.isRunning) { saves.RemoveAt(i); continue; }
                 if (owner != app) { continue; }
-                ChartView.toolboxSaves.RemoveAt(i);
+                saves.RemoveAt(i);
                 ChartView.SaveToolboxImage(app, request);
             }
-            if (ChartView.toolboxSaves.Count == 0) { ChartView.toolboxSaves = null; }
+            if (saves.Count == 0) { ChartView.toolboxSaves = null; }
         }
         if (ChartParallelGeometry.pending == null
         && ChartView.toolboxSaves == null) { App.RemovePresentTail(ChartView.FlushPresentation); }
@@ -62,15 +63,16 @@ public partial class ChartView {
     public static void QueueToolboxSave(App app, int wid, int x, int y, int w, int h) {
         if (app == null || !app.isRunning || w <= 0 || h <= 0) { return; }
         ChartView.EnsurePresentTail();
-        if (ChartView.toolboxSaves == null) { ChartView.toolboxSaves = new List<ChartToolboxSave>(); }
-        ChartToolboxSave request = null;
-        for (int i = 0; i < ChartView.toolboxSaves.Count; i = i + 1) {
-            ChartToolboxSave item = ChartView.toolboxSaves[i];
+        List<ChartToolboxSave>? saves = ChartView.toolboxSaves;
+        if (saves == null) { saves = new List<ChartToolboxSave>(); ChartView.toolboxSaves = saves; }
+        ChartToolboxSave? request = null;
+        for (int i = 0; i < saves.Count; i = i + 1) {
+            ChartToolboxSave item = saves[i];
             if (item.app == app && item.wid == wid) { request = item; break; }
         }
         if (request == null) {
             request = new ChartToolboxSave(); request.app = app; request.wid = wid;
-            ChartView.toolboxSaves.Add(request);
+            saves.Add(request);
         }
         request.x = x; request.y = y; request.w = w; request.h = h;
         app.RequestRedraw();
@@ -78,7 +80,7 @@ public partial class ChartView {
 }
 
 internal class ChartToolboxSave {
-    internal weak App app;
+    internal weak App? app = null;
     internal int wid;
     internal int x; internal int y; internal int w; internal int h;
 }

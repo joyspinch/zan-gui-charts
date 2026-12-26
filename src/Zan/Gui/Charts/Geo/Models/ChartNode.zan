@@ -5,16 +5,16 @@ using System;
 namespace Zan.Gui.Charts;
 
 public class ChartNode {
-    public string name;
+    public string name = "";
     public int val;
-    public string id;  // ECharts data 节点 id（treemap colorMappingBy:'id' 的
+    public string id = "";  // ECharts data 节点 id（treemap colorMappingBy:'id' 的
                      // 映射键 = DFS 序号，官方 mapIdToIndex）
     public int color;  // 逐节点 itemStyle.color（0 = 继承级样式）
-    public List<int> vals;  // value 数组形态（obama 的多维 value），null = 标量
-    public string symbol;  // ECharts force symbol 逐节点形状（"" = 圆）
+    public List<int>? vals = null;  // value 数组形态（obama 的多维 value），null = 标量
+    public string symbol = "";  // ECharts force symbol 逐节点形状（"" = 圆）
     public int size;  // 逐节点尺寸（直径像素；0 = 自动）
     public bool collapsed;  // ECharts data 节点 collapsed:true = 折叠子树
-    public List<ChartNode> children;
+    public List<ChartNode> children = new List<ChartNode>();
 
     // 构造叶子节点（自带值，无子节点）。
     public static ChartNode Leaf(string name, int val) {
@@ -71,9 +71,11 @@ public class ChartNode {
         ChartNode n = new ChartNode();
         n.name = this.name; n.val = this.val; n.symbol = this.symbol; n.size = this.size;
         n.id = this.id; n.color = this.color;
-        if (this.vals != null) {
-            n.vals = new List<int>();
-            for (int i = 0; i < this.vals.Count; i = i + 1) { n.vals.Add(this.vals[i]); }
+        List<int>? tv = this.vals;
+        if (tv != null) {
+            List<int> nv = new List<int>();
+            for (int i = 0; i < tv.Count; i = i + 1) { nv.Add(tv[i]); }
+            n.vals = nv;
         }
         n.collapsed = this.collapsed;
         n.children = new List<ChartNode>();

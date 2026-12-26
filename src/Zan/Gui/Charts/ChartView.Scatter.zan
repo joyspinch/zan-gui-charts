@@ -248,8 +248,8 @@ public partial class ChartView {
         Chart.DrawPanelI(app, x, y, w, h, o.legendTextColor, o.title, o.series,
         o.iwid, o.showLegend);
 
-        ChartPreparedPanel panel = ChartView.PaintPanel(o, x, y, w, h);
-        ChartScatterGeometry geometry = panel != null ? panel.scatterGeometry : null;
+        ChartPreparedPanel? panel = ChartView.PaintPanel(o, x, y, w, h);
+        ChartScatterGeometry? geometry = panel != null ? panel.scatterGeometry : null;
         if (geometry == null) { return; }
         int plotX = geometry.plotX;
         int plotY = geometry.plotY;
@@ -482,7 +482,7 @@ public partial class ChartView {
                 ? baseUniformR
                 : (int)(((long)baseUniformR * (long)geometry.growth + 500L) / 1000L);
 
-            List<int> seriesGrad = s.itemStyle.normal.gradStops;
+            List<int>? seriesGrad = s.itemStyle.normal.gradStops;
             bool hasSeriesData = (s.data.Count > 0);
             bool hasLabels = (s.labelShow || s.llDeclared);
             bool uniformColorAndStyle = (!geometry.ramp && !o.dataRangeShow && seriesGrad == null && !hasSeriesData);
@@ -521,7 +521,7 @@ public partial class ChartView {
                 int drawCol;
                 int drawBCol;
                 int drawBW;
-                List<int> sGrad = seriesGrad;
+                List<int>? sGrad = seriesGrad;
                 if (uniformColorAndStyle && point.color == 0) {
                     drawCol = baseDrawCol;
                     drawBCol = baseDrawBCol;
@@ -532,9 +532,11 @@ public partial class ChartView {
                         ? baseFadeCol
                         : ChartColor.FadeFocusColor(r, geometry.PointColor(o, point, s.color, dvRaw));
                     if (o.dataRangeShow && !Chart.DRangeOk(app, o, o.iwid, dLo, dHi, dvRaw)) { col = mutedOutRangeCol; }
-                    if (hasSeriesData && j < s.data.Count && s.data[j].itemStyle != null
-                        && s.data[j].itemStyle.normal.gradStops != null
-                        && s.data[j].itemStyle.normal.gradStops.Count >= 2) { sGrad = s.data[j].itemStyle.normal.gradStops; }
+                    ChartItemStyle? dIs = hasSeriesData && j < s.data.Count ? s.data[j].itemStyle : null;
+                    if (dIs != null) {
+                        List<int>? dGrad = dIs.normal.gradStops;
+                        if (dGrad != null && dGrad.Count >= 2) { sGrad = dGrad; }
+                    }
                     drawCol = col;
                     drawBCol = bCol;
                     drawBW = bW;
@@ -545,12 +547,13 @@ public partial class ChartView {
                     }
                 }
                 Chart.DrawSymbolCode(c, px, py, jr, symCode, drawCol, drawBCol, drawBW, sGrad);
-                ChartData item = point.labelItem;
+                ChartData? item = point.labelItem;
                 if (!hasLabels && item == null) { continue; }
                 if (item != null && item.labelHide) { continue; }
                 string fmt = item != null && item.labelText.Length > 0 ? item.labelText : s.labelFmt;
                 if (!s.llDeclared && (s.labelShow || item != null) && fmt.Length > 0) {
-                    ChartTextStyle st = item != null && item.dlabel != null ? item.dlabel : s.label;
+                    ChartTextStyle? dl = item != null ? item.dlabel : null;
+                    ChartTextStyle st = dl != null ? dl : s.label;
                     int fs = st.fontSize > 0 ? app.Scale(st.fontSize) : axisFs;
                     string value = s.pointG > 1 ? Chart.FracText(point.y) : Convert.ToString(point.y);
                     string raw = fmt.Replace("{a}", s.name).Replace("{b}", point.name).Replace("{c}", value);
@@ -685,11 +688,11 @@ public partial class ChartView {
     }
 
     public static void ScatterHover(App app, int x, int y, int w, int h, ChartOption o) {
-        ChartPreparedPanel panel = ChartView.PaintPanel(o, x, y, w, h);
-        ChartScatterGeometry geometry = panel != null ? panel.scatterGeometry : null;
+        ChartPreparedPanel? panel = ChartView.PaintPanel(o, x, y, w, h);
+        ChartScatterGeometry? geometry = panel != null ? panel.scatterGeometry : null;
         if (geometry == null) { return; }
         int mx = ChartView.PointerX(app); int my = ChartView.PointerY(app);
-        ChartHit hit = ChartView.PaintHit(app, ChartElementType.ScatterPoint);
+        ChartHit? hit = ChartView.PaintHit(app, ChartElementType.ScatterPoint);
         if (hit == null) { hit = ChartView.PaintHit(app, ChartElementType.LinePoint); }
         if (hit == null || hit.seriesIndex < 0 || hit.seriesIndex >= o.series.Count) { return; }
         ChartSeries series = o.series[hit.seriesIndex];

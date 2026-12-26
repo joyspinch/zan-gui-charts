@@ -65,10 +65,12 @@ public partial class Chart {
     }
 
     // rich 样式表里按名取样式；没有返回 null。
-    public static ChartRichStyle RichStyleOf(ChartTextStyle st, string nm) {
-        if (st == null || st.rich == null || nm.Length == 0) { return null; }
-        for (int i = 0; i < st.rich.Count; i = i + 1) {
-            if (st.rich[i].name == nm) { return st.rich[i]; }
+    public static ChartRichStyle? RichStyleOf(ChartTextStyle? st, string nm) {
+        if (st == null || nm.Length == 0) { return null; }
+        List<ChartRichStyle>? rich = st.rich;
+        if (rich == null) { return null; }
+        for (int i = 0; i < rich.Count; i = i + 1) {
+            if (rich[i].name == nm) { return rich[i]; }
         }
         return null;
     }
@@ -78,7 +80,7 @@ public partial class Chart {
     // 文本段处理但保留内容。返回扁平段表（顺序 = 阅读序）。
     // 约定：空段（{hr|}）text = ""，调用方靠 width/borderWidth 识别
     // 线块。
-    public static List<RichSeg> RichTokenize(string f, ChartTextStyle st) {
+    public static List<RichSeg> RichTokenize(string f, ChartTextStyle? st) {
         List<RichSeg> outSegs = new List<RichSeg>();
         int line = 0;
         int i = 0;
@@ -115,7 +117,7 @@ public partial class Chart {
                             outSegs.Add(pre);
                             lineHasSeg = true;
                         }
-                        ChartRichStyle segStyle = Chart.RichStyleOf(st,
+                        ChartRichStyle? segStyle = Chart.RichStyleOf(st,
                         f.Substring(i + 1, bar - i - 1));
                         string inner = f.Substring(bar + 1, cb - bar - 1);
                         int partStart = 0;
@@ -223,7 +225,8 @@ public partial class Chart {
         ChartOption lo = Chart.legendOpt;
         int rad = sPanel.radius > 0 ? sPanel.radius : app.theme.borderRadiusMedium;
         int bw = sPanel.borderW > 0 ? sPanel.borderW : app.Scale(1);
-        if (lo != null && lo.backgroundGradStops != null && lo.backgroundGradStops.Count >= 2) {
+        List<int>? bgStops = lo != null ? lo.backgroundGradStops : null;
+        if (bgStops != null && bgStops.Count >= 2) {
             if (sPanel.BorderOr(0) != 0) { app.canvas.DrawRoundRect(x, y, w, h, rad, sPanel.BorderOr(0), bw); }
             return;
         }
@@ -418,8 +421,9 @@ public partial class Chart {
         Canvas c = app.canvas;
         Theme t = app.theme;
         int sw = app.Scale(12);
-        ChartActionControl chipAction = ChartView.activeEventView != null
-        ? ChartView.activeEventView.FindAction(3, stateKey) : null;
+        ChartView? aev = ChartView.activeEventView;
+        ChartActionControl? chipAction = aev != null
+        ? aev.FindAction(3, stateKey) : null;
         bool hot = chipAction != null && chipAction.hot;
         int rowCol = color;
         StyleBox lblStyle = Style.PartRef(app, "chart", "legend", "", "", "",

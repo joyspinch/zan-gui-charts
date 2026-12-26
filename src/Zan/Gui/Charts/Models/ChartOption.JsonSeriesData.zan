@@ -13,7 +13,7 @@ public partial class ChartOption {
     }
 
     private static void ParseSeriesData(ChartOption o, ChartSeries cs, JsonValue s,
-    List<string> bindKeys, List<int> bindOrd, ChartOptionTape tape) {
+    List<string> bindKeys, List<int> bindOrd, ChartOptionTape? tape) {
         JsonValue da = s.Get("data");
         bool projected = tape != null && tape.AppendScalars(da, cs);
         if (!projected && cs.type == ChartType.Scatter && cs.large && !s.Has("encode")) {
@@ -37,7 +37,7 @@ public partial class ChartOption {
                 if (cs.custom == "box") { ChartOption.AppendInlineBox(o, cs, it, xai, j); continue; }
                 if (cs.ranges != null) {
                     if (encode != null) {
-                        ChartErrorRange r = ChartErrorRange.Parse(it, j, encode.Get("x"), encode.Get("y"));
+                        ChartErrorRange? r = ChartErrorRange.Parse(it, j, encode.Get("x"), encode.Get("y"));
                         if (r != null) { cs.ranges.Add(r); }
                     }
                     continue;
@@ -178,9 +178,10 @@ public partial class ChartOption {
             cs.data.Add(ChartOption.ParseHeatCell(it));
             return;
         }
-        if (cs.coordSys == "matrix" && o.matrix != null && it.Count() >= 2) {
-            int mxi = o.matrix.FindCell(true, it.At(0).AsString(""));
-            int myi = o.matrix.FindCell(false, it.At(1).AsString(""));
+        ChartMatrixSpec? matSpec = o.matrix;
+        if (cs.coordSys == "matrix" && matSpec != null && it.Count() >= 2) {
+            int mxi = matSpec.FindCell(true, it.At(0).AsString(""));
+            int myi = matSpec.FindCell(false, it.At(1).AsString(""));
             if (mxi >= 0 && myi >= 0) {
                 ChartData md = ChartData.Numeric(it.Count() >= 3 ? it.At(2).AsDouble(0.0) : 0.0);
                 md.heatX = mxi; md.heatY = myi;
@@ -275,11 +276,12 @@ public partial class ChartOption {
     }
 
     private static void ParseSeriesObjectItem(ChartOption o, ChartSeries cs, JsonValue it, bool timePair) {
-        if (cs.coordSys == "matrix" && o.matrix != null) {
+        ChartMatrixSpec? matSpec2 = o.matrix;
+        if (cs.coordSys == "matrix" && matSpec2 != null) {
             JsonValue mvv = it.Get("value");
             if (mvv != null && mvv.IsArray() && mvv.Count() >= 2) {
-                int mox = o.matrix.FindCell(true, mvv.At(0).AsString(""));
-                int moy = o.matrix.FindCell(false, mvv.At(1).AsString(""));
+                int mox = matSpec2.FindCell(true, mvv.At(0).AsString(""));
+                int moy = matSpec2.FindCell(false, mvv.At(1).AsString(""));
                 if (mox >= 0 && moy >= 0) {
                     ChartData mod = ChartData.Numeric(mvv.Count() >= 3 ? mvv.At(2).AsDouble(0.0) : 0.0);
                     mod.heatX = mox; mod.heatY = moy;
@@ -332,9 +334,10 @@ public partial class ChartOption {
         }
         item.symbol = ChartKinds.SymbolSanitize(it.Str("symbol", ""));
         if (it.Has("itemStyle")) {
-            item.itemStyle = ChartItemStyle.Create();
-            ChartOption.ParseItemStyle(it.Get("itemStyle"), item.itemStyle);
-            if (item.color == 0 && item.itemStyle.normal.color != 0) { item.color = item.itemStyle.normal.color; }
+            ChartItemStyle iis = ChartItemStyle.Create();
+            item.itemStyle = iis;
+            ChartOption.ParseItemStyle(it.Get("itemStyle"), iis);
+            if (item.color == 0 && iis.normal.color != 0) { item.color = iis.normal.color; }
         }
         JsonValue lbl = it["label"];
         if (lbl.IsObject()) {
@@ -362,16 +365,19 @@ public partial class ChartOption {
                 // 点级样式只覆盖声明的属性，其余段沿用系列样式。
                 if (cs.label != null) {
                     ChartTextStyle merged = cs.label.Clone();
-                    List<ChartRichStyle> inherited = merged.rich;
+                    List<ChartRichStyle>? inherited = merged.rich;
                     ChartOption.ParseTextStyle(lbl, merged);
                     JsonValue overrides = lbl.Get("rich");
                     if (inherited != null && overrides != null && overrides.IsObject()) {
+                        List<ChartRichStyle>? mRich = merged.rich;
+                        List<ChartRichStyle> mRichList = mRich != null ? mRich : new List<ChartRichStyle>();
+                        merged.rich = mRichList;
                         foreach (ChartRichStyle token in inherited) {
                             JsonValue attrs = overrides.Get(token.name);
-                            if (attrs == null) { merged.rich.Add(token); continue; }
+                            if (attrs == null) { mRichList.Add(token); continue; }
                             ChartOption.ParseRichStyle(attrs, token);
-                            for (int ri = 0; ri < merged.rich.Count; ri = ri + 1) {
-                                if (merged.rich[ri].name == token.name) { merged.rich[ri] = token; break; }
+                            for (int ri = 0; ri < mRichList.Count; ri = ri + 1) {
+                                if (mRichList[ri].name == token.name) { mRichList[ri] = token; break; }
                             }
                         }
                     }
@@ -476,7 +482,7 @@ public partial class ChartOption {
             JsonValue gcv = gls["curveness"];
             if (gcv.IsNumber()) { cs.forceCurveness = ChartOption.Mul1000(gcv.AsDouble(0.0)); }
         }
-        JsonValue nds = s.Get("nodes");
+        JsonValue? nds = s.Get("nodes");
         if (nds == null || !nds.IsArray()) { nds = s.Get("data"); }
         if (cs.coordSys == "matrix") { nds = null; }
         if (nds != null && nds.IsArray()) {
@@ -499,9 +505,10 @@ public partial class ChartOption {
                     }
                     JsonValue gits = nit["itemStyle"];
                     if (gits.IsObject()) {
-                        gitem.itemStyle = ChartItemStyle.Create();
-                        ChartOption.ParseItemStyle(gits, gitem.itemStyle);
-                        if (gitem.itemStyle.normal.color != 0) { gitem.color = gitem.itemStyle.normal.color; }
+                        ChartItemStyle gis = ChartItemStyle.Create();
+                        gitem.itemStyle = gis;
+                        ChartOption.ParseItemStyle(gits, gis);
+                        if (gis.normal.color != 0) { gitem.color = gis.normal.color; }
                     }
                     JsonValue nxv = nit.Get("x");
                     JsonValue nyv = nit.Get("y");

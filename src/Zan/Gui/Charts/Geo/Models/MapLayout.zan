@@ -8,7 +8,7 @@ namespace Zan.Gui.Charts;
 // 后的环、缩放（千分比像素/单位）与变换原点。纯几何，不碰
 // Canvas，命中走 bbox + 整数 point-in-polygon。
 public class MapLayout {
-    public List<MapPolygon> polys;
+    public List<MapPolygon> polys = new List<MapPolygon>();
     public int regionCount;  // 区域数（RegionAt 用）
     public int scale;  // 千分比像素/单位
     public int minX; public int minY; public int maxX; public int maxY;  // 数据范围

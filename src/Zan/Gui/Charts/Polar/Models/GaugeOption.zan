@@ -6,24 +6,24 @@ namespace Zan.Gui.Charts;
 
 // 仪表盘核心配置模型
 public class GaugeOption {
-    public ChartPosition center;
-    public ChartScalar innerRadius;
-    public ChartScalar radius;
+    public ChartPosition? center = null;
+    public ChartScalar? innerRadius = null;
+    public ChartScalar? radius = null;
     public int startAngle;
     public int endAngle;
     public int min;
     public int max;
     public int precision;
     public int splitNumber;
-    public GaugeAxisLine axisLine;
-    public GaugeAxisTick axisTick;
-    public GaugeAxisLabel axisLabel;
-    public GaugeSplitLine splitLine;
-    public GaugePointer pointer;
-    public GaugeProgress progress;
-    public GaugeAnchor anchor;
-    public GaugeTitle title;
-    public GaugeDetail detail;
+    public GaugeAxisLine axisLine = new GaugeAxisLine();
+    public GaugeAxisTick axisTick = new GaugeAxisTick();
+    public GaugeAxisLabel axisLabel = new GaugeAxisLabel();
+    public GaugeSplitLine splitLine = new GaugeSplitLine();
+    public GaugePointer pointer = new GaugePointer();
+    public GaugeProgress progress = new GaugeProgress();
+    public GaugeAnchor anchor = new GaugeAnchor();
+    public GaugeTitle title = new GaugeTitle();
+    public GaugeDetail detail = new GaugeDetail();
 
     public static GaugeOption Create() {
         return new GaugeOption {
@@ -39,8 +39,11 @@ public class GaugeOption {
     }
 
     public GaugeOption Clone() {
-        return new GaugeOption { center = this.center != null ? this.center.Clone() : null,
-            innerRadius = this.innerRadius != null ? this.innerRadius.Clone() : null, radius = this.radius != null ? this.radius.Clone() : null,
+        ChartPosition? c = this.center;
+        ChartScalar? ir = this.innerRadius;
+        ChartScalar? r = this.radius;
+        return new GaugeOption { center = c != null ? c.Clone() : null,
+            innerRadius = ir != null ? ir.Clone() : null, radius = r != null ? r.Clone() : null,
             startAngle = this.startAngle, endAngle = this.endAngle, min = this.min, max = this.max,
             precision = this.precision, splitNumber = this.splitNumber,
             axisLine = this.axisLine != null ? this.axisLine.Clone() : null, axisTick = this.axisTick != null ? this.axisTick.Clone() : null,

@@ -58,13 +58,13 @@ public partial class ChartView {
                 hzoomH = Chart.zoomBarHidden ? 0 : Chart.ZoomBandH(app, o, h);
             }
             List<string> hWin = Chart.WindowLabels(labels, hi0, hi1);
-            ChartFrame hf = ChartView.HBarCore(app, x, y, w, h - hzoomH, o,
+            ChartFrame? hf = ChartView.HBarCore(app, x, y, w, h - hzoomH, o,
             hWin, series, hstack, g, hi0);
             if (hzoomH > 0 && hf != null) { Chart.DrawZoomBar(app, o, hf.plotX, hf.plotW, x, y, w, h, o.iwid, hFullN); }
             return;
         }
 
-        ChartCartesianGeometry geometry = ChartCartesianGeometry.For(app, o, x, y, w, h);
+        ChartCartesianGeometry? geometry = ChartCartesianGeometry.For(app, o, x, y, w, h);
         if (geometry == null) { return; }
         int zoomH = geometry.zoomHeight;
         int fullN = geometry.fullCount;
@@ -94,7 +94,7 @@ public partial class ChartView {
         List<ChartBarCol> colOf = geometry.barColumns;
         int rad = app.Scale(3);
         if (!o.rounded) { rad = app.Scale(1); }
-        ChartHit barHit = ChartView.PaintHit(app, ChartElementType.Bar);
+        ChartHit? barHit = ChartView.PaintHit(app, ChartElementType.Bar);
         ChartView.PushPlotClip(app, f.plotX, f.plotY, f.plotW, f.plotH);
 
         if (stacked) {
@@ -110,7 +110,7 @@ public partial class ChartView {
 
     private static void DrawBarsStacked(App app, Canvas c, ChartFrame f, ChartOption o,
     List<ChartSeries> series, List<string> winLabels, List<ChartBarCol> colOf, double band,
-    int i0, int n, int g, int rad, ChartHit barHit) {
+    int i0, int n, int g, int rad, ChartHit? barHit) {
         int ns = series.Count;
         List<string> grp = ChartView.scratchGrp; grp.Clear();
         for (int gsi = 0; gsi < ns; gsi = gsi + 1) {
@@ -164,14 +164,13 @@ public partial class ChartView {
                 }
                 int segRad = si != topSi[gi] ? 0 : rad;
                 bool segGrad = o.gradient && si == topSi[gi];
-                List<int> segR4 = null;
-                if (oi < sc.data.Count && sc.data[oi].itemStyle != null
-                    && sc.data[oi].itemStyle.normal.borderRadius.Count > 0) { segR4 = sc.data[oi].itemStyle.normal.borderRadius; }
-                List<int> segGradStops = sc.itemStyle.normal.gradStops;
-                if (oi < sc.data.Count && sc.data[oi].itemStyle != null
-                    && sc.data[oi].itemStyle.normal.gradStops != null
-                    && sc.data[oi].itemStyle.normal.gradStops.Count >= 2) {
-                    segGradStops = sc.data[oi].itemStyle.normal.gradStops;
+                List<int>? segR4 = null;
+                ChartItemStyle? segIs = oi < sc.data.Count ? sc.data[oi].itemStyle : null;
+                if (segIs != null && segIs.normal.borderRadius.Count > 0) { segR4 = segIs.normal.borderRadius; }
+                List<int>? segGradStops = sc.itemStyle.normal.gradStops;
+                if (segIs != null) {
+                    List<int>? gs = segIs.normal.gradStops;
+                    if (gs != null && gs.Count >= 2) { segGradStops = gs; }
                 }
                 int segFill = ChartColor.FadeFocusColor(si, sc.color);
                 if (overSeg) {
@@ -251,11 +250,11 @@ public partial class ChartView {
 
     private static void DrawBarsGrouped(App app, Canvas c, ChartFrame f, ChartOption o,
     List<ChartSeries> series, List<string> winLabels, List<ChartBarCol> colOf, double band,
-    int i0, int i1, int n, int g, int rad, bool xValBars, ChartHit barHit, ChartCartesianGeometry geometry) {
+    int i0, int i1, int n, int g, int rad, bool xValBars, ChartHit? barHit, ChartCartesianGeometry geometry) {
         int ns = series.Count;
         bool showBg = false;
         int bgCol = 0;
-        List<int> barRad = null;
+        List<int>? barRad = null;
         for (int ps = 0; ps < ns; ps = ps + 1) {
             ChartSeries pc = series[ps];
             if (!pc.hidden && !ChartView.IsLineFamily(pc.type) && pc.type != ChartType.Scatter) {
@@ -351,17 +350,18 @@ public partial class ChartView {
                     int fillC = hovB
                         ? (s.itemStyle.emphasis.color != 0 ? s.itemStyle.emphasis.color : ChartColor.HoverTint(col, app.HostIsDark()))
                         : col;
-                    List<int> cellR4 = barRad;
-                    if (oi < s.data.Count && s.data[oi].itemStyle != null
-                        && s.data[oi].itemStyle.normal.borderRadius.Count > 0) {
-                        cellR4 = s.data[oi].itemStyle.normal.borderRadius;
+                    List<int>? cellR4 = barRad;
+                    ChartItemStyle? cellIs = oi < s.data.Count ? s.data[oi].itemStyle : null;
+                    if (cellIs != null && cellIs.normal.borderRadius.Count > 0) {
+                        cellR4 = cellIs.normal.borderRadius;
                     }
-                    List<int> cellGrad = s.itemStyle.normal.gradStops;
-                    if (oi < s.data.Count && s.data[oi].itemStyle != null
-                        && s.data[oi].itemStyle.normal.gradStops != null
-                        && s.data[oi].itemStyle.normal.gradStops.Count >= 2) { cellGrad = s.data[oi].itemStyle.normal.gradStops; }
-                    if (hovB && s.itemStyle.emphasis.gradStops != null
-                        && s.itemStyle.emphasis.gradStops.Count >= 2) { cellGrad = s.itemStyle.emphasis.gradStops; }
+                    List<int>? cellGrad = s.itemStyle.normal.gradStops;
+                    if (cellIs != null) {
+                        List<int>? dgs = cellIs.normal.gradStops;
+                        if (dgs != null && dgs.Count >= 2) { cellGrad = dgs; }
+                    }
+                    List<int>? egs = s.itemStyle.emphasis.gradStops;
+                    if (hovB && egs != null && egs.Count >= 2) { cellGrad = egs; }
                     ChartView.BarCellR4Grad(c, bx, cellTop, barW, bh, cellR4, rad, fillC, o.gradient, cellGrad, false);
                     int bcol = hovB && s.itemStyle.emphasis.borderColor != 0
                         ? s.itemStyle.emphasis.borderColor : s.itemStyle.normal.borderColor;

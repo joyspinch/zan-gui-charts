@@ -14,6 +14,6 @@ public class TmStyle {
     public int satHi;
     public int upperShow;
     public int upperHeight;
-    public List<int> color;
+    public List<int>? color = null;
     public int colorMappingBy;
 }

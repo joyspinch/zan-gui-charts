@@ -59,7 +59,7 @@ public partial class ChartView {
         }
         List<string> stackIds = new List<string>();
         for (int i = 0; i < bars.Count; i = i + 1) { stackIds.Add(ChartView.PolarStackIdOf(bars[i], siOf[i])); }
-        PolarAxisSpec ax = pi >= 0
+        PolarAxisSpec? ax = pi >= 0
             ? ChartView.PolarAxisFor(isAngle ? o.angleAxes : o.radiusAxes, pi)
             : ChartView.PolarAxisOf(isAngle ? o.angleAxes : o.radiusAxes);
         bool minSet = ax != null && ax.minSet;

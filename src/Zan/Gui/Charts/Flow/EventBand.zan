@@ -5,7 +5,7 @@ namespace Zan.Gui.Charts;
 
 // Event River 的一条带（布局输出；绝对像素矩形）。
 public class EventBand {
-    public string name;
+    public string name = "";
     public int start;
     public int end;
     public int value;

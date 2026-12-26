@@ -9,7 +9,7 @@ namespace Zan.Gui.Charts;
 // 词云单个词条的放置结果：内容（ChartData 引用）+ 轴对齐
 // 包围盒 + 字号/颜色/旋转角。坐标相对绘图区。
 public class WordCloudItem {
-    public ChartData data;
+    public ChartData data = new ChartData();
     // 包围盒左上角（rot != 0 时为旋转后的包围盒）。
     public int x;
     public int y;

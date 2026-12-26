@@ -86,7 +86,7 @@ public partial class ChartView {
         this.App.StateSet(Chart.MapPanXKey(key), 0);
         this.App.StateSet(Chart.MapPanYKey(key), 0);
         this.App.StateSet(Chart.MapSelKey(key), -1);
-        ChartSeries s = ChartView.MapBaseSeries(option);
+        ChartSeries? s = ChartView.MapBaseSeries(option);
         if (s != null && s.selectedMode == "multiple") {
             for (int i = 0; i < s.regions.Count; i++) { this.App.StateSet(Chart.MapRegionSelKey(key, i), 0); }
         }
@@ -238,9 +238,9 @@ public partial class ChartView {
             c.PopClip();
         }
 
-        ChartView av = ChartView.activeEventView;
-        ChartActionControl copyAct = av != null ? av.FindAction(30, 0) : null;
-        ChartActionControl closeAct = av != null ? av.FindAction(31, 0) : null;
+        ChartView? av = ChartView.activeEventView;
+        ChartActionControl? copyAct = av != null ? av.FindAction(30, 0) : null;
+        ChartActionControl? closeAct = av != null ? av.FindAction(31, 0) : null;
         bool copyHot = copyAct != null && copyAct.hot;
         bool closeHot = closeAct != null && closeAct.hot;
         bool copied = app.StateGet(Chart.TbCopyKey(wid), 0) != 0;
@@ -465,8 +465,8 @@ public partial class ChartView {
             if (lxX < f.plotX) { lxX = f.plotX; }
             if (lxX + badgeW > f.plotX + f.plotW) { lxX = f.plotX + f.plotW - badgeW; }
             int lyX = f.plotY + f.plotH + app.Scale(3);
-            if (ChartView.activeEventView != null
-            && lyX + chipH > ChartView.activeEventView.by + ChartView.activeEventView.bh - app.Scale(2)) {
+            ChartView? avX = ChartView.activeEventView;
+            if (avX != null && lyX + chipH > avX.by + avX.bh - app.Scale(2)) {
                 lyX = f.plotY + f.plotH - chipH - app.Scale(2);
             }
             c.FillRoundRect(lxX, lyX, badgeW, chipH, app.Scale(3), badgeBg);
@@ -483,8 +483,8 @@ public partial class ChartView {
                 int yBadgeW = yw + padBadgeX * 2;
                 // Y 准线徽标优先贴左轴外侧（对标 TradingView / ECharts axisPointer），左槽窄时退回绘图区左缘。
                 int lxY = f.plotX - yBadgeW - app.Scale(3);
-                if (ChartView.activeEventView != null
-                && lxY < ChartView.activeEventView.bx + app.Scale(2)) { lxY = f.plotX + app.Scale(2); }
+                ChartView? avY = ChartView.activeEventView;
+                if (avY != null && lxY < avY.bx + app.Scale(2)) { lxY = f.plotX + app.Scale(2); }
                 int lyY = my - chipH / 2;
                 if (lyY < f.plotY) { lyY = f.plotY; }
                 if (lyY + chipH > f.plotY + f.plotH) { lyY = f.plotY + f.plotH - chipH; }
@@ -506,8 +506,8 @@ public partial class ChartView {
             ChartSeries sCheck = series[ai];
             if (!sCheck.hidden && (sCheck.stackName.Length > 0 || sCheck.stack != 0)) { anyStack = true; }
         }
-        List<long> stackTotF = null;
-        List<bool> stackHasFrac = null;
+        List<long>? stackTotF = null;
+        List<bool>? stackHasFrac = null;
         List<string> grp = new List<string>();
         if (anyStack) {
             for (int gsi = 0; gsi < series.Count; gsi = gsi + 1) {
@@ -641,7 +641,7 @@ public partial class ChartView {
         y = Math.Max(t, Math.Min(y, b - h));
     }
 
-    List<TooltipRow> tipRows;
+    List<TooltipRow>? tipRows = null;
     int tipPx;
     int tipPy;
     int tipRight;
@@ -651,11 +651,11 @@ public partial class ChartView {
     public static void TooltipCard(App app, int px, int py, int maxRight,
     List<TooltipRow> rows) {
         if (rows.Count == 0 || ChartView.HoverBlocked(app)) { return; }
-        ChartView owner = ChartView.activeEventView;
-        if (owner.option == null || !owner.option.showTooltip || owner.option.tooltipTriggerOn == "none") { return; }
-        if (owner.tipRows == null) { owner.tipRows = new List<TooltipRow>(); }
-        owner.tipRows.Clear();
-        owner.tipRows.AddRange(rows);
+        ChartView? owner = ChartView.activeEventView;
+        if (owner == null || owner.option == null || !owner.option.showTooltip || owner.option.tooltipTriggerOn == "none") { return; }
+        List<TooltipRow>? tr = owner.tipRows;
+        if (tr == null) { List<TooltipRow> ntr = new List<TooltipRow>(); owner.tipRows = ntr; ntr.AddRange(rows); }
+        else { tr.Clear(); tr.AddRange(rows); }
         owner.tipPx = px; owner.tipPy = py; owner.tipRight = maxRight;
         app.layerTooltipOwner = owner;
         app.layerTooltipFrame = app.frameSeq;
@@ -666,9 +666,11 @@ public partial class ChartView {
         ChartView owner = app.layerTooltipOwner as ChartView;
         if (owner == null || owner.disposed || owner.App != app || app.layerTooltipFrame != app.frameSeq
         || !owner.pointerInside || !owner.pointerBody || !app.IsPointerEligible(owner)
-        || owner.tipRows == null || owner.tipRows.Count == 0) { return; }
-        owner.PaintTooltip(app, owner.tipRows);
-        owner.tipRows.Clear();
+        ) { return; }
+        List<TooltipRow>? tr = owner.tipRows;
+        if (tr == null || tr.Count == 0) { return; }
+        owner.PaintTooltip(app, tr);
+        tr.Clear();
     }
 
     void PaintTooltip(App app, List<TooltipRow> rows) {

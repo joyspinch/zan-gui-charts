@@ -6,8 +6,8 @@ namespace Zan.Gui.Charts;
 
 // 图/关系流转链接（Sankey、Graph、Chord 等）
 public class ChartLink {
-    public string from;
-    public string to;
+    public string from = "";
+    public string to = "";
     public int val;
 
     // 构造一条流转链接；val 为链接粗细。

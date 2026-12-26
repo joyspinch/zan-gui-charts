@@ -4,7 +4,7 @@ using System;
 namespace Zan.Gui.Charts;
 
 public class ChartSunburstHit {
-    public ChartNode node;
+    public ChartNode? node = null;
     public int value;
     public int depth;
     public int start;

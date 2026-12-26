@@ -16,13 +16,11 @@ public partial class ChartView {
         if (app == null) { return; }
         if (this.resolved == null || this.option == null) { return; }
         if (this.option.backgroundColor != 0) {
-            if (this.option.backgroundGradStops != null
-            && this.option.backgroundGradStops.Count >= 2) {
-                int cFrom = this.option.backgroundGradStops[0];
-                int cVia = this.option.backgroundGradStops.Count >= 3
-                ? this.option.backgroundGradStops[1] : 0;
-                int cTo = this.option.backgroundGradStops[
-                this.option.backgroundGradStops.Count - 1];
+            List<int>? bgStops = this.option.backgroundGradStops;
+            if (bgStops != null && bgStops.Count >= 2) {
+                int cFrom = bgStops[0];
+                int cVia = bgStops.Count >= 3 ? bgStops[1] : 0;
+                int cTo = bgStops[bgStops.Count - 1];
                 app.canvas.FillGradMask(x, y, w, h, 0, 15, 0, cFrom, cVia, cTo);
             } else { app.canvas.FillRect(x, y, w, h, this.option.backgroundColor); }
         }
@@ -30,8 +28,8 @@ public partial class ChartView {
         int g = preparedGrowth;
 
         ChartOption drawOption = option;
-        ChartRenderContext prevCtx = Chart.BeginFrame();
-        ChartView prevEventView = ChartView.activeEventView;
+        ChartRenderContext? prevCtx = Chart.BeginFrame();
+        ChartView? prevEventView = ChartView.activeEventView;
         int prevFadeFocus = ChartColor.fadeFocusIdx;
         try {
             Chart.ActiveApp = app;
@@ -56,7 +54,7 @@ public partial class ChartView {
             && !drawOption.series[this.hoverLegendSeries].hidden) {
                 ChartColor.fadeFocusIdx = this.hoverLegendSeries;
             } else {
-                ChartHit hoverPrev = this.lastHoverHit;
+                ChartHit? hoverPrev = this.lastHoverHit;
                 if (hoverPrev != null && hoverPrev.seriesIndex >= 0
                 && hoverPrev.seriesIndex < drawOption.series.Count
                 && drawOption.series[hoverPrev.seriesIndex].emphasisFocus
@@ -67,11 +65,14 @@ public partial class ChartView {
             // ChartActionControl 子节点优先接收路由事件。
             app.canvas.PushClip(x, y, w, h);
             try {
-                ChartView.PaintPreparedPanel(app, preparedPanel);
-                // graphic 属于整张图。子网格和混合系列借用相同配置，只在根面板叠加一次。
-                if (preparedPanel != null && preparedPanel.kind != "graphic" && drawOption.graphics != null && drawOption.graphics.Count > 0) {
-                    ChartView.PaintGraphics(app, x, y, w, innerH, drawOption, preparedPanel.growth,
-                        Chart.HeadBandBottom(app, y, drawOption.title));
+                ChartPreparedPanel? pp = preparedPanel;
+                if (pp != null) {
+                    ChartView.PaintPreparedPanel(app, pp);
+                    // graphic 属于整张图。子网格和混合系列借用相同配置，只在根面板叠加一次。
+                    if (pp.kind != "graphic" && drawOption.graphics != null && drawOption.graphics.Count > 0) {
+                        ChartView.PaintGraphics(app, x, y, w, innerH, drawOption, pp.growth,
+                            Chart.HeadBandBottom(app, y, drawOption.title));
+                    }
                 }
                 if (drH > 0) { ChartViewDataRange.Draw(app, x, y + innerH, w, drH, drawOption); }
             } finally { app.canvas.PopClip(); }
@@ -108,9 +109,9 @@ public partial class ChartView {
     // ResolvedChart already established draw order; direct panels dispatch here.
     static void RenderOrdered(App app, int x, int y, int w, int h,
     ChartOption option, int g) {
-        ChartPreparedPanel panel = ChartView.PaintPanel(option, x, y, w, h);
+        ChartPreparedPanel? panel = ChartView.PaintPanel(option, x, y, w, h);
         string kind = panel != null ? panel.kind : ChartView.DispatchKind(option);
-        ChartSeries leadS = ChartView.LeadSeries(option);
+        ChartSeries? leadS = ChartView.LeadSeries(option);
         // 底部图例占位每图清零（不经 DrawPanelI 的视图不背上一图的值）。
         Chart.legendBottomReserve = 0;
         if (!SeriesRendererRegistry.DispatchRegistered(kind, app, x, y, w, h, option, g)) {
@@ -128,7 +129,7 @@ public partial class ChartView {
     // 面板底/头），交互键沿用 o.iwid（悬停/命中与整板一致）。
     public static void DrawOverlaySeries(App app, int x, int y, int w, int h,
     ChartOption o, int g, string kind) {
-        ChartPreparedPanel panel = ChartView.PaintPanel(o, x, y, w, h);
+        ChartPreparedPanel? panel = ChartView.PaintPanel(o, x, y, w, h);
         if (panel == null) { return; }
         for (int i = 0; i < panel.overlays.Count; i = i + 1) { ChartView.PaintPreparedPanel(app, panel.overlays[i]); }
     }

@@ -6,13 +6,13 @@ namespace Zan.Gui.Charts;
 // 饼图单环几何与度量配置实体（消除 6 组 ring* 平行列表反模式）。
 public class PieRingMeta {
     internal int seriesIndex;
-    internal Rect box;
+    internal Rect box = new Rect(0, 0, 0, 0);
     public int total;
     public long totalWide;
     public int innerPct;
-    public ChartPosition center;
-    public ChartScalar radius;
-    public ChartScalar radiusInner;
+    public ChartPosition? center = null;
+    public ChartScalar? radius = null;
+    public ChartScalar? radiusInner = null;
 
     public PieRingMeta() {
         this.seriesIndex = -1;

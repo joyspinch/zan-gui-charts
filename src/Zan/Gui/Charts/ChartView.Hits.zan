@@ -7,15 +7,16 @@ using Zan.Gui.Charts.Widgets;
 namespace Zan.Gui.Charts;
 
 public partial class ChartView {
-    internal static ChartHit PaintHit(App app, ChartElementType element) {
+    internal static ChartHit? PaintHit(App app, ChartElementType element) {
         if (ChartView.HoverBlocked(app)) { return null; }
-        ChartPreparedPanel panel = ChartView.paintingPanel;
-        ChartHit hit = panel != null ? panel.hit
-            : (ChartView.activeEventView != null ? ChartView.activeEventView.currentHit : null);
+        ChartPreparedPanel? panel = ChartView.paintingPanel;
+        ChartView? aev = ChartView.activeEventView;
+        ChartHit? hit = panel != null ? panel.hit
+            : (aev != null ? aev.currentHit : null);
         return hit != null && hit.elementType == element ? hit : null;
     }
 
-    ChartHit PreparedHit(App app, int x, int y) {
+    ChartHit? PreparedHit(App app, int x, int y) {
         if (preparedPanel != null) { preparedPanel.ClearHits(); }
         if (option == null || this.Status() != "ready" || !pointerInside || !pointerBody
         || !this.ContainsPoint(x, y) || preparedPanel == null) { return null; }
@@ -44,15 +45,15 @@ public partial class ChartView {
         if (app == null || disposed) { return; }
         axisHoverIndex = -1;
         if (pointerInside && pointerBody && preparedPanel != null) {
-            ChartCartesianGeometry cg = preparedPanel.cartesianGeometry;
+            ChartCartesianGeometry? cg = preparedPanel.cartesianGeometry;
+            ChartHorizontalGeometry? hg = preparedPanel.horizontalGeometry;
             if (cg != null) {
                 ChartFrame frame = cg.frame;
                 if (pointerX >= frame.plotX && pointerX < frame.plotX + frame.plotW
                 && pointerY >= frame.plotY && pointerY < frame.plotY + frame.plotH) {
                     axisHoverIndex = frame.CatIndexAt(pointerX, cg.labels.Count);
                 }
-            } else if (preparedPanel.horizontalGeometry != null) {
-                ChartHorizontalGeometry hg = preparedPanel.horizontalGeometry;
+            } else if (hg != null) {
                 if (pointerX >= hg.plotX && pointerX < hg.plotX + hg.plotW
                 && pointerY >= hg.plotY && pointerY < hg.plotY + hg.plotH
                 && hg.rowH > 0 && hg.labels.Count > 0) {
@@ -63,15 +64,16 @@ public partial class ChartView {
                 for (int pi = 0; pi < preparedPanel.panels.Count; pi = pi + 1) {
                     ChartPreparedPanel sub = preparedPanel.panels[pi];
                     if (sub == null) { continue; }
-                    if (sub.cartesianGeometry != null) {
-                        ChartFrame sf = sub.cartesianGeometry.frame;
+                    ChartCartesianGeometry? scg = sub.cartesianGeometry;
+                    ChartHorizontalGeometry? shg = sub.horizontalGeometry;
+                    if (scg != null) {
+                        ChartFrame sf = scg.frame;
                         if (pointerX >= sf.plotX && pointerX < sf.plotX + sf.plotW
                         && pointerY >= sf.plotY && pointerY < sf.plotY + sf.plotH) {
-                            axisHoverIndex = sf.CatIndexAt(pointerX, sub.cartesianGeometry.labels.Count);
+                            axisHoverIndex = sf.CatIndexAt(pointerX, scg.labels.Count);
                             break;
                         }
-                    } else if (sub.horizontalGeometry != null) {
-                        ChartHorizontalGeometry shg = sub.horizontalGeometry;
+                    } else if (shg != null) {
                         if (pointerX >= shg.plotX && pointerX < shg.plotX + shg.plotW
                         && pointerY >= shg.plotY && pointerY < shg.plotY + shg.plotH
                         && shg.rowH > 0 && shg.labels.Count > 0) {
@@ -103,48 +105,51 @@ public partial class ChartView {
         }
     }
 
-    void SelectPreparedHit(App app, ChartHit hit) {
-        if (hit == null || option == null || option.iwid == 0) { return; }
+    void SelectPreparedHit(App app, ChartHit? hit) {
+        if (hit == null) { return; }
+        if (option == null || option.iwid == 0) { return; }
+        ChartHit activeHit = hit;
         // 气泡可跨越省界。按业务键定位区域，不用点击坐标猜测，也不改变原 Click 事件。
-        if (hit.elementType == ChartElementType.ScatterPoint && option.mapSelect && preparedPanel != null
-            && preparedPanel.mapGeometry != null && hit.seriesIndex >= 0 && hit.seriesIndex < option.series.Count) {
-            ChartSeries layer = option.series[hit.seriesIndex];
-            if (layer.coordSys != "geo" || hit.dataIndex < 0 || hit.dataIndex >= layer.points.Count) { return; }
-            string region = layer.points[hit.dataIndex].regionName;
-            ChartSeries baseMap = preparedPanel.mapGeometry.series;
+        ChartMapGeometry? mg = preparedPanel != null ? preparedPanel.mapGeometry : null;
+        if (activeHit.elementType == ChartElementType.ScatterPoint && option.mapSelect && mg != null
+            && activeHit.seriesIndex >= 0 && activeHit.seriesIndex < option.series.Count) {
+            ChartSeries layer = option.series[activeHit.seriesIndex];
+            if (layer.coordSys != "geo" || activeHit.dataIndex < 0 || activeHit.dataIndex >= layer.points.Count) { return; }
+            string region = layer.points[activeHit.dataIndex].regionName;
+            ChartSeries? baseMap = mg.series;
             if (region == null || region.Length == 0 || baseMap == null || baseMap.silent || baseMap.hidden) { return; }
             for (int i = 0; i < baseMap.regions.Count; i++) {
                 ChartMapRegion area = baseMap.regions[i];
                 if (area.name != region) { continue; }
-                hit = ChartHit.Of(ChartElementType.MapRegion, ChartView.SeriesIndexOf(option, baseMap), baseMap.name,
-                    i, area.name, area.value, hit.pixelX, hit.pixelY);
-                hit.numberValueSet = !area.missing; hit.numberValue = (double)area.value;
+                activeHit = ChartHit.Of(ChartElementType.MapRegion, ChartView.SeriesIndexOf(option, baseMap), baseMap.name,
+                    i, area.name, area.value, activeHit.pixelX, activeHit.pixelY);
+                activeHit.numberValueSet = !area.missing; activeHit.numberValue = (double)area.value;
                 break;
             }
         }
-        if (hit.elementType == ChartElementType.PieSlice) {
-            if (hit.seriesIndex < 0 || hit.seriesIndex >= option.series.Count) { return; }
-            ChartSeries ps = option.series[hit.seriesIndex];
-            if (hit.dataIndex < 0 || hit.dataIndex >= ps.data.Count) { return; }
-            int key = Chart.PieSelKey(option.iwid, hit.seriesIndex, hit.dataIndex);
-            bool selected = app.StateGet(key, ps.data[hit.dataIndex].selected ? 1 : 0) == 0;
+        if (activeHit.elementType == ChartElementType.PieSlice) {
+            if (activeHit.seriesIndex < 0 || activeHit.seriesIndex >= option.series.Count) { return; }
+            ChartSeries ps = option.series[activeHit.seriesIndex];
+            if (activeHit.dataIndex < 0 || activeHit.dataIndex >= ps.data.Count) { return; }
+            int key = Chart.PieSelKey(option.iwid, activeHit.seriesIndex, activeHit.dataIndex);
+            bool selected = app.StateGet(key, ps.data[activeHit.dataIndex].selected ? 1 : 0) == 0;
             app.StateSet(key, selected ? 1 : 0);
-            ChartInteractionEvent eventArgs = ChartView.EventFromHit(ChartEventType.PieSelected, option.iwid, hit);
+            ChartInteractionEvent eventArgs = ChartView.EventFromHit(ChartEventType.PieSelected, option.iwid, activeHit);
             eventArgs.selected = selected;
             this.RaiseInteraction(eventArgs);
-        } else if (hit.elementType == ChartElementType.MapRegion && option.mapSelect
-        && preparedPanel != null && preparedPanel.mapGeometry != null
-        && preparedPanel.mapGeometry.series != null
-        && hit.dataIndex >= 0 && hit.dataIndex < preparedPanel.mapGeometry.series.regions.Count
-        && ChartKinds.SelectedModeEnabled(preparedPanel.mapGeometry.series.selectedMode)) {
-            bool multiple = preparedPanel.mapGeometry.series.selectedMode == "multiple";
-            int key = multiple ? Chart.MapRegionSelKey(option.iwid, hit.dataIndex) : Chart.MapSelKey(option.iwid);
-            int old = app.StateGet(key, multiple ? 0 : -1);
-            bool selected = multiple ? old == 0 : old != hit.dataIndex;
-            app.StateSet(key, multiple ? (selected ? 1 : 0) : (selected ? hit.dataIndex : -1));
-            ChartInteractionEvent eventArgs = ChartView.EventFromHit(ChartEventType.MapSelected, option.iwid, hit);
-            eventArgs.selected = selected;
-            this.RaiseInteraction(eventArgs);
+        } else if (activeHit.elementType == ChartElementType.MapRegion && option.mapSelect && mg != null) {
+            ChartSeries? mapSeries = mg.series;
+            if (mapSeries != null && activeHit.dataIndex >= 0 && activeHit.dataIndex < mapSeries.regions.Count
+            && ChartKinds.SelectedModeEnabled(mapSeries.selectedMode)) {
+                bool multiple = mapSeries.selectedMode == "multiple";
+                int key = multiple ? Chart.MapRegionSelKey(option.iwid, activeHit.dataIndex) : Chart.MapSelKey(option.iwid);
+                int old = app.StateGet(key, multiple ? 0 : -1);
+                bool selected = multiple ? old == 0 : old != activeHit.dataIndex;
+                app.StateSet(key, multiple ? (selected ? 1 : 0) : (selected ? activeHit.dataIndex : -1));
+                ChartInteractionEvent eventArgs = ChartView.EventFromHit(ChartEventType.MapSelected, option.iwid, activeHit);
+                eventArgs.selected = selected;
+                this.RaiseInteraction(eventArgs);
+            }
         }
     }
 

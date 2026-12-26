@@ -5,7 +5,7 @@ using System;
 namespace Zan.Gui.Charts;
 
 public class ChartLevel {
-    public List<int> color;  // 级调色板 / 渐变档（空 = 继承全局调色板）
+    public List<int>? color = null; // 级调色板 / 渐变档（空 = 继承全局调色板）
     public int hasColorSat;  // colorSaturation [lo,hi] 已声明（千分值饱和度域）
     public int satLo;
     public int satHi;
@@ -53,9 +53,11 @@ public class ChartLevel {
 
     public ChartLevel Clone() {
         ChartLevel lv = ChartLevel.Of();
-        if (this.color != null) {
-            lv.color = new List<int>();
-            for (int i = 0; i < this.color.Count; i = i + 1) { lv.color.Add(this.color[i]); }
+        List<int>? col = this.color;
+        if (col != null) {
+            List<int> copyCol = new List<int>();
+            for (int i = 0; i < col.Count; i = i + 1) { copyCol.Add(col[i]); }
+            lv.color = copyCol;
         }
         lv.hasColorSat = this.hasColorSat;
         lv.satLo = this.satLo;

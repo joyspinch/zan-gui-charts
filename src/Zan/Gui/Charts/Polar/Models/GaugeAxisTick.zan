@@ -9,7 +9,7 @@ public class GaugeAxisTick {
     public bool show;
     public int splitNumber;
     public int length;
-    public ChartLineStyle lineStyle;
+    public ChartLineStyle lineStyle = new ChartLineStyle();
 
     public static GaugeAxisTick Create() {
         return new GaugeAxisTick {

@@ -8,7 +8,7 @@ namespace Zan.Gui.Charts;
 public class ChartBoxParam {
     public int kind;
     public double num;  // kind 1/2：像素数 / 百分数（可带小数）
-    public string kw;  // kind 3：原始关键字
+    public string kw = "";  // kind 3：原始关键字
 
     public static ChartBoxParam Px(double v) {
         return new ChartBoxParam { kind = 1, num = v, kw = "" };
@@ -49,7 +49,7 @@ public class ChartBoxParam {
         this.kw = src.kw;
     }
 
-    public static ChartBoxParam CopyOrClone(ChartBoxParam src, ChartBoxParam dst) {
+    public static ChartBoxParam? CopyOrClone(ChartBoxParam? src, ChartBoxParam? dst) {
         if (src == null) { return null; }
         if (dst != null && dst != src) { dst.CopyFrom(src); return dst; }
         return src.Clone();

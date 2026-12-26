@@ -41,8 +41,8 @@ public partial class ChartView {
         o.iwid, o.showLegend);
         if (fullN < 1) { return; }
 
-        ChartPreparedPanel panel = ChartView.PaintPanel(o, x, y, w, h);
-        ChartCandleGeometry geometry = panel != null ? panel.candleGeometry : null;
+        ChartPreparedPanel? panel = ChartView.PaintPanel(o, x, y, w, h);
+        ChartCandleGeometry? geometry = panel != null ? panel.candleGeometry : null;
         if (geometry == null) { return; }
         int zoomH = geometry.zoomH; int i0 = geometry.i0; int i1 = geometry.i1; int n = geometry.n;
         int plo = geometry.plo; int phi = geometry.phi; int yTicks = geometry.yTicks;
@@ -127,7 +127,7 @@ public partial class ChartView {
         if (bw < 1) { bw = 1; }
 
         int revealAlpha = ChartView.FinanceRevealAlpha(g);
-        ChartHit hit = ChartView.PaintHit(app, ChartElementType.Candlestick);
+        ChartHit? hit = ChartView.PaintHit(app, ChartElementType.Candlestick);
         int hovKIdx = (hit != null && !ksrc.hidden) ? (hit.dataIndex - i0) : -1;
         bool dark = app.HostIsDark();
         ChartView.PushPlotClip(app, f.plotX, f.plotY, f.plotW, f.plotH);
@@ -202,7 +202,7 @@ public partial class ChartView {
                 int fill = up ? upC : dnC;
                 int line = up ? lineUp : lineDn;
                 int clw = lineWidth;
-                ChartItemStyle pis = cd.itemStyle;
+                ChartItemStyle? pis = cd.itemStyle;
                 if (pis != null) {
                     if (!up && pis.normal.color0 != 0) { fill = pis.normal.color0; }
                     if (up && pis.normal.color != 0) { fill = pis.normal.color; }
@@ -487,8 +487,8 @@ public partial class ChartView {
         int plotTop = Chart.DrawPanelI(app, x, y, w, h, o.legendTextColor, o.title, o.series,
         o.iwid, o.showLegend);
 
-        ChartPreparedPanel panel = ChartView.PaintPanel(o, x, y, w, h);
-        ChartBubbleGeometry geometry = panel != null ? panel.bubbleGeometry : null;
+        ChartPreparedPanel? panel = ChartView.PaintPanel(o, x, y, w, h);
+        ChartBubbleGeometry? geometry = panel != null ? panel.bubbleGeometry : null;
         if (geometry == null) { return; }
         int fullN = geometry.fullN; int zoomH = geometry.zoomH;
         int i0 = geometry.i0; int i1 = geometry.i1;
@@ -547,7 +547,7 @@ public partial class ChartView {
         }
         c.PopClip();
 
-        ChartHit hit = ChartView.PaintHit(app, ChartElementType.ScatterPoint);
+        ChartHit? hit = ChartView.PaintHit(app, ChartElementType.ScatterPoint);
         if (hit != null && o.showTooltip && g > 0
         && hit.seriesIndex >= 0 && hit.seriesIndex < o.series.Count) {
             ChartSeries series = o.series[hit.seriesIndex];

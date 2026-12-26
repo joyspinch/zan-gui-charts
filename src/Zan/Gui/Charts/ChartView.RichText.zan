@@ -39,16 +39,17 @@ public partial class ChartView {
         }
         for (int i = 0; i < segs.Count; i = i + 1) {
             RichSeg sg = segs[i];
-            sg.fsPx = sg.st != null && sg.st.fontSize > 0
-                ? app.Scale(sg.st.fontSize) : defFs;
+            ChartRichStyle? rs = sg.st;
+            sg.fsPx = rs != null && rs.fontSize > 0
+                ? app.Scale(rs.fontSize) : defFs;
             sg.tw = Canvas.MeasureText(sg.text, sg.fsPx);
-            int padL2 = sg.st != null && sg.st.padL >= 0 ? app.Scale(sg.st.padL) : 0;
-            int padR2 = sg.st != null && sg.st.padR >= 0 ? app.Scale(sg.st.padR) : 0;
-            if (sg.st != null && sg.st.width >= 0) {
+            int padL2 = rs != null && rs.padL >= 0 ? app.Scale(rs.padL) : 0;
+            int padR2 = rs != null && rs.padR >= 0 ? app.Scale(rs.padR) : 0;
+            if (rs != null && rs.width >= 0) {
                 // 官方 width 是内容宽，padding 加在外面（zrender token
                 // width:20 + padding [0,20,0,30]）。
-                sg.w = app.Scale(sg.st.width) + padL2 + padR2;
-            } else if (sg.st != null && sg.st.width == 0 - 2) {
+                sg.w = app.Scale(rs.width) + padL2 + padR2;
+            } else if (rs != null && rs.width == 0 - 2) {
                 sg.w = 0 - 1;  // '100%'，第二趟展开
             } else { sg.w = sg.tw + padL2 + padR2; }
             if (sg.line + 1 > b.lines) { b.lines = sg.line + 1; }
@@ -81,17 +82,18 @@ public partial class ChartView {
             int j = segI;
             while (j < segs.Count && segs[j].line == ln) {
                 RichSeg sg = segs[j];
-                int hDecl = sg.st != null && sg.st.height >= 0
-                    ? sg.st.height : 0 - 1;
+                ChartRichStyle? rs = sg.st;
+                int hDecl = rs != null && rs.height >= 0
+                    ? rs.height : 0 - 1;
                 // 段未声明自身 lineHeight 时回落 label 级 lineHeight
                 // （gauge-speed detail.lineHeight 40：两段都没声明，
                 // 行高 40 来自 detail 级）。
-                int lhDecl = sg.st != null && sg.st.lineHeight >= 0
-                    ? sg.st.lineHeight
+                int lhDecl = rs != null && rs.lineHeight >= 0
+                    ? rs.lineHeight
                     : (st != null && st.lineHeight >= 0 ? st.lineHeight : 0 - 1);
                 if (hDecl >= 0 || lhDecl >= 0) { declared = true; }
-                int padT2 = sg.st != null && sg.st.padT >= 0 ? app.Scale(sg.st.padT) : 0;
-                int padB2 = sg.st != null && sg.st.padB >= 0 ? app.Scale(sg.st.padB) : 0;
+                int padT2 = rs != null && rs.padT >= 0 ? app.Scale(rs.padT) : 0;
+                int padB2 = rs != null && rs.padB >= 0 ? app.Scale(rs.padB) : 0;
                 int hh = Chart.RichSegH(hDecl, Canvas.FontHeight(sg.fsPx),
                     padT2, padB2);
                 if (hh < 0) { hh = 0; }
@@ -112,12 +114,13 @@ public partial class ChartView {
             int lineAlign = 0 - 1;
             for (int k = segI; k < j; k = k + 1) {
                 RichSeg sg = segs[k];
+                ChartRichStyle? rs = sg.st;
                 // '100%' 底板是覆盖层不算行内容（title|abg 同行时
                 // contentW 只算文字，标题才能在底板上居中）。
-                if (!(sg.w == blockW && sg.st != null
-                      && sg.st.width == 0 - 2)) { contentW = contentW + sg.w; }
-                if (lineAlign < 0 && sg.st != null && sg.st.align >= 0
-                    && sg.st.width < 0) { lineAlign = sg.st.align; }
+                if (!(sg.w == blockW && rs != null
+                      && rs.width == 0 - 2)) { contentW = contentW + sg.w; }
+                if (lineAlign < 0 && rs != null && rs.align >= 0
+                    && rs.width < 0) { lineAlign = rs.align; }
             }
             int xShift = 0;
             if (lineAlign == 1) { xShift = (blockW - contentW) / 2; }
@@ -126,10 +129,11 @@ public partial class ChartView {
             int xCur = 0;
             for (int k = segI; k < j; k = k + 1) {
                 RichSeg sg = segs[k];
+                ChartRichStyle? rs = sg.st;
                 sg.x = xCur + xShift;
                 sg.y = yCur + (lhLine - sg.h) / 2;
                 sg.lh = lhLine;
-                if (sg.w == blockW && sg.st != null && sg.st.width == 0 - 2) {
+                if (sg.w == blockW && rs != null && rs.width == 0 - 2) {
                     sg.x = 0;  // '100%' 底板恒从行首铺到块尾（不随行对齐）
                 } else { xCur = xCur + sg.w; }
             }
@@ -186,7 +190,7 @@ public partial class ChartView {
 
     // DrawTextStyled 的 ChartTextStyle 版（label 级声明）。
     public static void DrawTextStyled(Canvas c, int x, int y, string text,
-                               int color, int fs, ChartTextStyle st) {
+                               int color, int fs, ChartTextStyle? st) {
         if (st == null || (st.tbColor == 0 && st.tsColor == 0)) { c.DrawText(x, y, text, color, fs); return; }
         ChartView.DrawTextStyled(c, x, y, text, color, fs,
             st.tbColor, st.tbWidth, st.tsColor, st.tsBlur, st.tsDx, st.tsDy);
@@ -212,7 +216,7 @@ public partial class ChartView {
         }
         for (int i = 0; i < b.segs.Count; i = i + 1) {
             RichSeg sg = b.segs[i];
-            ChartRichStyle rs = sg.st;
+            ChartRichStyle? rs = sg.st;
             int sx = ox + sg.x;
             int sy = oy + sg.y;
             if (rs == null) { continue; }
@@ -248,7 +252,7 @@ public partial class ChartView {
         }
         for (int i = 0; i < b.segs.Count; i = i + 1) {
             RichSeg sg = b.segs[i];
-            ChartRichStyle rs = sg.st;
+            ChartRichStyle? rs = sg.st;
             if (sg.text.Length == 0) { continue; }
             int padL2 = rs != null && rs.padL >= 0 ? app.Scale(rs.padL) : 0;
             int padR2 = rs != null && rs.padR >= 0 ? app.Scale(rs.padR) : 0;

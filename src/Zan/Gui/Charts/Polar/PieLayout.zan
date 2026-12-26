@@ -15,17 +15,17 @@ namespace Zan.Gui.Charts;
 // 字段，超过 int 上限时钉在 int.MaxValue。
 // 不触碰 App/Canvas —— (主题, 选项) 进，扇区几何出。
 public class PieLayout {
-    public List<PieSlice> slices;
+    public List<PieSlice> slices = new List<PieSlice>();
     public int total;  // 饱和整数总和：总和超过 int 上限时饱和为 int.MaxValue
     public long totalWide;  // 非环模式：所有可见扇区值之和（未截断）
     public int ringCount;  // 环数（非环模式 = 1）
-    public List<PieRingMeta> rings;  // 逐环实体列表（消除平行列表）
-    public List<int> ringTotal;  // 逐环饱和整数总和（映射 rings 实体数据）
-    public List<long> ringTotalWide;  // 逐环 64 位宽总和（映射 rings 实体数据）
-    public List<int> ringInner;  // 逐环内径像素值（映射 rings 实体数据）
-    public List<ChartPosition> ringCenter;  // 逐环圆心（映射 rings 实体数据）
-    public List<ChartScalar> ringRadius;  // 逐环外径标量（映射 rings 实体数据）
-    public List<ChartScalar> ringRadiusIn;  // 逐环内径标量（映射 rings 实体数据）
+    public List<PieRingMeta> rings = new List<PieRingMeta>();  // 逐环实体列表（消除平行列表）
+    public List<int> ringTotal = new List<int>();  // 逐环饱和整数总和（映射 rings 实体数据）
+    public List<long> ringTotalWide = new List<long>();  // 逐环 64 位宽总和（映射 rings 实体数据）
+    public List<int> ringInner = new List<int>();  // 逐环内径像素值（映射 rings 实体数据）
+    public List<ChartPosition> ringCenter = new List<ChartPosition>();  // 逐环圆心（映射 rings 实体数据）
+    public List<ChartScalar> ringRadius = new List<ChartScalar>();  // 逐环外径标量（映射 rings 实体数据）
+    public List<ChartScalar> ringRadiusIn = new List<ChartScalar>();  // 逐环内径标量（映射 rings 实体数据）
     internal static int Sweep(ChartSeries s) {
         if (s.endAngle == ChartOption.Auto()) { return 360; }
         int span = s.startAngle % 360 - s.endAngle % 360;
@@ -74,7 +74,7 @@ public class PieLayout {
         // ECharts startAngle 是数学角（0=3 点钟，逆时针），默认 90
         // 视觉上=12 点钟；本库扇区角 0=12 点钟顺时针，换算 90-值。
         l.rot = ((90 - pies[0].startAngle) % 360 + 360) % 360;
-        Dict<string, int> colorMap = null;
+        Dict<string, int>? colorMap = null;
 
         if (o.pieRings || ringGeo) {
             // 每条可见系列 = 一环，各自 total。ECharts 嵌套饼的系列
@@ -117,7 +117,7 @@ public class PieLayout {
                 // 扇区（pie4 面积模式）。饼图默认保持 data 顺序——
                 // sort 字段默认值来自 funnel，不据此重排。
                 int sCount = s.Count();
-                List<int> order = null;
+                List<int>? order = null;
                 if (s.roseType.Length > 0 && s.sort == "ascending") {
                     order = new List<int>();
                     for (int di4 = 0; di4 < sCount; di4 = di4 + 1) { order.Add(di4); }
@@ -173,9 +173,10 @@ public class PieLayout {
                     }
                     int palIdx = origIdx[si] * 16 + diCur;
                     if (d.name.Length > 0) {
-                        if (colorMap == null) { colorMap = PieLayout.BuildGlobalColorMap(o); }
+                        Dict<string, int> cm1 = colorMap != null ? colorMap : PieLayout.BuildGlobalColorMap(o);
+                        colorMap = cm1;
                         int mapped = 0;
-                        if (colorMap.TryGetValue(d.name, out mapped)) { palIdx = mapped; }
+                        if (cm1.TryGetValue(d.name, out mapped)) { palIdx = mapped; }
                     }
                     l.slices.Add(PieSlice.Of(v, PieLayout.SliceColor(t, s, diCur, palIdx),
                         PieLayout.SliceName(s, diCur), origIdx[si], diCur, a0, a1,
@@ -241,9 +242,10 @@ public class PieLayout {
                 }
                 int palIdx2 = origIdx[p2] * 16 + di2;
                 if (d.name.Length > 0) {
-                    if (colorMap == null) { colorMap = PieLayout.BuildGlobalColorMap(o); }
+                    Dict<string, int> cm2 = colorMap != null ? colorMap : PieLayout.BuildGlobalColorMap(o);
+                    colorMap = cm2;
                     int mapped2 = 0;
-                    if (colorMap.TryGetValue(d.name, out mapped2)) { palIdx2 = mapped2; }
+                    if (cm2.TryGetValue(d.name, out mapped2)) { palIdx2 = mapped2; }
                 }
                 l.slices.Add(PieSlice.Of(v, PieLayout.SliceColor(t, s, di2, palIdx2),
                     PieLayout.SliceName(s, di2), origIdx[p2], di2, a0, a1, 0));

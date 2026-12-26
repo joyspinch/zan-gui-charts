@@ -9,13 +9,13 @@ namespace Zan.Gui.Charts;
 // 定点弹簧模拟（近距离斥力 + 边吸引 + 中心引力 + 边界钳制）。
 // 节点数 > 60 时降迭代。相同输入 → 相同输出。
 public class ForceLayout {
-    public List<ForceNode> nodes;
-    public List<ForceEdge> edges;
+    public List<ForceNode> nodes = new List<ForceNode>();
+    public List<ForceEdge> edges = new List<ForceEdge>();
     public int iterations;  // 实际执行轮数
-    public List<ChartNodeCoord> startCoords;  // 初始位强类型实体列表（主表示）
-    public List<int> startX;  // 初始 X 坐标投影列表
-    public List<int> startY;  // 初始 Y 坐标投影列表
-    internal int[] nodeSlots;
+    public List<ChartNodeCoord> startCoords = new List<ChartNodeCoord>();  // 初始位强类型实体列表（主表示）
+    public List<int> startX = new List<int>();  // 初始 X 坐标投影列表
+    public List<int> startY = new List<int>();  // 初始 Y 坐标投影列表
+    internal int[] nodeSlots = new int[0];
     internal int nodeMask;
     internal int indexedCount;
 
@@ -81,7 +81,7 @@ public class ForceLayout {
         return ForceLayout.OfKNamed(links, null, r, w, h, scaling, gravity, repulsion, edgeLength);
     }
 
-    public static ForceLayout OfKNamed(List<ChartLink> links, List<string> nodeNames,
+    public static ForceLayout OfKNamed(List<ChartLink> links, List<string>? nodeNames,
                                        int r, int w, int h,
                                        int scaling, int gravity, int repulsion,
                                        int edgeLength) {
@@ -160,7 +160,7 @@ public class ForceLayout {
         long frScale = 4L * (long)scaling * (long)repulsion;
         long faScale = 2L * (long)scaling;
         bool useRecip40 = false;
-        long[] fmRecip40 = null;
+        long[]? fmRecip40 = null;
         if (k <= 32767 && frScale >= 0L) {
             long maxFr0 = (long)(k - 8) * frScale / 100000L;
             if (maxFr0 >= 0L && (long)k * maxFr0 < 33554431L) {
@@ -294,7 +294,7 @@ public class ForceLayout {
         return 0 - 1;
     }
 
-    public static ForceLayout Build(List<ChartLink> links, List<string> nodeNames) {
+    public static ForceLayout Build(List<ChartLink> links, List<string>? nodeNames) {
         ForceLayout l = new ForceLayout();
         int nameHint = nodeNames != null ? nodeNames.Count : 0;
         int linkCnt = links != null ? links.Count : 0;
@@ -412,7 +412,7 @@ public class ForceLayout {
     }
 
     public static ForceLayout CircularOf(List<ChartLink> links,
-                                  List<string> nodeNames, int w, int h) {
+                                  List<string>? nodeNames, int w, int h) {
         ForceLayout l = ForceLayout.Build(links, nodeNames);
         int nn = l.nodes.Count;
         if (nn < 1) { return l; }
@@ -429,7 +429,7 @@ public class ForceLayout {
         return l;
     }
 
-    public static ForceLayout FixedOfCoords(List<ChartLink> links, List<string> nodeNames,
+    public static ForceLayout FixedOfCoords(List<ChartLink> links, List<string>? nodeNames,
                                      List<ChartNodeCoord> coords, int w, int h) {
         ForceLayout l = ForceLayout.Build(links, nodeNames);
         int nn = l.nodes.Count;

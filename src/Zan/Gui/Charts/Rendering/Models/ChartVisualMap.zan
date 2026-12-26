@@ -12,7 +12,7 @@ public class ChartVisualMap {
     public int minV; public int maxV;  // ×1000 定点域
     public int dimension;  // -1 = 默认（按 0 处理）
     public int seriesIndex;  // -1 = 全部系列
-    public List<int> rangeColors;  // inRange.color 渐变 stop（continuous）
+    public List<int> rangeColors = new List<int>();  // inRange.color 渐变 stop（continuous）
     // 显式声明过 inRange.color。rangeColors 在
     // "continuous 且未声明颜色"时会填官方缺省彩虹带，那不是用户的
     // 着色意图——接线到全局 o.rampColors 时只能认显式声明，否则
@@ -24,11 +24,11 @@ public class ChartVisualMap {
     // 而 o.rampLo/Hi 的消费者（ChartViewMap/Heatmap/Scatter）都按
     // 原值比较，需要原值。超出 int 范围时记 Auto() 按未声明处理。
     public int minRaw; public int maxRaw;
-    public List<ChartVisualPiece> pieces;
+    public List<ChartVisualPiece> pieces = new List<ChartVisualPiece>();
     // piecewise 类目模式（官方 nutrients）：categories 列出数据列里
     // 出现过的字符串类目，inRange.color 同序一一对应；行按该列的
     // 字符串值查下标取色，找不到的类目走 outOfRange（#ccc）。
-    public List<string> vmCats;
+    public List<string> vmCats = new List<string>();
     // inRange.opacity（0..1000 千分位）：官方 lunar 的 heatmap 是 0.3，
     // 让底下的日历格与叠在上面的农历日名都透出来。0 = 未声明（不透明）。
     public int inOpacity;

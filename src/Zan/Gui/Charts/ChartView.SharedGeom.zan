@@ -298,7 +298,8 @@ public partial class ChartView {
         ChartVisualMap vm = o.visualMaps.Count > 0 ? o.visualMaps[0] : null;
         r.ramp = o.rampColors;
         if (vm != null) {
-            if (r.ramp == null || r.ramp.Count < 2) { r.ramp = vm.rangeColors; }
+            List<int>? curRamp = r.ramp;
+            if (curRamp == null || curRamp.Count < 2) { r.ramp = vm.rangeColors; }
             if (vm.type == 1) { r.split = vm.splitNumber > 0 ? vm.splitNumber : 5; }
         }
         r.dLo = eLo;
@@ -330,10 +331,11 @@ public partial class ChartView {
                     if (cands[ci].name == nmm) { dup = true; break; }
                 }
                 if (dup) { continue; }
-                if (o.legendData != null && o.legendData.Count > 0) {
+                List<string>? lData = o.legendData;
+                if (lData != null && lData.Count > 0) {
                     bool white = false;
-                    for (int wl = 0; wl < o.legendData.Count; wl = wl + 1) {
-                        if (o.legendData[wl] == nmm) { white = true; break; }
+                    for (int wl = 0; wl < lData.Count; wl = wl + 1) {
+                        if (lData[wl] == nmm) { white = true; break; }
                     }
                     if (!white) { continue; }
                 }

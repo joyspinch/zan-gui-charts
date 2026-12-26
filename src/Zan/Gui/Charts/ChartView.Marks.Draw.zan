@@ -56,8 +56,10 @@ public partial class ChartView {
             .Replace("{a}", s.name)
             .Replace("{b}", m.name)
             .Replace("{c}", Chart.SeriesNumText(s, idx));
+        ChartTextStyle? mls = s.markLabelSt;
+        if (mls == null) { return; }
         RichBlock blk = ChartView.RichLayout(app,
-            Chart.RichTokenize(raw2, s.markLabelSt), s.markLabelSt,
+            Chart.RichTokenize(raw2, mls), mls,
             ChartFonts.SeriesLabel(app));
         int dist2 = s.markLabelDist >= 0 ? app.Scale(s.markLabelDist) : app.Scale(5);
         int inkC = Style.Part(app, "chart", "label", "", "", "", Style.SNormal()).FgOr(0);
@@ -286,7 +288,8 @@ public partial class ChartView {
             // {a}=系列名 {b}=mark data name {c}=值；块自带盒样式，
             // position right（缺省 top）+ distance 锚在 mark 点旁；
             // symbolSize 声明时 mark 点画小点、不再画 pin 气球。
-            if (s.markLabelSt != null && s.markLabelSt.rich != null) {
+            ChartTextStyle? mls = s.markLabelSt;
+            if (mls != null && mls.rich != null) {
                 int mxp = barX != 0
                     ? ChartView.BarMarkX(f, barX, idx - i0, band)
                     : f.CatX(idx - i0, nWin);
@@ -349,7 +352,8 @@ public partial class ChartView {
             ChartView.ResolveMarkOffset(app, s, m, false, out mOffX, out mOffY);
             vx = vx + mOffX;
             myp = myp + mOffY;
-            if (s.markLabelSt != null && s.markLabelSt.rich != null) {
+            ChartTextStyle? mls = s.markLabelSt;
+            if (mls != null && mls.rich != null) {
                 ChartView.DrawRichMarkCard(app, c, s, m, idx, vx, myp);
             } else {
                 // 端点圆徽标 + 数值（ECharts pin 徽标的横向近似）。

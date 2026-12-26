@@ -21,7 +21,7 @@ public partial class ChartOption {
             try {
                 ChartOption result = JsonDoc.ParseScopedDeferred<ChartOption>(src, (doc) => {
                     ChartOptionTape tape = new ChartOptionTape(doc);
-                    JsonValue value = tape.ReadOption();
+                    JsonValue? value = tape.ReadOption();
                     if (value == null) { return null; }
                     building = true;
                     return ChartOption.FromJsonValue(value, tape);
@@ -97,7 +97,7 @@ public partial class ChartOption {
 
     // 解析标量：数字按像素；字符串带 "%" 按百分比，否则按像素。
     // v 为 null 时返回 dflt。
-    public static ChartScalar ParseScalar(JsonValue v, ChartScalar dflt) {
+    public static ChartScalar? ParseScalar(JsonValue v, ChartScalar? dflt) {
         if (v == null || v.IsNull()) { return dflt; }
         if (v.IsNumber()) { return ChartScalar.Px(v.AsInt(0)); }
         string s = v.AsString("");
@@ -114,7 +114,7 @@ public partial class ChartOption {
         if (v == null || v.IsNull()) { return dflt; }
         if (v.IsNumber()) { return v.AsInt(dflt); }
         if (v.IsObject()) {
-            List<int> gs = ChartOption.ParseGradStops(v);
+            List<int>? gs = ChartOption.ParseGradStops(v);
             if (gs != null && gs.Count > 0) { return gs[0]; }
             return dflt;
         }
@@ -130,7 +130,7 @@ public partial class ChartOption {
     // LinearGradient / RadialGradient 的产物）的 colorStops → ARGB 表。
     // 支持 colorStops、y2（径向渐变色标数组）及 stops 键。非渐变对象
     // 或停点不足两个返回 null。
-    public static List<int> ParseGradStops(JsonValue cv) {
+    public static List<int>? ParseGradStops(JsonValue cv) {
         if (cv == null || !cv.IsObject()) { return null; }
         string gradKind = cv.Str("__grad", cv.Str("type", ""));
         double gx = cv.Double("x", 0.0);
@@ -155,7 +155,7 @@ public partial class ChartOption {
 
     public static ChartOption FromJsonValue(JsonValue v) { return ChartOption.FromJsonValue(v, null); }
 
-    private static ChartOption FromJsonValue(JsonValue v, ChartOptionTape tape) {
+    private static ChartOption FromJsonValue(JsonValue v, ChartOptionTape? tape) {
         ChartOption o = ChartOption.Create();
         if (v == null) { return o; }
         // A383 第一步：解析前先对账——用户 option 里引擎从未读过的键
@@ -185,7 +185,7 @@ public partial class ChartOption {
         // 扫出：matrix 必须先于 title/grid/geo 解析——三者的 matrix
         // 锚定 coord 都要查格查找表。带 query 的规则（maxWidth 等）
         // 不评估，挂账。
-        JsonValue mediaOpt = null;
+        JsonValue? mediaOpt = null;
         JsonValue mdv = v["media"];
         if (mdv.IsArray()) {
             for (int mi3 = 0; mi3 < mdv.Count(); mi3 = mi3 + 1) {
@@ -207,7 +207,7 @@ public partial class ChartOption {
         if (v.Has("backgroundColor")) {
             JsonValue bg = v["backgroundColor"];
             if (bg.IsObject()) {
-                List<int> gs = ChartOption.ParseGradStops(bg);
+                List<int>? gs = ChartOption.ParseGradStops(bg);
                 if (gs != null && gs.Count > 0) { o.backgroundGradStops = gs; o.backgroundColor = gs[0]; }
             } else { o.backgroundColor = ChartOption.ParseColor(bg, o.backgroundColor); }
         }
@@ -297,7 +297,7 @@ public partial class ChartOption {
     // 解析 xAxis/yAxis（对象或数组，逐项调 ParseAxisOne）。
     public static void ParseAxis(JsonValue v, List<ChartAxis> into, bool isX) { ChartOption.ParseAxis(v, into, isX, null); }
 
-    private static void ParseAxis(JsonValue v, List<ChartAxis> into, bool isX, ChartOptionTape tape) {
+    private static void ParseAxis(JsonValue v, List<ChartAxis> into, bool isX, ChartOptionTape? tape) {
         if (v == null) { return; }
         if (v.IsArray()) {
             for (int i = 0; i < v.Count(); i = i + 1) { ChartOption.ParseAxisOne(v.At(i), into, isX, tape); }
@@ -311,7 +311,7 @@ public partial class ChartOption {
     // axisLabel.interval 通用。
     public static void ParseAxisOne(JsonValue v, List<ChartAxis> into, bool isX) { ChartOption.ParseAxisOne(v, into, isX, null); }
 
-    private static void ParseAxisOne(JsonValue v, List<ChartAxis> into, bool isX, ChartOptionTape tape) {
+    private static void ParseAxisOne(JsonValue v, List<ChartAxis> into, bool isX, ChartOptionTape? tape) {
         if (v == null || !v.IsObject()) { return; }
         // ECharts 缺省 type（axisModelCreator.ts:143）：option.type ||
         // (option.data ? 'category' : 'value') —— x/y 同一规则，"轴自己
@@ -330,7 +330,7 @@ public partial class ChartOption {
         ChartAxis a;
         if (ty == ChartAxisType.Category) {
             JsonValue da = v.Get("data");
-            List<string> cats = tape == null ? null : tape.Categories(da);
+            List<string>? cats = tape == null ? null : tape.Categories(da);
             if (cats == null) {
                 cats = new List<string>();
                 if (da != null && da.IsArray()) {

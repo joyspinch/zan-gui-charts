@@ -36,12 +36,12 @@ public partial class ChartView {
     ChartOption o, int g) {
         Canvas c = app.canvas;
         Theme t = app.theme;
-        ChartPreparedPanel panel = ChartView.PaintPanel(o, x, y, w, h);
-        ChartEventRiverGeometry geometry = panel != null ? panel.eventRiverGeometry : null;
+        ChartPreparedPanel? panel = ChartView.PaintPanel(o, x, y, w, h);
+        ChartEventRiverGeometry? geometry = panel != null ? panel.eventRiverGeometry : null;
         if (geometry == null) { return; }
         if (geometry.layout == null) { return; }
         ChartView.PanelHead(app, x, y, w, h, o.title);
-        ChartSeries lead = geometry.lead;
+        ChartSeries? lead = geometry.lead;
         if (lead != null && lead.hidden) { return; }
         int pad = geometry.pad;
         int top = geometry.top;
@@ -59,7 +59,7 @@ public partial class ChartView {
         int bandFh = Canvas.FontHeight(bandFs);
         int bandLabelFg = Style.Part(app, "chart", "label", "", "", "", Style.SNormal()).FgOr(0);
 
-        ChartHit erHit = ChartView.PaintHit(app, ChartElementType.EventBand);
+        ChartHit? erHit = ChartView.PaintHit(app, ChartElementType.EventBand);
         bool erDark = app.HostIsDark();
         int strokeBase = app.Scale(1);
         if (strokeBase < 1) { strokeBase = 1; }
@@ -149,7 +149,7 @@ public partial class ChartView {
         // 事件带的 Hover/MouseOut/Click 事件。
         int mx = ChartView.PointerX(app);
         int my = ChartView.PointerY(app);
-        ChartHit hit = ChartView.PaintHit(app, ChartElementType.EventBand);
+        ChartHit? hit = ChartView.PaintHit(app, ChartElementType.EventBand);
         int best = -1;
         if (hit != null) {
             for (int i = 0; i < n; i = i + 1) {

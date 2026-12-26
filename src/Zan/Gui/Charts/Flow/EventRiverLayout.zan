@@ -9,7 +9,7 @@ public class EventRiverLayout {
     public int t1;
     public int span;
     public int rowCount;
-    public List<EventBand> bands;
+    public List<EventBand> bands = new List<EventBand>();
 
     public static EventRiverLayout Of(List<ChartEvent> events,
     int x, int y, int w, int h, int pad) {

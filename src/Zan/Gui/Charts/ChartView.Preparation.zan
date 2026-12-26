@@ -1,5 +1,6 @@
 using System;
 using Zan.Gui;
+using Zan.Gui.Charts.Cartesian;
 using Zan.Gui.Charts.Flow;
 using Zan.Gui.Charts.Geo;
 using Zan.Gui.Charts.Hierarchy;
@@ -10,18 +11,18 @@ using Zan.Gui.Charts.Widgets;
 namespace Zan.Gui.Charts;
 
 public partial class ChartView {
-    internal ChartLegendLayout legendLayout;
-    internal ChartZoomLayout zoomLayout;
-    internal ChartDataRangeLayout rangeLayout;
+    internal ChartLegendLayout? legendLayout = null;
+    internal ChartZoomLayout? zoomLayout = null;
+    internal ChartDataRangeLayout? rangeLayout = null;
     internal int preparedGrowth = 1000;
     int bodyHeight;
     bool preparing;
     internal int chromeDirtyRev;
     internal bool introSkipped;
     internal int hoverLegendSeries = -1;
-    ChartOption drawOptionScratch;
-    weak App chromeSnapApp;
-    ChartOption chromeSnapOption;
+    ChartOption? drawOptionScratch = null;
+    weak App? chromeSnapApp = null;
+    ChartOption? chromeSnapOption = null;
     int chromeSnapVersion = -1;
     int chromeSnapX;
     int chromeSnapY;
@@ -39,8 +40,9 @@ public partial class ChartView {
         "数据视图", "切换为折线", "切换为柱状", "还原", "保存为图片", "区域缩放" };
 
     internal void MarkChromeDirty(bool keepLineChanges = false) {
-        if (!keepLineChanges && preparedPanel != null && preparedPanel.cartesianGeometry != null) {
-            preparedPanel.cartesianGeometry.changedPoints = 0;
+        if (!keepLineChanges && preparedPanel != null) {
+            ChartCartesianGeometry? cg = preparedPanel.cartesianGeometry;
+            if (cg != null) { cg.changedPoints = 0; }
         }
         this.chromeDirtyRev = this.chromeDirtyRev + 1;
     }
@@ -97,7 +99,7 @@ public partial class ChartView {
         if (staticFrame && !painting) { return false; }
         if ((staticFrame || controller == null) && app.frameSeq != chromeSnapFrameSeq) { return false; }
         if (preparedGrowth < 1000) { return false; }
-        ChartOption current = controller != null ? controller.Option() : sourceOption;
+        ChartOption? current = controller != null ? controller.Option() : sourceOption;
         if (current == null || current != chromeSnapOption) { return false; }
         int ver = controller != null ? controller.Version() : directVersion;
         if (ver != chromeSnapVersion || chromeDirtyRev != chromeSnapRev) { return false; }
@@ -148,7 +150,7 @@ public partial class ChartView {
         ChartTheme.EnsureDefault(app);
         if (this.CanReusePreparedChrome(app, painting)) {
             if (painting && !staticFrame && preparedPanel != null) {
-                ChartRenderContext prevReuse = Chart.BeginFrame();
+                ChartRenderContext? prevReuse = Chart.BeginFrame();
                 try {
                     Chart.ActiveApp = app;
                     preparedPanel.BeforePaint(app);
@@ -158,18 +160,20 @@ public partial class ChartView {
             return;
         }
         preparing = true;
-        ChartRenderContext prevCtx = Chart.BeginFrame();
+        ChartRenderContext? prevCtx = Chart.BeginFrame();
         try {
             Chart.ActiveApp = app;
             this.EnsurePreparation(app);
             this.BeginActionFrame();
             Chart.gridPanelSub = false; Chart.zoomBarHidden = false;
-            ChartOption current = controller != null ? controller.Option() : sourceOption;
+            ChartOption? current = controller != null ? controller.Option() : sourceOption;
             if (current != null) { sourceOption = current; }
             if (sourceOption == null) { sourceOption = ChartOption.Create(); }
-            resolved = ResolvedChart.ResolveInto(resolved, sourceOption, app.theme, app, wid);
-            drawOptionScratch = resolved.DrawOptionInto(drawOptionScratch, wid, !staticFrame && resolved.animate);
-            option = drawOptionScratch;
+            ResolvedChart resNow = ResolvedChart.ResolveInto(resolved, sourceOption, app.theme, app, wid);
+            resolved = resNow;
+            ChartOption drawOpt = resNow.DrawOptionInto(drawOptionScratch, wid, !staticFrame && resNow.animate);
+            drawOptionScratch = drawOpt;
+            option = drawOpt;
             if (app.StateGet(Chart.TbZoomKey(wid), 0) != 0) { option.zoom = true; }
             ChartView.ApplyMagic(option, app.StateGet(Chart.TbMagicKey(wid), 0));
             ChartView.ApplyDataLegend(app, option);
@@ -214,7 +218,8 @@ public partial class ChartView {
 
     void PrepareGrowth(App app) {
         string kind = ChartView.DispatchKind(sourceOption);
-        bool animate = resolved.animate && !staticFrame && !introSkipped
+        ResolvedChart? res = resolved;
+        bool animate = res != null && res.animate && !staticFrame && !introSkipped
         && sourceOption.animMs > 0 && this.Status() == "ready"
         && kind != "heatmap"
         && kind != "wordCloud" && kind != "force" && kind != "treemap";
@@ -259,30 +264,32 @@ public partial class ChartView {
         }
     }
 
-    internal ChartPreparedPanel preparedPanel;
-    internal static ChartPreparedPanel paintingPanel;
+    internal ChartPreparedPanel? preparedPanel = null;
+    internal static ChartPreparedPanel? paintingPanel = null;
 
-    internal static ChartPreparedPanel PaintPanel(ChartOption model, int x, int y, int w, int h) {
-        ChartPreparedPanel panel = ChartView.paintingPanel;
+    internal static ChartPreparedPanel? PaintPanel(ChartOption model, int x, int y, int w, int h) {
+        ChartPreparedPanel? panel = ChartView.paintingPanel;
         if (panel != null && panel.option == model) { return panel; }
-        ChartView view = ChartView.activeEventView;
-        return view != null && view.preparedPanel != null ? view.preparedPanel.Find(model, x, y, w, h) : null;
+        ChartView? view = ChartView.activeEventView;
+        ChartPreparedPanel? vp = view != null ? view.preparedPanel : null;
+        return vp != null ? vp.Find(model, x, y, w, h) : null;
     }
 
     void PrepareBody(App app) {
-        ChartPreparedPanel previous = preparedPanel;
-        preparedPanel = ChartPreparedPanel.Create(app, option, bx, by, bw, bodyHeight, preparedGrowth, previous);
-        zoomLayout = preparedPanel.zoomLayout;
-        if (preparedPanel.mapGeometry != null && option.roam && option.iwid != 0) {
-            ChartMapGeometry mg = preparedPanel.mapGeometry;
+        ChartPreparedPanel? previous = preparedPanel;
+        ChartPreparedPanel nextPanel = ChartPreparedPanel.Create(app, option, bx, by, bw, bodyHeight, preparedGrowth, previous);
+        preparedPanel = nextPanel;
+        zoomLayout = nextPanel.zoomLayout;
+        ChartMapGeometry? mg = nextPanel.mapGeometry;
+        if (mg != null && option.roam && option.iwid != 0) {
             this.BindAction(40, 0, mg.x, mg.y, mg.w, mg.h, "");
         }
-        if (preparedPanel.treeGeometry != null && preparedPanel.treeGeometry.layout.Count > 0
+        ChartTreeGeometry? tg = nextPanel.treeGeometry;
+        if (tg != null && tg.layout.Count > 0
         && option.iwid != 0 && ChartView.TreeRoamEnabled(option.roam)) {
-            ChartTreeGeometry tg = preparedPanel.treeGeometry;
             this.BindAction(41, 0, tg.ax, tg.ay, tg.aw, tg.ah, "");
         }
-        this.PreparePanelChildren(app, preparedPanel, previous);
+        this.PreparePanelChildren(app, nextPanel, previous);
         if (previous != null) { previous.Release(app); }
     }
 
@@ -291,9 +298,9 @@ public partial class ChartView {
         this.PreparePanelActions(app, preparedPanel);
     }
 
-    void PreparePanelActions(App app, ChartPreparedPanel panel) {
+    void PreparePanelActions(App app, ChartPreparedPanel? panel) {
         if (panel == null) { return; }
-        ChartLegendLayout legend = panel.legendLayout;
+        ChartLegendLayout? legend = panel.legendLayout;
         if (legend != null) {
             for (int i = 0; i < legend.entries.Count; i = i + 1) {
                 ChartLegendEntry entry = legend.entries[i];
@@ -315,26 +322,29 @@ public partial class ChartView {
                 }
             }
         }
-        if (panel.chordGeometry != null && option.iwid != 0) {
-            for (int i = 0; i < panel.chordGeometry.legends.Count; i = i + 1) {
-                ChartLegendEntry entry = panel.chordGeometry.legends[i];
+        ChartChordGeometry? chordGeom = panel.chordGeometry;
+        if (chordGeom != null && option.iwid != 0) {
+            for (int i = 0; i < chordGeom.legends.Count; i = i + 1) {
+                ChartLegendEntry entry = chordGeom.legends[i];
                 if (entry.index == 0) { continue; }
                 ChartActionControl action = this.BindAction(3, entry.index, entry.x, entry.y, entry.w, entry.h, "");
                 action.p0 = entry.index;
             }
         }
-        if (panel.forceGeometry != null && option.iwid != 0 && panel.forceGeometry.lead != null && panel.forceGeometry.layout != null) {
-            ChartForceGeometry geometry = panel.forceGeometry;
-            ChartSeries lead = geometry.lead;
-            int count = lead.graphCats.Count > 0 ? lead.graphCats.Count : geometry.nn;
-            if (lead.graphCats.Count > 0 || count <= 16) {
-                int px = panel.x + panel.w - app.theme.paddingMedium - geometry.legendW;
-                int py = Chart.LegendStartY(app, panel.y, geometry.top);
-                int height = Canvas.FontHeight(ChartFonts.Legend(app)) + app.Scale(6);
-                for (int i = 0; i < count; i = i + 1) {
-                    int key = Chart.LegendSliceKey(option.iwid, 0, i);
-                    ChartActionControl action = this.BindAction(3, key, px, py + i * height, geometry.legendW, height, "");
-                    action.p0 = key;
+        ChartForceGeometry? geometry = panel.forceGeometry;
+        if (geometry != null && option.iwid != 0) {
+            ChartSeries? lead = geometry.lead;
+            if (lead != null && geometry.layout != null) {
+                int count = lead.graphCats.Count > 0 ? lead.graphCats.Count : geometry.nn;
+                if (lead.graphCats.Count > 0 || count <= 16) {
+                    int px = panel.x + panel.w - app.theme.paddingMedium - geometry.legendW;
+                    int py = Chart.LegendStartY(app, panel.y, geometry.top);
+                    int height = Canvas.FontHeight(ChartFonts.Legend(app)) + app.Scale(6);
+                    for (int i = 0; i < count; i = i + 1) {
+                        int key = Chart.LegendSliceKey(option.iwid, 0, i);
+                        ChartActionControl action = this.BindAction(3, key, px, py + i * height, geometry.legendW, height, "");
+                        action.p0 = key;
+                    }
                 }
             }
         }
@@ -346,7 +356,7 @@ public partial class ChartView {
     void PrepareZoom(App app) {
         if (zoomLayout == null) { return; }
         ChartZoomLayout z = zoomLayout;
-        ChartZoom component = Chart.ZoomBarComp(option);
+        ChartZoom? component = Chart.ZoomBarComp(option);
         bool locked = component != null && component.zoomLock;
         int bandX = locked ? z.loX : z.loX + z.hitHalf;
         int bandW = locked ? (z.hiX - z.loX) : (z.hiX - z.loX - z.hitHalf * 2);
@@ -381,12 +391,13 @@ public partial class ChartView {
 
     void PrepareToolbox(App app) {
         if (!option.toolboxShow || suppressCanvasToolbox) { return; }
-        toolboxLayout = ChartToolboxLayout.Create(app, option, bx, by, bw);
+        ChartToolboxLayout tb = ChartToolboxLayout.Create(app, option, bx, by, bw);
+        toolboxLayout = tb;
         string[] tips = ChartView.toolboxTips;
-        for (int i = 0; i < toolboxLayout.actions.Count; i = i + 1) {
-            int action = toolboxLayout.actions[i];
-            this.BindAction(1, action, toolboxLayout.x + i * (toolboxLayout.button + toolboxLayout.gap),
-            toolboxLayout.y, toolboxLayout.button, toolboxLayout.button, tips[action]);
+        for (int i = 0; i < tb.actions.Count; i = i + 1) {
+            int action = tb.actions[i];
+            this.BindAction(1, action, tb.x + i * (tb.button + tb.gap),
+            tb.y, tb.button, tb.button, tips[action]);
         }
         if (app.StateGet(Chart.TbViewKey(wid), 0) != 0) {
             int pad = app.Scale(16);
@@ -401,7 +412,7 @@ public partial class ChartView {
         }
     }
 
-    internal ChartActionControl FindAction(int kind, int index) {
+    internal ChartActionControl? FindAction(int kind, int index) {
         for (int i = 0; i < actionControls.Count; i = i + 1) {
             ChartActionControl action = actionControls[i];
             if (action.action == kind && action.index == index && action.StyleVisible()) { return action; }

@@ -7,8 +7,8 @@ namespace Zan.Gui.Charts;
 // 仪表盘轴线
 public class GaugeAxisLine {
     public bool show;
-    public ChartLineStyle lineStyle;
-    public List<GaugeColorStop> colors;
+    public ChartLineStyle lineStyle = new ChartLineStyle();
+    public List<GaugeColorStop> colors = new List<GaugeColorStop>();
 
     public static GaugeAxisLine Create() {
         GaugeAxisLine a = new GaugeAxisLine {

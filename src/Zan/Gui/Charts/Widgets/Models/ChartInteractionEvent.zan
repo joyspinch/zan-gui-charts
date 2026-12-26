@@ -13,9 +13,9 @@ public class ChartInteractionEvent {
     public bool dataHit;
     public int chartWid;
     public int seriesIndex;
-    public string seriesName;
+    public string seriesName = "";
     public int dataIndex;
-    public string dataName;
+    public string dataName = "";
     public int value;
     public bool numberValueSet;
     public double numberValue;

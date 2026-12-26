@@ -6,7 +6,7 @@ namespace Zan.Gui.Charts.Flow;
 
 // ThemeRiver keeps aggregation, paths and source identities in the prepared frame.
 internal class ChartThemeRiverGeometry {
-    internal ChartFrame frame;
+    internal ChartFrame frame = new ChartFrame();
     internal List<string> times = new List<string>();
     internal List<int> xs = new List<int>();
     internal List<ChartThemeRiverBand> bands = new List<ChartThemeRiverBand>();
@@ -96,7 +96,7 @@ internal class ChartThemeRiverGeometry {
         if (alpha > 255) { alpha = 255; }
     }
 
-    internal ChartHit Hit(ChartOption o, int x, int y, int growth) {
+    internal ChartHit? Hit(ChartOption o, int x, int y, int growth) {
         hoverBand = -1; hoverTime = -1;
         if (growth <= 0 || frame == null || times.Count < 2 || bands.Count < 1
         || x < frame.plotX || x >= frame.plotX + frame.plotW
@@ -120,7 +120,7 @@ internal class ChartThemeRiverGeometry {
 }
 
 internal class ChartThemeRiverBand {
-    internal string name;
+    internal string name = "";
     internal int color;
     internal List<int> values = new List<int>();
     internal List<int> top = new List<int>();

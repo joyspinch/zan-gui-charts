@@ -15,7 +15,7 @@ internal class ChartLegendLayout {
     string title, List<ChartSeries> series,
     int zoomReserve) { return ChartLegendLayout.SeriesInto(null, app, x, y, w, h, title, series, zoomReserve); }
 
-    internal static ChartLegendLayout SeriesInto(ChartLegendLayout reuse, App app, int x, int y, int w, int h,
+    internal static ChartLegendLayout SeriesInto(ChartLegendLayout? reuse, App app, int x, int y, int w, int h,
     string title, List<ChartSeries> series,
     int zoomReserve) {
         ChartLegendLayout layout = reuse != null ? reuse : new ChartLegendLayout();
@@ -94,8 +94,9 @@ internal class ChartLegendLayout {
         layout.bodyY = top;
         if (!o.showLegend) { return layout; }
         List<PieLegendItem> candidates = ChartView.PieLegendCollect(o);
-        if (o.legendData != null && o.legendData.Count > 1) {
-            for (int i = 0; i < o.legendData.Count && i < candidates.Count; i = i + 1) {
+        List<string>? lData = o.legendData;
+        if (lData != null && lData.Count > 1) {
+            for (int i = 0; i < lData.Count && i < candidates.Count; i = i + 1) {
                 for (int j = i; j < candidates.Count; j = j + 1) {
                     if (candidates[j].name == o.legendData[i]) {
                         PieLegendItem item = candidates[i];
@@ -169,7 +170,7 @@ internal class ChartLegendEntry {
     internal int y;
     internal int w;
     internal int h;
-    internal string text;
+    internal string text = "";
 
     internal static ChartLegendEntry Of(int kind, int index, int x, int y, int w, int h, string text) {
         ChartLegendEntry entry = new ChartLegendEntry();

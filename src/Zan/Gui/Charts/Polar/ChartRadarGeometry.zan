@@ -55,11 +55,13 @@ internal class ChartRadarGeometry {
             int cy = top + areaH / 2;
             int radius = ChartView.RadialRadius(areaW, areaH, 62);
             if (polar != null) {
-                if (polar.center != null) {
-                    cx = x + ChartView.GaugeScalar(app, polar.center.x, w);
-                    cy = y + ChartView.GaugeScalar(app, polar.center.y, h);
+                ChartPosition? pc = polar.center;
+                if (pc != null) {
+                    cx = x + ChartView.GaugeScalar(app, pc.x, w);
+                    cy = y + ChartView.GaugeScalar(app, pc.y, h);
                 }
-                if (polar.radius.amount != 0) { radius = ChartView.GaugeScalar(app, polar.radius, baseSize / 2); }
+                ChartScalar? pr = polar.radius;
+                if (pr != null && pr.amount != 0) { radius = ChartView.GaugeScalar(app, pr, baseSize / 2); }
             }
             if (radius < app.Scale(10)) { radius = app.Scale(10); }
             int si = -1;
@@ -82,7 +84,7 @@ internal class ChartRadarGeometry {
         return geometry;
     }
 
-    internal ChartHit Hit(App app, ChartOption o, int x, int y, int growth) {
+    internal ChartHit? Hit(App app, ChartOption o, int x, int y, int growth) {
         int near = -1;
         long distance = 0;
         for (int i = 0; i < radii.Count; i = i + 1) {

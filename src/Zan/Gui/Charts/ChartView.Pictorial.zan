@@ -30,8 +30,8 @@ public partial class ChartView {
         Canvas c = app.canvas;
         Theme t = app.theme;
         List<ChartSeries> series = o.series;
-        ChartPreparedPanel panel = ChartView.PaintPanel(o, x, y, w, h);
-        ChartPictorialGeometry geometry = panel != null ? panel.pictorialGeometry : null;
+        ChartPreparedPanel? panel = ChartView.PaintPanel(o, x, y, w, h);
+        ChartPictorialGeometry? geometry = panel != null ? panel.pictorialGeometry : null;
         if (geometry == null || geometry.labels.Count < 1) { return; }
         List<string> labels = geometry.labels;
         int n = labels.Count;
@@ -49,7 +49,7 @@ public partial class ChartView {
             if (!series[si].hidden && series[si].custom == "pictorialBar") { nsVis = nsVis + 1; }
         }
         if (nsVis < 1) { nsVis = 1; }
-        ChartHit picHit = ChartView.PaintHit(app, ChartElementType.Bar);
+        ChartHit? picHit = ChartView.PaintHit(app, ChartElementType.Bar);
         bool picDark = app.HostIsDark();
         ChartView.PushPlotClip(app, f.plotX, f.plotY, f.plotW, f.plotH);
         int slot = 0;

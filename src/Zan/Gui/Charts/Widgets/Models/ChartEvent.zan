@@ -6,7 +6,7 @@ using System;
 namespace Zan.Gui.Charts;
 
 public class ChartEvent {
-    public string name;
+    public string name = "";
     public int start;
     public int end;
     public int value;

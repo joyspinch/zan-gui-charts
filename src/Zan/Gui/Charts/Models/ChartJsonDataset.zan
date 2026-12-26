@@ -5,19 +5,19 @@ using Zan.Gui;
 namespace Zan.Gui.Charts;
 
 public partial class ChartJsonDataset {
-    public string id;
-    public JsonValue source;
-    public List<int> rows;
+    public string id = "";
+    public JsonValue? source = null;
+    public List<int> rows = new List<int>();
     // dimensions 形态的表头：此时 source 全是数据行（无表头行），
     // 列名查找/表头读取都走 dims。
-    public List<string> dims;
+    public List<string>? dims = null;
     // 推断出的无表头形态（首行与数据行同构，如全数值的原始观测
     // 行）：行 0 就是数据。Header/ColumnOf 对它返回空/-1。
     public bool noHdr;
     // transform 的第二个结果（如 boxplot 的离群点表），
     // fromTransformResult:1 的数据集克隆这里。
-    public JsonValue source1;
-    public List<int> rows1;
+    public JsonValue? source1 = null;
+    public List<int> rows1 = new List<int>();
 
     // 表头占的行数：dimensions / 无表头形态为 0，常规 source 形态
     // 首行按约定是表头，占 1 行。行号换算全走这里。
@@ -47,7 +47,7 @@ public partial class ChartJsonDataset {
     }
 
     // 按 id 查数据集；找不到返回 null。
-    public static ChartJsonDataset ById(List<ChartJsonDataset> list, string want) {
+    public static ChartJsonDataset? ById(List<ChartJsonDataset> list, string want) {
         if (want == null || want.Length == 0) { return null; }
         for (int i = 0; i < list.Count; i = i + 1) {
             if (list[i].id == want) { return list[i]; }
@@ -56,7 +56,7 @@ public partial class ChartJsonDataset {
     }
 
     // datasetIndex 旧形式取数据集；越界返回 null。
-    public static ChartJsonDataset At(List<ChartJsonDataset> list, int index) {
+    public static ChartJsonDataset? At(List<ChartJsonDataset> list, int index) {
         if (index < 0 || index >= list.Count) { return null; }
         return list[index];
     }
@@ -112,7 +112,7 @@ public partial class ChartJsonDataset {
     }
 
     // 读单元格（绝对行号，含表头行）；越界返回 null。
-    public JsonValue CellAbs(int absRow, int col) {
+    public JsonValue? CellAbs(int absRow, int col) {
         if (source == null || !source.IsArray()) { return null; }
         if (absRow < 0 || absRow >= source.Count()) { return null; }
         JsonValue row = source.At(absRow);
@@ -123,14 +123,14 @@ public partial class ChartJsonDataset {
     }
 
     // 读单元格原始 JsonValue；越界返回 null。
-    public JsonValue Cell(int rowIdx, int col) {
+    public JsonValue? Cell(int rowIdx, int col) {
         if (rows == null || rowIdx < 0 || rowIdx >= rows.Count) { return null; }
         return this.CellAbs(rows[rowIdx], col);
     }
 
     // 数据行 r（0 = 第一条数据行）、列 c 的数值。
     public double Num(int r, int c) {
-        JsonValue cell = Cell(r + this.HdrRows(), c);
+        JsonValue? cell = Cell(r + this.HdrRows(), c);
         if (cell == null) { return 0.0; }
         if (cell.IsNumber()) { return cell.AsDouble(0.0); }
         return JsonValue.DoubleOf(cell.AsString(""));
@@ -138,7 +138,7 @@ public partial class ChartJsonDataset {
 
     // 数据行 r、列 c 的文本形态。
     public string Text(int r, int c) {
-        JsonValue cell = Cell(r + this.HdrRows(), c);
+        JsonValue? cell = Cell(r + this.HdrRows(), c);
         if (cell == null) { return ""; }
         return cell.AsString("");
     }
@@ -225,8 +225,8 @@ public partial class ChartJsonDataset {
             int col = ds.ColumnOf(cfg.Get("dimension"));
             if (col < 0) { continue; }
             bool asc = cfg.Str("order", "asc") != "desc";
-            JsonValue av = ds.CellAbs(a, col);
-            JsonValue bv = ds.CellAbs(b, col);
+            JsonValue? av = ds.CellAbs(a, col);
+            JsonValue? bv = ds.CellAbs(b, col);
             if (av != null && bv != null && av.IsNumber() && bv.IsNumber()) {
                 double ad = av.AsDouble(0.0);
                 double bd = bv.AsDouble(0.0);
@@ -296,7 +296,7 @@ public partial class ChartJsonDataset {
         for (int r = 0; r < n; r = r + 1) {
             List<double> vals = new List<double>();
             for (int c2 = 0; c2 < cols; c2 = c2 + 1) {
-                JsonValue cell = from.Cell(r + from.HdrRows(), c2);
+                JsonValue? cell = from.Cell(r + from.HdrRows(), c2);
                 if (cell != null && cell.IsNumber()) { vals.Add(cell.AsDouble(0.0)); }
             }
             if (vals.Count < 1) { continue; }
@@ -396,7 +396,7 @@ public partial class ChartJsonDataset {
                     if (method == "count") { row.Append(JsonValue.NewDouble((double)grp.Count)); continue; }
                     if (method.Length == 0 || col < 0) {
                         // 直通：组内首行原值（文本/数值照抄）。
-                        JsonValue cell = grp.Count > 0
+                        JsonValue? cell = grp.Count > 0
                             ? from.Cell(grp[0] + from.HdrRows(), col < 0 ? 0 : col)
                             : null;
                         if (cell != null && cell.IsNumber()) {
@@ -406,7 +406,7 @@ public partial class ChartJsonDataset {
                     }
                     List<double> vals = new List<double>();
                     for (int gi2 = 0; gi2 < grp.Count; gi2 = gi2 + 1) {
-                        JsonValue cell2 = from.Cell(grp[gi2] + from.HdrRows(), col);
+                        JsonValue? cell2 = from.Cell(grp[gi2] + from.HdrRows(), col);
                         if (cell2 != null && cell2.IsNumber()) { vals.Add(cell2.AsDouble(0.0)); }
                     }
                     double outv = 0.0;

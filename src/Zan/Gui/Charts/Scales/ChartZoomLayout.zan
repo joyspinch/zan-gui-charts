@@ -51,9 +51,9 @@ internal class ChartZoomLayout {
         return (int)(((long)millis * 1000L + duration - 1L) / duration);
     }
 
-    internal static ChartZoomLayout Create(App app, ChartOption o, int plotX, int plotW,
+    internal static ChartZoomLayout? Create(App app, ChartOption o, int plotX, int plotW,
     int x, int y, int w, int h, int wid, int n) {
-        ChartZoom component = Chart.ZoomBarComp(o);
+        ChartZoom? component = Chart.ZoomBarComp(o);
         if (component == null || plotW < 4 || n < 2 || w < 4) { return null; }
         ChartZoomLayout layout = new ChartZoomLayout();
         layout.h = Chart.ZoomBarH(app, component, h);

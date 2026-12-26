@@ -244,7 +244,7 @@ public partial class ChartView {
         // 雷达轴扇区的 Hover/MouseOut/Click 事件。
         int mx = ChartView.PointerX(app);
         int my = ChartView.PointerY(app);
-        ChartHit hit = ChartView.PaintHit(app, ChartElementType.RadarAxis);
+        ChartHit? hit = ChartView.PaintHit(app, ChartElementType.RadarAxis);
         if (hit != null) {
             int axis = hit.dataIndex;
             if (axis >= 0 && axis < n) {
@@ -366,12 +366,14 @@ public partial class ChartView {
 
             int cx = x + pad + areaW / 2;
             int cy = top + areaH / 2;
-            if (p.center != null) {
-                cx = x + ChartView.GaugeScalar(app, p.center.x, w);
-                cy = y + ChartView.GaugeScalar(app, p.center.y, h);
+            ChartPosition? pc = p.center;
+            if (pc != null) {
+                cx = x + ChartView.GaugeScalar(app, pc.x, w);
+                cy = y + ChartView.GaugeScalar(app, pc.y, h);
             }
             int r = ChartView.RadialRadius(areaW, areaH, 62);
-            if (p.radius.amount != 0) { r = ChartView.GaugeScalar(app, p.radius, baseSize / 2); }
+            ChartScalar? pRad = p.radius;
+            if (pRad != null && pRad.amount != 0) { r = ChartView.GaugeScalar(app, pRad, baseSize / 2); }
             if (r < app.Scale(10)) { r = app.Scale(10); }
 
             pcx.Add(cx); pcy.Add(cy); pr.Add(r);
@@ -432,8 +434,8 @@ public partial class ChartView {
             bf.cx = cx; bf.cy = cy;
             bf.r0Px = ChartView.GaugeScalar(app, p.radiusInner, baseSize / 2);
             bf.r1Px = r;
-            PolarAxisSpec bax = ChartView.PolarAxisFor(o.angleAxes, pi);
-            PolarAxisSpec brx = ChartView.PolarAxisFor(o.radiusAxes, pi);
+            PolarAxisSpec? bax = ChartView.PolarAxisFor(o.angleAxes, pi);
+            PolarAxisSpec? brx = ChartView.PolarAxisFor(o.radiusAxes, pi);
             bf.aCat = bax != null && bax.type == ChartAxisType.Category;
             bf.rCat = brx != null && brx.type == ChartAxisType.Category;
             bf.aCats = bax != null ? bax.cats : new List<string>();
@@ -470,7 +472,7 @@ public partial class ChartView {
         // ---- 命中层：取最近 polar 的轴扇区；绘制悬停高亮轴线与点光晕 + tooltip。
         int mx = ChartView.PointerX(app);
         int my = ChartView.PointerY(app);
-        ChartHit hit = ChartView.PaintHit(app, ChartElementType.RadarAxis);
+        ChartHit? hit = ChartView.PaintHit(app, ChartElementType.RadarAxis);
         int near = hit != null && hit.seriesIndex >= 0 && hit.seriesIndex < o.series.Count
         ? o.series[hit.seriesIndex].polarIndex : -1;
         if (near >= plabels.Count) { near = 0; }

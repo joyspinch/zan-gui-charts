@@ -30,13 +30,13 @@ public partial class Chart {
     // （handleLabel.show 缺省 false + emphasis true）——静态首帧不画。
     public static void DrawZoomBar(App app, ChartOption o, int plotX, int plotW,
     int x, int y, int w, int h, int wid, int n) {
-        ChartZoom zc = Chart.ZoomBarComp(o);
+        ChartZoom? zc = Chart.ZoomBarComp(o);
         if (zc == null) { return; }
         Canvas c = app.canvas;
         if (plotW < 4 || n < 2 || w < 4) { return; }
 
-        ChartPreparedPanel panel = ChartView.PaintPanel(o, x, y, w, h);
-        ChartZoomLayout layout = panel != null ? panel.zoomLayout : null;
+        ChartPreparedPanel? panel = ChartView.PaintPanel(o, x, y, w, h);
+        ChartZoomLayout? layout = panel != null ? panel.zoomLayout : null;
         if (layout == null) { return; }
         int barX = layout.x; int barY = layout.y;
         int barW = layout.w; int barH = layout.h;
@@ -74,7 +74,7 @@ public partial class Chart {
         List<int> xs = Chart.scratchZoomXs; xs.Clear();
         List<int> ys = Chart.scratchZoomYs; ys.Clear();
         if (shadow) {
-            ChartSeries rep = Chart.ZoomShadowSeries(o);
+            ChartSeries? rep = Chart.ZoomShadowSeries(o);
             if (rep != null && Chart.ZoomShadowN(rep) > 1) {
                 int lo0 = 0;
                 int hi1 = Chart.ZoomShadowN(rep) - 1;
@@ -146,10 +146,10 @@ public partial class Chart {
         c.DrawRoundRect(barX, barY, barW, barH, app.Scale(2), colBorder, px1);
 
         // ---- 手柄（官方缺省 grip path 8x40，aspect 0.2）----
-        ChartView zView = ChartView.activeEventView;
-        ChartActionControl loAction = zView != null ? zView.FindAction(10, 0) : null;
-        ChartActionControl hiAction = zView != null ? zView.FindAction(11, 0) : null;
-        ChartActionControl bandAction = zView != null ? zView.FindAction(12, 0) : null;
+        ChartView? zView = ChartView.activeEventView;
+        ChartActionControl? loAction = zView != null ? zView.FindAction(10, 0) : null;
+        ChartActionControl? hiAction = zView != null ? zView.FindAction(11, 0) : null;
+        ChartActionControl? bandAction = zView != null ? zView.FindAction(12, 0) : null;
         bool loHot = loAction != null && loAction.hot;
         bool hiHot = hiAction != null && hiAction.hot;
         bool bandHot = bandAction != null && bandAction.hot;
@@ -197,7 +197,7 @@ public partial class Chart {
 
     // 首个可见 slider 组件（show!=false 的 x 靶向组件）；
     // 无 = inside-only 或未声明——不画条、不预留带。
-    public static ChartZoom ZoomBarComp(ChartOption o) {
+    public static ChartZoom? ZoomBarComp(ChartOption o) {
         if (o == null) { return null; }
         for (int i = 0; i < o.zooms.Count; i = i + 1) {
             ChartZoom zc = o.zooms[i];
@@ -217,7 +217,7 @@ public partial class Chart {
     // 预留带高：条高（百分比锚无容器基数时退 px 缺省 30）+
     // moveHandle 7 + edgeGap 15（官方缺省锚总高 [H-52, H-15]）。
     public static int ZoomBandH(App app, ChartOption o, int containerH) {
-        ChartZoom zc = Chart.ZoomBarComp(o);
+        ChartZoom? zc = Chart.ZoomBarComp(o);
         if (zc == null) { return 0; }
         return Chart.ZoomBarH(app, zc, containerH) + app.Scale(22);
     }
@@ -249,7 +249,7 @@ public partial class Chart {
 
     // 代表系列：首条非隐藏且类型在阴影白名单内的系列（官方取
     // 靶向轴目标系列首个匹配；引擎单窗近似取全局首个）。
-    public static ChartSeries ZoomShadowSeries(ChartOption o) {
+    public static ChartSeries? ZoomShadowSeries(ChartOption o) {
         for (int i = 0; i < o.series.Count; i = i + 1) {
             ChartSeries s = o.series[i];
             if (s.hidden) { continue; }

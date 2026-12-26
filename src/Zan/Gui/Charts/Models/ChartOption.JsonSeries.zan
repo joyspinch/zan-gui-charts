@@ -10,7 +10,7 @@ public partial class ChartOption {
     // 解析 series 数组，调度属性设置与专用数据反序列化。
     public static void ParseSeriesInto(ChartOption o, JsonValue v) { ChartOption.ParseSeriesInto(o, v, null); }
 
-    private static void ParseSeriesInto(ChartOption o, JsonValue v, ChartOptionTape tape) {
+    private static void ParseSeriesInto(ChartOption o, JsonValue v, ChartOptionTape? tape) {
         JsonValue series = v.Get("series");
         bool seriesObj = series != null && series.IsObject();
         if (seriesObj || (series != null && series.IsArray())) {
@@ -291,7 +291,12 @@ public partial class ChartOption {
         cs.treeOrient = s.Str("orient", cs.treeOrient);
         if (cs.type == ChartType.Tree) {
             if (s.Str("layout", "") == "radial") { cs.treeOrient = "radial"; }
-            if (s.Str("edgeShape", "") == "polyline") { cs.treeLine.type = "broken"; }
+            if (s.Str("edgeShape", "") == "polyline") {
+                ChartLineStyle? tlMaybe = cs.treeLine;
+                ChartLineStyle tl = tlMaybe != null ? tlMaybe : ChartLineStyle.Of(0, 0);
+                cs.treeLine = tl;
+                tl.type = "broken";
+            }
         }
         if (s.Has("initialTreeDepth")) {
             cs.initialTreeDepth = s.Int("initialTreeDepth", 2);
@@ -347,7 +352,7 @@ public partial class ChartOption {
         cs.funnelPercent = s.Bool("funnelPercent", cs.funnelPercent);
         cs.maxSizePct = s.Int("maxSizePct", cs.maxSizePct);
         if (s.Has("maxSize")) {
-            ChartScalar ms = ChartOption.ParseScalar(s["maxSize"], null);
+            ChartScalar? ms = ChartOption.ParseScalar(s["maxSize"], null);
             if (ms != null && ms.percent) { cs.maxSizePct = ms.amount; }
         }
         cs.sort = s.Str("sort", cs.sort);
@@ -401,10 +406,14 @@ public partial class ChartOption {
                 int innerPx = rad.At(0).AsInt(0);
                 int outerPx = rad.At(1).AsInt(0);
                 if (outerPx > 0 && innerPx >= 0 && innerPx <= outerPx) { cs.innerPct = innerPx * 100 / outerPx; }
-            } else if (cs.radiusInner != null && cs.radius != null
-                && cs.radiusInner.percent == cs.radius.percent
-                && cs.radius.amount > 0 && cs.radiusInner.amount >= 0
-                && cs.radiusInner.amount <= cs.radius.amount) { cs.innerPct = cs.radiusInner.amount * 100 / cs.radius.amount; }
+            } else {
+                ChartScalar? ri = cs.radiusInner;
+                ChartScalar? ro = cs.radius;
+                if (ri != null && ro != null && ri.percent == ro.percent
+                    && ro.amount > 0 && ri.amount >= 0 && ri.amount <= ro.amount) {
+                    cs.innerPct = ri.amount * 100 / ro.amount;
+                }
+            }
         }
         ChartOption.ParseLinks(s.Get("links"), cs.links);
         ChartOption.ParseCandles(s.Get("candles"), cs.candles);

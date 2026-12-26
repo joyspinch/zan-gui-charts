@@ -29,7 +29,7 @@ internal class ChartFunnelGeometry {
                 x, y, w, h, top);
             }
         } else {
-            ChartSeries series = ChartView.LeadSeries(o);
+            ChartSeries? series = ChartView.LeadSeries(o);
             if (series != null && !series.hidden) {
                 geometry.AddPanel(app, o, series, ChartView.SeriesIndexOf(o, series),
                 ChartView.GatherStages(app, o.series), x, y, w, h, top);
@@ -67,7 +67,7 @@ internal class ChartFunnelGeometry {
         panels.Add(panel);
     }
 
-    internal ChartHit Hit(ChartOption o, int x, int y, int growth) {
+    internal ChartHit? Hit(ChartOption o, int x, int y, int growth) {
         if (growth <= 0) { return null; }
         for (int i = panels.Count - 1; i >= 0; i = i - 1) {
             ChartFunnelPanel panel = panels[i];
@@ -106,7 +106,7 @@ internal class ChartFunnelGeometry {
             if (ww < 1 || x < cx - ww / 2 || x >= cx - ww / 2 + ww) { continue; }
             ChartStage stage = panel.stages[index];
             string name = stage.name.Length > 0 ? stage.name : ChartView.StageName(index);
-            ChartHit hit = ChartView.MakeDataHit(series, stage.seriesIndex, stage.dataIndex, name,
+            ChartHit? hit = ChartView.MakeDataHit(series, stage.seriesIndex, stage.dataIndex, name,
             ChartElementType.FunnelStage, x, y, stage.val);
             if (hit == null) { return null; }
             hit.dataName = name;
@@ -120,5 +120,5 @@ internal class ChartFunnelPanel {
     internal int x; internal int y; internal int w; internal int h;
     internal int seriesIndex;
     internal int gapPx;
-    internal List<ChartStage> stages;
+    internal List<ChartStage> stages = new List<ChartStage>();
 }

@@ -1,6 +1,8 @@
 using System;
 using Zan.Gui;
 using Zan.Gui.Backend;
+using Zan.Gui.Charts.Cartesian;
+using Zan.Gui.Charts.Rendering;
 using Zan.Gui.Charts.Scales;
 using Zan.Gui.Charts.Widgets;
 
@@ -23,10 +25,10 @@ public partial class ChartView {
     int bandDragStartX;
     int bandDragStartLo;
     int bandDragStartHi;
-    List<ChartActionControl> actionControls;
+    List<ChartActionControl> actionControls = new List<ChartActionControl>();
     int actionFrame;
-    internal ChartToolboxLayout toolboxLayout;
-    AppLoopRegistration preparationRegistration;
+    internal ChartToolboxLayout? toolboxLayout = null;
+    AppLoopRegistration? preparationRegistration = null;
 
     void InitRoutedInput() {
         this.pointerX = 0 - 1000000;
@@ -47,13 +49,13 @@ public partial class ChartView {
         return -1;
     }
 
-    ChartZoom ActiveZoomComp(ChartOption o) {
+    ChartZoom? ActiveZoomComp(ChartOption o) {
         if (o == null) { return null; }
         for (int i = 0; i < o.zooms.Count; i = i + 1) {
             ChartZoom zc = o.zooms[i];
             if (!zc.isY && !zc.slider) { return zc; }
         }
-        ChartZoom bar = Chart.ZoomBarComp(o);
+        ChartZoom? bar = Chart.ZoomBarComp(o);
         if (bar != null) { return bar; }
         for (int i = 0; i < o.zooms.Count; i = i + 1) {
             if (!o.zooms[i].isY) { return o.zooms[i]; }
@@ -68,8 +70,9 @@ public partial class ChartView {
     }
 
     int PlotZoomMinGap(ChartOption o) {
-        if (this.zoomLayout != null && this.zoomLayout.minGap > 0) { return this.zoomLayout.minGap; }
-        ChartZoom comp = this.ActiveZoomComp(o);
+        ChartZoomLayout? zl = this.zoomLayout;
+        if (zl != null && zl.minGap > 0) { return zl.minGap; }
+        ChartZoom? comp = this.ActiveZoomComp(o);
         if (comp == null) { return 20; }
         int g = comp.minSpan > 0 ? comp.minSpan * 10 : 20;
         int timeGap = ChartZoomLayout.TimeMinGap(o, comp.minValueSpan);
@@ -80,29 +83,29 @@ public partial class ChartView {
     void ResolveZoomAnchorRect(int fallbackX, int fallbackW, out int rx, out int rw) {
         rx = fallbackX;
         rw = fallbackW;
-        if (this.preparedPanel != null) {
-            if (this.preparedPanel.cartesianGeometry != null
-            && this.preparedPanel.cartesianGeometry.frame != null
-            && this.preparedPanel.cartesianGeometry.frame.plotW > 0) {
-                rx = this.preparedPanel.cartesianGeometry.frame.plotX;
-                rw = this.preparedPanel.cartesianGeometry.frame.plotW;
+        ChartPreparedPanel? pp = this.preparedPanel;
+        if (pp != null) {
+            ChartCartesianGeometry? cg = pp.cartesianGeometry;
+            if (cg != null && cg.frame != null && cg.frame.plotW > 0) {
+                rx = cg.frame.plotX;
+                rw = cg.frame.plotW;
                 return;
             }
-            if (this.preparedPanel.candleGeometry != null
-            && this.preparedPanel.candleGeometry.frame != null
-            && this.preparedPanel.candleGeometry.frame.plotW > 0) {
-                rx = this.preparedPanel.candleGeometry.frame.plotX;
-                rw = this.preparedPanel.candleGeometry.frame.plotW;
+            ChartCandleGeometry? kcg = pp.candleGeometry;
+            if (kcg != null && kcg.frame != null && kcg.frame.plotW > 0) {
+                rx = kcg.frame.plotX;
+                rw = kcg.frame.plotW;
                 return;
             }
-            if (this.preparedPanel.bubbleGeometry != null
-            && this.preparedPanel.bubbleGeometry.plotW > 0) {
-                rx = this.preparedPanel.bubbleGeometry.plotX;
-                rw = this.preparedPanel.bubbleGeometry.plotW;
+            ChartBubbleGeometry? bg = pp.bubbleGeometry;
+            if (bg != null && bg.plotW > 0) {
+                rx = bg.plotX;
+                rw = bg.plotW;
                 return;
             }
         }
-        if (this.zoomLayout != null && this.zoomLayout.w > 0) { rx = this.zoomLayout.x; rw = this.zoomLayout.w; }
+        ChartZoomLayout? zl = this.zoomLayout;
+        if (zl != null && zl.w > 0) { rx = zl.x; rw = zl.w; }
     }
 
     bool ApplyZoomWindow(App app, ChartOption o, int nextLo, int nextHi, int ex, int ey) {
@@ -126,7 +129,7 @@ public partial class ChartView {
         ChartOption o = this.option;
         if (app == null || o == null || !this.PlotZoomEnabled(o) || e.delta == 0) { return; }
         if (app.StateGet(Chart.TbViewKey(this.wid), 0) != 0) { return; }
-        ChartZoom comp = this.ActiveZoomComp(o);
+        ChartZoom? comp = this.ActiveZoomComp(o);
         if (comp != null && (comp.zoomLock || !comp.zoomOnMouseWheel)) { return; }
         int ticks = ChartView.WheelTicksDelta(e.delta);
         if (ticks == 0) { return; }
@@ -162,7 +165,7 @@ public partial class ChartView {
         App app = this.App;
         ChartOption o = this.option;
         if (app == null || o == null || !this.PlotZoomEnabled(o)) { return; }
-        ChartZoom comp = this.ActiveZoomComp(o);
+        ChartZoom? comp = this.ActiveZoomComp(o);
         if (comp != null && !comp.moveOnMouseMove) { return; }
         int lo = app.StateGet(Chart.ZoomLoKey(o.iwid), o.zoomStart * 10);
         int hi = app.StateGet(Chart.ZoomHiKey(o.iwid), o.zoomEnd * 10);
@@ -173,21 +176,20 @@ public partial class ChartView {
         if (rw <= 4 || e.x < rx || e.x > rx + rw) { return; }
         int ry = this.by;
         int rh = this.bh;
-        if (this.preparedPanel != null) {
-            if (this.preparedPanel.cartesianGeometry != null
-            && this.preparedPanel.cartesianGeometry.frame != null
-            && this.preparedPanel.cartesianGeometry.frame.plotH > 0) {
-                ry = this.preparedPanel.cartesianGeometry.frame.plotY;
-                rh = this.preparedPanel.cartesianGeometry.frame.plotH;
-            } else if (this.preparedPanel.candleGeometry != null
-            && this.preparedPanel.candleGeometry.frame != null
-            && this.preparedPanel.candleGeometry.frame.plotH > 0) {
-                ry = this.preparedPanel.candleGeometry.frame.plotY;
-                rh = this.preparedPanel.candleGeometry.frame.plotH;
-            } else if (this.preparedPanel.bubbleGeometry != null
-            && this.preparedPanel.bubbleGeometry.plotH > 0) {
-                ry = this.preparedPanel.bubbleGeometry.plotY;
-                rh = this.preparedPanel.bubbleGeometry.plotH;
+        ChartPreparedPanel? pp = this.preparedPanel;
+        if (pp != null) {
+            ChartCartesianGeometry? cg = pp.cartesianGeometry;
+            ChartCandleGeometry? kcg = pp.candleGeometry;
+            ChartBubbleGeometry? bg = pp.bubbleGeometry;
+            if (cg != null && cg.frame != null && cg.frame.plotH > 0) {
+                ry = cg.frame.plotY;
+                rh = cg.frame.plotH;
+            } else if (kcg != null && kcg.frame != null && kcg.frame.plotH > 0) {
+                ry = kcg.frame.plotY;
+                rh = kcg.frame.plotH;
+            } else if (bg != null && bg.plotH > 0) {
+                ry = bg.plotY;
+                rh = bg.plotH;
             }
         }
         if (rh <= 4 || e.y < ry || e.y > ry + rh) { return; }
@@ -244,7 +246,7 @@ public partial class ChartView {
             if (nextLo + span > 1000) { nextLo = 1000 - span; }
             if (this.ApplyZoomWindow(app, o, nextLo, nextLo + span, this.bx + this.bw / 2, this.by + this.bh / 2)) { e.Handle(); }
         } else if (kc == 187 || kc == 107 || kc == 189 || kc == 109) {
-            ChartZoom comp = this.ActiveZoomComp(o);
+            ChartZoom? comp = this.ActiveZoomComp(o);
             if (comp != null && comp.zoomLock) { return; }
             int minGap = this.PlotZoomMinGap(o);
             bool zoomIn = kc == 187 || kc == 107;
@@ -353,7 +355,7 @@ public partial class ChartView {
         if (app == null || this.Status() != "ready") { return; }
         this.pointerX = x; this.pointerY = y; this.pointerInside = true; this.pointerBody = true;
         this.currentHit = this.PreparedHit(app, x, y);
-        ChartHit hit = ChartHit.Copy(this.currentHit);
+        ChartHit? hit = ChartHit.Copy(this.currentHit);
         if (hit == null && doubleClick && this.PlotZoomEnabled(this.option)) {
             ChartOption o = this.option;
             int lo = app.StateGet(Chart.ZoomLoKey(o.iwid), o.zoomStart * 10);
@@ -376,15 +378,13 @@ public partial class ChartView {
     }
 
     public static int PointerX(App app) {
-        return ChartView.activeEventView != null && ChartView.activeEventView.pointerInside
-        && ChartView.activeEventView.pointerBody
-        ? ChartView.activeEventView.pointerX : 0 - 1000000;
+        ChartView? av = ChartView.activeEventView;
+        return av != null && av.pointerInside && av.pointerBody ? av.pointerX : 0 - 1000000;
     }
 
     public static int PointerY(App app) {
-        return ChartView.activeEventView != null && ChartView.activeEventView.pointerInside
-        && ChartView.activeEventView.pointerBody
-        ? ChartView.activeEventView.pointerY : 0 - 1000000;
+        ChartView? av = ChartView.activeEventView;
+        return av != null && av.pointerInside && av.pointerBody ? av.pointerY : 0 - 1000000;
     }
 
     void BeginActionFrame() {
@@ -394,7 +394,7 @@ public partial class ChartView {
 
     ChartActionControl BindAction(int kind, int index, int x, int y, int w, int h,
     string tip) {
-        ChartActionControl found = null;
+        ChartActionControl? found = null;
         for (int i = 0; i < this.actionControls.Count; i = i + 1) {
             ChartActionControl item = this.actionControls[i];
             if (item.action == kind && item.index == index) { found = item; break; }
@@ -617,7 +617,7 @@ public partial class ChartView {
     }
 
     void ActionClick(ChartActionControl action, RoutedEventArgs e) {
-        ChartView previous = ChartView.activeEventView;
+        ChartView? previous = ChartView.activeEventView;
         ChartView.activeEventView = this;
         this.FinishIntroAnim();
         this.DispatchActionClick(action, e);

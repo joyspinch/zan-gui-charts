@@ -7,12 +7,12 @@ namespace Zan.Gui.Charts;
 // 仪表盘指针
 public class GaugePointer {
     public bool show;
-    public ChartScalar length;
+    public ChartScalar? length = null;
     public int width;
     public int color;
     public int shadowColor;
     public int shadowBlur;
-    public string icon;
+    public string icon = "";
 
     public static GaugePointer Create() {
         return new GaugePointer {
@@ -22,7 +22,8 @@ public class GaugePointer {
     }
 
     public GaugePointer Clone() {
-        return new GaugePointer { show = this.show, length = this.length != null ? this.length.Clone() : null, width = this.width,
+        ChartScalar? len = this.length;
+        return new GaugePointer { show = this.show, length = len != null ? len.Clone() : null, width = this.width,
             color = this.color, shadowColor = this.shadowColor, shadowBlur = this.shadowBlur,
             icon = this.icon };
     }
