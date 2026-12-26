@@ -41,7 +41,7 @@ public partial class ChartTimeline {
 
     public override string StyleType() { return "chart-timeline"; }
 
-    public override void OnMeasure(App app) {
+    public override void OnMeasure(App? app) {
         app = this.ResolveApp(app);
         if (app == null) { return; }
         prefW = app.Scale(320);
@@ -52,11 +52,11 @@ public partial class ChartTimeline {
     public override void Arrange(int x, int y, int width, int height) {
         bx = x; by = y;
         bw = width > 0 ? width : 0; bh = height > 0 ? height : 0;
-        App app = this.App;
+        App? app = this.App;
         if (app != null) { this.PrepareTimeline(app); }
     }
 
-    public override void OnPaint(App app) {
+    public override void OnPaint(App? app) {
         app = this.ResolveApp(app);
         if (app != null) { this.DrawFrame(app); }
     }
@@ -115,13 +115,15 @@ public partial class ChartTimeline {
     }
 
     bool PlaybackEligible(App app) {
+        Control? rc_ct = app != null ? app.rootControl : null;
         if (this.disposed || app == null || this.App != app || !app.isRunning || frames.Count < 1
-        || intervalMs < 1 || app.rootControl == null
-        || !app.rootControl.ContainsInputControl(this)) { return false; }
-        Control node = this;
+        || intervalMs < 1 || rc_ct == null
+        || !rc_ct.ContainsInputControl(this)) { return false; }
+        Control? node = this;
         while (node != null) {
-            if (!node.StyleVisible()) { return false; }
-            node = node.Parent();
+            Control cur = node;
+            if (!cur.StyleVisible()) { return false; }
+            node = cur.Parent();
         }
         return app.StateGet(ChartTimeline.TlPlayKey(this.WidgetId()), 1) == 1;
     }
@@ -167,7 +169,7 @@ public partial class ChartTimeline {
 
     public override void OnKeyDown(RoutedEventArgs e) {
         base.OnKeyDown(e);
-        App app = this.App;
+        App? app = this.App;
         int count = frames.Count;
         if (app == null || !app.isRunning || count < 1) { return; }
         int kc = e.keyCode;
@@ -198,8 +200,8 @@ public partial class ChartTimeline {
     }
 
     void RaiseTimeline(int index) {
-        Control node = this.Parent();
-        while (node != null && !(node is ChartView)) { node = node.Parent(); }
+        Control? node = this.Parent();
+        while (node != null && !(node is ChartView)) { Control cur = node; node = cur.Parent(); }
         if (node is ChartView) {
             ChartInteractionEvent changed = ChartInteractionEvent.Of(ChartEventType.TimelineChanged, this.WidgetId());
             changed.dataIndex = index;
@@ -208,7 +210,7 @@ public partial class ChartTimeline {
     }
 
     void ActionClick(ChartActionControl action, RoutedEventArgs e) {
-        App app = this.App;
+        App? app = this.App;
         int count = frames.Count;
         if (app == null || !app.isRunning || count < 1) { return; }
         int wid = this.WidgetId();

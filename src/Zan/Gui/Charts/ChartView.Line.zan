@@ -138,7 +138,7 @@ public partial class ChartView {
 
     // 仅在原地修改已有数据点的数值后调用。增删点、样式或轴配置变化仍用 Refresh。
     public void RefreshLineValues() {
-        App app = App.FrameApp();
+        App? app = App.FrameApp();
         if (app == null || this.App != app || controller != null || pointerInside
         || !this.CanReusePreparedChrome(app, false) || !this.TryInvalidateLineBand(app)) { this.Refresh(); return; }
         this.MarkChromeDirty();

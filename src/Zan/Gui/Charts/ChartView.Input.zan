@@ -125,7 +125,7 @@ public partial class ChartView {
     }
 
     public override void OnWheel(RoutedEventArgs e) {
-        App app = this.App;
+        App? app = this.App;
         ChartOption o = this.option;
         if (app == null || o == null || !this.PlotZoomEnabled(o) || e.delta == 0) { return; }
         if (app.StateGet(Chart.TbViewKey(this.wid), 0) != 0) { return; }
@@ -162,7 +162,7 @@ public partial class ChartView {
     public override void OnPointerDown(RoutedEventArgs e) {
         base.OnPointerDown(e);
         if (e.originalSource != this) { return; }
-        App app = this.App;
+        App? app = this.App;
         ChartOption o = this.option;
         if (app == null || o == null || !this.PlotZoomEnabled(o)) { return; }
         ChartZoom? comp = this.ActiveZoomComp(o);
@@ -207,7 +207,7 @@ public partial class ChartView {
         base.OnPointerUp(e);
         if (!this.plotDragging) { return; }
         this.plotDragging = false;
-        App app = this.App;
+        App? app = this.App;
         if (app != null && app.GetCapturedPointer() == this) { app.ReleasePointerCapture(); }
         bool stillIn = this.ContainsPoint(e.x, e.y);
         this.SetRoutedPointer(e.x, e.y, stillIn, stillIn);
@@ -216,7 +216,7 @@ public partial class ChartView {
 
     public override void OnKeyDown(RoutedEventArgs e) {
         base.OnKeyDown(e);
-        App app = this.App;
+        App? app = this.App;
         ChartOption o = this.option;
         if (app == null || o == null) { return; }
         int kc = e.keyCode;
@@ -272,7 +272,7 @@ public partial class ChartView {
         this.EnsurePreparation(app);
     }
 
-    public override void OnPaint(App app) {
+    public override void OnPaint(App? app) {
         app = this.ResolveApp(app);
         if (app != null) { this.RenderFrame(app, this.bx, this.by, this.bw, this.bh); }
     }
@@ -295,7 +295,7 @@ public partial class ChartView {
 
     public override void OnPointerMove(RoutedEventArgs e) {
         if (this.plotDragging) {
-            App app = this.App;
+            App? app = this.App;
             ChartOption o = this.option;
             if (app != null && o != null && this.plotDragW > 0) {
                 int dx = e.x - this.plotDragStartX;
@@ -331,7 +331,7 @@ public partial class ChartView {
         if (this.plotDragging) {
             this.plotDragging = false;
             this.plotDragMoved = false;
-            App app = this.App;
+            App? app = this.App;
             if (app != null && app.GetCapturedPointer() == this) { app.ReleasePointerCapture(); }
         }
         this.hoverLegendSeries = -1;
@@ -351,7 +351,7 @@ public partial class ChartView {
     }
 
     void RouteChartClick(int x, int y, bool doubleClick) {
-        App app = this.App;
+        App? app = this.App;
         if (app == null || this.Status() != "ready") { return; }
         this.pointerX = x; this.pointerY = y; this.pointerInside = true; this.pointerBody = true;
         this.currentHit = this.PreparedHit(app, x, y);
@@ -450,7 +450,7 @@ public partial class ChartView {
     }
 
     bool ActionPointerDown(ChartActionControl action, RoutedEventArgs e) {
-        App app = this.App;
+        App? app = this.App;
         if (app == null) { return false; }
         int kind = action.action;
         if (kind == 12) {
@@ -491,7 +491,7 @@ public partial class ChartView {
     }
 
     void ActionPointerMove(ChartActionControl action, RoutedEventArgs e) {
-        App app = this.App;
+        App? app = this.App;
         ChartOption o = this.option;
         if (app == null || o == null) { return; }
         int kind = action.action;
@@ -600,7 +600,7 @@ public partial class ChartView {
     }
 
     void ActionPointerUp(ChartActionControl action, RoutedEventArgs e) {
-        App app = this.App;
+        App? app = this.App;
         ChartOption o = this.option;
         if (app == null || o == null) { return; }
         if (action.action == 40) {
@@ -630,7 +630,7 @@ public partial class ChartView {
     }
 
     void DispatchActionClick(ChartActionControl action, RoutedEventArgs e) {
-        App app = this.App;
+        App? app = this.App;
         ChartOption o = this.option;
         if (app == null || o == null) { return; }
         int kind = action.action;
@@ -715,7 +715,7 @@ public partial class ChartView {
     }
 
     bool ActionWheel(ChartActionControl action, RoutedEventArgs e) {
-        App app = this.App;
+        App? app = this.App;
         ChartOption o = this.option;
         if (app == null || o == null || e.delta == 0) { return false; }
         int ticks = ChartView.WheelTicksDelta(e.delta);

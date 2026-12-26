@@ -10,7 +10,7 @@ public partial class ChartView {
     // 外部只能把 ChartView 放进 retained Control 树，不能再逐帧传矩形 Render。
     // Only RenderCached may supply its resolution from the same synchronous call.
     // Never persist an identity-based model cache: public fields/lists can mutate.
-    void RenderFrame(App app, int x, int y, int w, int h) {
+    void RenderFrame(App? app, int x, int y, int w, int h) {
         if (this.disposed) { return; }
         if (app == null) { app = App.FrameApp(); }
         if (app == null) { return; }
