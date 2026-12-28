@@ -1,7 +1,7 @@
 name = "Zan.Gui.Charts"
 namespace_root = "Zan.Gui.Charts"
 version = "2.0.0"
-description = "High-performance Zan.Gui v2 charting suite (Cartesian, Polar, Hierarchy, Flow/Matrix, Geo) built on CustomWidget & PaintContext"
+description = "High-performance Zan.Gui charting suite (Cartesian, Polar, Hierarchy, Flow/Matrix, Geo) built on CustomWidget & PaintContext"
 author = "Zan Team"
 license = "LicenseRef-Zan-MIT-Custom"
 capabilities = ["Native"]

@@ -36,7 +36,7 @@ public class ChartLinkGroup {
     }
 }
 
-// 统一图表画布控件（Zan.Gui v2 CustomWidget 实现）：
+// 统一图表画布控件（Zan.Gui CustomWidget 实现）：
 // 自动继承 Theme 配色、支持全 34 种图表渲染、滚轮缩放、拖拽平移、Shift 框选局部放大、
 // 底部可视化 DataZoom 滑块、右上角 Toolbox(复位/切换线柱/数据视图/SVG导出)、
 // 多图联动 ChartLinkGroup、图例点击显隐切换与多系列十字线浮层 Tooltip。

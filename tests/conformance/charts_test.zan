@@ -19,7 +19,7 @@ class Program {
         List<ChartPoint> ds = ChartScale.DownsampleLttb(big, 200);
         if (ds.Count != 200) { Console.WriteLine("FAIL: LTTB count=" + ds.Count.ToString()); return 1; }
 
-        // 2. Render all 5 chart families through Zan.Gui v2 PaintContext + Theme
+        // 2. Render all 5 chart families through Zan.Gui PaintContext + Theme
         Theme theme = new Theme();
         int totalCmds = 0;
 
@@ -143,7 +143,7 @@ class Program {
         if (geos.Count != 1 || geos[0].Name != "Zone1") { Console.WriteLine("FAIL: GeoJson"); return 1; }
 
         if (totalCmds < 100) { Console.WriteLine("FAIL: too few draw cmds=" + totalCmds.ToString()); return 1; }
-        Console.WriteLine("PASS: Zan.Gui.Charts v2 full test (34 chart kinds, marks/dual-Y/themes/zoom/link/stream/SVG/JSON/GeoJSON, drawCmds=" + totalCmds.ToString() + ", 0 leaks)");
+        Console.WriteLine("PASS: Zan.Gui.Charts full test (34 chart kinds, marks/dual-Y/themes/zoom/link/stream/SVG/JSON/GeoJSON, drawCmds=" + totalCmds.ToString() + ", 0 leaks)");
         return 0;
     }
 }
