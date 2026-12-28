@@ -1,0 +1,200 @@
+using System;
+using System.Collections.Generic;
+using Zan.Gui;
+using Zan.Gui.Charts.Core;
+
+namespace Zan.Gui.Charts.Series;
+
+// 层级与集合族 6 种图表渲染器（Treemap / Sunburst / Tree / Sankey / Venn / WordCloud）。
+public static class HierarchyRenderer {
+    public static void Render(PaintContext ctx, Theme theme, ChartModel model, ChartRect plot, int scale,
+                              bool hasHover, int hoverX, int hoverY,
+                              out string hoverTitle, out string hoverDetail, out int hoverAnchorX, out int hoverAnchorY) {
+        hoverTitle = "";
+        hoverDetail = "";
+        hoverAnchorX = hoverX;
+        hoverAnchorY = hoverY;
+        int fs = 11 * scale / 100;
+        if (fs < 9) { fs = 9; }
+
+        if (model.Kind == ChartKind.Treemap) {
+            HierarchyNode? root = model.Root;
+            if (root == null) { return; }
+            List<LayoutNodeRect> rects = new List<LayoutNodeRect>();
+            ChartLayout.LayoutTreemap(root, model, plot.X, plot.Y, plot.W, plot.H, 0, 0, rects);
+            for (int i = 0; i < rects.Count; i = i + 1) {
+                LayoutNodeRect r = rects[i];
+                ctx.FillRoundRect(r.X, r.Y, r.W, r.H, 4, r.Color);
+                ctx.BorderRoundRect(r.X, r.Y, r.W, r.H, 4, theme.Surface);
+                if (r.W >= 42 && r.H >= 20) {
+                    ctx.DrawText(r.X + 4, r.Y + 2, r.W - 8, r.H - 4, r.Name, unchecked((int)0xFFFFFFFFU), fs, true, true);
+                }
+                if (hasHover && hoverX >= r.X && hoverX <= r.X + r.W && hoverY >= r.Y && hoverY <= r.Y + r.H) {
+                    hoverTitle = r.Name;
+                    hoverDetail = ChartScale.FormatValue(r.Value);
+                    hoverAnchorX = r.X + r.W / 2;
+                    hoverAnchorY = r.Y + r.H / 2;
+                }
+            }
+            return;
+        }
+
+        if (model.Kind == ChartKind.Sunburst) {
+            HierarchyNode? root = model.Root;
+            if (root == null) { return; }
+            int cx = plot.X + plot.W / 2;
+            int cy = plot.Y + plot.H / 2;
+            int maxR = (plot.W < plot.H ? plot.W : plot.H) * 44 / 100;
+            HierarchyRenderer.PaintSunburstNode(ctx, model, root, cx, cy, maxR / 4, maxR / 4, -90.0, 360.0, 0, 0);
+            ctx.FillCircle(cx, cy, maxR / 4 - 2, theme.Surface);
+            ctx.DrawText(cx - 40, cy - 10, 80, 20, root.Name, theme.Text, fs, true, true);
+            return;
+        }
+
+        if (model.Kind == ChartKind.Tree) {
+            HierarchyNode? root = model.Root;
+            if (root == null) { return; }
+            int maxDepth = HierarchyRenderer.TreeDepth(root);
+            if (maxDepth < 1) { maxDepth = 1; }
+            HierarchyRenderer.PaintTreeNode(ctx, theme, model, root, plot.X + 20, plot.Y, plot.W - 40, plot.H, 0, maxDepth, fs);
+            return;
+        }
+
+        if (model.Kind == ChartKind.Sankey) {
+            int n = model.Nodes.Count;
+            if (n == 0) { return; }
+            int maxGroup = 0;
+            for (int i = 0; i < n; i = i + 1) { if (model.Nodes[i].Group > maxGroup) { maxGroup = model.Nodes[i].Group; } }
+            int cols = maxGroup + 1;
+            int[] colCount = new int[cols];
+            int[] colIdx = new int[n];
+            for (int i = 0; i < n; i = i + 1) {
+                int g = model.Nodes[i].Group;
+                if (g < 0) { g = 0; }
+                colIdx[i] = colCount[g];
+                colCount[g] = colCount[g] + 1;
+            }
+            int nodeW = 14;
+            int[] nx = new int[n];
+            int[] ny = new int[n];
+            int[] nh = new int[n];
+            for (int i = 0; i < n; i = i + 1) {
+                int g = model.Nodes[i].Group;
+                if (g < 0) { g = 0; }
+                nx[i] = cols > 1 ? (plot.X + g * (plot.W - nodeW) / (cols - 1)) : plot.X;
+                int slotH = plot.H / (colCount[g] > 0 ? colCount[g] : 1);
+                nh[i] = slotH * 65 / 100;
+                if (nh[i] < 12) { nh[i] = 12; }
+                ny[i] = plot.Y + colIdx[i] * slotH + (slotH - nh[i]) / 2;
+            }
+            for (int e = 0; e < model.Edges.Count; e = e + 1) {
+                GraphEdge ed = model.Edges[e];
+                if (ed.Source < 0 || ed.Source >= n || ed.Target < 0 || ed.Target >= n) { continue; }
+                int x0 = nx[ed.Source] + nodeW;
+                int y0 = ny[ed.Source] + nh[ed.Source] / 2;
+                int x1 = nx[ed.Target];
+                int y1 = ny[ed.Target] + nh[ed.Target] / 2;
+                int mx = (x0 + x1) / 2;
+                int w = (int)(2.0 + ed.Weight * 0.4);
+                if (w > 18) { w = 18; }
+                ctx.DrawBezier(x0, y0, mx, y0, mx, y1, x1, y1, w, ChartScale.WithAlpha(model.ColorFor(ed.Source), 115), 20);
+            }
+            for (int i = 0; i < n; i = i + 1) {
+                ctx.FillRoundRect(nx[i], ny[i], nodeW, nh[i], 3, model.ColorFor(i, model.Nodes[i].Color));
+                int lx = nx[i] + nodeW + 4;
+                if (lx + 60 > plot.X + plot.W) { lx = nx[i] - 64; }
+                ctx.DrawText(lx, ny[i], 60, nh[i], model.Nodes[i].Label, theme.Text, fs, false, false);
+            }
+            return;
+        }
+
+        if (model.Kind == ChartKind.Venn) {
+            if (model.Series.Count == 0) { return; }
+            ChartSeries s = model.Series[0];
+            int n = s.Points.Count;
+            if (n == 0) { return; }
+            if (n > 3) { n = 3; }
+            int cx = plot.X + plot.W / 2;
+            int cy = plot.Y + plot.H / 2;
+            int r = (plot.W < plot.H ? plot.W : plot.H) * 28 / 100;
+            for (int i = 0; i < n; i = i + 1) {
+                double ang = (n == 2 ? (i == 0 ? 180.0 : 0.0) : (-90.0 + 120.0 * (double)i)) * 0.017453292519943295;
+                int ox = cx + (int)(Math.Cos(ang) * (double)(r * 55 / 100));
+                int oy = cy + (int)(Math.Sin(ang) * (double)(r * 55 / 100));
+                int col = model.ColorFor(i);
+                ctx.FillCircle(ox, oy, r, ChartScale.WithAlpha(col, 115));
+                ctx.StrokeCircle(ox, oy, r, 2, col);
+                string lbl = s.Points[i].Label != "" ? s.Points[i].Label : ChartScale.FormatValue(s.Points[i].Y);
+                ctx.DrawText(ox - 40, oy - 10, 80, 20, lbl, unchecked((int)0xFFFFFFFFU), fs, true, true);
+            }
+            return;
+        }
+
+        if (model.Kind == ChartKind.WordCloud) {
+            if (model.Series.Count == 0) { return; }
+            ChartSeries s = model.Series[0];
+            int n = s.Points.Count;
+            if (n == 0) { return; }
+            double maxVal = 1.0;
+            for (int i = 0; i < n; i = i + 1) { if (s.Points[i].Y > maxVal) { maxVal = s.Points[i].Y; } }
+            int cx = plot.X + plot.W / 2;
+            int cy = plot.Y + plot.H / 2;
+            for (int i = 0; i < n; i = i + 1) {
+                string word = s.Points[i].Label != "" ? s.Points[i].Label : ("W" + i.ToString());
+                double frac = s.Points[i].Y / maxVal;
+                int wfs = (int)((11.0 + 20.0 * frac) * (double)scale / 100.0);
+                double ang = (double)i * 2.399963229728653;
+                double dist = 14.0 * Math.Sqrt((double)i) * (double)scale / 100.0;
+                int wx = cx + (int)(Math.Cos(ang) * dist * 1.35) - 48;
+                int wy = cy + (int)(Math.Sin(ang) * dist * 0.85) - wfs / 2;
+                ctx.DrawText(wx, wy, 96, wfs + 6, word, model.ColorFor(i), wfs, frac > 0.5, true);
+            }
+        }
+    }
+
+    private static void PaintSunburstNode(PaintContext ctx, ChartModel model, HierarchyNode node,
+                                          int cx, int cy, int rInner, int ringW, double startDeg, double sweepDeg, int depth, int colorIdx) {
+        if (node.Children.Count == 0 || sweepDeg < 1.0) { return; }
+        double total = node.TotalValue();
+        if (total <= 0.0) { return; }
+        double cur = startDeg;
+        for (int i = 0; i < node.Children.Count; i = i + 1) {
+            HierarchyNode ch = node.Children[i];
+            double v = ch.TotalValue();
+            double sw = sweepDeg * (v / total);
+            int ci = depth == 0 ? i : colorIdx;
+            int col = model.ColorFor(ci, ch.Color);
+            ctx.DrawArc(cx, cy, rInner + ringW / 2, cur, sw - 0.8, ringW - 2, col);
+            HierarchyRenderer.PaintSunburstNode(ctx, model, ch, cx, cy, rInner + ringW, ringW, cur, sw, depth + 1, ci);
+            cur = cur + sw;
+        }
+    }
+
+    private static int TreeDepth(HierarchyNode n) {
+        int best = 0;
+        for (int i = 0; i < n.Children.Count; i = i + 1) {
+            int d = 1 + HierarchyRenderer.TreeDepth(n.Children[i]);
+            if (d > best) { best = d; }
+        }
+        return best;
+    }
+
+    private static void PaintTreeNode(PaintContext ctx, Theme theme, ChartModel model, HierarchyNode node,
+                                      int x, int y, int w, int h, int depth, int maxDepth, int fs) {
+        int nx = x + (maxDepth > 0 ? (depth * w / maxDepth) : 0);
+        int ny = y + h / 2;
+        int col = model.ColorFor(depth, node.Color);
+        if (node.Children.Count > 0) {
+            int slotH = h / node.Children.Count;
+            for (int i = 0; i < node.Children.Count; i = i + 1) {
+                int cy = y + i * slotH + slotH / 2;
+                int cx = x + (maxDepth > 0 ? ((depth + 1) * w / maxDepth) : w);
+                int mx = (nx + cx) / 2;
+                ctx.DrawBezier(nx, ny, mx, ny, mx, cy, cx, cy, 1, theme.SurfaceBorder, 14);
+                HierarchyRenderer.PaintTreeNode(ctx, theme, model, node.Children[i], x, y + i * slotH, w, slotH, depth + 1, maxDepth, fs);
+            }
+        }
+        ctx.FillCircle(nx, ny, 5, col);
+        ctx.DrawText(nx + 8, ny - 8, 80, 16, node.Name, theme.Text, fs, depth == 0, false);
+    }
+}

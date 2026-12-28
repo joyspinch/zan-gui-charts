@@ -1,16 +1,10 @@
 name = "Zan.Gui.Charts"
 namespace_root = "Zan.Gui.Charts"
-version = "1.0.0"
-description = "Rich 2D/3D business charts & data visualization suite for Zan GUI (Line, Bar, Pie, Scatter, Heatmap, Radar, Polar)"
+version = "2.0.0"
+description = "High-performance Zan.Gui v2 charting suite (Cartesian, Polar, Hierarchy, Flow/Matrix, Geo) built on CustomWidget & PaintContext"
 author = "Zan Team"
 license = "LicenseRef-Zan-MIT-Custom"
-capabilities = ["Clipboard", "File", "Native"]
-
-[embed]
-chartthemes = "src/Zan/Gui/Charts/themes" if Chart_
+capabilities = ["Native"]
 
 [dependencies]
-Zan.DataFrame = { version = "^1.0.0", source = "github:joyspinch/zan-dataframe#main" }
-Zan.Drawing = { version = "^1.0.0", source = "github:joyspinch/zan-drawing#main" }
-Zan.Gui = { version = "^1.0.0", source = "github:joyspinch/zan-gui#main" }
-Zan.Json = { version = "^1.0.0", source = "github:joyspinch/zan-json#main" }
+Zan.Gui = { version = "^2.0.0", source = "github:joyspinch/zan-gui#main" }

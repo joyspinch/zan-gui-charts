@@ -1,0 +1,190 @@
+using System;
+using Zan.Gui;
+using Zan.Gui.Charts.Core;
+using Zan.Gui.Charts.Series;
+
+namespace Zan.Gui.Charts.Render;
+
+// 统一图表画布控件（Zan.Gui v2 CustomWidget 实现）：
+// 自动继承 Theme 配色、支持全 32 种图表渲染、滚轮缩放、拖拽平移、双击复位、
+// 图例点击显隐切换与悬停浮层 Tooltip。
+public class ChartWidget : CustomWidget {
+    public ChartModel Model;
+    public int PreferredHeight = 320;
+
+    public double ZoomStart = 0.0;
+    public double ZoomEnd = 1.0;
+
+    private bool hasHover = false;
+    private int hoverX = 0;
+    private int hoverY = 0;
+    private bool dragging = false;
+    private int dragLastX = 0;
+    private int lastLegendY = 0;
+    private int lastLegendH = 0;
+
+    public ChartWidget() {
+        this.Model = new ChartModel();
+        this.InitWidget();
+    }
+
+    public ChartWidget(ChartModel model) {
+        this.Model = model != null ? model : new ChartModel();
+        this.InitWidget();
+    }
+
+    private void InitWidget() {
+        this.WantsHover = true;
+        this.WantsWheel = true;
+        this.Focusable = true;
+        this.CursorKind = 5; // CursorCrosshair
+    }
+
+    public void ResetZoom() {
+        this.ZoomStart = 0.0;
+        this.ZoomEnd = 1.0;
+    }
+
+    public override int MeasureHeight(int maxWidthPx, int scale) {
+        return this.PreferredHeight * scale / 100;
+    }
+
+    public override void OnMouseMove(int localX, int localY, int widthPx, int heightPx, bool isDragging, int modifiers) {
+        this.hasHover = true;
+        this.hoverX = localX;
+        this.hoverY = localY;
+        if (this.dragging && isDragging && this.Model.EnableZoomPan && widthPx > 40) {
+            double span = this.ZoomEnd - this.ZoomStart;
+            double delta = -(double)(localX - this.dragLastX) / (double)widthPx * span;
+            double ns = this.ZoomStart + delta;
+            double ne = this.ZoomEnd + delta;
+            if (ns < 0.0) { ne = ne - ns; ns = 0.0; }
+            if (ne > 1.0) { ns = ns - (ne - 1.0); ne = 1.0; }
+            if (ns < 0.0) { ns = 0.0; }
+            this.ZoomStart = ns;
+            this.ZoomEnd = ne;
+            this.dragLastX = localX;
+        }
+    }
+
+    public override void OnMouseDown(int localX, int localY, int widthPx, int heightPx, int button, int modifiers) {
+        if (button != 0) { return; }
+        // 点击图例条目切换系列显隐
+        if (this.Model.ShowLegend && this.Model.Series.Count > 0
+            && localY >= this.lastLegendY && localY <= this.lastLegendY + this.lastLegendH) {
+            int itemW = 96;
+            int idx = (localX - 16) / itemW;
+            if (idx >= 0 && idx < this.Model.Series.Count) {
+                this.Model.Series[idx].Visible = !this.Model.Series[idx].Visible;
+                return;
+            }
+        }
+        if (this.Model.EnableZoomPan) {
+            this.dragging = true;
+            this.dragLastX = localX;
+        }
+    }
+
+    public override void OnMouseUp(int localX, int localY, int widthPx, int heightPx, int button, int modifiers) {
+        this.dragging = false;
+    }
+
+    public override void OnDoubleClick(int localX, int localY, int widthPx, int heightPx, int modifiers) {
+        this.ResetZoom();
+    }
+
+    public override void OnWheel(int localX, int localY, int widthPx, int heightPx, int deltaX, int deltaY, int modifiers) {
+        if (!this.Model.EnableZoomPan || deltaY == 0 || widthPx <= 0) { return; }
+        double factor = deltaY > 0 ? 0.85 : 1.18;
+        double span = this.ZoomEnd - this.ZoomStart;
+        double newSpan = span * factor;
+        if (newSpan < 0.05) { newSpan = 0.05; }
+        if (newSpan > 1.0) { newSpan = 1.0; }
+        double pivot = (double)localX / (double)widthPx;
+        if (pivot < 0.0) { pivot = 0.0; }
+        if (pivot > 1.0) { pivot = 1.0; }
+        double anchor = this.ZoomStart + span * pivot;
+        double ns = anchor - newSpan * pivot;
+        double ne = ns + newSpan;
+        if (ns < 0.0) { ne = ne - ns; ns = 0.0; }
+        if (ne > 1.0) { ns = ns - (ne - 1.0); ne = 1.0; }
+        if (ns < 0.0) { ns = 0.0; }
+        this.ZoomStart = ns;
+        this.ZoomEnd = ne;
+    }
+
+    public override void Paint(PaintContext ctx, Theme theme, int x, int y, int w, int h, int scale) {
+        if (w <= 16 || h <= 16) { return; }
+        int rad = theme.Radius * scale / 100;
+        ctx.FillRoundRect(x, y, w, h, rad, theme.Surface);
+        ctx.BorderRoundRect(x, y, w, h, rad, theme.SurfaceBorder);
+
+        int curY = y + 12 * scale / 100;
+        if (this.Model.Title != "") {
+            int tfs = 15 * scale / 100;
+            ctx.DrawText(x + 16 * scale / 100, curY, w - 32 * scale / 100, 22 * scale / 100, this.Model.Title, theme.Text, tfs, true, false);
+            curY = curY + 24 * scale / 100;
+        }
+        if (this.Model.Subtitle != "") {
+            int sfs = 11 * scale / 100;
+            ctx.DrawText(x + 16 * scale / 100, curY, w - 32 * scale / 100, 16 * scale / 100, this.Model.Subtitle, theme.Muted, sfs, false, false);
+            curY = curY + 18 * scale / 100;
+        }
+
+        // 图例栏
+        this.lastLegendY = curY - y;
+        this.lastLegendH = 20 * scale / 100;
+        if (this.Model.ShowLegend && this.Model.Series.Count > 0) {
+            int lx = x + 16 * scale / 100;
+            int lfs = 11 * scale / 100;
+            for (int i = 0; i < this.Model.Series.Count; i = i + 1) {
+                ChartSeries s = this.Model.Series[i];
+                int col = s.Visible ? this.Model.ColorFor(i, s.Color) : theme.Muted;
+                ctx.FillRoundRect(lx, curY + 4, 10, 10, 3, col);
+                ctx.DrawText(lx + 14, curY, 78, 18, s.Name, s.Visible ? theme.Text : theme.Muted, lfs, false, false);
+                lx = lx + 96 * scale / 100;
+                if (lx > x + w - 80) { break; }
+            }
+        }
+
+        ChartRect plot = ChartLayout.ComputePlotRect(this.Model, x, y, w, h, scale);
+        int absHoverX = x + this.hoverX;
+        int absHoverY = y + this.hoverY;
+        string hTitle = "";
+        string hDetail = "";
+        int hAx = absHoverX;
+        int hAy = absHoverY;
+
+        ChartKind k = this.Model.Kind;
+        if (k == ChartKind.Pie || k == ChartKind.Donut || k == ChartKind.Rose || k == ChartKind.Radar
+            || k == ChartKind.PolarBar || k == ChartKind.Gauge || k == ChartKind.Funnel || k == ChartKind.Chord) {
+            PolarRenderer.Render(ctx, theme, this.Model, plot, scale, this.hasHover, absHoverX, absHoverY, out hTitle, out hDetail, out hAx, out hAy);
+        } else if (k == ChartKind.Treemap || k == ChartKind.Sunburst || k == ChartKind.Tree
+            || k == ChartKind.Sankey || k == ChartKind.Venn || k == ChartKind.WordCloud) {
+            HierarchyRenderer.Render(ctx, theme, this.Model, plot, scale, this.hasHover, absHoverX, absHoverY, out hTitle, out hDetail, out hAx, out hAy);
+        } else if (k == ChartKind.Heatmap || k == ChartKind.Matrix || k == ChartKind.Parallel
+            || k == ChartKind.ForceGraph || k == ChartKind.ThemeRiver || k == ChartKind.EventRiver) {
+            FlowRenderer.Render(ctx, theme, this.Model, plot, scale, this.hasHover, absHoverX, absHoverY, out hTitle, out hDetail, out hAx, out hAy);
+        } else if (k == ChartKind.GeoMap) {
+            GeoRenderer.Render(ctx, theme, this.Model, plot, scale, this.hasHover, absHoverX, absHoverY, out hTitle, out hDetail, out hAx, out hAy);
+        } else {
+            CartesianRenderer.Render(ctx, theme, this.Model, plot, scale, this.ZoomStart, this.ZoomEnd, this.hasHover, absHoverX, absHoverY, out hTitle, out hDetail, out hAx, out hAy);
+        }
+
+        // 悬停浮层 Tooltip
+        if (this.Model.ShowTooltip && this.hasHover && hTitle != "") {
+            int tfs = 11 * scale / 100;
+            int tw = 140 * scale / 100;
+            int th = 42 * scale / 100;
+            int tx = hAx + 12;
+            int ty = hAy - th - 8;
+            if (tx + tw > x + w - 8) { tx = hAx - tw - 12; }
+            if (ty < y + 8) { ty = hAy + 12; }
+            ctx.DropShadow(tx, ty, tw, th, 6, 8, 2, theme.OverlayShadow);
+            ctx.FillRoundRect(tx, ty, tw, th, 6, theme.Bg);
+            ctx.BorderRoundRect(tx, ty, tw, th, 6, theme.SurfaceBorder);
+            ctx.DrawText(tx + 8, ty + 4, tw - 16, 16, hTitle, theme.Text, tfs, true, false);
+            ctx.DrawText(tx + 8, ty + 20, tw - 16, 16, hDetail, theme.Accent, tfs, false, false);
+        }
+    }
+}

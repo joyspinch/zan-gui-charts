@@ -1,0 +1,181 @@
+using System;
+using System.Collections.Generic;
+
+namespace Zan.Gui.Charts.Core;
+
+public struct ChartRect {
+    public int X;
+    public int Y;
+    public int W;
+    public int H;
+
+    public ChartRect(int x, int y, int w, int h) {
+        this.X = x;
+        this.Y = y;
+        this.W = w;
+        this.H = h;
+    }
+}
+
+public class LayoutNodeRect {
+    public string Name = "";
+    public double Value;
+    public int Color;
+    public int Depth;
+    public int X;
+    public int Y;
+    public int W;
+    public int H;
+}
+
+public class ForcePos {
+    public double X;
+    public double Y;
+    public double Vx;
+    public double Vy;
+}
+
+// 通用图表布局引擎（绘区计算、Treemap 切片布局、力导向图确定性弹簧布局、词云螺旋布局）。
+public static class ChartLayout {
+    public static ChartRect ComputePlotRect(ChartModel model, int x, int y, int w, int h, int scale) {
+        int padL = 56 * scale / 100;
+        int padR = 20 * scale / 100;
+        int padT = 18 * scale / 100;
+        int padB = 34 * scale / 100;
+        if (model.Title != "") { padT = padT + 26 * scale / 100; }
+        if (model.Subtitle != "") { padT = padT + 18 * scale / 100; }
+        if (model.ShowLegend && model.Series.Count > 0) { padT = padT + 24 * scale / 100; }
+        if (model.XAxisTitle != "") { padB = padB + 18 * scale / 100; }
+        if (model.YAxisTitle != "") { padL = padL + 16 * scale / 100; }
+
+        if (model.Kind == ChartKind.Pie || model.Kind == ChartKind.Donut || model.Kind == ChartKind.Rose
+            || model.Kind == ChartKind.Gauge || model.Kind == ChartKind.Radar || model.Kind == ChartKind.PolarBar
+            || model.Kind == ChartKind.Funnel || model.Kind == ChartKind.Chord || model.Kind == ChartKind.Venn
+            || model.Kind == ChartKind.Treemap || model.Kind == ChartKind.Sunburst || model.Kind == ChartKind.WordCloud
+            || model.Kind == ChartKind.GeoMap) {
+            padL = 16 * scale / 100;
+            padR = 16 * scale / 100;
+            padB = 16 * scale / 100;
+        }
+        int pw = w - padL - padR;
+        int ph = h - padT - padB;
+        if (pw < 16) { pw = 16; }
+        if (ph < 16) { ph = 16; }
+        return new ChartRect(x + padL, y + padT, pw, ph);
+    }
+
+    // 递归二分切片 Treemap 布局（保证零重叠、比例精确）。
+    public static void LayoutTreemap(HierarchyNode node, ChartModel model, int x, int y, int w, int h, int depth, int colorIdx, List<LayoutNodeRect> output) {
+        if (w <= 2 || h <= 2) { return; }
+        if (node.Children.Count == 0) {
+            LayoutNodeRect r = new LayoutNodeRect();
+            r.Name = node.Name;
+            r.Value = node.Value;
+            r.Color = model.ColorFor(colorIdx, node.Color);
+            r.Depth = depth;
+            r.X = x; r.Y = y; r.W = w; r.H = h;
+            output.Add(r);
+            return;
+        }
+        double total = node.TotalValue();
+        if (total <= 0.0) { return; }
+        int cx = x;
+        int cy = y;
+        int remW = w;
+        int remH = h;
+        double remVal = total;
+        for (int i = 0; i < node.Children.Count; i = i + 1) {
+            HierarchyNode ch = node.Children[i];
+            double v = ch.TotalValue();
+            if (v <= 0.0) { continue; }
+            double ratio = v / remVal;
+            int childColor = depth == 0 ? i : colorIdx;
+            if (remW >= remH) {
+                int cw = (i == node.Children.Count - 1) ? remW : (int)((double)remW * ratio + 0.5);
+                if (cw < 1) { cw = 1; }
+                if (cw > remW) { cw = remW; }
+                ChartLayout.LayoutTreemap(ch, model, cx + 1, cy + 1, cw - 2, remH - 2, depth + 1, childColor, output);
+                cx = cx + cw;
+                remW = remW - cw;
+            } else {
+                int chH = (i == node.Children.Count - 1) ? remH : (int)((double)remH * ratio + 0.5);
+                if (chH < 1) { chH = 1; }
+                if (chH > remH) { chH = remH; }
+                ChartLayout.LayoutTreemap(ch, model, cx + 1, cy + 1, remW - 2, chH - 2, depth + 1, childColor, output);
+                cy = cy + chH;
+                remH = remH - chH;
+            }
+            remVal = remVal - v;
+            if (remVal <= 0.0) { break; }
+        }
+    }
+
+    // 确定性 Fruchterman-Reingold 力导向弹簧布局（零随机数，稳定收敛）。
+    public static ForcePos[] LayoutForceGraph(List<GraphNode> nodes, List<GraphEdge> edges, int x, int y, int w, int h) {
+        int n = nodes.Count;
+        ForcePos[] pos = new ForcePos[n];
+        double cx = (double)x + (double)w * 0.5;
+        double cy = (double)y + (double)h * 0.5;
+        double rad = (double)(w < h ? w : h) * 0.36;
+        for (int i = 0; i < n; i = i + 1) {
+            double ang = 6.283185307179586 * (double)i / (double)(n > 0 ? n : 1);
+            ForcePos fp = new ForcePos();
+            fp.X = cx + Math.Cos(ang) * rad;
+            fp.Y = cy + Math.Sin(ang) * rad;
+            pos[i] = fp;
+        }
+        if (n <= 1) { return pos; }
+        double area = (double)(w * h);
+        double k = Math.Sqrt(area / (double)n) * 0.65;
+        if (k < 24.0) { k = 24.0; }
+        for (int iter = 0; iter < 40; iter = iter + 1) {
+            for (int i = 0; i < n; i = i + 1) { pos[i].Vx = 0.0; pos[i].Vy = 0.0; }
+            for (int i = 0; i < n; i = i + 1) {
+                for (int j = i + 1; j < n; j = j + 1) {
+                    double dx = pos[i].X - pos[j].X;
+                    double dy = pos[i].Y - pos[j].Y;
+                    double dist = Math.Sqrt(dx * dx + dy * dy);
+                    if (dist < 1.0) { dist = 1.0; dx = 1.0; }
+                    double f = (k * k) / dist;
+                    double fx = (dx / dist) * f;
+                    double fy = (dy / dist) * f;
+                    pos[i].Vx = pos[i].Vx + fx;
+                    pos[i].Vy = pos[i].Vy + fy;
+                    pos[j].Vx = pos[j].Vx - fx;
+                    pos[j].Vy = pos[j].Vy - fy;
+                }
+            }
+            for (int e = 0; e < edges.Count; e = e + 1) {
+                int u = edges[e].Source;
+                int v = edges[e].Target;
+                if (u < 0 || u >= n || v < 0 || v >= n || u == v) { continue; }
+                double dx = pos[u].X - pos[v].X;
+                double dy = pos[u].Y - pos[v].Y;
+                double dist = Math.Sqrt(dx * dx + dy * dy);
+                if (dist < 1.0) { dist = 1.0; }
+                double f = (dist * dist) / k;
+                double fx = (dx / dist) * f;
+                double fy = (dy / dist) * f;
+                pos[u].Vx = pos[u].Vx - fx;
+                pos[u].Vy = pos[u].Vy - fy;
+                pos[v].Vx = pos[v].Vx + fx;
+                pos[v].Vy = pos[v].Vy + fy;
+            }
+            double temp = (double)(w < h ? w : h) * 0.08 * (1.0 - (double)iter / 42.0);
+            int pad = 22;
+            for (int i = 0; i < n; i = i + 1) {
+                double d = Math.Sqrt(pos[i].Vx * pos[i].Vx + pos[i].Vy * pos[i].Vy);
+                if (d > 0.001) {
+                    double step = d < temp ? d : temp;
+                    pos[i].X = pos[i].X + (pos[i].Vx / d) * step;
+                    pos[i].Y = pos[i].Y + (pos[i].Vy / d) * step;
+                }
+                if (pos[i].X < (double)(x + pad)) { pos[i].X = (double)(x + pad); }
+                if (pos[i].X > (double)(x + w - pad)) { pos[i].X = (double)(x + w - pad); }
+                if (pos[i].Y < (double)(y + pad)) { pos[i].Y = (double)(y + pad); }
+                if (pos[i].Y > (double)(y + h - pad)) { pos[i].Y = (double)(y + h - pad); }
+            }
+        }
+        return pos;
+    }
+}

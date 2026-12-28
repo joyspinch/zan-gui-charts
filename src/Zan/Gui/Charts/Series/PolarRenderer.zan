@@ -1,0 +1,228 @@
+using System;
+using System.Collections.Generic;
+using Zan.Gui;
+using Zan.Gui.Charts.Core;
+
+namespace Zan.Gui.Charts.Series;
+
+// 极坐标与仪表族 8 种图表渲染器（Pie / Donut / Rose / Radar / PolarBar / Gauge / Funnel / Chord）。
+public static class PolarRenderer {
+    public static void Render(PaintContext ctx, Theme theme, ChartModel model, ChartRect plot, int scale,
+                              bool hasHover, int hoverX, int hoverY,
+                              out string hoverTitle, out string hoverDetail, out int hoverAnchorX, out int hoverAnchorY) {
+        hoverTitle = "";
+        hoverDetail = "";
+        hoverAnchorX = hoverX;
+        hoverAnchorY = hoverY;
+
+        int cx = plot.X + plot.W / 2;
+        int cy = plot.Y + plot.H / 2;
+        int rad = (plot.W < plot.H ? plot.W : plot.H) * 42 / 100;
+        if (rad < 20) { rad = 20; }
+        int fs = 11 * scale / 100;
+        if (fs < 9) { fs = 9; }
+
+        if (model.Kind == ChartKind.Pie || model.Kind == ChartKind.Donut || model.Kind == ChartKind.Rose) {
+            if (model.Series.Count == 0) { return; }
+            ChartSeries s = model.Series[0];
+            double total = 0.0;
+            double maxVal = 0.0;
+            for (int i = 0; i < s.Points.Count; i = i + 1) {
+                double v = s.Points[i].Y > 0.0 ? s.Points[i].Y : 0.0;
+                total = total + v;
+                if (v > maxVal) { maxVal = v; }
+            }
+            if (total <= 0.0) { return; }
+            double startDeg = -90.0;
+            for (int i = 0; i < s.Points.Count; i = i + 1) {
+                double v = s.Points[i].Y > 0.0 ? s.Points[i].Y : 0.0;
+                double sweep = (model.Kind == ChartKind.Rose)
+                    ? (360.0 / (double)s.Points.Count)
+                    : (360.0 * v / total);
+                int r = (model.Kind == ChartKind.Rose && maxVal > 0.0)
+                    ? (rad * 35 / 100 + (int)((double)(rad * 65 / 100) * (v / maxVal)))
+                    : rad;
+                int col = model.ColorFor(i);
+                ctx.FillPie(cx, cy, r, startDeg, sweep, col);
+
+                double midRad = (startDeg + sweep * 0.5) * 0.017453292519943295;
+                int lx = cx + (int)(Math.Cos(midRad) * (double)(r + 14));
+                int ly = cy + (int)(Math.Sin(midRad) * (double)(r + 14));
+                string lbl = s.Points[i].Label != "" ? s.Points[i].Label : (i < model.Categories.Count ? model.Categories[i] : ("#" + i.ToString()));
+                if (sweep >= 14.0) {
+                    ctx.DrawText(lx - 30, ly - 8, 60, 16, lbl, theme.Text, fs, false, true);
+                }
+                if (hasHover) {
+                    double dx = (double)(hoverX - cx);
+                    double dy = (double)(hoverY - cy);
+                    double dist = Math.Sqrt(dx * dx + dy * dy);
+                    if (dist <= (double)r) {
+                        double ang = Math.Atan2(dy, dx) * 57.29577951308232;
+                        if (ang < -90.0) { ang = ang + 360.0; }
+                        if (ang >= startDeg && ang < startDeg + sweep) {
+                            hoverTitle = lbl;
+                            hoverDetail = ChartScale.FormatValue(v) + " (" + ((int)(v * 100.0 / total + 0.5)).ToString() + "%)";
+                            hoverAnchorX = hoverX;
+                            hoverAnchorY = hoverY;
+                        }
+                    }
+                }
+                startDeg = startDeg + sweep;
+            }
+            if (model.Kind == ChartKind.Donut) {
+                ctx.FillCircle(cx, cy, rad * 52 / 100, theme.Surface);
+            }
+            return;
+        }
+
+        if (model.Kind == ChartKind.Radar) {
+            int axes = model.Categories.Count;
+            if (axes < 3 && model.Series.Count > 0) { axes = model.Series[0].Points.Count; }
+            if (axes < 3) { return; }
+            double maxVal = 1.0;
+            for (int si = 0; si < model.Series.Count; si = si + 1) {
+                ChartSeries s = model.Series[si];
+                if (!s.Visible) { continue; }
+                for (int i = 0; i < s.Points.Count; i = i + 1) {
+                    if (s.Points[i].Y > maxVal) { maxVal = s.Points[i].Y; }
+                }
+            }
+            int gridCol = ChartScale.WithAlpha(theme.SurfaceBorder, 140);
+            for (int ring = 1; ring <= 4; ring = ring + 1) {
+                int rr = rad * ring / 4;
+                int[] rx = new int[axes + 1];
+                int[] ry = new int[axes + 1];
+                for (int a = 0; a <= axes; a = a + 1) {
+                    double ang = (-90.0 + 360.0 * (double)(a % axes) / (double)axes) * 0.017453292519943295;
+                    rx[a] = cx + (int)(Math.Cos(ang) * (double)rr);
+                    ry[a] = cy + (int)(Math.Sin(ang) * (double)rr);
+                }
+                ctx.DrawPolyline(rx, ry, axes + 1, 1, gridCol);
+            }
+            for (int a = 0; a < axes; a = a + 1) {
+                double ang = (-90.0 + 360.0 * (double)a / (double)axes) * 0.017453292519943295;
+                int ax = cx + (int)(Math.Cos(ang) * (double)rad);
+                int ay = cy + (int)(Math.Sin(ang) * (double)rad);
+                ctx.DrawLine(cx, cy, ax, ay, 1, gridCol);
+                string lbl = a < model.Categories.Count ? model.Categories[a] : ("A" + a.ToString());
+                int lx = cx + (int)(Math.Cos(ang) * (double)(rad + 18));
+                int ly = cy + (int)(Math.Sin(ang) * (double)(rad + 18));
+                ctx.DrawText(lx - 32, ly - 8, 64, 16, lbl, theme.Muted, fs, false, true);
+            }
+            for (int si = 0; si < model.Series.Count; si = si + 1) {
+                ChartSeries s = model.Series[si];
+                if (!s.Visible || s.Points.Count < 3) { continue; }
+                int cnt = s.Points.Count < axes ? s.Points.Count : axes;
+                int[] px = new int[cnt];
+                int[] py = new int[cnt];
+                for (int a = 0; a < cnt; a = a + 1) {
+                    double ang = (-90.0 + 360.0 * (double)a / (double)axes) * 0.017453292519943295;
+                    double frac = s.Points[a].Y / maxVal;
+                    if (frac < 0.0) { frac = 0.0; }
+                    if (frac > 1.0) { frac = 1.0; }
+                    px[a] = cx + (int)(Math.Cos(ang) * (double)rad * frac);
+                    py[a] = cy + (int)(Math.Sin(ang) * (double)rad * frac);
+                }
+                int col = model.ColorFor(si, s.Color);
+                ctx.FillPolygon(px, py, cnt, ChartScale.WithAlpha(col, 80));
+                int[] closedX = new int[cnt + 1];
+                int[] closedY = new int[cnt + 1];
+                for (int a = 0; a < cnt; a = a + 1) { closedX[a] = px[a]; closedY[a] = py[a]; }
+                closedX[cnt] = px[0]; closedY[cnt] = py[0];
+                ctx.DrawPolyline(closedX, closedY, cnt + 1, 2, col);
+            }
+            return;
+        }
+
+        if (model.Kind == ChartKind.PolarBar) {
+            if (model.Series.Count == 0) { return; }
+            ChartSeries s = model.Series[0];
+            int n = s.Points.Count;
+            if (n == 0) { return; }
+            double maxVal = 1.0;
+            for (int i = 0; i < n; i = i + 1) {
+                if (s.Points[i].Y > maxVal) { maxVal = s.Points[i].Y; }
+            }
+            int ringStep = (rad * 75 / 100) / n;
+            if (ringStep < 6) { ringStep = 6; }
+            for (int i = 0; i < n; i = i + 1) {
+                int r = rad - i * ringStep;
+                if (r < 12) { break; }
+                double sweep = 300.0 * (s.Points[i].Y / maxVal);
+                ctx.DrawArc(cx, cy, r, -90.0, 300.0, ringStep - 3, ChartScale.WithAlpha(theme.TrackBg, 140));
+                ctx.DrawArc(cx, cy, r, -90.0, sweep, ringStep - 3, model.ColorFor(i));
+            }
+            return;
+        }
+
+        if (model.Kind == ChartKind.Gauge) {
+            double span = model.GaugeMax - model.GaugeMin;
+            if (span <= 0.0) { span = 100.0; }
+            double frac = (model.GaugeValue - model.GaugeMin) / span;
+            if (frac < 0.0) { frac = 0.0; }
+            if (frac > 1.0) { frac = 1.0; }
+            int thick = rad * 18 / 100;
+            if (thick < 8) { thick = 8; }
+            ctx.DrawArc(cx, cy + rad / 8, rad, 135.0, 270.0, thick, theme.TrackBg);
+            ctx.DrawArc(cx, cy + rad / 8, rad, 135.0, 270.0 * frac, thick, theme.Accent);
+            double needleAng = (135.0 + 270.0 * frac) * 0.017453292519943295;
+            int gcy = cy + rad / 8;
+            int nx = cx + (int)(Math.Cos(needleAng) * (double)(rad - thick));
+            int ny = gcy + (int)(Math.Sin(needleAng) * (double)(rad - thick));
+            ctx.DrawLine(cx, gcy, nx, ny, 3, theme.Text);
+            ctx.FillCircle(cx, gcy, 6, theme.Accent);
+            ctx.DrawText(cx - 50, gcy + rad / 3, 100, 24, ChartScale.FormatValue(model.GaugeValue), theme.Text, 18 * scale / 100, true, true);
+            return;
+        }
+
+        if (model.Kind == ChartKind.Funnel) {
+            if (model.Series.Count == 0) { return; }
+            ChartSeries s = model.Series[0];
+            int n = s.Points.Count;
+            if (n == 0) { return; }
+            double maxVal = 1.0;
+            for (int i = 0; i < n; i = i + 1) { if (s.Points[i].Y > maxVal) { maxVal = s.Points[i].Y; } }
+            int rowH = plot.H / n;
+            for (int i = 0; i < n; i = i + 1) {
+                double fTop = s.Points[i].Y / maxVal;
+                double fBot = (i + 1 < n) ? (s.Points[i + 1].Y / maxVal) : (fTop * 0.45);
+                int wTop = (int)((double)plot.W * 0.85 * fTop);
+                int wBot = (int)((double)plot.W * 0.85 * fBot);
+                int y0 = plot.Y + i * rowH + 2;
+                int y1 = plot.Y + (i + 1) * rowH - 2;
+                int[] px = new int[] { cx - wTop / 2, cx + wTop / 2, cx + wBot / 2, cx - wBot / 2 };
+                int[] py = new int[] { y0, y0, y1, y1 };
+                ctx.FillPolygon(px, py, 4, model.ColorFor(i));
+                string lbl = s.Points[i].Label != "" ? s.Points[i].Label : ChartScale.FormatValue(s.Points[i].Y);
+                ctx.DrawText(plot.X, y0, plot.W, y1 - y0, lbl + " (" + ChartScale.FormatValue(s.Points[i].Y) + ")", unchecked((int)0xFFFFFFFFU), fs, true, true);
+            }
+            return;
+        }
+
+        if (model.Kind == ChartKind.Chord) {
+            int n = model.Nodes.Count;
+            if (n < 2) { return; }
+            double seg = 360.0 / (double)n;
+            int[] nx = new int[n];
+            int[] ny = new int[n];
+            for (int i = 0; i < n; i = i + 1) {
+                double sDeg = -90.0 + seg * (double)i;
+                ctx.DrawArc(cx, cy, rad, sDeg + 2.0, seg - 4.0, 10, model.ColorFor(i, model.Nodes[i].Color));
+                double mid = (sDeg + seg * 0.5) * 0.017453292519943295;
+                nx[i] = cx + (int)(Math.Cos(mid) * (double)(rad - 8));
+                ny[i] = cy + (int)(Math.Sin(mid) * (double)(rad - 8));
+                int lx = cx + (int)(Math.Cos(mid) * (double)(rad + 18));
+                int ly = cy + (int)(Math.Sin(mid) * (double)(rad + 18));
+                ctx.DrawText(lx - 28, ly - 8, 56, 16, model.Nodes[i].Label, theme.Text, fs, false, true);
+            }
+            for (int e = 0; e < model.Edges.Count; e = e + 1) {
+                GraphEdge edge = model.Edges[e];
+                if (edge.Source < 0 || edge.Source >= n || edge.Target < 0 || edge.Target >= n) { continue; }
+                int col = ChartScale.WithAlpha(model.ColorFor(edge.Source, model.Nodes[edge.Source].Color), 140);
+                int w = (int)(1.0 + edge.Weight);
+                if (w > 8) { w = 8; }
+                ctx.DrawBezier(nx[edge.Source], ny[edge.Source], cx, cy, cx, cy, nx[edge.Target], ny[edge.Target], w, col, 18);
+            }
+        }
+    }
+}

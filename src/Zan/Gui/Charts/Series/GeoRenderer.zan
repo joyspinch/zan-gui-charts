@@ -1,0 +1,98 @@
+using System;
+using Zan.Gui;
+using Zan.Gui.Charts.Core;
+
+namespace Zan.Gui.Charts.Series;
+
+// 地理地图与分级设色（GeoJSON / Choropleth / Geo Scatter Overlay）渲染器。
+public static class GeoRenderer {
+    public static void Render(PaintContext ctx, Theme theme, ChartModel model, ChartRect plot, int scale,
+                              bool hasHover, int hoverX, int hoverY,
+                              out string hoverTitle, out string hoverDetail, out int hoverAnchorX, out int hoverAnchorY) {
+        hoverTitle = "";
+        hoverDetail = "";
+        hoverAnchorX = hoverX;
+        hoverAnchorY = hoverY;
+        int fs = 11 * scale / 100;
+        if (fs < 9) { fs = 9; }
+
+        if (model.GeoFeatures.Count == 0) { return; }
+        double minLon = 1e18; double maxLon = -1e18;
+        double minLat = 1e18; double maxLat = -1e18;
+        double minVal = 1e18; double maxVal = -1e18;
+
+        for (int i = 0; i < model.GeoFeatures.Count; i = i + 1) {
+            GeoFeature f = model.GeoFeatures[i];
+            if (f.Value < minVal) { minVal = f.Value; }
+            if (f.Value > maxVal) { maxVal = f.Value; }
+            int n = f.Lons.Length < f.Lats.Length ? f.Lons.Length : f.Lats.Length;
+            for (int k = 0; k < n; k = k + 1) {
+                if (f.Lons[k] < minLon) { minLon = f.Lons[k]; }
+                if (f.Lons[k] > maxLon) { maxLon = f.Lons[k]; }
+                if (f.Lats[k] < minLat) { minLat = f.Lats[k]; }
+                if (f.Lats[k] > maxLat) { maxLat = f.Lats[k]; }
+            }
+        }
+        double lonSpan = maxLon - minLon;
+        double latSpan = maxLat - minLat;
+        if (lonSpan <= 0.0) { lonSpan = 1.0; }
+        if (latSpan <= 0.0) { latSpan = 1.0; }
+        double valSpan = maxVal - minVal;
+        if (valSpan <= 0.0) { valSpan = 1.0; }
+
+        for (int i = 0; i < model.GeoFeatures.Count; i = i + 1) {
+            GeoFeature f = model.GeoFeatures[i];
+            int n = f.Lons.Length < f.Lats.Length ? f.Lons.Length : f.Lats.Length;
+            if (n < 3) { continue; }
+            int[] xs = new int[n];
+            int[] ys = new int[n];
+            long sumX = 0; long sumY = 0;
+            int bx0 = 2147483647; int by0 = 2147483647;
+            int bx1 = -2147483647; int by1 = -2147483647;
+            for (int k = 0; k < n; k = k + 1) {
+                xs[k] = plot.X + (int)((f.Lons[k] - minLon) / lonSpan * (double)plot.W);
+                ys[k] = plot.Y + plot.H - (int)((f.Lats[k] - minLat) / latSpan * (double)plot.H);
+                sumX = sumX + (long)xs[k];
+                sumY = sumY + (long)ys[k];
+                if (xs[k] < bx0) { bx0 = xs[k]; }
+                if (xs[k] > bx1) { bx1 = xs[k]; }
+                if (ys[k] < by0) { by0 = ys[k]; }
+                if (ys[k] > by1) { by1 = ys[k]; }
+            }
+            int col = f.Color != 0 ? f.Color : ChartScale.HeatColor((f.Value - minVal) / valSpan);
+            ctx.FillPolygon(xs, ys, n, ChartScale.WithAlpha(col, 210));
+            int[] cx = new int[n + 1];
+            int[] cy = new int[n + 1];
+            for (int k = 0; k < n; k = k + 1) { cx[k] = xs[k]; cy[k] = ys[k]; }
+            cx[n] = xs[0]; cy[n] = ys[0];
+            ctx.DrawPolyline(cx, cy, n + 1, 1, theme.Surface);
+            int mx = (int)(sumX / (long)n);
+            int my = (int)(sumY / (long)n);
+            if (f.Name != "") {
+                ctx.DrawText(mx - 36, my - 8, 72, 16, f.Name, unchecked((int)0xFFFFFFFFU), fs, false, true);
+            }
+            if (hasHover && hoverX >= bx0 && hoverX <= bx1 && hoverY >= by0 && hoverY <= by1) {
+                hoverTitle = f.Name;
+                hoverDetail = ChartScale.FormatValue(f.Value);
+                hoverAnchorX = mx;
+                hoverAnchorY = my;
+            }
+        }
+
+        // 地理散点/气泡叠加层
+        for (int si = 0; si < model.Series.Count; si = si + 1) {
+            ChartSeries s = model.Series[si];
+            if (!s.Visible) { continue; }
+            int col = model.ColorFor(si, s.Color);
+            for (int pi = 0; pi < s.Points.Count; pi = pi + 1) {
+                ChartPoint p = s.Points[pi];
+                int px = plot.X + (int)((p.X - minLon) / lonSpan * (double)plot.W);
+                int py = plot.Y + plot.H - (int)((p.Y - minLat) / latSpan * (double)plot.H);
+                int r = p.Size > 0.0 ? (int)(3.0 + Math.Sqrt(p.Size)) : 5;
+                if (r > 18) { r = 18; }
+                ctx.FillCircle(px, py, r, ChartScale.WithAlpha(col, 220));
+                ctx.StrokeCircle(px, py, r, 1, unchecked((int)0xFFFFFFFFU));
+            }
+        }
+    }
+}

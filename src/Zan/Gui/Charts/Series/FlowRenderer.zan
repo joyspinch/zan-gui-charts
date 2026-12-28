@@ -1,0 +1,182 @@
+using System;
+using System.Collections.Generic;
+using Zan.Gui;
+using Zan.Gui.Charts.Core;
+
+namespace Zan.Gui.Charts.Series;
+
+// 矩阵与流图族 6 种图表渲染器（Heatmap / Matrix / Parallel / ForceGraph / ThemeRiver / EventRiver）。
+public static class FlowRenderer {
+    public static void Render(PaintContext ctx, Theme theme, ChartModel model, ChartRect plot, int scale,
+                              bool hasHover, int hoverX, int hoverY,
+                              out string hoverTitle, out string hoverDetail, out int hoverAnchorX, out int hoverAnchorY) {
+        hoverTitle = "";
+        hoverDetail = "";
+        hoverAnchorX = hoverX;
+        hoverAnchorY = hoverY;
+        int fs = 11 * scale / 100;
+        if (fs < 9) { fs = 9; }
+
+        if (model.Kind == ChartKind.Heatmap || model.Kind == ChartKind.Matrix) {
+            int rows = model.MatrixRows.Count;
+            int cols = model.MatrixCols.Count;
+            double minV = 0.0; double maxV = 1.0;
+            bool first = true;
+            for (int i = 0; i < model.Matrix.Count; i = i + 1) {
+                MatrixCell c = model.Matrix[i];
+                if (c.Row + 1 > rows) { rows = c.Row + 1; }
+                if (c.Col + 1 > cols) { cols = c.Col + 1; }
+                if (first) { minV = c.Value; maxV = c.Value; first = false; }
+                else {
+                    if (c.Value < minV) { minV = c.Value; }
+                    if (c.Value > maxV) { maxV = c.Value; }
+                }
+            }
+            if (rows <= 0 || cols <= 0) { return; }
+            double span = maxV - minV;
+            if (span <= 0.0) { span = 1.0; }
+            int cw = plot.W / cols;
+            int ch = plot.H / rows;
+            for (int i = 0; i < model.Matrix.Count; i = i + 1) {
+                MatrixCell c = model.Matrix[i];
+                int rx = plot.X + c.Col * cw;
+                int ry = plot.Y + c.Row * ch;
+                double t = (c.Value - minV) / span;
+                int col = ChartScale.HeatColor(t);
+                ctx.FillRoundRect(rx + 1, ry + 1, cw - 2, ch - 2, 3, col);
+                if (cw >= 32 && ch >= 18) {
+                    string txt = c.Label != "" ? c.Label : ChartScale.FormatValue(c.Value);
+                    ctx.DrawText(rx, ry, cw, ch, txt, unchecked((int)0xFFFFFFFFU), fs, false, true);
+                }
+                if (hasHover && hoverX >= rx && hoverX <= rx + cw && hoverY >= ry && hoverY <= ry + ch) {
+                    string rn = c.Row < model.MatrixRows.Count ? model.MatrixRows[c.Row] : ("R" + c.Row.ToString());
+                    string cn = c.Col < model.MatrixCols.Count ? model.MatrixCols[c.Col] : ("C" + c.Col.ToString());
+                    hoverTitle = rn + " / " + cn;
+                    hoverDetail = ChartScale.FormatValue(c.Value);
+                    hoverAnchorX = rx + cw / 2;
+                    hoverAnchorY = ry + ch / 2;
+                }
+            }
+            return;
+        }
+
+        if (model.Kind == ChartKind.Parallel) {
+            int dims = model.Categories.Count;
+            if (dims < 2 && model.Series.Count > 0) { dims = model.Series[0].Points.Count; }
+            if (dims < 2) { return; }
+            double[] mins = new double[dims];
+            double[] maxs = new double[dims];
+            for (int d = 0; d < dims; d = d + 1) { mins[d] = 1e18; maxs[d] = -1e18; }
+            for (int si = 0; si < model.Series.Count; si = si + 1) {
+                ChartSeries s = model.Series[si];
+                for (int d = 0; d < dims && d < s.Points.Count; d = d + 1) {
+                    double v = s.Points[d].Y;
+                    if (v < mins[d]) { mins[d] = v; }
+                    if (v > maxs[d]) { maxs[d] = v; }
+                }
+            }
+            for (int d = 0; d < dims; d = d + 1) {
+                int ax = plot.X + d * plot.W / (dims - 1);
+                ctx.DrawLine(ax, plot.Y, ax, plot.Y + plot.H, 1, theme.SurfaceBorder);
+                string lbl = d < model.Categories.Count ? model.Categories[d] : ("D" + d.ToString());
+                ctx.DrawText(ax - 28, plot.Y + plot.H + 6, 56, 16, lbl, theme.Muted, fs, false, true);
+            }
+            for (int si = 0; si < model.Series.Count; si = si + 1) {
+                ChartSeries s = model.Series[si];
+                if (!s.Visible || s.Points.Count < 2) { continue; }
+                int cnt = s.Points.Count < dims ? s.Points.Count : dims;
+                int[] xs = new int[cnt];
+                int[] ys = new int[cnt];
+                for (int d = 0; d < cnt; d = d + 1) {
+                    xs[d] = plot.X + d * plot.W / (dims - 1);
+                    ys[d] = (int)ChartScale.MapLinear(s.Points[d].Y, mins[d], maxs[d], (double)(plot.Y + plot.H), (double)plot.Y);
+                }
+                ctx.DrawPolyline(xs, ys, cnt, 2, ChartScale.WithAlpha(model.ColorFor(si, s.Color), 190));
+            }
+            return;
+        }
+
+        if (model.Kind == ChartKind.ForceGraph) {
+            int n = model.Nodes.Count;
+            if (n == 0) { return; }
+            ForcePos[] pos = ChartLayout.LayoutForceGraph(model.Nodes, model.Edges, plot.X, plot.Y, plot.W, plot.H);
+            for (int e = 0; e < model.Edges.Count; e = e + 1) {
+                GraphEdge ed = model.Edges[e];
+                if (ed.Source < 0 || ed.Source >= n || ed.Target < 0 || ed.Target >= n) { continue; }
+                ctx.DrawLine((int)pos[ed.Source].X, (int)pos[ed.Source].Y, (int)pos[ed.Target].X, (int)pos[ed.Target].Y, 1, ChartScale.WithAlpha(theme.Muted, 140));
+            }
+            for (int i = 0; i < n; i = i + 1) {
+                int r = (int)(6.0 + Math.Sqrt(model.Nodes[i].Value > 0.0 ? model.Nodes[i].Value : 1.0) * 2.0);
+                if (r > 22) { r = 22; }
+                int px = (int)pos[i].X;
+                int py = (int)pos[i].Y;
+                int col = model.ColorFor(model.Nodes[i].Group, model.Nodes[i].Color);
+                ctx.FillCircle(px, py, r, col);
+                ctx.DrawText(px - 36, py + r + 2, 72, 16, model.Nodes[i].Label, theme.Text, fs, false, true);
+                if (hasHover) {
+                    double dx = (double)(hoverX - px);
+                    double dy = (double)(hoverY - py);
+                    if (dx * dx + dy * dy <= (double)((r + 6) * (r + 6))) {
+                        hoverTitle = model.Nodes[i].Label;
+                        hoverDetail = "Value: " + ChartScale.FormatValue(model.Nodes[i].Value);
+                        hoverAnchorX = px;
+                        hoverAnchorY = py;
+                    }
+                }
+            }
+            return;
+        }
+
+        if (model.Kind == ChartKind.ThemeRiver || model.Kind == ChartKind.EventRiver) {
+            int sCount = model.Series.Count;
+            if (sCount == 0) { return; }
+            int maxN = 0;
+            for (int si = 0; si < sCount; si = si + 1) {
+                if (model.Series[si].Points.Count > maxN) { maxN = model.Series[si].Points.Count; }
+            }
+            if (maxN < 2) { return; }
+            double[] totals = new double[maxN];
+            double maxTotal = 1.0;
+            for (int i = 0; i < maxN; i = i + 1) {
+                double sum = 0.0;
+                for (int si = 0; si < sCount; si = si + 1) {
+                    if (model.Series[si].Visible && i < model.Series[si].Points.Count) {
+                        double v = model.Series[si].Points[i].Y;
+                        if (v > 0.0) { sum = sum + v; }
+                    }
+                }
+                totals[i] = sum;
+                if (sum > maxTotal) { maxTotal = sum; }
+            }
+            double[] curY = new double[maxN];
+            for (int i = 0; i < maxN; i = i + 1) { curY[i] = -totals[i] * 0.5; }
+            int midY = plot.Y + plot.H / 2;
+            double scaleY = (double)plot.H * 0.85 / maxTotal;
+            for (int si = 0; si < sCount; si = si + 1) {
+                ChartSeries s = model.Series[si];
+                if (!s.Visible) { continue; }
+                int[] px = new int[maxN * 2];
+                int[] py = new int[maxN * 2];
+                for (int i = 0; i < maxN; i = i + 1) {
+                    double v = (i < s.Points.Count && s.Points[i].Y > 0.0) ? s.Points[i].Y : 0.0;
+                    int x = plot.X + i * plot.W / (maxN - 1);
+                    int yBot = midY + (int)(curY[i] * scaleY);
+                    int yTop = midY + (int)((curY[i] + v) * scaleY);
+                    px[i] = x; py[i] = yBot;
+                    px[maxN * 2 - 1 - i] = x; py[maxN * 2 - 1 - i] = yTop;
+                    curY[i] = curY[i] + v;
+                }
+                int col = model.ColorFor(si, s.Color);
+                ctx.FillPolygon(px, py, maxN * 2, ChartScale.WithAlpha(col, 175));
+                if (model.Kind == ChartKind.EventRiver) {
+                    for (int i = 0; i < s.Points.Count; i = i + 1) {
+                        if (s.Points[i].Label != "") {
+                            int ex = plot.X + i * plot.W / (maxN - 1);
+                            ctx.FillCircle(ex, py[maxN * 2 - 1 - i], 4, theme.Text);
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

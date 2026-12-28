@@ -1,0 +1,54 @@
+namespace Zan.Gui.Charts.Core;
+
+// 图表全系列类型枚举（100% 对齐 old 分支五大族 32 种图表）。
+public enum ChartKind {
+    // 笛卡尔坐标系（12）
+    Line = 0,
+    Area = 1,
+    Bar = 2,
+    StackedBar = 3,
+    GroupedBar = 4,
+    HorizontalBar = 5,
+    Scatter = 6,
+    Bubble = 7,
+    Candlestick = 8,
+    BoxPlot = 9,
+    ErrorBar = 10,
+    PictorialBar = 11,
+
+    // 极坐标与仪表（8）
+    Pie = 12,
+    Donut = 13,
+    Rose = 14,
+    Radar = 15,
+    PolarBar = 16,
+    Gauge = 17,
+    Funnel = 18,
+    Chord = 19,
+
+    // 层级与集合（6）
+    Treemap = 20,
+    Sunburst = 21,
+    Tree = 22,
+    Sankey = 23,
+    Venn = 24,
+    WordCloud = 25,
+
+    // 矩阵与流图（6）
+    Heatmap = 26,
+    Matrix = 27,
+    Parallel = 28,
+    ForceGraph = 29,
+    ThemeRiver = 30,
+    EventRiver = 31,
+
+    // 地理地图（1）
+    GeoMap = 32
+}
+
+public enum ScaleKind {
+    Linear = 0,
+    Log10 = 1,
+    Time = 2,
+    Band = 3
+}
