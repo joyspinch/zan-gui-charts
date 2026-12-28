@@ -11,10 +11,24 @@ public static class CartesianRenderer {
     public static void Render(PaintContext ctx, Theme theme, ChartModel model, ChartRect plot, int scale,
                               double zoomStart, double zoomEnd, bool hasHover, int hoverX, int hoverY,
                               out string hoverTitle, out string hoverDetail, out int hoverAnchorX, out int hoverAnchorY) {
+        int unusedIdx;
+        CartesianRenderer.RenderWithProgress(ctx, theme, model, plot, scale, zoomStart, zoomEnd, 1.0,
+            hasHover, hoverX, hoverY, out hoverTitle, out hoverDetail, out hoverAnchorX, out hoverAnchorY, out unusedIdx);
+    }
+
+    public static void RenderWithProgress(PaintContext ctx, Theme theme, ChartModel model, ChartRect plot, int scale,
+                                          double zoomStart, double zoomEnd, double animProgress,
+                                          bool hasHover, int hoverX, int hoverY,
+                                          out string hoverTitle, out string hoverDetail, out int hoverAnchorX, out int hoverAnchorY,
+                                          out int hoverIndex) {
         hoverTitle = "";
         hoverDetail = "";
         hoverAnchorX = hoverX;
         hoverAnchorY = hoverY;
+        hoverIndex = -1;
+        double ap = animProgress;
+        if (ap < 0.05) { ap = 0.05; }
+        if (ap > 1.0) { ap = 1.0; }
 
         int fs = 11 * scale / 100;
         if (fs < 9) { fs = 9; }
@@ -97,7 +111,7 @@ public static class CartesianRenderer {
                 if (model.ShowGrid) { ctx.DrawLine(gx, plot.Y, gx, plot.Y + plot.H, 1, gridCol); }
                 ctx.DrawText(gx - 24, plot.Y + plot.H + 6, 48, 16, ChartScale.FormatValue(tv, model.YScale), theme.Muted, fs, false, true);
             } else {
-                int gy = (int)ChartScale.MapLinear(tv, niceMinY, niceMaxY, (double)(plot.Y + plot.H), (double)plot.Y);
+                int gy = (int)AxisBreakMapper.MapY(tv, niceMinY, niceMaxY, (double)(plot.Y + plot.H), (double)plot.Y, model.YScale, model.AxisBreaks);
                 if (model.ShowGrid) { ctx.DrawLine(plot.X, gy, plot.X + plot.W, gy, 1, gridCol); }
                 ctx.DrawText(plot.X - 52 * scale / 100, gy - 8, 46 * scale / 100, 16, ChartScale.FormatValue(tv, model.YScale), theme.Muted, fs, false, false);
             }
@@ -149,9 +163,11 @@ public static class CartesianRenderer {
             if (s.Kind == ChartKind.Line || s.Kind == ChartKind.Area) {
                 int[] xs = new int[n];
                 int[] ys = new int[n];
+                double baseY = (double)(plot.Y + plot.H);
                 for (int i = 0; i < n; i = i + 1) {
                     xs[i] = (int)ChartScale.MapLinear(pts[i].X, viewMinX, viewMaxX, (double)plot.X, (double)(plot.X + plot.W));
-                    ys[i] = (int)ChartScale.MapValue(pts[i].Y, niceMinY, niceMaxY, (double)(plot.Y + plot.H), (double)plot.Y, model.YScale);
+                    double rawY = AxisBreakMapper.MapY(pts[i].Y, niceMinY, niceMaxY, baseY, (double)plot.Y, model.YScale, model.AxisBreaks);
+                    ys[i] = (int)(baseY + (rawY - baseY) * ap);
                 }
                 if (s.Kind == ChartKind.Area || s.FillArea) {
                     int[] ax = new int[n + 2];
@@ -179,6 +195,7 @@ public static class CartesianRenderer {
                             hoverDetail = ChartScale.FormatValue(pts[i].Y, model.YScale);
                             hoverAnchorX = xs[i];
                             hoverAnchorY = ys[i];
+                            hoverIndex = i;
                         }
                     }
                 }
@@ -211,10 +228,10 @@ public static class CartesianRenderer {
                     int baseCx = plot.X + i * slotW + slotW / 2;
                     int bx = isStacked ? (baseCx - bw / 2) : (baseCx - (bw * barSeriesCount) / 2 + barOrd * bw);
                     double y0Val = (isStacked && i < stackBase.Length) ? stackBase[i] : 0.0;
-                    double y1Val = y0Val + pts[i].Y;
+                    double y1Val = y0Val + pts[i].Y * ap;
                     if (isStacked && i < stackBase.Length) { stackBase[i] = y1Val; }
-                    int y0 = (int)ChartScale.MapValue(y0Val, niceMinY, niceMaxY, (double)(plot.Y + plot.H), (double)plot.Y, model.YScale);
-                    int y1 = (int)ChartScale.MapValue(y1Val, niceMinY, niceMaxY, (double)(plot.Y + plot.H), (double)plot.Y, model.YScale);
+                    int y0 = (int)AxisBreakMapper.MapY(y0Val, niceMinY, niceMaxY, (double)(plot.Y + plot.H), (double)plot.Y, model.YScale, model.AxisBreaks);
+                    int y1 = (int)AxisBreakMapper.MapY(y1Val, niceMinY, niceMaxY, (double)(plot.Y + plot.H), (double)plot.Y, model.YScale, model.AxisBreaks);
                     int ry = y1 < y0 ? y1 : y0;
                     int rh = y0 > y1 ? (y0 - y1) : (y1 - y0);
                     if (rh < 2) { rh = 2; }
@@ -231,6 +248,7 @@ public static class CartesianRenderer {
                         hoverDetail = s.Name + ": " + ChartScale.FormatValue(pts[i].Y, model.YScale);
                         hoverAnchorX = bx + bw / 2;
                         hoverAnchorY = ry;
+                        hoverIndex = i;
                     }
                 }
                 if (!isStacked) { barOrd = barOrd + 1; }
@@ -425,5 +443,9 @@ public static class CartesianRenderer {
         }
 
         ctx.ResetClip();
+
+        if (!isHoriz && model.AxisBreaks.Count > 0) {
+            AxisBreakMapper.PaintBreakIndicators(ctx, theme, plot, niceMinY, niceMaxY, model.YScale, model.AxisBreaks);
+        }
     }
 }

@@ -50,6 +50,15 @@ public class ChartWidget : CustomWidget {
     public string LastExportedSvg = "";
     public Action<string>? OnExportSvg = null;
 
+    // 平滑入场与数据切换过渡动画（Cubic Ease-Out）
+    public bool EnableAnimation = true;
+    public int AnimDurationMs = 360;
+    public double AnimProgress = 1.0;
+    private int animElapsedMs = 360;
+
+    // 键盘焦点数据点索引（-1 表示未激活）
+    public int FocusedPointIndex = -1;
+
     private bool hasHover = false;
     private int hoverX = 0;
     private int hoverY = 0;
@@ -85,11 +94,90 @@ public class ChartWidget : CustomWidget {
         this.CursorKind = 5; // CursorCrosshair
     }
 
+    public void TriggerAnimation() {
+        if (!this.EnableAnimation || this.AnimDurationMs <= 0) {
+            this.AnimProgress = 1.0;
+            this.WantsTick = false;
+            return;
+        }
+        this.animElapsedMs = 0;
+        this.AnimProgress = 0.0;
+        this.WantsTick = true;
+    }
+
+    public override bool OnTick(long nowMs, int deltaMs) {
+        if (this.AnimProgress >= 1.0) {
+            this.WantsTick = false;
+            return false;
+        }
+        int dt = deltaMs > 0 ? deltaMs : 16;
+        this.animElapsedMs = this.animElapsedMs + dt;
+        int dur = this.AnimDurationMs > 0 ? this.AnimDurationMs : 360;
+        double t = (double)this.animElapsedMs / (double)dur;
+        if (t >= 1.0) {
+            this.AnimProgress = 1.0;
+            this.WantsTick = false;
+            return true;
+        }
+        double inv = 1.0 - t;
+        this.AnimProgress = 1.0 - inv * inv * inv;
+        return true;
+    }
+
     public void ResetZoom() {
         this.ZoomStart = 0.0;
         this.ZoomEnd = 1.0;
         ChartLinkGroup? lg = this.LinkGroup;
         if (lg != null) { lg.BroadcastZoom(this, this.ZoomStart, this.ZoomEnd); }
+    }
+
+    private int MaxPointCount() {
+        int n = this.Model.Categories.Count;
+        for (int i = 0; i < this.Model.Series.Count; i = i + 1) {
+            if (this.Model.Series[i].Visible && this.Model.Series[i].Points.Count > n) {
+                n = this.Model.Series[i].Points.Count;
+            }
+        }
+        return n;
+    }
+
+    public override void OnKeyDown(int keyCode, int modifiers) {
+        if (keyCode == 32 || keyCode == 49) {
+            this.Model.ShowDataView = !this.Model.ShowDataView;
+            return;
+        }
+        if (keyCode == 27 || keyCode == 53 || keyCode == 48 || keyCode == 29) {
+            this.ResetZoom();
+            this.FocusedPointIndex = -1;
+            this.hasHover = false;
+            return;
+        }
+        if (keyCode == 187 || keyCode == 61 || keyCode == 24 || keyCode == 107) {
+            this.OnWheel(this.lastWidth / 2, this.lastHeight / 2, this.lastWidth, this.lastHeight, 0, 120, modifiers);
+            return;
+        }
+        if (keyCode == 189 || keyCode == 45 || keyCode == 109) {
+            this.OnWheel(this.lastWidth / 2, this.lastHeight / 2, this.lastWidth, this.lastHeight, 0, -120, modifiers);
+            return;
+        }
+        int maxPts = this.MaxPointCount();
+        if (maxPts > 0 && (keyCode == 37 || keyCode == 123 || keyCode == 39 || keyCode == 124)) {
+            bool isLeft = (keyCode == 37 || keyCode == 123);
+            if (this.FocusedPointIndex < 0) {
+                this.FocusedPointIndex = isLeft ? (maxPts - 1) : 0;
+            } else {
+                this.FocusedPointIndex = this.FocusedPointIndex + (isLeft ? -1 : 1);
+                if (this.FocusedPointIndex < 0) { this.FocusedPointIndex = 0; }
+                if (this.FocusedPointIndex >= maxPts) { this.FocusedPointIndex = maxPts - 1; }
+            }
+            double norm = maxPts > 1 ? ((double)this.FocusedPointIndex / (double)(maxPts - 1)) : 0.5;
+            int plotLeft = 56;
+            int plotW = this.lastWidth - 76;
+            if (plotW < 40) { plotW = 40; }
+            this.hasHover = true;
+            this.hoverX = plotLeft + (int)((double)plotW * norm);
+            this.hoverY = this.lastHeight / 2;
+        }
     }
 
     public void SetExternalHoverNormX(double normX) {
@@ -173,6 +261,7 @@ public class ChartWidget : CustomWidget {
                         this.Model.Series[i].Kind = nextK;
                     }
                 }
+                this.TriggerAnimation();
             } else if (btnIdx == 2) {
                 this.Model.ShowDataView = !this.Model.ShowDataView;
             } else if (btnIdx == 3) {
@@ -204,6 +293,7 @@ public class ChartWidget : CustomWidget {
             int idx = (localX - 16) / itemW;
             if (idx >= 0 && idx < this.Model.Series.Count) {
                 this.Model.Series[idx].Visible = !this.Model.Series[idx].Visible;
+                this.TriggerAnimation();
                 return;
             }
         }
@@ -343,6 +433,7 @@ public class ChartWidget : CustomWidget {
         string hDetail = "";
         int hAx = absHoverX;
         int hAy = absHoverY;
+        int hIdx = -1;
 
         ChartKind k = this.Model.Kind;
         if (k == ChartKind.Pie || k == ChartKind.Donut || k == ChartKind.Rose || k == ChartKind.Radar
@@ -357,7 +448,8 @@ public class ChartWidget : CustomWidget {
         } else if (k == ChartKind.GeoMap) {
             GeoRenderer.Render(ctx, theme, this.Model, plot, scale, this.hasHover, absHoverX, absHoverY, out hTitle, out hDetail, out hAx, out hAy);
         } else {
-            CartesianRenderer.Render(ctx, theme, this.Model, plot, scale, this.ZoomStart, this.ZoomEnd, this.hasHover, absHoverX, absHoverY, out hTitle, out hDetail, out hAx, out hAy);
+            CartesianRenderer.RenderWithProgress(ctx, theme, this.Model, plot, scale, this.ZoomStart, this.ZoomEnd,
+                this.AnimProgress, this.hasHover, absHoverX, absHoverY, out hTitle, out hDetail, out hAx, out hAy, out hIdx);
         }
 
         // Shift+拖拽框选区域视觉反馈
@@ -382,20 +474,55 @@ public class ChartWidget : CustomWidget {
             ctx.FillRoundRect(sx1 - 3, zy - 1, 6, zh + 2, 2, theme.Accent);
         }
 
-        // 悬停浮层 Tooltip
+        // 悬停浮层 Tooltip（多系列同 X 索引自动展开多行对比）
         if (this.Model.ShowTooltip && this.hasHover && hTitle != "") {
             int tfs = 11 * scale / 100;
-            int tw = 152 * scale / 100;
-            int th = 44 * scale / 100;
-            int tx = hAx + 12;
-            int ty = hAy - th - 8;
-            if (tx + tw > x + w - 8) { tx = hAx - tw - 12; }
-            if (ty < y + 8) { ty = hAy + 12; }
-            ctx.DropShadow(tx, ty, tw, th, 6, 8, 2, theme.OverlayShadow);
-            ctx.FillRoundRect(tx, ty, tw, th, 6, theme.Bg);
-            ctx.BorderRoundRect(tx, ty, tw, th, 6, theme.SurfaceBorder);
-            ctx.DrawText(tx + 8, ty + 4, tw - 16, 16, hTitle, theme.Text, tfs, true, false);
-            ctx.DrawText(tx + 8, ty + 22, tw - 16, 16, hDetail, theme.Accent, tfs, false, false);
+            int multiRows = 0;
+            if (hIdx >= 0) {
+                for (int si = 0; si < this.Model.Series.Count; si = si + 1) {
+                    ChartSeries cs = this.Model.Series[si];
+                    if (cs.Visible && hIdx < cs.Points.Count) { multiRows = multiRows + 1; }
+                }
+            }
+            if (multiRows >= 2) {
+                int rowH = 16 * scale / 100;
+                int tw = 176 * scale / 100;
+                int th = (26 + multiRows * 16) * scale / 100;
+                int tx = hAx + 12;
+                int ty = hAy - th - 8;
+                if (tx + tw > x + w - 8) { tx = hAx - tw - 12; }
+                if (ty < y + 8) { ty = hAy + 12; }
+                if (ty + th > y + h - 8) { ty = y + h - th - 8; }
+                ctx.DropShadow(tx, ty, tw, th, 6, 8, 2, theme.OverlayShadow);
+                ctx.FillRoundRect(tx, ty, tw, th, 6, theme.Bg);
+                ctx.BorderRoundRect(tx, ty, tw, th, 6, theme.SurfaceBorder);
+                string head = (hIdx < this.Model.Categories.Count && this.Model.Categories[hIdx] != "")
+                    ? this.Model.Categories[hIdx] : ("#" + hIdx.ToString());
+                ctx.DrawText(tx + 8, ty + 4, tw - 16, 16, head, theme.Text, tfs, true, false);
+                int curRow = 0;
+                for (int si = 0; si < this.Model.Series.Count; si = si + 1) {
+                    ChartSeries cs = this.Model.Series[si];
+                    if (!cs.Visible || hIdx >= cs.Points.Count) { continue; }
+                    int ry = ty + 22 * scale / 100 + curRow * rowH;
+                    int sc = this.Model.ColorFor(si, cs.Color);
+                    ctx.FillCircle(tx + 12, ry + 7, 4, sc);
+                    string line = cs.Name + ": " + ChartScale.FormatValue(cs.Points[hIdx].Y, this.Model.YScale);
+                    ctx.DrawText(tx + 22, ry, tw - 28, rowH, line, theme.Text, tfs, false, false);
+                    curRow = curRow + 1;
+                }
+            } else {
+                int tw = 152 * scale / 100;
+                int th = 44 * scale / 100;
+                int tx = hAx + 12;
+                int ty = hAy - th - 8;
+                if (tx + tw > x + w - 8) { tx = hAx - tw - 12; }
+                if (ty < y + 8) { ty = hAy + 12; }
+                ctx.DropShadow(tx, ty, tw, th, 6, 8, 2, theme.OverlayShadow);
+                ctx.FillRoundRect(tx, ty, tw, th, 6, theme.Bg);
+                ctx.BorderRoundRect(tx, ty, tw, th, 6, theme.SurfaceBorder);
+                ctx.DrawText(tx + 8, ty + 4, tw - 16, 16, hTitle, theme.Text, tfs, true, false);
+                ctx.DrawText(tx + 8, ty + 22, tw - 16, 16, hDetail, theme.Accent, tfs, false, false);
+            }
         }
     }
 }

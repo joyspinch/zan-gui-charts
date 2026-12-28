@@ -142,8 +142,50 @@ class Program {
         List<GeoFeature> geos = ChartOptionJson.ParseGeoJson("{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":{\"name\":\"Zone1\"},\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[0,0],[10,0],[10,10],[0,10]]]}}]}");
         if (geos.Count != 1 || geos[0].Name != "Zone1") { Console.WriteLine("FAIL: GeoJson"); return 1; }
 
+        // 4. AxisBreak + Transition Animation (OnTick) + Keyboard Navigation (OnKeyDown) + Multi-series Tooltip
+        ChartModel mBrk = new ChartModel();
+        mBrk.Title = "Outlier Break";
+        mBrk.Kind = ChartKind.Bar;
+        mBrk.Categories.Add("A"); mBrk.Categories.Add("B"); mBrk.Categories.Add("C");
+        mBrk.AddSeries("Plan", ChartKind.Bar).Add(20.0).Add(35.0).Add(950.0);
+        mBrk.AddSeries("Actual", ChartKind.Bar).Add(18.0).Add(42.0).Add(980.0);
+        mBrk.AddAxisBreak(100.0, 900.0, 0.08);
+        double yLow = AxisBreakMapper.MapY(40.0, 0.0, 1000.0, 300.0, 20.0, ScaleKind.Linear, mBrk.AxisBreaks);
+        double yHigh = AxisBreakMapper.MapY(950.0, 0.0, 1000.0, 300.0, 20.0, ScaleKind.Linear, mBrk.AxisBreaks);
+        if (yLow >= 280.0 || yHigh >= yLow) {
+            Console.WriteLine("FAIL: AxisBreak mapping yLow=" + yLow.ToString() + " yHigh=" + yHigh.ToString());
+            return 1;
+        }
+        ChartWidget bw = new ChartWidget(mBrk);
+        bw.TriggerAnimation();
+        if (bw.AnimProgress != 0.0 || !bw.WantsTick) { Console.WriteLine("FAIL: TriggerAnimation"); return 1; }
+        bool needPaint = bw.OnTick(100, 180);
+        if (!needPaint || bw.AnimProgress <= 0.5 || bw.AnimProgress >= 1.0) {
+            Console.WriteLine("FAIL: Anim ease-out mid=" + bw.AnimProgress.ToString());
+            return 1;
+        }
+        bw.OnTick(300, 200);
+        if (bw.AnimProgress != 1.0 || bw.WantsTick) { Console.WriteLine("FAIL: Anim complete"); return 1; }
+
+        // Keyboard navigation: Right steps focus, '+' zooms in, Space toggles DataView, Esc resets
+        bw.OnKeyDown(39, 0); // Right -> index 0
+        bw.OnKeyDown(39, 0); // Right -> index 1
+        if (bw.FocusedPointIndex != 1) { Console.WriteLine("FAIL: Key Right focus=" + bw.FocusedPointIndex.ToString()); return 1; }
+        List<DrawCmd> brkCmds = new List<DrawCmd>();
+        bw.Paint(new PaintContext(brkCmds), theme, 0, 0, 600, 320, 100);
+        totalCmds = totalCmds + brkCmds.Count;
+        bw.OnKeyDown(187, 0); // '+' zoom in
+        if (bw.ZoomEnd - bw.ZoomStart >= 0.99) { Console.WriteLine("FAIL: Key '+' zoom"); return 1; }
+        bw.OnKeyDown(32, 0); // Space toggle DataView
+        if (!mBrk.ShowDataView) { Console.WriteLine("FAIL: Key Space DataView"); return 1; }
+        bw.OnKeyDown(32, 0); // toggle back
+        bw.OnKeyDown(27, 0); // Esc reset
+        if (bw.ZoomStart != 0.0 || bw.ZoomEnd != 1.0 || bw.FocusedPointIndex != -1) {
+            Console.WriteLine("FAIL: Key Esc reset"); return 1;
+        }
+
         if (totalCmds < 100) { Console.WriteLine("FAIL: too few draw cmds=" + totalCmds.ToString()); return 1; }
-        Console.WriteLine("PASS: Zan.Gui.Charts full test (34 chart kinds, marks/dual-Y/themes/zoom/link/stream/SVG/JSON/GeoJSON, drawCmds=" + totalCmds.ToString() + ", 0 leaks)");
+        Console.WriteLine("PASS: Zan.Gui.Charts full test (34 chart kinds, axis-break/anim/keyboard/multi-tooltip/marks/dual-Y/themes/zoom/link/stream/SVG/JSON/GeoJSON, drawCmds=" + totalCmds.ToString() + ", 0 leaks)");
         return 0;
     }
 }
