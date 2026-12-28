@@ -17,6 +17,42 @@ public static class FlowRenderer {
         int fs = 11 * scale / 100;
         if (fs < 9) { fs = 9; }
 
+        if (model.Kind == ChartKind.Calendar) {
+            int n = model.Series.Count > 0 ? model.Series[0].Points.Count : 0;
+            if (n <= 0) { return; }
+            int weeks = (n + 6) / 7;
+            if (weeks < 1) { weeks = 1; }
+            double minV = model.Series[0].Points[0].Y;
+            double maxV = minV;
+            for (int i = 1; i < n; i = i + 1) {
+                double v = model.Series[0].Points[i].Y;
+                if (v < minV) { minV = v; }
+                if (v > maxV) { maxV = v; }
+            }
+            double span = maxV - minV;
+            if (span <= 0.0) { span = 1.0; }
+            int cw = plot.W / weeks;
+            int ch = plot.H / 7;
+            int cell = cw < ch ? cw : ch;
+            if (cell < 4) { cell = 4; }
+            for (int i = 0; i < n; i = i + 1) {
+                int wk = i / 7;
+                int dow = i % 7;
+                int rx = plot.X + wk * cell;
+                int ry = plot.Y + dow * cell;
+                double v = model.Series[0].Points[i].Y;
+                int col = ChartScale.HeatColor((v - minV) / span);
+                ctx.FillRoundRect(rx + 1, ry + 1, cell - 2, cell - 2, 2, col);
+                if (hasHover && hoverX >= rx && hoverX <= rx + cell && hoverY >= ry && hoverY <= ry + cell) {
+                    hoverTitle = model.Series[0].Points[i].Label != "" ? model.Series[0].Points[i].Label : ("Day " + (i + 1).ToString());
+                    hoverDetail = ChartScale.FormatValue(v);
+                    hoverAnchorX = rx + cell / 2;
+                    hoverAnchorY = ry + cell / 2;
+                }
+            }
+            return;
+        }
+
         if (model.Kind == ChartKind.Heatmap || model.Kind == ChartKind.Matrix) {
             int rows = model.MatrixRows.Count;
             int cols = model.MatrixCols.Count;

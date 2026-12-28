@@ -36,6 +36,7 @@ public class ChartSeries {
     public bool Smooth = false;
     public bool FillArea = false;
     public bool Visible = true;
+    public int YAxisIndex = 0;
     public string StackGroup = "";
     public List<ChartPoint> Points = new List<ChartPoint>();
 
@@ -185,9 +186,13 @@ public class ChartModel {
     public ScaleKind YScale = ScaleKind.Linear;
     public string XAxisTitle = "";
     public string YAxisTitle = "";
+    public string Y2AxisTitle = "";
 
     public List<string> Categories = new List<string>();
     public List<ChartSeries> Series = new List<ChartSeries>();
+    public List<ChartMarkLine> MarkLines = new List<ChartMarkLine>();
+    public List<ChartMarkPoint> MarkPoints = new List<ChartMarkPoint>();
+    public List<ChartMarkArea> MarkAreas = new List<ChartMarkArea>();
     public HierarchyNode? Root = null;
     public List<GraphNode> Nodes = new List<GraphNode>();
     public List<GraphEdge> Edges = new List<GraphEdge>();
@@ -201,6 +206,20 @@ public class ChartModel {
     public bool ShowTooltip = true;
     public bool ShowValues = false;
     public bool EnableZoomPan = true;
+    public bool ShowDataZoomSlider = false;
+    public bool ShowToolbox = false;
+    public bool ShowDataView = false;
+
+    public bool HasSecondaryYAxis() {
+        for (int i = 0; i < this.Series.Count; i = i + 1) {
+            if (this.Series[i].Visible && this.Series[i].YAxisIndex == 1) { return true; }
+        }
+        return false;
+    }
+
+    public ChartModel AddMarkLine(ChartMarkLine ml) { this.MarkLines.Add(ml); return this; }
+    public ChartModel AddMarkPoint(ChartMarkPoint mp) { this.MarkPoints.Add(mp); return this; }
+    public ChartModel AddMarkArea(ChartMarkArea ma) { this.MarkAreas.Add(ma); return this; }
     public int DownsampleThreshold = 2000;
     public double GaugeMin = 0.0;
     public double GaugeMax = 100.0;

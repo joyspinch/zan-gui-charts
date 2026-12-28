@@ -93,8 +93,57 @@ class Program {
             totalCmds = totalCmds + fcmds.Count;
         }
 
+        // 3. New enterprise chart features: Dual-Y, Marks, Themes, Calendar, Slider, Toolbox, LinkGroup, Stream, SVG/CSV, JSON/GeoJSON
+        ChartThemes.Apply(mLine, "macarons");
+        ChartSeries s2 = mLine.AddSeries("Margin%", ChartKind.Line);
+        s2.YAxisIndex = 1;
+        s2.Add(18.0).Add(22.0).Add(20.0).Add(28.0);
+        mLine.ShowDataZoomSlider = true;
+        mLine.ShowToolbox = true;
+        mLine.AddMarkArea(new ChartMarkArea("Target", 140.0, 210.0));
+        mLine.AddMarkLine(ChartMarkLine.Average("Avg", 0));
+        mLine.AddMarkPoint(ChartMarkPoint.Max(0, "Peak"));
+        List<DrawCmd> richCmds = new List<DrawCmd>();
+        cw.Paint(new PaintContext(richCmds), theme, 0, 0, 640, 340, 100);
+        totalCmds = totalCmds + richCmds.Count;
+
+        // Toolbox SVG export & DataView toggle
+        cw.OnMouseDown(640 - 20, 18, 640, 340, 0, 0);
+        if (!cw.LastExportedSvg.Contains("<svg")) { Console.WriteLine("FAIL: SVG export"); return 1; }
+        string csv = ChartExport.ToCsv(mLine);
+        if (!csv.Contains("2026")) { Console.WriteLine("FAIL: CSV export"); return 1; }
+
+        // ChartLinkGroup multi-chart sync
+        ChartWidget cw2 = new ChartWidget(mLine);
+        ChartLinkGroup grp = new ChartLinkGroup();
+        grp.Add(cw).Add(cw2);
+        cw.OnWheel(200, 150, 640, 340, 0, 120, 0);
+        if (Math.Abs(cw2.ZoomEnd - cw.ZoomEnd) > 0.0001) { Console.WriteLine("FAIL: LinkGroup zoom sync"); return 1; }
+
+        // Calendar heatmap
+        ChartModel mCal = new ChartModel();
+        mCal.Kind = ChartKind.Calendar;
+        ChartSeries calS = mCal.AddSeries("Commits", ChartKind.Calendar);
+        for (int d = 0; d < 28; d = d + 1) { calS.Add((double)((d * 7) % 15), "D" + d.ToString()); }
+        List<DrawCmd> calCmds = new List<DrawCmd>();
+        new ChartWidget(mCal).Paint(new PaintContext(calCmds), theme, 0, 0, 480, 220, 100);
+        totalCmds = totalCmds + calCmds.Count;
+
+        // Streaming ring buffer
+        ChartStreamBuffer buf = new ChartStreamBuffer(5);
+        for (int i = 0; i < 12; i = i + 1) { buf.Push((double)i * 2.5, "T" + i.ToString()); }
+        if (buf.Values.Count != 5 || buf.TotalSamples != 12) { Console.WriteLine("FAIL: StreamBuffer"); return 1; }
+
+        // ECharts JSON Option + GeoJSON parser
+        ChartModel fromJson = ChartOptionJson.FromJson("{\"title\":{\"text\":\"Sales\"},\"theme\":\"echarts6\",\"xAxis\":{\"data\":[\"A\",\"B\",\"C\"]},\"series\":[{\"name\":\"Rev\",\"type\":\"bar\",\"data\":[10,20,30]}]}");
+        if (fromJson.Title != "Sales" || fromJson.Series.Count != 1 || fromJson.Series[0].Points.Count != 3) {
+            Console.WriteLine("FAIL: ChartOptionJson"); return 1;
+        }
+        List<GeoFeature> geos = ChartOptionJson.ParseGeoJson("{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":{\"name\":\"Zone1\"},\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[0,0],[10,0],[10,10],[0,10]]]}}]}");
+        if (geos.Count != 1 || geos[0].Name != "Zone1") { Console.WriteLine("FAIL: GeoJson"); return 1; }
+
         if (totalCmds < 100) { Console.WriteLine("FAIL: too few draw cmds=" + totalCmds.ToString()); return 1; }
-        Console.WriteLine("PASS: Zan.Gui.Charts v2 headless test (5 families, 33 chart kinds, LTTB=10000->200, drawCmds=" + totalCmds.ToString() + ", 0 leaks)");
+        Console.WriteLine("PASS: Zan.Gui.Charts v2 full test (34 chart kinds, marks/dual-Y/themes/zoom/link/stream/SVG/JSON/GeoJSON, drawCmds=" + totalCmds.ToString() + ", 0 leaks)");
         return 0;
     }
 }

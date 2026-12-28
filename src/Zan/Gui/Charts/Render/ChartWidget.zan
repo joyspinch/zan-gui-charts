@@ -1,27 +1,72 @@
 using System;
+using System.Collections.Generic;
 using Zan.Gui;
 using Zan.Gui.Charts.Core;
 using Zan.Gui.Charts.Series;
 
 namespace Zan.Gui.Charts.Render;
 
+// 多图联动控制器（一个仪表盘中多个 ChartWidget 共享悬停与缩放区间）
+public class ChartLinkGroup {
+    public List<ChartWidget> Members = new List<ChartWidget>();
+
+    public ChartLinkGroup Add(ChartWidget w) {
+        if (!this.Members.Contains(w)) {
+            this.Members.Add(w);
+            w.LinkGroup = this;
+        }
+        return this;
+    }
+
+    public void BroadcastZoom(ChartWidget source, double zoomStart, double zoomEnd) {
+        for (int i = 0; i < this.Members.Count; i = i + 1) {
+            if (this.Members[i] != source) {
+                this.Members[i].ZoomStart = zoomStart;
+                this.Members[i].ZoomEnd = zoomEnd;
+            }
+        }
+    }
+
+    public void BroadcastHover(ChartWidget source, double normX) {
+        for (int i = 0; i < this.Members.Count; i = i + 1) {
+            if (this.Members[i] != source) {
+                this.Members[i].SetExternalHoverNormX(normX);
+            }
+        }
+    }
+}
+
 // 统一图表画布控件（Zan.Gui v2 CustomWidget 实现）：
-// 自动继承 Theme 配色、支持全 32 种图表渲染、滚轮缩放、拖拽平移、双击复位、
-// 图例点击显隐切换与悬停浮层 Tooltip。
+// 自动继承 Theme 配色、支持全 34 种图表渲染、滚轮缩放、拖拽平移、Shift 框选局部放大、
+// 底部可视化 DataZoom 滑块、右上角 Toolbox(复位/切换线柱/数据视图/SVG导出)、
+// 多图联动 ChartLinkGroup、图例点击显隐切换与多系列十字线浮层 Tooltip。
 public class ChartWidget : CustomWidget {
     public ChartModel Model;
     public int PreferredHeight = 320;
 
     public double ZoomStart = 0.0;
     public double ZoomEnd = 1.0;
+    public weak ChartLinkGroup? LinkGroup = null;
+    public string LastExportedSvg = "";
+    public Action<string>? OnExportSvg = null;
 
     private bool hasHover = false;
     private int hoverX = 0;
     private int hoverY = 0;
     private bool dragging = false;
     private int dragLastX = 0;
+
+    // Shift+拖拽框选缩放（Brush）与底部 DataZoom 滑块拖拽状态
+    private bool brushing = false;
+    private int brushStartX = 0;
+    private int brushCurX = 0;
+    private bool draggingZoomBar = false;
+    private int zoomDragMode = 0; // 1=left, 2=right, 3=pan
+
     private int lastLegendY = 0;
     private int lastLegendH = 0;
+    private int lastWidth = 640;
+    private int lastHeight = 320;
 
     public ChartWidget() {
         this.Model = new ChartModel();
@@ -43,6 +88,15 @@ public class ChartWidget : CustomWidget {
     public void ResetZoom() {
         this.ZoomStart = 0.0;
         this.ZoomEnd = 1.0;
+        ChartLinkGroup? lg = this.LinkGroup;
+        if (lg != null) { lg.BroadcastZoom(this, this.ZoomStart, this.ZoomEnd); }
+    }
+
+    public void SetExternalHoverNormX(double normX) {
+        if (normX < 0.0 || normX > 1.0) { this.hasHover = false; return; }
+        this.hasHover = true;
+        this.hoverX = (int)((double)this.lastWidth * normX);
+        this.hoverY = this.lastHeight / 2;
     }
 
     public override int MeasureHeight(int maxWidthPx, int scale) {
@@ -50,9 +104,42 @@ public class ChartWidget : CustomWidget {
     }
 
     public override void OnMouseMove(int localX, int localY, int widthPx, int heightPx, bool isDragging, int modifiers) {
+        this.lastWidth = widthPx;
+        this.lastHeight = heightPx;
         this.hasHover = true;
         this.hoverX = localX;
         this.hoverY = localY;
+
+        ChartLinkGroup? lg = this.LinkGroup;
+        if (lg != null && widthPx > 0) {
+            lg.BroadcastHover(this, (double)localX / (double)widthPx);
+        }
+
+        if (this.brushing && isDragging) {
+            this.brushCurX = localX;
+            return;
+        }
+        if (this.draggingZoomBar && isDragging && widthPx > 80) {
+            double norm = (double)(localX - 56) / (double)(widthPx - 76);
+            if (norm < 0.0) { norm = 0.0; }
+            if (norm > 1.0) { norm = 1.0; }
+            if (this.zoomDragMode == 1) {
+                if (norm < this.ZoomEnd - 0.05) { this.ZoomStart = norm; }
+            } else if (this.zoomDragMode == 2) {
+                if (norm > this.ZoomStart + 0.05) { this.ZoomEnd = norm; }
+            } else if (this.zoomDragMode == 3) {
+                double span = this.ZoomEnd - this.ZoomStart;
+                double delta = (double)(localX - this.dragLastX) / (double)(widthPx - 76);
+                double ns = this.ZoomStart + delta;
+                if (ns < 0.0) { ns = 0.0; }
+                if (ns + span > 1.0) { ns = 1.0 - span; }
+                this.ZoomStart = ns;
+                this.ZoomEnd = ns + span;
+                this.dragLastX = localX;
+            }
+            if (lg != null) { lg.BroadcastZoom(this, this.ZoomStart, this.ZoomEnd); }
+            return;
+        }
         if (this.dragging && isDragging && this.Model.EnableZoomPan && widthPx > 40) {
             double span = this.ZoomEnd - this.ZoomStart;
             double delta = -(double)(localX - this.dragLastX) / (double)widthPx * span;
@@ -64,11 +151,52 @@ public class ChartWidget : CustomWidget {
             this.ZoomStart = ns;
             this.ZoomEnd = ne;
             this.dragLastX = localX;
+            if (lg != null) { lg.BroadcastZoom(this, this.ZoomStart, this.ZoomEnd); }
         }
     }
 
     public override void OnMouseDown(int localX, int localY, int widthPx, int heightPx, int button, int modifiers) {
         if (button != 0) { return; }
+        this.lastWidth = widthPx;
+        this.lastHeight = heightPx;
+
+        // 右上角 Toolbox 按钮点击（Reset / Line-Bar / DataView / SVG）
+        if (this.Model.ShowToolbox && localY >= 8 && localY <= 30 && localX >= widthPx - 190) {
+            int btnIdx = (localX - (widthPx - 190)) / 46;
+            if (btnIdx == 0) {
+                this.ResetZoom();
+            } else if (btnIdx == 1) {
+                ChartKind nextK = this.Model.Kind == ChartKind.Bar ? ChartKind.Line : ChartKind.Bar;
+                this.Model.Kind = nextK;
+                for (int i = 0; i < this.Model.Series.Count; i = i + 1) {
+                    if (this.Model.Series[i].Kind == ChartKind.Line || this.Model.Series[i].Kind == ChartKind.Bar) {
+                        this.Model.Series[i].Kind = nextK;
+                    }
+                }
+            } else if (btnIdx == 2) {
+                this.Model.ShowDataView = !this.Model.ShowDataView;
+            } else if (btnIdx == 3) {
+                this.LastExportedSvg = ChartExport.ToSvg(this.Model, widthPx, heightPx);
+                Action<string>? cb = this.OnExportSvg;
+                if (cb != null) { cb(this.LastExportedSvg); }
+            }
+            return;
+        }
+
+        // 底部 DataZoom 滑块命中
+        if (this.Model.ShowDataZoomSlider && localY >= heightPx - 26 && widthPx > 80) {
+            int barX = 56;
+            int barW = widthPx - 76;
+            int x0 = barX + (int)((double)barW * this.ZoomStart);
+            int x1 = barX + (int)((double)barW * this.ZoomEnd);
+            this.draggingZoomBar = true;
+            this.dragLastX = localX;
+            if (Math.Abs(localX - x0) <= 8) { this.zoomDragMode = 1; }
+            else if (Math.Abs(localX - x1) <= 8) { this.zoomDragMode = 2; }
+            else { this.zoomDragMode = 3; }
+            return;
+        }
+
         // 点击图例条目切换系列显隐
         if (this.Model.ShowLegend && this.Model.Series.Count > 0
             && localY >= this.lastLegendY && localY <= this.lastLegendY + this.lastLegendH) {
@@ -79,6 +207,14 @@ public class ChartWidget : CustomWidget {
                 return;
             }
         }
+
+        // Shift + 拖拽启用局部框选缩放（Brush）
+        if (this.Model.EnableZoomPan && (modifiers & 1) != 0) {
+            this.brushing = true;
+            this.brushStartX = localX;
+            this.brushCurX = localX;
+            return;
+        }
         if (this.Model.EnableZoomPan) {
             this.dragging = true;
             this.dragLastX = localX;
@@ -86,7 +222,27 @@ public class ChartWidget : CustomWidget {
     }
 
     public override void OnMouseUp(int localX, int localY, int widthPx, int heightPx, int button, int modifiers) {
+        if (this.brushing && widthPx > 40) {
+            this.brushing = false;
+            int bx0 = this.brushStartX < this.brushCurX ? this.brushStartX : this.brushCurX;
+            int bx1 = this.brushStartX > this.brushCurX ? this.brushStartX : this.brushCurX;
+            if (bx1 - bx0 >= 12) {
+                double span = this.ZoomEnd - this.ZoomStart;
+                double ns = this.ZoomStart + span * ((double)bx0 / (double)widthPx);
+                double ne = this.ZoomStart + span * ((double)bx1 / (double)widthPx);
+                if (ns < 0.0) { ns = 0.0; }
+                if (ne > 1.0) { ne = 1.0; }
+                if (ne - ns >= 0.05) {
+                    this.ZoomStart = ns;
+                    this.ZoomEnd = ne;
+                    ChartLinkGroup? lg = this.LinkGroup;
+                    if (lg != null) { lg.BroadcastZoom(this, this.ZoomStart, this.ZoomEnd); }
+                }
+            }
+        }
         this.dragging = false;
+        this.draggingZoomBar = false;
+        this.zoomDragMode = 0;
     }
 
     public override void OnDoubleClick(int localX, int localY, int widthPx, int heightPx, int modifiers) {
@@ -111,10 +267,15 @@ public class ChartWidget : CustomWidget {
         if (ns < 0.0) { ns = 0.0; }
         this.ZoomStart = ns;
         this.ZoomEnd = ne;
+        ChartLinkGroup? lg = this.LinkGroup;
+        if (lg != null) { lg.BroadcastZoom(this, this.ZoomStart, this.ZoomEnd); }
     }
 
     public override void Paint(PaintContext ctx, Theme theme, int x, int y, int w, int h, int scale) {
         if (w <= 16 || h <= 16) { return; }
+        this.lastWidth = w;
+        this.lastHeight = h;
+
         int rad = theme.Radius * scale / 100;
         ctx.FillRoundRect(x, y, w, h, rad, theme.Surface);
         ctx.BorderRoundRect(x, y, w, h, rad, theme.SurfaceBorder);
@@ -122,13 +283,25 @@ public class ChartWidget : CustomWidget {
         int curY = y + 12 * scale / 100;
         if (this.Model.Title != "") {
             int tfs = 15 * scale / 100;
-            ctx.DrawText(x + 16 * scale / 100, curY, w - 32 * scale / 100, 22 * scale / 100, this.Model.Title, theme.Text, tfs, true, false);
+            ctx.DrawText(x + 16 * scale / 100, curY, w - 210 * scale / 100, 22 * scale / 100, this.Model.Title, theme.Text, tfs, true, false);
             curY = curY + 24 * scale / 100;
         }
         if (this.Model.Subtitle != "") {
             int sfs = 11 * scale / 100;
-            ctx.DrawText(x + 16 * scale / 100, curY, w - 32 * scale / 100, 16 * scale / 100, this.Model.Subtitle, theme.Muted, sfs, false, false);
+            ctx.DrawText(x + 16 * scale / 100, curY, w - 210 * scale / 100, 16 * scale / 100, this.Model.Subtitle, theme.Muted, sfs, false, false);
             curY = curY + 18 * scale / 100;
+        }
+
+        // 右上角 Toolbox 工具条
+        if (this.Model.ShowToolbox && w > 240) {
+            int tfs = 10 * scale / 100;
+            string[] btns = new string[] { "复位", "线/柱", "数据", "SVG" };
+            int bx = x + w - 190;
+            for (int i = 0; i < 4; i = i + 1) {
+                ctx.FillRoundRect(bx + i * 46, y + 10, 42, 20, 4, theme.Bg);
+                ctx.BorderRoundRect(bx + i * 46, y + 10, 42, 20, 4, theme.SurfaceBorder);
+                ctx.DrawText(bx + i * 46, y + 12, 42, 16, btns[i], theme.Muted, tfs, false, true);
+            }
         }
 
         // 图例栏
@@ -148,6 +321,22 @@ public class ChartWidget : CustomWidget {
         }
 
         ChartRect plot = ChartLayout.ComputePlotRect(this.Model, x, y, w, h, scale);
+
+        // 内联数据视图（DataView）浮层
+        if (this.Model.ShowDataView) {
+            int dfs = 11 * scale / 100;
+            ctx.FillRoundRect(plot.X, plot.Y, plot.W, plot.H, 6, theme.Bg);
+            ctx.BorderRoundRect(plot.X, plot.Y, plot.W, plot.H, 6, theme.SurfaceBorder);
+            string csv = ChartExport.ToCsv(this.Model);
+            List<string> lines = csv.Split('\n');
+            int maxL = plot.H / 18;
+            if (maxL > lines.Count) { maxL = lines.Count; }
+            for (int li = 0; li < maxL; li = li + 1) {
+                ctx.DrawText(plot.X + 10, plot.Y + 6 + li * 18, plot.W - 20, 16, lines[li], li == 0 ? theme.Accent : theme.Text, dfs, li == 0, false);
+            }
+            return;
+        }
+
         int absHoverX = x + this.hoverX;
         int absHoverY = y + this.hoverY;
         string hTitle = "";
@@ -163,7 +352,7 @@ public class ChartWidget : CustomWidget {
             || k == ChartKind.Sankey || k == ChartKind.Venn || k == ChartKind.WordCloud) {
             HierarchyRenderer.Render(ctx, theme, this.Model, plot, scale, this.hasHover, absHoverX, absHoverY, out hTitle, out hDetail, out hAx, out hAy);
         } else if (k == ChartKind.Heatmap || k == ChartKind.Matrix || k == ChartKind.Parallel
-            || k == ChartKind.ForceGraph || k == ChartKind.ThemeRiver || k == ChartKind.EventRiver) {
+            || k == ChartKind.ForceGraph || k == ChartKind.ThemeRiver || k == ChartKind.EventRiver || k == ChartKind.Calendar) {
             FlowRenderer.Render(ctx, theme, this.Model, plot, scale, this.hasHover, absHoverX, absHoverY, out hTitle, out hDetail, out hAx, out hAy);
         } else if (k == ChartKind.GeoMap) {
             GeoRenderer.Render(ctx, theme, this.Model, plot, scale, this.hasHover, absHoverX, absHoverY, out hTitle, out hDetail, out hAx, out hAy);
@@ -171,11 +360,33 @@ public class ChartWidget : CustomWidget {
             CartesianRenderer.Render(ctx, theme, this.Model, plot, scale, this.ZoomStart, this.ZoomEnd, this.hasHover, absHoverX, absHoverY, out hTitle, out hDetail, out hAx, out hAy);
         }
 
+        // Shift+拖拽框选区域视觉反馈
+        if (this.brushing) {
+            int bx0 = x + (this.brushStartX < this.brushCurX ? this.brushStartX : this.brushCurX);
+            int bx1 = x + (this.brushStartX > this.brushCurX ? this.brushStartX : this.brushCurX);
+            ctx.FillRect(bx0, plot.Y, bx1 - bx0, plot.H, ChartScale.WithAlpha(theme.Accent, 45));
+            ctx.BorderRoundRect(bx0, plot.Y, bx1 - bx0, plot.H, 2, theme.Accent);
+        }
+
+        // 底部 DataZoom 可视化滑块
+        if (this.Model.ShowDataZoomSlider && plot.W > 40) {
+            int zy = y + h - 22 * scale / 100;
+            int zh = 14 * scale / 100;
+            ctx.FillRoundRect(plot.X, zy, plot.W, zh, 4, theme.Bg);
+            ctx.BorderRoundRect(plot.X, zy, plot.W, zh, 4, theme.SurfaceBorder);
+            int sx0 = plot.X + (int)((double)plot.W * this.ZoomStart);
+            int sx1 = plot.X + (int)((double)plot.W * this.ZoomEnd);
+            if (sx1 - sx0 < 10) { sx1 = sx0 + 10; }
+            ctx.FillRoundRect(sx0, zy + 1, sx1 - sx0, zh - 2, 3, ChartScale.WithAlpha(theme.Accent, 95));
+            ctx.FillRoundRect(sx0 - 3, zy - 1, 6, zh + 2, 2, theme.Accent);
+            ctx.FillRoundRect(sx1 - 3, zy - 1, 6, zh + 2, 2, theme.Accent);
+        }
+
         // 悬停浮层 Tooltip
         if (this.Model.ShowTooltip && this.hasHover && hTitle != "") {
             int tfs = 11 * scale / 100;
-            int tw = 140 * scale / 100;
-            int th = 42 * scale / 100;
+            int tw = 152 * scale / 100;
+            int th = 44 * scale / 100;
             int tx = hAx + 12;
             int ty = hAy - th - 8;
             if (tx + tw > x + w - 8) { tx = hAx - tw - 12; }
@@ -184,7 +395,7 @@ public class ChartWidget : CustomWidget {
             ctx.FillRoundRect(tx, ty, tw, th, 6, theme.Bg);
             ctx.BorderRoundRect(tx, ty, tw, th, 6, theme.SurfaceBorder);
             ctx.DrawText(tx + 8, ty + 4, tw - 16, 16, hTitle, theme.Text, tfs, true, false);
-            ctx.DrawText(tx + 8, ty + 20, tw - 16, 16, hDetail, theme.Accent, tfs, false, false);
+            ctx.DrawText(tx + 8, ty + 22, tw - 16, 16, hDetail, theme.Accent, tfs, false, false);
         }
     }
 }

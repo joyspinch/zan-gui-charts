@@ -42,8 +42,9 @@ public enum ChartKind {
     ThemeRiver = 30,
     EventRiver = 31,
 
-    // 地理地图（1）
-    GeoMap = 32
+    // 地理与日历（2）
+    GeoMap = 32,
+    Calendar = 33
 }
 
 public enum ScaleKind {

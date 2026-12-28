@@ -47,6 +47,8 @@ public static class ChartLayout {
         if (model.ShowLegend && model.Series.Count > 0) { padT = padT + 24 * scale / 100; }
         if (model.XAxisTitle != "") { padB = padB + 18 * scale / 100; }
         if (model.YAxisTitle != "") { padL = padL + 16 * scale / 100; }
+        if (model.HasSecondaryYAxis()) { padR = padR + 42 * scale / 100; }
+        if (model.ShowDataZoomSlider) { padB = padB + 26 * scale / 100; }
 
         if (model.Kind == ChartKind.Pie || model.Kind == ChartKind.Donut || model.Kind == ChartKind.Rose
             || model.Kind == ChartKind.Gauge || model.Kind == ChartKind.Radar || model.Kind == ChartKind.PolarBar

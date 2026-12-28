@@ -316,8 +316,111 @@ public static class CartesianRenderer {
             }
         }
 
+        // 次 Y 轴（右侧）刻度绘制
+        bool hasY2 = model.HasSecondaryYAxis();
+        double minY2 = 0.0; double maxY2 = 10.0; bool hasAnyY2 = false;
+        if (hasY2) {
+            for (int si = 0; si < model.Series.Count; si = si + 1) {
+                ChartSeries s = model.Series[si];
+                if (!s.Visible || s.YAxisIndex != 1) { continue; }
+                for (int i = 0; i < s.Points.Count; i = i + 1) {
+                    double yv = s.Points[i].Y;
+                    if (!hasAnyY2) { minY2 = yv; maxY2 = yv; hasAnyY2 = true; }
+                    else { if (yv < minY2) { minY2 = yv; } if (yv > maxY2) { maxY2 = yv; } }
+                }
+            }
+            double nMin2; double nMax2; double st2;
+            ChartScale.NiceRange(minY2, maxY2, 5, out nMin2, out nMax2, out st2);
+            ctx.ResetClip();
+            ctx.DrawLine(plot.X + plot.W, plot.Y, plot.X + plot.W, plot.Y + plot.H, 1, theme.SurfaceBorder);
+            for (int ti = 0; ti <= ticks; ti = ti + 1) {
+                double tv = nMin2 + (nMax2 - nMin2) * (double)ti / (double)ticks;
+                int gy = (int)ChartScale.MapLinear(tv, nMin2, nMax2, (double)(plot.Y + plot.H), (double)plot.Y);
+                ctx.DrawText(plot.X + plot.W + 4, gy - 8, 40 * scale / 100, 16, ChartScale.FormatValue(tv), theme.Muted, fs, false, false);
+            }
+            ctx.SetClip(plot.X, plot.Y, plot.W, plot.H);
+        }
+
+        // MarkArea 标注区间
+        for (int ai = 0; ai < model.MarkAreas.Count; ai = ai + 1) {
+            ChartMarkArea ma = model.MarkAreas[ai];
+            if (ma.IsVertical) {
+                int x0 = (int)ChartScale.MapLinear(ma.Start, viewMinX, viewMaxX, (double)plot.X, (double)(plot.X + plot.W));
+                int x1 = (int)ChartScale.MapLinear(ma.End, viewMinX, viewMaxX, (double)plot.X, (double)(plot.X + plot.W));
+                int rx = x0 < x1 ? x0 : x1;
+                int rw = Math.Abs(x1 - x0);
+                if (rw > 1) {
+                    ctx.FillRect(rx, plot.Y, rw, plot.H, ma.Color);
+                    if (ma.Label != "") { ctx.DrawText(rx + 4, plot.Y + 4, rw - 8, 16, ma.Label, theme.Muted, fs, false, false); }
+                }
+            } else {
+                int y0 = (int)ChartScale.MapValue(ma.Start, niceMinY, niceMaxY, (double)(plot.Y + plot.H), (double)plot.Y, model.YScale);
+                int y1 = (int)ChartScale.MapValue(ma.End, niceMinY, niceMaxY, (double)(plot.Y + plot.H), (double)plot.Y, model.YScale);
+                int ry = y0 < y1 ? y0 : y1;
+                int rh = Math.Abs(y1 - y0);
+                if (rh > 1) {
+                    ctx.FillRect(plot.X, ry, plot.W, rh, ma.Color);
+                    if (ma.Label != "") { ctx.DrawText(plot.X + 6, ry + 3, 120, 16, ma.Label, theme.Muted, fs, false, false); }
+                }
+            }
+        }
+
+        // MarkLine 参考线（固定值或自动均值/最大/最小）
+        for (int li = 0; li < model.MarkLines.Count; li = li + 1) {
+            ChartMarkLine ml = model.MarkLines[li];
+            double val = ml.Value;
+            if (ml.ValueKind != MarkValueKind.Fixed && ml.SeriesIndex >= 0 && ml.SeriesIndex < model.Series.Count) {
+                ChartSeries ms = model.Series[ml.SeriesIndex];
+                if (ms.Points.Count > 0) {
+                    double sum = 0.0; double mn = ms.Points[0].Y; double mx = mn;
+                    for (int pi = 0; pi < ms.Points.Count; pi = pi + 1) {
+                        double pv = ms.Points[pi].Y;
+                        sum = sum + pv;
+                        if (pv < mn) { mn = pv; }
+                        if (pv > mx) { mx = pv; }
+                    }
+                    if (ml.ValueKind == MarkValueKind.Average) { val = sum / (double)ms.Points.Count; }
+                    else if (ml.ValueKind == MarkValueKind.Max) { val = mx; }
+                    else if (ml.ValueKind == MarkValueKind.Min) { val = mn; }
+                }
+            }
+            if (ml.IsVertical) {
+                int mx = (int)ChartScale.MapLinear(val, viewMinX, viewMaxX, (double)plot.X, (double)(plot.X + plot.W));
+                ctx.DrawLine(mx, plot.Y, mx, plot.Y + plot.H, 1, ml.Color);
+                if (ml.Label != "") { ctx.DrawText(mx + 4, plot.Y + 4, 90, 16, ml.Label, ml.Color, fs, true, false); }
+            } else {
+                int my = (int)ChartScale.MapValue(val, niceMinY, niceMaxY, (double)(plot.Y + plot.H), (double)plot.Y, model.YScale);
+                ctx.DrawLine(plot.X, my, plot.X + plot.W, my, 1, ml.Color);
+                string tag = ml.Label != "" ? (ml.Label + " " + ChartScale.FormatValue(val)) : ChartScale.FormatValue(val);
+                ctx.DrawText(plot.X + plot.W - 110, my - 15, 106, 15, tag, ml.Color, fs, true, false);
+            }
+        }
+
+        // MarkPoint 标注点
+        for (int mpi = 0; mpi < model.MarkPoints.Count; mpi = mpi + 1) {
+            ChartMarkPoint mp = model.MarkPoints[mpi];
+            if (mp.SeriesIndex < 0 || mp.SeriesIndex >= model.Series.Count) { continue; }
+            ChartSeries ms = model.Series[mp.SeriesIndex];
+            if (ms.Points.Count == 0) { continue; }
+            int bestIdx = mp.PointIndex;
+            if (bestIdx < 0 || bestIdx >= ms.Points.Count) {
+                bestIdx = 0;
+                for (int pi = 1; pi < ms.Points.Count; pi = pi + 1) {
+                    if (mp.ValueKind == MarkValueKind.Max && ms.Points[pi].Y > ms.Points[bestIdx].Y) { bestIdx = pi; }
+                    if (mp.ValueKind == MarkValueKind.Min && ms.Points[pi].Y < ms.Points[bestIdx].Y) { bestIdx = pi; }
+                }
+            }
+            ChartPoint pt = ms.Points[bestIdx];
+            int px = (int)ChartScale.MapLinear(pt.X, viewMinX, viewMaxX, (double)plot.X, (double)(plot.X + plot.W));
+            int py = (int)ChartScale.MapValue(pt.Y, niceMinY, niceMaxY, (double)(plot.Y + plot.H), (double)plot.Y, model.YScale);
+            ctx.FillCircle(px, py, 6, mp.Color);
+            string lbl = mp.Label != "" ? (mp.Label + ": " + ChartScale.FormatValue(pt.Y)) : ChartScale.FormatValue(pt.Y);
+            ctx.DrawText(px - 36, py - 20, 72, 16, lbl, mp.Color, fs, true, true);
+        }
+
         if (hasHover && hoverTitle != "") {
             ctx.DrawLine(hoverAnchorX, plot.Y, hoverAnchorX, plot.Y + plot.H, 1, ChartScale.WithAlpha(theme.Accent, 140));
+            ctx.DrawLine(plot.X, hoverAnchorY, plot.X + plot.W, hoverAnchorY, 1, ChartScale.WithAlpha(theme.Accent, 80));
             ctx.FillCircle(hoverAnchorX, hoverAnchorY, 5, theme.Accent);
         }
 

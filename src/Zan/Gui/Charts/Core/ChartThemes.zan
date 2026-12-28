@@ -1,0 +1,94 @@
+using System;
+
+namespace Zan.Gui.Charts.Core;
+
+// 内置 14 套经典图表配色主题（完整继承 old/themes 全部命名调色板）
+public static class ChartThemes {
+    public static int[] GetPalette(string name) {
+        string k = name != null ? name.ToLower().Trim() : "";
+        if (k == "macarons" || k == "macarons2") {
+            return new int[] {
+                unchecked((int)0xFF2EC7C9U), unchecked((int)0xFFB6A2DEU), unchecked((int)0xFF5AB1EFU),
+                unchecked((int)0xFFFFB980U), unchecked((int)0xFFD87A80U), unchecked((int)0xFF8D98B3U),
+                unchecked((int)0xFFE5CF0DU), unchecked((int)0xFF97B552U)
+            };
+        }
+        if (k == "shine") {
+            return new int[] {
+                unchecked((int)0xFFC12E34U), unchecked((int)0xFFE6B600U), unchecked((int)0xFF0098D9U),
+                unchecked((int)0xFF2B821DU), unchecked((int)0xFF005EAAU), unchecked((int)0xFF339CA8U)
+            };
+        }
+        if (k == "infographic") {
+            return new int[] {
+                unchecked((int)0xFFC1232BU), unchecked((int)0xFF27727BU), unchecked((int)0xFFFCC010U),
+                unchecked((int)0xFFE87C25U), unchecked((int)0xFFB5C334U), unchecked((int)0xFFFE8463U)
+            };
+        }
+        if (k == "roma") {
+            return new int[] {
+                unchecked((int)0xFFE01F54U), unchecked((int)0xFF001852U), unchecked((int)0xFFF5E8C8U),
+                unchecked((int)0xFFB8D2C7U), unchecked((int)0xFFC6B38EU), unchecked((int)0xFFA4D8C2U)
+            };
+        }
+        if (k == "sakura") {
+            return new int[] {
+                unchecked((int)0xFFE52C3CU), unchecked((int)0xFFF7B1ABU), unchecked((int)0xFFFA506CU),
+                unchecked((int)0xFFF59288U), unchecked((int)0xFFF8C4D8U), unchecked((int)0xFFE54F5CU)
+            };
+        }
+        if (k == "mint") {
+            return new int[] {
+                unchecked((int)0xFF8AEDC5U), unchecked((int)0xFF93BC9EU), unchecked((int)0xFFCEF1DBU),
+                unchecked((int)0xFF7FE579U), unchecked((int)0xFFA6D7C2U), unchecked((int)0xFFBEF0BBU)
+            };
+        }
+        if (k == "echarts6" || k == "echarts6-dark" || k == "dark") {
+            return new int[] {
+                unchecked((int)0xFF5470C6U), unchecked((int)0xFF91CC75U), unchecked((int)0xFFFAC858U),
+                unchecked((int)0xFFEE6666U), unchecked((int)0xFF73C0DEU), unchecked((int)0xFF3BA272U),
+                unchecked((int)0xFFFC8452U), unchecked((int)0xFF9A60B4U), unchecked((int)0xFFEA7CCCU)
+            };
+        }
+        if (k == "blue") {
+            return new int[] {
+                unchecked((int)0xFF1790CFU), unchecked((int)0xFF1BB2D8U), unchecked((int)0xFF99D2DDU),
+                unchecked((int)0xFF88B0BBU), unchecked((int)0xFF1C7099U), unchecked((int)0xFF038CC4U)
+            };
+        }
+        if (k == "green") {
+            return new int[] {
+                unchecked((int)0xFF408829U), unchecked((int)0xFF68A54AU), unchecked((int)0xFFA9CBA2U),
+                unchecked((int)0xFF86B379U), unchecked((int)0xFF397B29U), unchecked((int)0xFF8ABB6FU)
+            };
+        }
+        if (k == "red") {
+            return new int[] {
+                unchecked((int)0xFFD8361BU), unchecked((int)0xFFF16B4CU), unchecked((int)0xFFF7B4A9U),
+                unchecked((int)0xFFD26666U), unchecked((int)0xFF99311CU), unchecked((int)0xFFC42703U)
+            };
+        }
+        if (k == "gray") {
+            return new int[] {
+                unchecked((int)0xFF757575U), unchecked((int)0xFFC7C7C7U), unchecked((int)0xFFDADADAU),
+                unchecked((int)0xFF8B8B8BU), unchecked((int)0xFFB5B5B5U), unchecked((int)0xFFE9E9E9U)
+            };
+        }
+        if (k == "helianthus") {
+            return new int[] {
+                unchecked((int)0xFF44B7D3U), unchecked((int)0xFFE42B6DU), unchecked((int)0xFFF4E24EU),
+                unchecked((int)0xFFFE9616U), unchecked((int)0xFF8AED35U), unchecked((int)0xFFFF69B4U)
+            };
+        }
+        return new int[] {
+            unchecked((int)0xFF3B82F6U), unchecked((int)0xFF10B981U), unchecked((int)0xFFF59E0BU),
+            unchecked((int)0xFFEF4444U), unchecked((int)0xFF8B5CF6U), unchecked((int)0xFF06B6D4U),
+            unchecked((int)0xFFEC4899U), unchecked((int)0xFF84CC16U), unchecked((int)0xFFF97316U),
+            unchecked((int)0xFF6366F1U)
+        };
+    }
+
+    public static void Apply(ChartModel model, string themeName) {
+        model.Palette = ChartThemes.GetPalette(themeName);
+    }
+}
