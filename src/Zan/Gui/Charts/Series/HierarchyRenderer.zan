@@ -190,7 +190,7 @@ public static class HierarchyRenderer {
                 int cy = y + i * slotH + slotH / 2;
                 int cx = x + (maxDepth > 0 ? ((depth + 1) * w / maxDepth) : w);
                 int mx = (nx + cx) / 2;
-                ctx.DrawBezier(nx, ny, mx, ny, mx, cy, cx, cy, 1, theme.SurfaceBorder, 14);
+                ctx.DrawBezier(nx, ny, mx, ny, mx, cy, cx, cy, 1, theme.ContainerBorder(), 14);
                 HierarchyRenderer.PaintTreeNode(ctx, theme, model, node.Children[i], x, y + i * slotH, w, slotH, depth + 1, maxDepth, fs);
             }
         }

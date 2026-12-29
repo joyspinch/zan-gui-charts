@@ -32,7 +32,8 @@ public static class CartesianRenderer {
 
         int fs = 11 * scale / 100;
         if (fs < 9) { fs = 9; }
-        int gridCol = ChartScale.WithAlpha(theme.SurfaceBorder, 120);
+        int axisCol = theme.ContainerBorder();
+        int gridCol = ChartScale.WithAlpha(axisCol, 110);
 
         // 统计 X/Y 数据范围
         double minX = 0.0; double maxX = 1.0;
@@ -116,8 +117,8 @@ public static class CartesianRenderer {
                 ctx.DrawText(plot.X - 52 * scale / 100, gy - 8, 46 * scale / 100, 16, ChartScale.FormatValue(tv, model.YScale), theme.Muted, fs, false, false);
             }
         }
-        ctx.DrawLine(plot.X, plot.Y + plot.H, plot.X + plot.W, plot.Y + plot.H, 1, theme.SurfaceBorder);
-        ctx.DrawLine(plot.X, plot.Y, plot.X, plot.Y + plot.H, 1, theme.SurfaceBorder);
+        ctx.DrawLine(plot.X, plot.Y + plot.H, plot.X + plot.W, plot.Y + plot.H, 1, axisCol);
+        ctx.DrawLine(plot.X, plot.Y, plot.X, plot.Y + plot.H, 1, axisCol);
 
         // X 轴分类标签
         if (!isHoriz && maxCatCount > 0) {
@@ -350,7 +351,7 @@ public static class CartesianRenderer {
             double nMin2; double nMax2; double st2;
             ChartScale.NiceRange(minY2, maxY2, 5, out nMin2, out nMax2, out st2);
             ctx.ResetClip();
-            ctx.DrawLine(plot.X + plot.W, plot.Y, plot.X + plot.W, plot.Y + plot.H, 1, theme.SurfaceBorder);
+            ctx.DrawLine(plot.X + plot.W, plot.Y, plot.X + plot.W, plot.Y + plot.H, 1, axisCol);
             for (int ti = 0; ti <= ticks; ti = ti + 1) {
                 double tv = nMin2 + (nMax2 - nMin2) * (double)ti / (double)ticks;
                 int gy = (int)ChartScale.MapLinear(tv, nMin2, nMax2, (double)(plot.Y + plot.H), (double)plot.Y);

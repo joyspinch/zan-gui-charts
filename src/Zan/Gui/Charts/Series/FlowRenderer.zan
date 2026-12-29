@@ -113,7 +113,7 @@ public static class FlowRenderer {
             }
             for (int d = 0; d < dims; d = d + 1) {
                 int ax = plot.X + d * plot.W / (dims - 1);
-                ctx.DrawLine(ax, plot.Y, ax, plot.Y + plot.H, 1, theme.SurfaceBorder);
+                ctx.DrawLine(ax, plot.Y, ax, plot.Y + plot.H, 1, theme.ContainerBorder());
                 string lbl = d < model.Categories.Count ? model.Categories[d] : ("D" + d.ToString());
                 ctx.DrawText(ax - 28, plot.Y + plot.H + 6, 56, 16, lbl, theme.Muted, fs, false, true);
             }

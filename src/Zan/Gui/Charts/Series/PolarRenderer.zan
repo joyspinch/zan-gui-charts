@@ -87,7 +87,7 @@ public static class PolarRenderer {
                     if (s.Points[i].Y > maxVal) { maxVal = s.Points[i].Y; }
                 }
             }
-            int gridCol = ChartScale.WithAlpha(theme.SurfaceBorder, 140);
+            int gridCol = ChartScale.WithAlpha(theme.ContainerBorder(), 130);
             for (int ring = 1; ring <= 4; ring = ring + 1) {
                 int rr = rad * ring / 4;
                 int[] rx = new int[axes + 1];
