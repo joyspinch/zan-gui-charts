@@ -4,24 +4,70 @@ using System.Text;
 
 namespace Zan.Gui.Charts.Core;
 
-// 实时流式环形缓冲区（面向工控/金融/遥测高频采样，固定内存零膨胀）
+// 实时流式环形缓冲区（面向工控/金融/遥测高频采样，固定内存 O(1) 写入零搬移）
 public class ChartStreamBuffer {
     public int Capacity = 200;
-    public List<double> Values = new List<double>();
-    public List<string> Labels = new List<string>();
     public long TotalSamples = 0;
+    private double[] ringValues;
+    private string[] ringLabels;
+    private int head = 0;
+    private int count = 0;
 
     public ChartStreamBuffer(int capacity = 200) {
-        this.Capacity = capacity > 2 ? capacity : 2;
+        int cap = capacity > 2 ? capacity : 2;
+        this.Capacity = cap;
+        this.ringValues = new double[cap];
+        this.ringLabels = new string[cap];
+    }
+
+    public int Count { get { return this.count; } }
+
+    public double ValueAt(int index) {
+        if (index < 0 || index >= this.count) { return 0.0; }
+        int slot = (this.head + index) % this.Capacity;
+        return this.ringValues[slot];
+    }
+
+    public string LabelAt(int index) {
+        if (index < 0 || index >= this.count) { return ""; }
+        int slot = (this.head + index) % this.Capacity;
+        string? lbl = this.ringLabels[slot];
+        return lbl != null ? lbl : "";
+    }
+
+    public List<double> Values {
+        get {
+            List<double> res = new List<double>();
+            for (int i = 0; i < this.count; i = i + 1) {
+                res.Add(this.ringValues[(this.head + i) % this.Capacity]);
+            }
+            return res;
+        }
+    }
+
+    public List<string> Labels {
+        get {
+            List<string> res = new List<string>();
+            for (int i = 0; i < this.count; i = i + 1) {
+                string? lbl = this.ringLabels[(this.head + i) % this.Capacity];
+                res.Add(lbl != null ? lbl : "");
+            }
+            return res;
+        }
     }
 
     public void Push(double value, string label = "") {
         this.TotalSamples = this.TotalSamples + 1;
-        this.Values.Add(value);
-        this.Labels.Add(label != null ? label : this.TotalSamples.ToString());
-        while (this.Values.Count > this.Capacity) {
-            this.Values.RemoveAt(0);
-            this.Labels.RemoveAt(0);
+        string lbl = label != null ? label : this.TotalSamples.ToString();
+        if (this.count < this.Capacity) {
+            int tail = (this.head + this.count) % this.Capacity;
+            this.ringValues[tail] = value;
+            this.ringLabels[tail] = lbl;
+            this.count = this.count + 1;
+        } else {
+            this.ringValues[this.head] = value;
+            this.ringLabels[this.head] = lbl;
+            this.head = (this.head + 1) % this.Capacity;
         }
     }
 
@@ -30,9 +76,12 @@ public class ChartStreamBuffer {
         ChartSeries s = model.Series[seriesIndex];
         s.Points.Clear();
         model.Categories.Clear();
-        for (int i = 0; i < this.Values.Count; i = i + 1) {
-            s.Add(this.Values[i], this.Labels[i]);
-            model.Categories.Add(this.Labels[i]);
+        for (int i = 0; i < this.count; i = i + 1) {
+            int slot = (this.head + i) % this.Capacity;
+            string? lbl = this.ringLabels[slot];
+            string text = lbl != null ? lbl : "";
+            s.Add(this.ringValues[slot], text);
+            model.Categories.Add(text);
         }
     }
 }
