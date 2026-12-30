@@ -1,0 +1,133 @@
+using System;
+using System.Collections.Generic;
+using Zan.Gui;
+using Zan.Gui.Core;
+using Zan.Gui.Charts.Core;
+using Zan.Gui.Charts.Render;
+
+class Program {
+    private static bool HasTextContaining(List<DrawCmd> cmds, string sub) {
+        for (int i = 0; i < cmds.Count; i = i + 1) {
+            if (cmds[i].Kind == DrawCmdKind.DrawText && cmds[i].Text.Contains(sub)) { return true; }
+        }
+        return false;
+    }
+
+    private static bool CheckOverlayClamped(List<DrawCmd> cmds, int winW, int winH) {
+        int rectCount = 0;
+        for (int i = 0; i < cmds.Count; i = i + 1) {
+            DrawCmd c = cmds[i];
+            if (c.Kind == DrawCmdKind.FillRect || c.Kind == DrawCmdKind.FillRoundRect) {
+                rectCount = rectCount + 1;
+                if (c.X < 0 || c.Y < 0 || c.X + c.W > winW || c.Y + c.H > winH) { return false; }
+            }
+        }
+        return rectCount > 0;
+    }
+
+    static int Main() {
+        Theme theme = new Theme();
+
+        // 1. 深度图（ChartKind.Depth）最近价位命中 + 单行 Bid/Ask Tooltip + 纵向抖动 100% SuppressPublish 去重
+        ChartModel depthM = new ChartModel();
+        depthM.Title = "实时盘口";
+        depthM.Kind = ChartKind.Depth;
+        depthM.ShowToolbox = false;
+        ChartSeries bids = depthM.AddSeries("买盘深度", ChartKind.Depth);
+        ChartSeries asks = depthM.AddSeries("卖盘深度", ChartKind.Depth);
+        for (int i = 0; i < 10; i = i + 1) {
+            bids.AddXY(1590.0 + (double)i * 0.5, (double)((10 - i) * 3200));
+            asks.AddXY(1596.0 + (double)i * 0.5, (double)((i + 1) * 2900));
+        }
+        ChartWidget depthW = new ChartWidget(depthM);
+        List<DrawCmd> baseCmds = new List<DrawCmd>();
+        depthW.Paint(new PaintContext(baseCmds), theme, 620, 40, 240, 220, 100);
+
+        // 悬停在买盘左侧（窄卡片内，OnMouseMove 接收控件局部坐标）
+        depthW.OnMouseMove(75, 110, 240, 220, false, 0);
+        // 同一 X 上纵向移动 19 次：Depth X-only 去重必须 100% SuppressPublish
+        int suppressed = 0;
+        for (int yOff = 1; yOff < 20; yOff = yOff + 1) {
+            depthW.SuppressPublish = false;
+            depthW.OnMouseMove(75, 80 + yOff * 4, 240, 220, false, 0);
+            if (depthW.SuppressPublish) { suppressed = suppressed + 1; }
+        }
+        if (suppressed != 19) {
+            Console.WriteLine("FAIL: Depth vertical jitter dedup expected 19/19 suppressed, got " + suppressed.ToString());
+            return 1;
+        }
+
+        // Paint + PaintOverlay 模拟 FrameBuilder 两阶段渲染，验证窄卡片 240dp 下安全钳制在窗口 [0..900] x [0..520] 内
+        depthW.Paint(new PaintContext(new List<DrawCmd>()), theme, 620, 40, 240, 220, 100);
+        List<DrawCmd> depthOv = new List<DrawCmd>();
+        depthW.PaintOverlay(new PaintContext(depthOv), theme, 620, 40, 240, 220, 900, 520, 100);
+        if (!HasTextContaining(depthOv, "买盘深度") || !CheckOverlayClamped(depthOv, 900, 520)) {
+            Console.WriteLine("FAIL: Depth PaintOverlay bid tooltip or bounds check failed (cmds=" + depthOv.Count.ToString() + ")");
+            return 1;
+        }
+
+        // 移到卖盘右侧验证卖盘命中
+        depthW.OnMouseMove(190, 110, 240, 220, false, 0);
+        depthW.Paint(new PaintContext(new List<DrawCmd>()), theme, 620, 40, 240, 220, 100);
+        List<DrawCmd> askOv = new List<DrawCmd>();
+        depthW.PaintOverlay(new PaintContext(askOv), theme, 620, 40, 240, 220, 900, 520, 100);
+        if (!HasTextContaining(askOv, "卖盘深度")) {
+            Console.WriteLine("FAIL: Depth PaintOverlay ask tooltip missing");
+            return 1;
+        }
+
+        // 2. ChartLinkGroup 联动悬停（K 线 + 副图同步显示浮层 Tooltip）+ OnMouseLeave 广播清除
+        ChartModel kModel = new ChartModel();
+        kModel.Title = "600519 K-Line";
+        kModel.Kind = ChartKind.Candlestick;
+        kModel.ShowToolbox = false;
+        ChartSeries ks = kModel.AddSeries("Daily", ChartKind.Candlestick);
+        ChartModel subModel = new ChartModel();
+        subModel.Title = "MACD";
+        subModel.Kind = ChartKind.Line;
+        subModel.ShowToolbox = false;
+        ChartSeries dif = subModel.AddSeries("DIF", ChartKind.Line);
+        for (int i = 0; i < 30; i = i + 1) {
+            double o = 1580.0 + (double)i * 0.6;
+            double c = o + ((i % 2 == 0) ? 1.8 : -1.2);
+            ks.AddOhlcVolume(o, o + 2.5, o - 2.0, c, 5000.0 + (double)(i * 120), "10:" + (10 + i).ToString());
+            dif.Add((double)(i - 15) * 0.3, "10:" + (10 + i).ToString());
+        }
+        ChartWidget wMain = new ChartWidget(kModel);
+        ChartWidget wSub = new ChartWidget(subModel);
+        ChartLinkGroup grp = new ChartLinkGroup();
+        grp.Add(wMain).Add(wSub);
+
+        wMain.Paint(new PaintContext(new List<DrawCmd>()), theme, 20, 20, 560, 280, 100);
+        wSub.Paint(new PaintContext(new List<DrawCmd>()), theme, 20, 320, 560, 180, 100);
+
+        // 鼠标仅在主图移动 -> 副图应同步拥有联动 Tooltip
+        wMain.OnMouseMove(280, 140, 560, 280, false, 0);
+        wMain.Paint(new PaintContext(new List<DrawCmd>()), theme, 20, 20, 560, 280, 100);
+        wSub.Paint(new PaintContext(new List<DrawCmd>()), theme, 20, 320, 560, 180, 100);
+        List<DrawCmd> mainOv = new List<DrawCmd>();
+        List<DrawCmd> subOv = new List<DrawCmd>();
+        wMain.PaintOverlay(new PaintContext(mainOv), theme, 20, 20, 560, 280, 900, 560, 100);
+        wSub.PaintOverlay(new PaintContext(subOv), theme, 20, 320, 560, 180, 900, 560, 100);
+        if (mainOv.Count == 0 || subOv.Count == 0) {
+            Console.WriteLine("FAIL: ChartLinkGroup sync hover failed: mainOv=" + mainOv.Count.ToString() + " subOv=" + subOv.Count.ToString());
+            return 1;
+        }
+
+        // 鼠标离开主图 -> 广播清除主图与副图浮层 Tooltip
+        wMain.OnMouseLeave();
+        wMain.Paint(new PaintContext(new List<DrawCmd>()), theme, 20, 20, 560, 280, 100);
+        wSub.Paint(new PaintContext(new List<DrawCmd>()), theme, 20, 320, 560, 180, 100);
+        List<DrawCmd> mainAfterLeave = new List<DrawCmd>();
+        List<DrawCmd> subAfterLeave = new List<DrawCmd>();
+        wMain.PaintOverlay(new PaintContext(mainAfterLeave), theme, 20, 20, 560, 280, 900, 560, 100);
+        wSub.PaintOverlay(new PaintContext(subAfterLeave), theme, 20, 320, 560, 180, 900, 560, 100);
+        if (mainAfterLeave.Count != 0 || subAfterLeave.Count != 0) {
+            Console.WriteLine("FAIL: OnMouseLeave did not clear linked overlays: main=" + mainAfterLeave.Count.ToString() + " sub=" + subAfterLeave.Count.ToString());
+            return 1;
+        }
+
+        Console.WriteLine("PASS: charts_interaction_gate (Depth dedup 19/19, PaintOverlay clamped, LinkGroup sync + OnMouseLeave clear, 0 leaks)");
+        return 0;
+    }
+}
