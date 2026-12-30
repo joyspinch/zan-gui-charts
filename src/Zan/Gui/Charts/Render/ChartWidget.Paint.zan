@@ -1,0 +1,327 @@
+using System;
+using System.Collections.Generic;
+using Zan.Gui;
+using Zan.Gui.Core;
+using Zan.Gui.Native;
+using Zan.Gui.Charts.Core;
+using Zan.Gui.Charts.Series;
+
+namespace Zan.Gui.Charts.Render;
+
+public partial class ChartWidget {
+    private void PaintStaticChrome(PaintContext ctx, Theme theme, int x, int y, int w, int h, int scale) {
+        int containerBorder = theme.ContainerBorder();
+        int rad = ChartWidget.S(theme.Radius, scale);
+        ctx.FillRoundRect(x, y, w, h, rad, theme.Surface);
+        ctx.BorderRoundRect(x, y, w, h, rad, containerBorder);
+
+        bool hasToolbox = this.Model.ShowToolbox && w > ChartWidget.S(240, scale);
+        int titleW = w - (hasToolbox ? ChartWidget.S(210, scale) : ChartWidget.S(32, scale));
+        if (titleW < ChartWidget.S(40, scale)) { titleW = w - ChartWidget.S(16, scale); }
+        int curY = y + ChartWidget.S(12, scale);
+        if (this.Model.Title != "") {
+            int tfs = ChartWidget.S(15, scale);
+            ctx.DrawText(x + ChartWidget.S(16, scale), curY, titleW, ChartWidget.S(22, scale), this.Model.Title, theme.Text, tfs, true, false);
+            curY = curY + ChartWidget.S(24, scale);
+        }
+        if (this.Model.Subtitle != "") {
+            int sfs = ChartWidget.S(11, scale);
+            ctx.DrawText(x + ChartWidget.S(16, scale), curY, titleW, ChartWidget.S(16, scale), this.Model.Subtitle, theme.Muted, sfs, false, false);
+            curY = curY + ChartWidget.S(18, scale);
+        }
+
+        this.lastLegendY = curY - y;
+        this.lastLegendH = ChartWidget.S(20, scale);
+        if (this.Model.ShowLegend && this.Model.Series.Count > 0) {
+            int lx = x + ChartWidget.S(16, scale);
+            int lfs = ChartWidget.S(11, scale);
+            int swSz = ChartWidget.S(10, scale);
+            int swY = curY + ChartWidget.S(4, scale);
+            int swRad = ChartWidget.S(3, scale);
+            int lblOffX = ChartWidget.S(14, scale);
+            int lblW = ChartWidget.S(78, scale);
+            int lblH = ChartWidget.S(18, scale);
+            int stepX = ChartWidget.S(96, scale);
+            int rightLim = x + w - ChartWidget.S(80, scale);
+            for (int i = 0; i < this.Model.Series.Count; i = i + 1) {
+                ChartSeries s = this.Model.Series[i];
+                int col = theme.Muted;
+                if (s.Visible) {
+                    if (s.Kind == ChartKind.Depth && s.Color == 0) {
+                        col = i == 0 ? this.Model.ResolveBullColor(theme.Success, theme.Danger) : this.Model.ResolveBearColor(theme.Success, theme.Danger);
+                    } else {
+                        col = this.Model.ColorFor(i, s.Color);
+                    }
+                }
+                ctx.FillRoundRect(lx, swY, swSz, swSz, swRad, col);
+                ctx.DrawText(lx + lblOffX, curY, lblW, lblH, s.Name, s.Visible ? theme.Text : theme.Muted, lfs, false, false);
+                lx = lx + stepX;
+                if (lx > rightLim) { break; }
+            }
+        }
+    }
+
+    private void PaintDynamicChrome(PaintContext ctx, Theme theme, ChartRect plot, int x, int y, int w, int h, int scale) {
+        int ctrlBorder = theme.ControlBorder();
+        // 右上角 Toolbox 工具条
+        if (this.Model.ShowToolbox && w > ChartWidget.S(240, scale)) {
+            int tfs = ChartWidget.S(10, scale);
+            string[] btns = new string[] { "复位", "线/柱", "数据", "SVG" };
+            int bx = x + w - ChartWidget.S(190, scale);
+            int step = ChartWidget.S(46, scale);
+            int bw = ChartWidget.S(42, scale);
+            int bh = ChartWidget.S(20, scale);
+            int by = y + ChartWidget.S(10, scale);
+            int brad = ChartWidget.S(4, scale);
+            int bPadY = ChartWidget.S(2, scale);
+            for (int i = 0; i < 4; i = i + 1) {
+                bool tbHot = (i == this.hoverToolboxIdx) || (i == 2 && this.Model.ShowDataView);
+                ctx.FillRoundRect(bx + i * step, by, bw, bh, brad, tbHot ? theme.RowHover : theme.BtnBg);
+                ctx.BorderRoundRect(bx + i * step, by, bw, bh, brad, tbHot ? theme.Accent : ctrlBorder);
+                ctx.DrawText(bx + i * step, by + bPadY, bw, bh - bPadY * 2, btns[i], tbHot ? theme.Text : theme.Muted, tfs, tbHot, true);
+            }
+        }
+
+        // 图例悬停反馈边框
+        if (this.hoverLegendIdx >= 0 && this.Model.ShowLegend && this.hoverLegendIdx < this.Model.Series.Count) {
+            int stepX = ChartWidget.S(96, scale);
+            int lx = x + ChartWidget.S(16, scale) + this.hoverLegendIdx * stepX;
+            int ly = y + this.lastLegendY;
+            ctx.BorderRoundRect(lx - ChartWidget.S(4, scale), ly, stepX - ChartWidget.S(4, scale), ChartWidget.S(18, scale), ChartWidget.S(4, scale), theme.Accent);
+        }
+
+        // Shift+拖拽框选区域视觉反馈
+        if (this.brushing) {
+            int bx0 = x + (this.brushStartX < this.brushCurX ? this.brushStartX : this.brushCurX);
+            int bx1 = x + (this.brushStartX > this.brushCurX ? this.brushStartX : this.brushCurX);
+            ctx.FillRect(bx0, plot.Y, bx1 - bx0, plot.H, ChartScale.WithAlpha(theme.Accent, 45));
+            ctx.BorderRoundRect(bx0, plot.Y, bx1 - bx0, plot.H, 2, theme.Accent);
+        }
+
+        // 底部 DataZoom 可视化滑块
+        if (this.Model.ShowDataZoomSlider && plot.W > ChartWidget.S(40, scale)) {
+            int zy = y + h - ChartWidget.S(22, scale);
+            int zh = ChartWidget.S(14, scale);
+            int zRad = ChartWidget.S(4, scale);
+            int zMinSpan = ChartWidget.S(10, scale);
+            int hW = ChartWidget.S(6, scale);
+            int hPad = ChartWidget.S(1, scale);
+            ctx.FillRoundRect(plot.X, zy, plot.W, zh, zRad, theme.BtnBg);
+            ctx.BorderRoundRect(plot.X, zy, plot.W, zh, zRad, ctrlBorder);
+            int sx0 = plot.X + (int)((double)plot.W * this.ZoomStart);
+            int sx1 = plot.X + (int)((double)plot.W * this.ZoomEnd);
+            if (sx1 - sx0 < zMinSpan) { sx1 = sx0 + zMinSpan; }
+            int fillAlpha = (this.hoverZoomZone == 3 || this.zoomDragMode == 3) ? 130 : 95;
+            ctx.FillRoundRect(sx0, zy + hPad, sx1 - sx0, zh - hPad * 2, ChartWidget.S(3, scale), ChartScale.WithAlpha(theme.Accent, fillAlpha));
+            int lw = (this.hoverZoomZone == 1 || this.zoomDragMode == 1) ? (hW + ChartWidget.S(2, scale)) : hW;
+            int rw = (this.hoverZoomZone == 2 || this.zoomDragMode == 2) ? (hW + ChartWidget.S(2, scale)) : hW;
+            ctx.FillRoundRect(sx0 - lw / 2, zy - hPad, lw, zh + hPad * 2, ChartWidget.S(2, scale), theme.Accent);
+            ctx.FillRoundRect(sx1 - rw / 2, zy - hPad, rw, zh + hPad * 2, ChartWidget.S(2, scale), theme.Accent);
+        }
+    }
+
+    private void PaintTooltip(PaintContext ctx, Theme theme, int boundX, int boundY, int boundW, int boundH, int scale,
+                              string hTitle, string hDetail, int hAx, int hAy, int hIdx) {
+        if (!this.Model.ShowTooltip || !this.hasHover || hTitle == "") { return; }
+        int containerBorder = theme.ContainerBorder();
+        int tfs = ChartWidget.S(11, scale);
+        int tipRad = ChartWidget.S(6, scale);
+        int tipBlur = ChartWidget.S(8, scale);
+        int tipShadowY = ChartWidget.S(2, scale);
+        int offX = ChartWidget.S(12, scale);
+        int offY = ChartWidget.S(8, scale);
+        int padX = ChartWidget.S(8, scale);
+        int padY = ChartWidget.S(4, scale);
+        int lineH = ChartWidget.S(16, scale);
+        int multiRows = 0;
+        if (hIdx >= 0 && !FinancialRenderer.HasOhlcSeries(this.Model)) {
+            for (int si = 0; si < this.Model.Series.Count; si = si + 1) {
+                ChartSeries cs = this.Model.Series[si];
+                if (cs.Visible && hIdx < cs.Points.Count) { multiRows = multiRows + 1; }
+            }
+        }
+        int maxTipW = boundW - offY * 2;
+        if (maxTipW < ChartWidget.S(80, scale)) { maxTipW = boundW; }
+        if (multiRows >= 2) {
+            int rowH = lineH;
+            int tw = ChartWidget.S(176, scale);
+            if (tw > maxTipW) { tw = maxTipW; }
+            int th = ChartWidget.S(26 + multiRows * 16, scale);
+            int tx = hAx + offX;
+            int ty = hAy - th - offY;
+            if (tx + tw > boundX + boundW - offY) { tx = hAx - tw - offX; }
+            if (tx < boundX + offY) { tx = boundX + offY; }
+            if (tx + tw > boundX + boundW - offY) { tx = boundX + boundW - tw - offY; }
+            if (ty < boundY + offY) { ty = hAy + offX; }
+            if (ty + th > boundY + boundH - offY) { ty = boundY + boundH - th - offY; }
+            if (ty < boundY + offY) { ty = boundY + offY; }
+            ctx.DropShadow(tx, ty, tw, th, tipRad, tipBlur, tipShadowY, theme.OverlayShadow);
+            ctx.FillRoundRect(tx, ty, tw, th, tipRad, theme.Bg);
+            ctx.BorderRoundRect(tx, ty, tw, th, tipRad, containerBorder);
+            string head = (hIdx < this.Model.Categories.Count && this.Model.Categories[hIdx] != "")
+                ? this.Model.Categories[hIdx] : ("#" + hIdx.ToString());
+            ctx.DrawText(tx + padX, ty + padY, tw - padX * 2, lineH, head, theme.Text, tfs, true, false);
+            int dotOffX = ChartWidget.S(12, scale);
+            int dotOffY = ChartWidget.S(7, scale);
+            int dotR = ChartWidget.S(4, scale);
+            int txtOffX = ChartWidget.S(22, scale);
+            int txtRightPad = ChartWidget.S(28, scale);
+            int curRow = 0;
+            for (int si = 0; si < this.Model.Series.Count; si = si + 1) {
+                ChartSeries cs = this.Model.Series[si];
+                if (!cs.Visible || hIdx >= cs.Points.Count) { continue; }
+                int ry = ty + ChartWidget.S(22, scale) + curRow * rowH;
+                int sc = this.Model.ColorFor(si, cs.Color);
+                ctx.FillCircle(tx + dotOffX, ry + dotOffY, dotR, sc);
+                string line = cs.Name + ": " + ChartScale.FormatValue(cs.Points[hIdx].Y, this.Model.YScale);
+                ctx.DrawText(tx + txtOffX, ry, tw - txtRightPad, rowH, line, theme.Text, tfs, false, false);
+                curRow = curRow + 1;
+            }
+        } else {
+            int twDp = (hDetail.Length > 26 || hTitle.Length > 22) ? 228 : 164;
+            int tw = ChartWidget.S(twDp, scale);
+            if (tw > maxTipW) { tw = maxTipW; }
+            int th = ChartWidget.S(44, scale);
+            int tx = hAx + offX;
+            int ty = hAy - th - offY;
+            if (tx + tw > boundX + boundW - offY) { tx = hAx - tw - offX; }
+            if (tx < boundX + offY) { tx = boundX + offY; }
+            if (tx + tw > boundX + boundW - offY) { tx = boundX + boundW - tw - offY; }
+            if (ty < boundY + offY) { ty = hAy + offX; }
+            if (ty + th > boundY + boundH - offY) { ty = boundY + boundH - th - offY; }
+            if (ty < boundY + offY) { ty = boundY + offY; }
+            ctx.DropShadow(tx, ty, tw, th, tipRad, tipBlur, tipShadowY, theme.OverlayShadow);
+            ctx.FillRoundRect(tx, ty, tw, th, tipRad, theme.Bg);
+            ctx.BorderRoundRect(tx, ty, tw, th, tipRad, containerBorder);
+            ctx.DrawText(tx + padX, ty + padY, tw - padX * 2, lineH, hTitle, theme.Text, tfs, true, false);
+            ctx.DrawText(tx + padX, ty + ChartWidget.S(22, scale), tw - padX * 2, lineH, hDetail, theme.Accent, tfs, false, false);
+        }
+    }
+
+    private void DispatchPlot(PaintContext ctx, Theme theme, ChartRect plot, int scale, bool withHover,
+                              int absHoverX, int absHoverY,
+                              out string hTitle, out string hDetail, out int hAx, out int hAy, out int hIdx) {
+        hTitle = ""; hDetail = ""; hAx = absHoverX; hAy = absHoverY; hIdx = -1;
+        ChartKind k = this.Model.Kind;
+        if (k == ChartKind.Pie || k == ChartKind.Donut || k == ChartKind.Rose || k == ChartKind.Radar
+            || k == ChartKind.PolarBar || k == ChartKind.Gauge || k == ChartKind.Funnel || k == ChartKind.Chord) {
+            PolarRenderer.Render(ctx, theme, this.Model, plot, scale, withHover, absHoverX, absHoverY, out hTitle, out hDetail, out hAx, out hAy);
+        } else if (k == ChartKind.Treemap || k == ChartKind.Sunburst || k == ChartKind.Tree
+            || k == ChartKind.Sankey || k == ChartKind.Venn || k == ChartKind.WordCloud) {
+            HierarchyRenderer.Render(ctx, theme, this.Model, plot, scale, withHover, absHoverX, absHoverY, out hTitle, out hDetail, out hAx, out hAy);
+        } else if (k == ChartKind.Heatmap || k == ChartKind.Matrix || k == ChartKind.Parallel
+            || k == ChartKind.ForceGraph || k == ChartKind.ThemeRiver || k == ChartKind.EventRiver || k == ChartKind.Calendar) {
+            FlowRenderer.Render(ctx, theme, this.Model, plot, scale, withHover, absHoverX, absHoverY, out hTitle, out hDetail, out hAx, out hAy);
+        } else if (k == ChartKind.GeoMap) {
+            GeoRenderer.Render(ctx, theme, this.Model, plot, scale, withHover, absHoverX, absHoverY, out hTitle, out hDetail, out hAx, out hAy);
+        } else {
+            CartesianRenderer.RenderWithProgress(ctx, theme, this.Model, plot, scale, this.ZoomStart, this.ZoomEnd,
+                this.AnimProgress, withHover, absHoverX, absHoverY, out hTitle, out hDetail, out hAx, out hAy, out hIdx);
+        }
+    }
+
+    public override void Paint(PaintContext ctx, Theme theme, int x, int y, int w, int h, int scale) {
+        this.tipPending = false;
+        if (w <= 16 || h <= 16) { return; }
+        this.lastWidth = w;
+        this.lastHeight = h;
+        this.lastScale = scale > 0 ? scale : 100;
+
+        ChartRect plot = ChartLayout.ComputePlotRect(this.Model, x, y, w, h, scale);
+
+        // 内联数据视图（DataView）浮层
+        if (this.Model.ShowDataView) {
+            this.PaintStaticChrome(ctx, theme, x, y, w, h, scale);
+            this.PaintDynamicChrome(ctx, theme, plot, x, y, w, h, scale);
+            int dfs = ChartWidget.S(11, scale);
+            int dvRad = ChartWidget.S(6, scale);
+            int dvRowH = ChartWidget.S(18, scale);
+            int dvPadX = ChartWidget.S(10, scale);
+            int dvPadY = ChartWidget.S(6, scale);
+            int dvLineH = ChartWidget.S(16, scale);
+            ctx.FillRoundRect(plot.X, plot.Y, plot.W, plot.H, dvRad, theme.Bg);
+            ctx.BorderRoundRect(plot.X, plot.Y, plot.W, plot.H, dvRad, theme.ContainerBorder());
+            string csv = ChartExport.ToCsv(this.Model);
+            List<string> lines = csv.Split('\n');
+            int maxL = dvRowH > 0 ? (plot.H / dvRowH) : 0;
+            if (maxL > lines.Count) { maxL = lines.Count; }
+            for (int li = 0; li < maxL; li = li + 1) {
+                ctx.DrawText(plot.X + dvPadX, plot.Y + dvPadY + li * dvRowH, plot.W - dvPadX * 2, dvLineH, lines[li], li == 0 ? theme.Accent : theme.Text, dfs, li == 0, false);
+            }
+            return;
+        }
+
+        int absHoverX = x + this.hoverX;
+        int absHoverY = y + this.hoverY;
+        string hTitle = "";
+        string hDetail = "";
+        int hAx = absHoverX;
+        int hAy = absHoverY;
+        int hIdx = -1;
+
+        bool isCart = ChartWidget.IsCartesianKind(this.Model.Kind);
+        bool canCache = this.Model.EnableBaseCache && (isCart || !this.hasHover);
+
+        if (canCache) {
+            int ptSum; int visMask;
+            this.ComputeSeriesStats(out ptSum, out visMask);
+            int flags = this.ComputeCacheFlags();
+            int themeSig = theme.Surface ^ (theme.Accent * 31) ^ (theme.Text * 131);
+            if (!this.IsBaseCacheHit(theme, x, y, w, h, scale, ptSum, visMask, flags, themeSig)) {
+                this.baseCacheCmds.Clear();
+                PaintContext baseCtx = new PaintContext(this.baseCacheCmds);
+                this.PaintStaticChrome(baseCtx, theme, x, y, w, h, scale);
+                string uT; string uD; int uX; int uY; int uI;
+                this.DispatchPlot(baseCtx, theme, plot, scale, false, 0, 0, out uT, out uD, out uX, out uY, out uI);
+                if (isCart) {
+                    double rMinY; double rMaxY; double rMaxV; int rCats;
+                    FinancialRenderer.ComputeVisibleYRange(this.Model, this.ZoomStart, this.ZoomEnd, out rMinY, out rMaxY, out rMaxV, out rCats);
+                    double nMin; double nMax; double nStep;
+                    ChartScale.NiceRange(rMinY, rMaxY, 5, out nMin, out nMax, out nStep);
+                    this.cacheNiceMinY = nMin;
+                    this.cacheNiceMaxY = nMax;
+                    this.cacheMaxVol = rMaxV;
+                }
+                this.StoreCacheKey(x, y, w, h, scale, ptSum, visMask, flags, themeSig);
+                this.BaseCacheMisses = this.BaseCacheMisses + 1;
+            } else {
+                this.BaseCacheHits = this.BaseCacheHits + 1;
+            }
+            ChartWidget.ReplayDrawCmds(ctx, this.baseCacheCmds);
+
+            // 笛卡尔/金融图悬停：零循环 O(1) 命中 + 前景十字线叠加，彻底免除基础图层重算
+            if (isCart && this.hasHover) {
+                FinancialRenderer.HitTestCartesianCached(this.Model, plot, this.ZoomStart, this.ZoomEnd,
+                    this.cacheNiceMinY, this.cacheNiceMaxY, this.cacheMaxVol,
+                    absHoverX, absHoverY, out hTitle, out hDetail, out hAx, out hAy, out hIdx);
+                if (hTitle != "") {
+                    ctx.SetClip(plot.X, plot.Y, plot.W, plot.H);
+                    ctx.DrawLine(hAx, plot.Y, hAx, plot.Y + plot.H, 1, ChartScale.WithAlpha(theme.Accent, 140));
+                    ctx.DrawLine(plot.X, hAy, plot.X + plot.W, hAy, 1, ChartScale.WithAlpha(theme.Accent, 80));
+                    ctx.FillCircle(hAx, hAy, 5, theme.Accent);
+                    ctx.ResetClip();
+                }
+            }
+        } else {
+            this.PaintStaticChrome(ctx, theme, x, y, w, h, scale);
+            this.DispatchPlot(ctx, theme, plot, scale, this.hasHover, absHoverX, absHoverY, out hTitle, out hDetail, out hAx, out hAy, out hIdx);
+        }
+
+        this.PaintDynamicChrome(ctx, theme, plot, x, y, w, h, scale);
+        if (this.Model.ShowTooltip && this.hasHover && hTitle != "") {
+            this.tipPending = true;
+            this.tipTitle = hTitle;
+            this.tipDetail = hDetail;
+            this.tipAx = hAx;
+            this.tipAy = hAy;
+            this.tipIdx = hIdx;
+        }
+    }
+
+    public override void PaintOverlay(PaintContext overlayCtx, Theme theme, int x, int y, int w, int h, int winW, int winH, int scale) {
+        if (!this.tipPending) { return; }
+        int bw = winW > 0 ? winW : (x + w);
+        int bh = winH > 0 ? winH : (y + h);
+        this.PaintTooltip(overlayCtx, theme, 0, 0, bw, bh, scale, this.tipTitle, this.tipDetail, this.tipAx, this.tipAy, this.tipIdx);
+    }
+}
