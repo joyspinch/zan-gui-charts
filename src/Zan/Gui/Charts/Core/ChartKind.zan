@@ -1,6 +1,6 @@
 namespace Zan.Gui.Charts.Core;
 
-// 图表全系列类型枚举（100% 对齐 old 分支五大族 32 种图表）。
+// 图表全系列类型枚举（涵盖五大族 38 种图表，含完整金融交易图表族）。
 public enum ChartKind {
     // 笛卡尔坐标系（12）
     Line = 0,
@@ -44,6 +44,11 @@ public enum ChartKind {
 
     // 地理与日历（2）
     GeoMap = 32,
-    Calendar = 33
-}
+    Calendar = 33,
 
+    // 金融专业扩展（4）
+    Waterfall = 34,
+    RangeArea = 35,
+    OhlcBar = 36,
+    Depth = 37
+}

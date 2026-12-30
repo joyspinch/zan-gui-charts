@@ -47,6 +47,40 @@ public class ChartSeries {
         return this;
     }
 
+    public ChartSeries AddOhlcVolume(double open, double high, double low, double close, double volume, string label = "") {
+        ChartPoint p = new ChartPoint((double)this.Points.Count, close, label);
+        p.Open = open;
+        p.High = high;
+        p.Low = low;
+        p.Close = close;
+        p.Volume = volume;
+        this.Points.Add(p);
+        return this;
+    }
+
+    public ChartSeries AddRange(double low, double high, string label = "") {
+        ChartPoint p = new ChartPoint((double)this.Points.Count, (low + high) * 0.5, label);
+        p.Low = low;
+        p.High = high;
+        this.Points.Add(p);
+        return this;
+    }
+
+    public ChartSeries AddRangeXY(double x, double low, double high, string label = "") {
+        ChartPoint p = new ChartPoint(x, (low + high) * 0.5, label);
+        p.Low = low;
+        p.High = high;
+        this.Points.Add(p);
+        return this;
+    }
+
+    public ChartSeries AddWaterfall(double delta, string label = "", bool isTotal = false) {
+        ChartPoint p = new ChartPoint((double)this.Points.Count, delta, label);
+        p.IsTotal = isTotal;
+        this.Points.Add(p);
+        return this;
+    }
+
     public ChartSeries AddBox(double min, double q1, double median, double q3, double max, string label = "") {
         ChartPoint p = new ChartPoint((double)this.Points.Count, median, label);
         p.Low = min;

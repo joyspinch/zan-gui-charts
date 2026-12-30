@@ -93,7 +93,7 @@ class Program {
             totalCmds = totalCmds + fcmds.Count;
         }
 
-        // 3. New enterprise chart features: Dual-Y, Marks, Themes, Calendar, Slider, Toolbox, LinkGroup, Stream, SVG/CSV, JSON/GeoJSON
+        // 3. Enterprise chart features: Dual-Y, Marks, Themes, Calendar, Slider, Toolbox, LinkGroup, Stream, SVG/CSV, JSON/GeoJSON
         ChartThemes.Apply(mLine, "macarons");
         ChartSeries s2 = mLine.AddSeries("Margin%", ChartKind.Line);
         s2.YAxisIndex = 1;
@@ -139,6 +139,12 @@ class Program {
         if (fromJson.Title != "Sales" || fromJson.Series.Count != 1 || fromJson.Series[0].Points.Count != 3) {
             Console.WriteLine("FAIL: ChartOptionJson"); return 1;
         }
+        ChartModel kJson = ChartOptionJson.FromJson("{\"title\":\"K\",\"series\":[{\"name\":\"BTC\",\"type\":\"kline\",\"data\":[]}]}");
+        ChartModel wfJson = ChartOptionJson.FromJson("{\"series\":[{\"name\":\"PnL\",\"type\":\"waterfall\",\"data\":[10,-4,6]}]}");
+        ChartModel dpJson = ChartOptionJson.FromJson("{\"series\":[{\"name\":\"Book\",\"type\":\"depth\",\"data\":[100,200]}]}");
+        if (kJson.Kind != ChartKind.Candlestick || wfJson.Kind != ChartKind.Waterfall || dpJson.Kind != ChartKind.Depth) {
+            Console.WriteLine("FAIL: Financial JSON ParseKind"); return 1;
+        }
         List<GeoFeature> geos = ChartOptionJson.ParseGeoJson("{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":{\"name\":\"Zone1\"},\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[0,0],[10,0],[10,10],[0,10]]]}}]}");
         if (geos.Count != 1 || geos[0].Name != "Zone1") { Console.WriteLine("FAIL: GeoJson"); return 1; }
 
@@ -167,25 +173,202 @@ class Program {
         bw.OnTick(300, 200);
         if (bw.AnimProgress != 1.0 || bw.WantsTick) { Console.WriteLine("FAIL: Anim complete"); return 1; }
 
-        // Keyboard navigation: Right steps focus, '+' zooms in, Space toggles DataView, Esc resets
-        bw.OnKeyDown(39, 0); // Right -> index 0
-        bw.OnKeyDown(39, 0); // Right -> index 1
+        bw.OnKeyDown(39, 0);
+        bw.OnKeyDown(39, 0);
         if (bw.FocusedPointIndex != 1) { Console.WriteLine("FAIL: Key Right focus=" + bw.FocusedPointIndex.ToString()); return 1; }
         List<DrawCmd> brkCmds = new List<DrawCmd>();
         bw.Paint(new PaintContext(brkCmds), theme, 0, 0, 600, 320, 100);
         totalCmds = totalCmds + brkCmds.Count;
-        bw.OnKeyDown(187, 0); // '+' zoom in
+        bw.OnKeyDown(187, 0);
         if (bw.ZoomEnd - bw.ZoomStart >= 0.99) { Console.WriteLine("FAIL: Key '+' zoom"); return 1; }
-        bw.OnKeyDown(32, 0); // Space toggle DataView
+        bw.OnKeyDown(32, 0);
         if (!mBrk.ShowDataView) { Console.WriteLine("FAIL: Key Space DataView"); return 1; }
-        bw.OnKeyDown(32, 0); // toggle back
-        bw.OnKeyDown(27, 0); // Esc reset
+        bw.OnKeyDown(32, 0);
+        bw.OnKeyDown(27, 0);
         if (bw.ZoomStart != 0.0 || bw.ZoomEnd != 1.0 || bw.FocusedPointIndex != -1) {
             Console.WriteLine("FAIL: Key Esc reset"); return 1;
         }
 
-        if (totalCmds < 100) { Console.WriteLine("FAIL: too few draw cmds=" + totalCmds.ToString()); return 1; }
-        Console.WriteLine("PASS: Zan.Gui.Charts full test (34 chart kinds, axis-break/anim/keyboard/multi-tooltip/marks/dual-Y/themes/zoom/link/stream/SVG/JSON/GeoJSON, drawCmds=" + totalCmds.ToString() + ", 0 leaks)");
+        // 5. Financial Suite Conformance (Candlestick+Volume+A-Share, OhlcBar, Waterfall, RangeArea, Depth, 8 Indicators)
+        ChartModel mFin = new ChartModel();
+        mFin.Title = "600519 K-Line";
+        mFin.Kind = ChartKind.Candlestick;
+        mFin.BullUpRed = true;
+        mFin.HollowBullCandle = true;
+        mFin.ShowVolumeSubPlot = true;
+        ChartSeries ks = mFin.AddSeries("Daily", ChartKind.Candlestick);
+        for (int i = 0; i < 40; i = i + 1) {
+            double o = 100.0 + (double)i * 0.8 + Math.Sin((double)i * 0.4) * 3.0;
+            double c = o + ((i % 3 == 0) ? -2.2 : 2.6);
+            double hi = (o > c ? o : c) + 1.8;
+            double lo = (o < c ? o : c) - 1.5;
+            ks.AddOhlcVolume(o, hi, lo, c, 1200.0 + (double)(i * 85), "D" + i.ToString());
+        }
+        ChartSeries ma5 = ChartIndicators.SMA(ks, 5);
+        ChartSeries ema10 = ChartIndicators.EMA(ks, 10);
+        List<ChartSeries> boll = ChartIndicators.BollingerBands(ks, 10, 2.0);
+        List<ChartSeries> macd = ChartIndicators.MACD(ks, 12, 26, 9);
+        ChartSeries rsi = ChartIndicators.RSI(ks, 14);
+        List<ChartSeries> kdj = ChartIndicators.KDJ(ks, 9, 3, 3);
+        ChartSeries vwap = ChartIndicators.VWAP(ks);
+        ChartSeries ha = ChartIndicators.HeikinAshi(ks);
+
+        if (ma5.Points.Count != 40 || ema10.Points.Count != 40 || boll.Count != 2 || macd.Count != 3
+            || rsi.Points.Count != 40 || kdj.Count != 3 || vwap.Points.Count != 40 || ha.Points.Count != 40) {
+            Console.WriteLine("FAIL: ChartIndicators counts"); return 1;
+        }
+        // Verify Bollinger upper >= mid >= lower
+        if (boll[0].Points[39].High < boll[1].Points[39].Y || boll[0].Points[39].Low > boll[1].Points[39].Y) {
+            Console.WriteLine("FAIL: BOLL bounds"); return 1;
+        }
+        // Verify MACD HIST == 2*(DIF - DEA)
+        double histCheck = (macd[0].Points[39].Y - macd[1].Points[39].Y) * 2.0;
+        if (Math.Abs(macd[2].Points[39].Y - histCheck) > 1e-6) {
+            Console.WriteLine("FAIL: MACD HIST formula"); return 1;
+        }
+        // Verify RSI in [0, 100] and KDJ J == 3K - 2D
+        if (rsi.Points[39].Y < 0.0 || rsi.Points[39].Y > 100.0) {
+            Console.WriteLine("FAIL: RSI range"); return 1;
+        }
+        double jCheck = 3.0 * kdj[0].Points[39].Y - 2.0 * kdj[1].Points[39].Y;
+        if (Math.Abs(kdj[2].Points[39].Y - jCheck) > 1e-6) {
+            Console.WriteLine("FAIL: KDJ J formula"); return 1;
+        }
+        // Verify Heikin-Ashi Close == (O+H+L+C)/4 and Volume preserved
+        ChartPoint kp0 = ks.Points[0];
+        double haC0 = (kp0.Open + kp0.High + kp0.Low + kp0.Close) * 0.25;
+        if (Math.Abs(ha.Points[0].Close - haC0) > 1e-6 || Math.Abs(ha.Points[0].Volume - kp0.Volume) > 1e-6) {
+            Console.WriteLine("FAIL: HeikinAshi"); return 1;
+        }
+
+        // Overlay BOLL + MA5 + VWAP on Candlestick + Volume
+        mFin.Series.Add(boll[0]);
+        mFin.Series.Add(ma5);
+        mFin.Series.Add(vwap);
+        ChartWidget finW = new ChartWidget(mFin);
+        List<DrawCmd> finCmds = new List<DrawCmd>();
+        finW.Paint(new PaintContext(finCmds), theme, 0, 0, 720, 420, 100);
+        if (finCmds.Count < 80) { Console.WriteLine("FAIL: Candlestick+Vol drawCmds=" + finCmds.Count.ToString()); return 1; }
+        totalCmds = totalCmds + finCmds.Count;
+
+        // OhlcBar
+        ChartModel mOhlc = new ChartModel();
+        mOhlc.Kind = ChartKind.OhlcBar;
+        ChartSeries os = mOhlc.AddSeries("US Bar", ChartKind.OhlcBar);
+        for (int i = 0; i < 16; i = i + 1) { os.AddOhlcVolume(50.0 + (double)i, 54.0 + (double)i, 48.0 + (double)i, 52.0 + (double)i, 500.0); }
+        List<DrawCmd> ohlcCmds = new List<DrawCmd>();
+        new ChartWidget(mOhlc).Paint(new PaintContext(ohlcCmds), theme, 0, 0, 480, 300, 100);
+        totalCmds = totalCmds + ohlcCmds.Count;
+
+        // Waterfall
+        ChartModel mWf = new ChartModel();
+        mWf.Kind = ChartKind.Waterfall;
+        mWf.AddSeries("CashFlow", ChartKind.Waterfall)
+            .AddWaterfall(120.0, "Rev")
+            .AddWaterfall(-45.0, "COGS")
+            .AddWaterfall(-25.0, "OpEx")
+            .AddWaterfall(15.0, "Other")
+            .AddWaterfall(0.0, "Net", true);
+        List<DrawCmd> wfCmds = new List<DrawCmd>();
+        new ChartWidget(mWf).Paint(new PaintContext(wfCmds), theme, 0, 0, 480, 300, 100);
+        totalCmds = totalCmds + wfCmds.Count;
+
+        // Depth (Bid/Ask Order Book)
+        ChartModel mDepth = new ChartModel();
+        mDepth.Kind = ChartKind.Depth;
+        ChartSeries bids = mDepth.AddSeries("Bids", ChartKind.Depth);
+        ChartSeries asks = mDepth.AddSeries("Asks", ChartKind.Depth);
+        for (int i = 0; i < 10; i = i + 1) {
+            bids.AddXY(90.0 + (double)i, (double)((10 - i) * 15));
+            asks.AddXY(100.0 + (double)i, (double)((i + 1) * 14));
+        }
+        List<DrawCmd> depthCmds = new List<DrawCmd>();
+        new ChartWidget(mDepth).Paint(new PaintContext(depthCmds), theme, 0, 0, 480, 300, 100);
+        totalCmds = totalCmds + depthCmds.Count;
+
+        // 6. Base-Layer Cache Hit/Miss Verification + Large-Dataset Real Benchmarks
+        if (finW.BaseCacheMisses != 1 || finW.BaseCacheHits != 0) {
+            Console.WriteLine("FAIL: Initial cache state misses=" + finW.BaseCacheMisses.ToString() + " hits=" + finW.BaseCacheHits.ToString());
+            return 1;
+        }
+        for (int h = 0; h < 20; h = h + 1) {
+            finW.OnMouseMove(120 + h * 20, 180, 720, 420, false, 0);
+            List<DrawCmd> hCmds = new List<DrawCmd>();
+            finW.Paint(new PaintContext(hCmds), theme, 0, 0, 720, 420, 100);
+        }
+        if (finW.BaseCacheMisses != 1 || finW.BaseCacheHits != 20) {
+            Console.WriteLine("FAIL: Hover cache misses=" + finW.BaseCacheMisses.ToString() + " hits=" + finW.BaseCacheHits.ToString());
+            return 1;
+        }
+        mFin.BumpDataVersion();
+        List<DrawCmd> bumpCmds = new List<DrawCmd>();
+        finW.Paint(new PaintContext(bumpCmds), theme, 0, 0, 720, 420, 100);
+        if (finW.BaseCacheMisses != 2) { Console.WriteLine("FAIL: BumpDataVersion invalidation"); return 1; }
+        finW.InvalidateCache();
+        List<DrawCmd> invCmds = new List<DrawCmd>();
+        finW.Paint(new PaintContext(invCmds), theme, 0, 0, 720, 420, 100);
+        if (finW.BaseCacheMisses != 3) { Console.WriteLine("FAIL: InvalidateCache"); return 1; }
+
+        // Benchmark A: 100,000-point Line (LTTB) initial paint + 100 cached hover frames
+        ChartModel m100k = new ChartModel();
+        m100k.Title = "100K Line";
+        m100k.Kind = ChartKind.Line;
+        ChartSeries s100k = m100k.AddSeries("Signal", ChartKind.Line);
+        for (int i = 0; i < 100000; i = i + 1) {
+            s100k.AddXY((double)i, Math.Sin((double)i * 0.002) * 50.0 + 100.0);
+        }
+        ChartWidget w100k = new ChartWidget(m100k);
+        long t0 = Stopwatch.GetTimestamp();
+        List<DrawCmd> c100k = new List<DrawCmd>();
+        w100k.Paint(new PaintContext(c100k), theme, 0, 0, 960, 480, 100);
+        double lineInitMs = Stopwatch.GetElapsedTimeMilliseconds(t0);
+
+        long t1 = Stopwatch.GetTimestamp();
+        for (int h = 0; h < 100; h = h + 1) {
+            w100k.OnMouseMove(100 + h * 7, 200, 960, 480, false, 0);
+            List<DrawCmd> hc = new List<DrawCmd>();
+            w100k.Paint(new PaintContext(hc), theme, 0, 0, 960, 480, 100);
+        }
+        double lineHoverAvgMs = Stopwatch.GetElapsedTimeMilliseconds(t1) / 100.0;
+
+        // Benchmark B: 50,000-bar Candlestick + Volume (OHLC Bucket Aggregation + Cache)
+        ChartModel m50k = new ChartModel();
+        m50k.Title = "50K K-Line";
+        m50k.Kind = ChartKind.Candlestick;
+        m50k.BullUpRed = true;
+        m50k.ShowVolumeSubPlot = true;
+        ChartSeries k50k = m50k.AddSeries("Tick", ChartKind.Candlestick);
+        double price = 100.0;
+        for (int i = 0; i < 50000; i = i + 1) {
+            double delta = ((i % 7) - 3) * 0.35;
+            double o = price;
+            double c = price + delta;
+            double hi = (o > c ? o : c) + 0.6;
+            double lo = (o < c ? o : c) - 0.5;
+            k50k.AddOhlcVolume(o, hi, lo, c, 1000.0 + (double)(i % 500) * 10.0);
+            price = c;
+        }
+        ChartWidget w50k = new ChartWidget(m50k);
+        long t2 = Stopwatch.GetTimestamp();
+        List<DrawCmd> c50k = new List<DrawCmd>();
+        w50k.Paint(new PaintContext(c50k), theme, 0, 0, 960, 480, 100);
+        double klineInitMs = Stopwatch.GetElapsedTimeMilliseconds(t2);
+
+        long t3 = Stopwatch.GetTimestamp();
+        for (int h = 0; h < 100; h = h + 1) {
+            w50k.OnMouseMove(100 + h * 7, 200, 960, 480, false, 0);
+            List<DrawCmd> hc = new List<DrawCmd>();
+            w50k.Paint(new PaintContext(hc), theme, 0, 0, 960, 480, 100);
+        }
+        double klineHoverAvgMs = Stopwatch.GetElapsedTimeMilliseconds(t3) / 100.0;
+
+        if (w50k.BaseCacheHits != 100 || w50k.BaseCacheMisses != 1) {
+            Console.WriteLine("FAIL: 50K K-line cache hits=" + w50k.BaseCacheHits.ToString()); return 1;
+        }
+
+        if (totalCmds < 200) { Console.WriteLine("FAIL: too few draw cmds=" + totalCmds.ToString()); return 1; }
+        Console.WriteLine("PASS: Zan.Gui.Charts full test (38 chart kinds, 8 financial indicators, base-cache verified, drawCmds=" + totalCmds.ToString() + ", 0 leaks)");
+        Console.WriteLine("BENCH: 100k-Line init=" + ChartScale.FormatValue(lineInitMs) + "ms, cached-hover=" + ChartScale.FormatValue(lineHoverAvgMs) + "ms/frame | 50k-KLine+Vol init=" + ChartScale.FormatValue(klineInitMs) + "ms, cached-hover=" + ChartScale.FormatValue(klineHoverAvgMs) + "ms/frame (cmds=" + c50k.Count.ToString() + ")");
         return 0;
     }
 }

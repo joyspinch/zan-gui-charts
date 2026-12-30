@@ -1,0 +1,423 @@
+using System;
+using System.Collections.Generic;
+using Zan.Gui;
+using Zan.Gui.Charts.Core;
+
+namespace Zan.Gui.Charts.Series;
+
+// 金融专业图表渲染与 O(1) 悬停命中引擎：
+// 支持 K线(Candlestick)+成交量副图、美国线(OhlcBar)、瀑布图(Waterfall)、区间带(RangeArea)、盘口深度图(Depth)，
+// 以及用于静态底层缓存命中的快速悬停查询（HitTestCartesian）。
+public static class FinancialRenderer {
+    public static bool HasOhlcSeries(ChartModel model) {
+        for (int i = 0; i < model.Series.Count; i = i + 1) {
+            ChartSeries s = model.Series[i];
+            if (s.Visible && (s.Kind == ChartKind.Candlestick || s.Kind == ChartKind.OhlcBar)) { return true; }
+        }
+        return false;
+    }
+
+    public static void ComputeVisibleYRange(ChartModel model, double zoomStart, double zoomEnd,
+                                            out double minY, out double maxY, out double maxVol, out int maxCatCount) {
+        minY = 0.0; maxY = 10.0; maxVol = 0.0;
+        bool hasAny = false;
+        maxCatCount = model.Categories.Count;
+        bool isStacked = model.Kind == ChartKind.StackedBar;
+
+        for (int si = 0; si < model.Series.Count; si = si + 1) {
+            ChartSeries s = model.Series[si];
+            if (!s.Visible) { continue; }
+            int n = s.Points.Count;
+            if (n > maxCatCount) { maxCatCount = n; }
+            if (n == 0) { continue; }
+
+            if (s.Kind == ChartKind.Waterfall) {
+                double run = 0.0;
+                for (int pi = 0; pi < n; pi = pi + 1) {
+                    ChartPoint p = s.Points[pi];
+                    double lo = run;
+                    double hi = p.IsTotal ? (run != 0.0 ? run : p.Y) : (run + p.Y);
+                    if (p.IsTotal) { lo = 0.0; }
+                    else { run = run + p.Y; }
+                    double bLo = lo < hi ? lo : hi;
+                    double bHi = lo > hi ? lo : hi;
+                    if (!hasAny) { minY = bLo; maxY = bHi; hasAny = true; }
+                    else { if (bLo < minY) { minY = bLo; } if (bHi > maxY) { maxY = bHi; } }
+                }
+                continue;
+            }
+
+            int i0 = 0; int i1 = n;
+            if (s.Kind != ChartKind.Scatter && s.Kind != ChartKind.Bubble) {
+                ChartScale.ComputeIndexWindow(n, zoomStart, zoomEnd, out i0, out i1);
+            }
+            for (int pi = i0; pi < i1; pi = pi + 1) {
+                ChartPoint p = s.Points[pi];
+                double yLo = p.Y;
+                double yHi = p.Y;
+                if (s.Kind == ChartKind.Candlestick || s.Kind == ChartKind.OhlcBar || s.Kind == ChartKind.BoxPlot || s.Kind == ChartKind.RangeArea) {
+                    yLo = p.Low;
+                    yHi = p.High;
+                } else if (s.Kind == ChartKind.ErrorBar) {
+                    yLo = p.Y - p.ErrLow;
+                    yHi = p.Y + p.ErrHigh;
+                }
+                if (p.Volume > maxVol) { maxVol = p.Volume; }
+                if (!hasAny) { minY = yLo; maxY = yHi; hasAny = true; }
+                else {
+                    if (yLo < minY) { minY = yLo; }
+                    if (yHi > maxY) { maxY = yHi; }
+                }
+            }
+        }
+
+        if (isStacked && maxCatCount > 0) {
+            int s0 = 0; int s1 = maxCatCount;
+            ChartScale.ComputeIndexWindow(maxCatCount, zoomStart, zoomEnd, out s0, out s1);
+            double stackMax = 0.0;
+            for (int pi = s0; pi < s1; pi = pi + 1) {
+                double sum = 0.0;
+                for (int si = 0; si < model.Series.Count; si = si + 1) {
+                    ChartSeries s = model.Series[si];
+                    if (s.Visible && pi < s.Points.Count && s.Points[pi].Y > 0.0) { sum = sum + s.Points[pi].Y; }
+                }
+                if (sum > stackMax) { stackMax = sum; }
+            }
+            if (stackMax > maxY) { maxY = stackMax; }
+            if (minY > 0.0) { minY = 0.0; }
+        }
+        if (model.Kind == ChartKind.Bar || model.Kind == ChartKind.GroupedBar || model.Kind == ChartKind.HorizontalBar
+            || model.Kind == ChartKind.PictorialBar || model.Kind == ChartKind.Depth) {
+            if (minY > 0.0) { minY = 0.0; }
+        }
+    }
+
+    public static void DrawCandlestickOrOhlc(PaintContext ctx, Theme theme, ChartModel model, ChartSeries s,
+                                             ChartRect pricePlot, ChartRect volPlot, bool drawVol,
+                                             double zoomStart, double zoomEnd, double niceMinY, double niceMaxY, double maxVol) {
+        int totalN = s.Points.Count;
+        if (totalN == 0) { return; }
+        int i0; int i1;
+        ChartScale.ComputeIndexWindow(totalN, zoomStart, zoomEnd, out i0, out i1);
+        int maxBuckets = pricePlot.W / 3;
+        if (maxBuckets < 8) { maxBuckets = 8; }
+        if (maxBuckets > model.DownsampleThreshold) { maxBuckets = model.DownsampleThreshold; }
+        List<ChartPoint> bars = ChartScale.DownsampleOhlcBuckets(s.Points, i0, i1, maxBuckets);
+        int n = bars.Count;
+        if (n == 0) { return; }
+
+        int bullCol = model.ResolveBullColor(theme.Success, theme.Danger);
+        int bearCol = model.ResolveBearColor(theme.Success, theme.Danger);
+        double slotWf = (double)pricePlot.W / (double)n;
+        int cw = (int)(slotWf * 0.64);
+        if (cw < 2) { cw = 2; }
+        if (cw > 28) { cw = 28; }
+        int halfW = cw / 2;
+        bool isOhlc = s.Kind == ChartKind.OhlcBar;
+
+        // 计算聚合后最大成交量（桶聚合会累加 Volume）
+        double effMaxVol = maxVol;
+        if (drawVol && bars.Count < (i1 - i0)) {
+            effMaxVol = 0.0;
+            for (int i = 0; i < n; i = i + 1) {
+                if (bars[i].Volume > effMaxVol) { effMaxVol = bars[i].Volume; }
+            }
+        }
+
+        for (int i = 0; i < n; i = i + 1) {
+            ChartPoint p = bars[i];
+            int cx = pricePlot.X + (int)(((double)i + 0.5) * slotWf);
+            int yH = (int)ChartScale.MapLinear(p.High, niceMinY, niceMaxY, (double)(pricePlot.Y + pricePlot.H), (double)pricePlot.Y);
+            int yL = (int)ChartScale.MapLinear(p.Low, niceMinY, niceMaxY, (double)(pricePlot.Y + pricePlot.H), (double)pricePlot.Y);
+            int yO = (int)ChartScale.MapLinear(p.Open, niceMinY, niceMaxY, (double)(pricePlot.Y + pricePlot.H), (double)pricePlot.Y);
+            int yC = (int)ChartScale.MapLinear(p.Close, niceMinY, niceMaxY, (double)(pricePlot.Y + pricePlot.H), (double)pricePlot.Y);
+            bool bull = p.Close >= p.Open;
+            int cCol = bull ? bullCol : bearCol;
+
+            if (isOhlc) {
+                ctx.DrawLine(cx, yH, cx, yL, 1, cCol);
+                int tick = halfW < 2 ? 2 : halfW;
+                ctx.DrawLine(cx - tick, yO, cx, yO, 2, cCol);
+                ctx.DrawLine(cx, yC, cx + tick, yC, 2, cCol);
+            } else {
+                int top = yO < yC ? yO : yC;
+                int bot = yO > yC ? yO : yC;
+                int bh = bot - top;
+                if (bh < 2) { bh = 2; bot = top + 2; }
+                if (bull && model.HollowBullCandle && cw >= 4) {
+                    if (yH < top) { ctx.DrawLine(cx, yH, cx, top, 1, cCol); }
+                    if (yL > bot) { ctx.DrawLine(cx, bot, cx, yL, 1, cCol); }
+                    ctx.BorderRoundRect(cx - halfW, top, cw, bh, 1, cCol);
+                } else {
+                    ctx.DrawLine(cx, yH, cx, yL, 1, cCol);
+                    ctx.FillRect(cx - halfW, top, cw, bh, cCol);
+                }
+            }
+
+            if (drawVol && effMaxVol > 0.0 && p.Volume > 0.0) {
+                int vh = (int)((p.Volume / effMaxVol) * (double)(volPlot.H - 4));
+                if (vh < 1) { vh = 1; }
+                int vy = volPlot.Y + volPlot.H - vh;
+                ctx.FillRect(cx - halfW, vy, cw, vh, ChartScale.WithAlpha(cCol, 155));
+            }
+        }
+    }
+
+    public static void DrawWaterfall(PaintContext ctx, Theme theme, ChartModel model, ChartSeries s, ChartRect plot,
+                                     double zoomStart, double zoomEnd, double niceMinY, double niceMaxY, double ap, int col) {
+        int totalN = s.Points.Count;
+        if (totalN == 0) { return; }
+        double[] starts = new double[totalN];
+        double[] ends = new double[totalN];
+        double run = 0.0;
+        for (int i = 0; i < totalN; i = i + 1) {
+            ChartPoint p = s.Points[i];
+            if (p.IsTotal) {
+                starts[i] = 0.0;
+                ends[i] = run != 0.0 ? run : p.Y;
+            } else {
+                starts[i] = run;
+                run = run + p.Y;
+                ends[i] = run;
+            }
+        }
+        int i0; int i1;
+        ChartScale.ComputeIndexWindow(totalN, zoomStart, zoomEnd, out i0, out i1);
+        int vis = i1 - i0;
+        if (vis <= 0) { return; }
+        int bullCol = model.ResolveBullColor(theme.Success, theme.Danger);
+        int bearCol = model.ResolveBearColor(theme.Success, theme.Danger);
+        int connCol = ChartScale.WithAlpha(theme.Muted, 140);
+        double slotWf = (double)plot.W / (double)vis;
+        int bw = (int)(slotWf * 0.62);
+        if (bw < 4) { bw = 4; }
+        int prevEndY = 0;
+        int prevRightX = 0;
+
+        for (int k = 0; k < vis; k = k + 1) {
+            int idx = i0 + k;
+            ChartPoint p = s.Points[idx];
+            double sVal = starts[idx] * ap;
+            double eVal = ends[idx] * ap;
+            int bx = plot.X + (int)(((double)k + 0.5) * slotWf) - bw / 2;
+            int y0 = (int)ChartScale.MapLinear(sVal, niceMinY, niceMaxY, (double)(plot.Y + plot.H), (double)plot.Y);
+            int y1 = (int)ChartScale.MapLinear(eVal, niceMinY, niceMaxY, (double)(plot.Y + plot.H), (double)plot.Y);
+            int ry = y1 < y0 ? y1 : y0;
+            int rh = Math.Abs(y0 - y1);
+            if (rh < 2) { rh = 2; }
+            int bCol = p.IsTotal ? col : (p.Y >= 0.0 ? bullCol : bearCol);
+            ctx.FillRoundRect(bx, ry, bw, rh, 3, bCol);
+            if (k > 0) {
+                ctx.DrawLine(prevRightX, prevEndY, bx, y0, 1, connCol);
+            }
+            prevRightX = bx + bw;
+            prevEndY = y1;
+        }
+    }
+
+    public static void DrawRangeArea(PaintContext ctx, ChartModel model, ChartSeries s, ChartRect plot,
+                                     double viewMinX, double viewMaxX, double niceMinY, double niceMaxY, double ap, int col) {
+        if (s.Points.Count < 2) { return; }
+        List<ChartPoint> pts = ChartScale.SliceByX(s.Points, viewMinX, viewMaxX, 1);
+        int n = pts.Count;
+        if (n < 2) { return; }
+        int stride = 1;
+        if (n > model.DownsampleThreshold && model.DownsampleThreshold > 2) {
+            stride = (n + model.DownsampleThreshold - 1) / model.DownsampleThreshold;
+        }
+        int cnt = (n + stride - 1) / stride;
+        if (cnt < 2) { return; }
+        int[] ux = new int[cnt];
+        int[] uy = new int[cnt];
+        int[] ly = new int[cnt];
+        double baseY = (double)(plot.Y + plot.H);
+        int outI = 0;
+        for (int i = 0; i < n && outI < cnt; i = i + stride) {
+            ChartPoint p = pts[i];
+            ux[outI] = (int)ChartScale.MapLinear(p.X, viewMinX, viewMaxX, (double)plot.X, (double)(plot.X + plot.W));
+            double rHi = ChartScale.MapValue(p.High, niceMinY, niceMaxY, baseY, (double)plot.Y, model.YScale);
+            double rLo = ChartScale.MapValue(p.Low, niceMinY, niceMaxY, baseY, (double)plot.Y, model.YScale);
+            uy[outI] = (int)(baseY + (rHi - baseY) * ap);
+            ly[outI] = (int)(baseY + (rLo - baseY) * ap);
+            outI = outI + 1;
+        }
+        int[] px = new int[outI * 2];
+        int[] py = new int[outI * 2];
+        for (int i = 0; i < outI; i = i + 1) {
+            px[i] = ux[i];
+            py[i] = uy[i];
+            px[outI * 2 - 1 - i] = ux[i];
+            py[outI * 2 - 1 - i] = ly[i];
+        }
+        ctx.FillPolygon(px, py, outI * 2, ChartScale.WithAlpha(col, 48));
+        int edgeCol = ChartScale.WithAlpha(col, 175);
+        ctx.DrawPolyline(ux, uy, outI, s.LineWidth, edgeCol);
+        ctx.DrawPolyline(ux, ly, outI, s.LineWidth, edgeCol);
+    }
+
+    public static void DrawDepth(PaintContext ctx, Theme theme, ChartModel model, ChartSeries s, int seriesIdx, ChartRect plot,
+                                 double viewMinX, double viewMaxX, double niceMinY, double niceMaxY, double ap) {
+        if (s.Points.Count < 2) { return; }
+        List<ChartPoint> pts = ChartScale.SliceByX(s.Points, viewMinX, viewMaxX, 1);
+        int n = pts.Count;
+        if (n < 2) { return; }
+        int col = s.Color != 0 ? s.Color : (seriesIdx == 0 ? model.ResolveBullColor(theme.Success, theme.Danger) : model.ResolveBearColor(theme.Success, theme.Danger));
+        int stepCount = n * 2 - 1;
+        int[] sx = new int[stepCount];
+        int[] sy = new int[stepCount];
+        double baseY = (double)(plot.Y + plot.H);
+        int k = 0;
+        for (int i = 0; i < n; i = i + 1) {
+            int px = (int)ChartScale.MapLinear(pts[i].X, viewMinX, viewMaxX, (double)plot.X, (double)(plot.X + plot.W));
+            double rY = ChartScale.MapValue(pts[i].Y, niceMinY, niceMaxY, baseY, (double)plot.Y, model.YScale);
+            int py = (int)(baseY + (rY - baseY) * ap);
+            if (i > 0) {
+                sx[k] = px;
+                sy[k] = sy[k - 1];
+                k = k + 1;
+            }
+            sx[k] = px;
+            sy[k] = py;
+            k = k + 1;
+        }
+        int[] ax = new int[k + 2];
+        int[] ay = new int[k + 2];
+        for (int i = 0; i < k; i = i + 1) { ax[i] = sx[i]; ay[i] = sy[i]; }
+        ax[k] = sx[k - 1]; ay[k] = plot.Y + plot.H;
+        ax[k + 1] = sx[0]; ay[k + 1] = plot.Y + plot.H;
+        ctx.FillPolygon(ax, ay, k + 2, ChartScale.WithAlpha(col, 68));
+        ctx.DrawPolyline(sx, sy, k, s.LineWidth, col);
+    }
+
+    // 便捷入口（未缓存 Y 范围时现场计算后命中）
+    public static void HitTestCartesian(ChartModel model, ChartRect plot, double zoomStart, double zoomEnd,
+                                        int hoverX, int hoverY,
+                                        out string hoverTitle, out string hoverDetail,
+                                        out int hoverAnchorX, out int hoverAnchorY, out int hoverIndex) {
+        double minY; double maxY; double maxVol; int maxCatCount;
+        FinancialRenderer.ComputeVisibleYRange(model, zoomStart, zoomEnd, out minY, out maxY, out maxVol, out maxCatCount);
+        double niceMinY; double niceMaxY; double stepY;
+        ChartScale.NiceRange(minY, maxY, 5, out niceMinY, out niceMaxY, out stepY);
+        FinancialRenderer.HitTestCartesianCached(model, plot, zoomStart, zoomEnd, niceMinY, niceMaxY, maxVol,
+            hoverX, hoverY, out hoverTitle, out hoverDetail, out hoverAnchorX, out hoverAnchorY, out hoverIndex);
+    }
+
+    // O(1) 级快速悬停查询（使用已缓存的 niceMinY/niceMaxY/maxVol，十万点零循环直达）
+    public static void HitTestCartesianCached(ChartModel model, ChartRect plot, double zoomStart, double zoomEnd,
+                                              double niceMinY, double niceMaxY, double maxVol,
+                                              int hoverX, int hoverY,
+                                              out string hoverTitle, out string hoverDetail,
+                                              out int hoverAnchorX, out int hoverAnchorY, out int hoverIndex) {
+        hoverTitle = "";
+        hoverDetail = "";
+        hoverAnchorX = hoverX;
+        hoverAnchorY = hoverY;
+        hoverIndex = -1;
+        if (plot.W <= 0 || plot.H <= 0) { return; }
+        if (hoverX < plot.X || hoverX > plot.X + plot.W || hoverY < plot.Y || hoverY > plot.Y + plot.H) { return; }
+
+        ChartRect pricePlot = plot;
+        if (model.ShowVolumeSubPlot && FinancialRenderer.HasOhlcSeries(model) && maxVol > 0.0 && plot.H >= 80) {
+            double vr = model.VolumeHeightRatio;
+            if (vr < 0.12) { vr = 0.12; }
+            if (vr > 0.45) { vr = 0.45; }
+            int volH = (int)((double)plot.H * vr);
+            pricePlot = new ChartRect(plot.X, plot.Y, plot.W, plot.H - volH - 6);
+        }
+
+        double normX = (double)(hoverX - pricePlot.X) / (double)pricePlot.W;
+        if (normX < 0.0) { normX = 0.0; }
+        if (normX > 1.0) { normX = 1.0; }
+
+        // 优先命中主可见系列
+        for (int si = 0; si < model.Series.Count; si = si + 1) {
+            ChartSeries s = model.Series[si];
+            if (!s.Visible || s.Points.Count == 0) { continue; }
+            int n = s.Points.Count;
+
+            if (s.Kind == ChartKind.Candlestick || s.Kind == ChartKind.OhlcBar) {
+                int i0; int i1;
+                ChartScale.ComputeIndexWindow(n, zoomStart, zoomEnd, out i0, out i1);
+                int vis = i1 - i0;
+                if (vis <= 0) { continue; }
+                int idx = i0 + (int)(normX * (double)vis);
+                if (idx >= i1) { idx = i1 - 1; }
+                ChartPoint p = s.Points[idx];
+                hoverIndex = idx;
+                hoverTitle = p.Label != "" ? p.Label : (idx < model.Categories.Count ? model.Categories[idx] : ("#" + idx.ToString()));
+                hoverDetail = "O:" + ChartScale.FormatValue(p.Open) + " H:" + ChartScale.FormatValue(p.High)
+                    + " L:" + ChartScale.FormatValue(p.Low) + " C:" + ChartScale.FormatValue(p.Close);
+                if (p.Volume > 0.0) { hoverDetail = hoverDetail + " V:" + ChartScale.FormatValue(p.Volume); }
+                hoverAnchorX = pricePlot.X + (int)(((double)(idx - i0) + 0.5) / (double)vis * (double)pricePlot.W);
+                hoverAnchorY = (int)ChartScale.MapLinear(p.Close, niceMinY, niceMaxY, (double)(pricePlot.Y + pricePlot.H), (double)pricePlot.Y);
+                return;
+            }
+
+            if (s.Kind == ChartKind.HorizontalBar) {
+                int slotH = plot.H / n;
+                if (slotH < 1) { slotH = 1; }
+                int idx = (hoverY - plot.Y) / slotH;
+                if (idx < 0) { idx = 0; }
+                if (idx >= n) { idx = n - 1; }
+                hoverIndex = idx;
+                hoverTitle = idx < model.Categories.Count ? model.Categories[idx] : s.Name;
+                hoverDetail = s.Name + ": " + ChartScale.FormatValue(s.Points[idx].Y, model.YScale);
+                hoverAnchorX = (int)ChartScale.MapLinear(s.Points[idx].Y, niceMinY, niceMaxY, (double)plot.X, (double)(plot.X + plot.W));
+                hoverAnchorY = plot.Y + idx * slotH + slotH / 2;
+                return;
+            }
+
+            if (s.Kind == ChartKind.Scatter || s.Kind == ChartKind.Bubble) {
+                double minX = s.Points[0].X; double maxX = minX;
+                for (int i = 1; i < n; i = i + 1) {
+                    if (s.Points[i].X < minX) { minX = s.Points[i].X; }
+                    if (s.Points[i].X > maxX) { maxX = s.Points[i].X; }
+                }
+                double spanX = maxX - minX;
+                double vMinX = minX + spanX * zoomStart;
+                double vMaxX = minX + spanX * zoomEnd;
+                if (vMaxX <= vMinX) { vMaxX = vMinX + 1.0; }
+                double bestD = 1e18;
+                int stride = n > 2000 ? (n / 2000) : 1;
+                for (int i = 0; i < n; i = i + stride) {
+                    int px = (int)ChartScale.MapLinear(s.Points[i].X, vMinX, vMaxX, (double)plot.X, (double)(plot.X + plot.W));
+                    int py = (int)ChartScale.MapValue(s.Points[i].Y, niceMinY, niceMaxY, (double)(plot.Y + plot.H), (double)plot.Y, model.YScale);
+                    double dx = (double)(px - hoverX);
+                    double dy = (double)(py - hoverY);
+                    double d = dx * dx + dy * dy;
+                    if (d < bestD) {
+                        bestD = d;
+                        hoverIndex = i;
+                        hoverTitle = s.Points[i].Label != "" ? s.Points[i].Label : s.Name;
+                        hoverDetail = "(" + ChartScale.FormatValue(s.Points[i].X) + ", " + ChartScale.FormatValue(s.Points[i].Y) + ")";
+                        hoverAnchorX = px;
+                        hoverAnchorY = py;
+                    }
+                }
+                return;
+            }
+
+            // 折线 / 面积 / 柱状 / 瀑布 / 区间带 / 深度图：O(1) 索引直达
+            int w0; int w1;
+            ChartScale.ComputeIndexWindow(n, zoomStart, zoomEnd, out w0, out w1);
+            int wVis = w1 - w0;
+            if (wVis <= 0) { continue; }
+            int pIdx = w0 + (int)(normX * (double)(wVis > 1 ? (wVis - 1) : 1) + 0.5);
+            if (pIdx < w0) { pIdx = w0; }
+            if (pIdx >= w1) { pIdx = w1 - 1; }
+            ChartPoint pt = s.Points[pIdx];
+            hoverIndex = pIdx;
+            hoverTitle = pt.Label != "" ? pt.Label : (pIdx < model.Categories.Count ? model.Categories[pIdx] : s.Name);
+            if (s.Kind == ChartKind.RangeArea) {
+                hoverDetail = "L:" + ChartScale.FormatValue(pt.Low) + " H:" + ChartScale.FormatValue(pt.High);
+            } else {
+                hoverDetail = s.Name + ": " + ChartScale.FormatValue(pt.Y, model.YScale);
+            }
+            hoverAnchorX = wVis > 1
+                ? (pricePlot.X + (int)((double)(pIdx - w0) / (double)(wVis - 1) * (double)pricePlot.W))
+                : (pricePlot.X + pricePlot.W / 2);
+            hoverAnchorY = (int)AxisBreakMapper.MapY(pt.Y, niceMinY, niceMaxY, (double)(pricePlot.Y + pricePlot.H), (double)pricePlot.Y, model.YScale, model.AxisBreaks);
+            return;
+        }
+    }
+}

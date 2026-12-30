@@ -1,0 +1,239 @@
+using System;
+using System.Collections.Generic;
+
+namespace Zan.Gui.Charts.Core;
+
+// 内置金融技术指标计算引擎（零外部依赖）：SMA/MA、EMA、BOLL 布林带、MACD、RSI、KDJ、VWAP、Heikin-Ashi 平均K线。
+public static class ChartIndicators {
+    private static double PriceOf(ChartPoint p) {
+        return (p.Close != 0.0 || p.Open != 0.0) ? p.Close : p.Y;
+    }
+
+    // 简单移动平均线（SMA / MA）
+    public static ChartSeries SMA(ChartSeries source, int period, string name = "", int color = 0) {
+        int p = period < 1 ? 1 : period;
+        string sName = name != "" ? name : ("MA" + p.ToString());
+        ChartSeries res = new ChartSeries(sName, ChartKind.Line, color);
+        res.LineWidth = 1;
+        int n = source.Points.Count;
+        if (n == 0) { return res; }
+        double sum = 0.0;
+        for (int i = 0; i < n; i = i + 1) {
+            sum = sum + ChartIndicators.PriceOf(source.Points[i]);
+            if (i >= p) { sum = sum - ChartIndicators.PriceOf(source.Points[i - p]); }
+            int denom = i + 1 < p ? (i + 1) : p;
+            res.AddXY(source.Points[i].X, sum / (double)denom, source.Points[i].Label);
+        }
+        return res;
+    }
+
+    // 指数移动平均线（EMA）
+    public static ChartSeries EMA(ChartSeries source, int period, string name = "", int color = 0) {
+        int p = period < 1 ? 1 : period;
+        string sName = name != "" ? name : ("EMA" + p.ToString());
+        ChartSeries res = new ChartSeries(sName, ChartKind.Line, color);
+        res.LineWidth = 1;
+        int n = source.Points.Count;
+        if (n == 0) { return res; }
+        double k = 2.0 / (double)(p + 1);
+        double ema = ChartIndicators.PriceOf(source.Points[0]);
+        for (int i = 0; i < n; i = i + 1) {
+            double v = ChartIndicators.PriceOf(source.Points[i]);
+            if (i > 0) { ema = v * k + ema * (1.0 - k); }
+            res.AddXY(source.Points[i].X, ema, source.Points[i].Label);
+        }
+        return res;
+    }
+
+    // 布林带（BOLL）：返回 [RangeArea(上下轨通道), Line(中轨)]
+    public static List<ChartSeries> BollingerBands(ChartSeries source, int period = 20, double mult = 2.0, int bandColor = 0, int midColor = 0) {
+        int p = period < 2 ? 2 : period;
+        double m = mult > 0.0 ? mult : 2.0;
+        ChartSeries band = new ChartSeries("BOLL(" + p.ToString() + ")", ChartKind.RangeArea, bandColor);
+        band.LineWidth = 1;
+        ChartSeries mid = new ChartSeries("BOLL Mid", ChartKind.Line, midColor);
+        mid.LineWidth = 1;
+        int n = source.Points.Count;
+        for (int i = 0; i < n; i = i + 1) {
+            int start = i - p + 1;
+            if (start < 0) { start = 0; }
+            int cnt = i - start + 1;
+            double sum = 0.0;
+            for (int j = start; j <= i; j = j + 1) {
+                sum = sum + ChartIndicators.PriceOf(source.Points[j]);
+            }
+            double mean = sum / (double)cnt;
+            double varSum = 0.0;
+            for (int j = start; j <= i; j = j + 1) {
+                double diff = ChartIndicators.PriceOf(source.Points[j]) - mean;
+                varSum = varSum + diff * diff;
+            }
+            double std = Math.Sqrt(varSum / (double)cnt);
+            band.AddRangeXY(source.Points[i].X, mean - m * std, mean + m * std, source.Points[i].Label);
+            mid.AddXY(source.Points[i].X, mean, source.Points[i].Label);
+        }
+        List<ChartSeries> outList = new List<ChartSeries>();
+        outList.Add(band);
+        outList.Add(mid);
+        return outList;
+    }
+
+    // MACD 指标：返回 [Line(DIF), Line(DEA), Bar(HIST = 2*(DIF-DEA))]
+    public static List<ChartSeries> MACD(ChartSeries source, int fast = 12, int slow = 26, int signal = 9) {
+        int f = fast < 1 ? 12 : fast;
+        int s = slow < f ? (f + 1) : slow;
+        int sig = signal < 1 ? 9 : signal;
+        ChartSeries dif = new ChartSeries("DIF", ChartKind.Line, unchecked((int)0xFF3B82F6U));
+        ChartSeries dea = new ChartSeries("DEA", ChartKind.Line, unchecked((int)0xFFF59E0BU));
+        ChartSeries hist = new ChartSeries("MACD", ChartKind.Bar, unchecked((int)0xFF10B981U));
+        dif.LineWidth = 1;
+        dea.LineWidth = 1;
+        int n = source.Points.Count;
+        if (n > 0) {
+            double kf = 2.0 / (double)(f + 1);
+            double ks = 2.0 / (double)(s + 1);
+            double kg = 2.0 / (double)(sig + 1);
+            double emaF = ChartIndicators.PriceOf(source.Points[0]);
+            double emaS = emaF;
+            double deaVal = 0.0;
+            for (int i = 0; i < n; i = i + 1) {
+                double v = ChartIndicators.PriceOf(source.Points[i]);
+                if (i > 0) {
+                    emaF = v * kf + emaF * (1.0 - kf);
+                    emaS = v * ks + emaS * (1.0 - ks);
+                }
+                double difVal = emaF - emaS;
+                deaVal = i == 0 ? difVal : (difVal * kg + deaVal * (1.0 - kg));
+                double histVal = (difVal - deaVal) * 2.0;
+                double px = source.Points[i].X;
+                string lbl = source.Points[i].Label;
+                dif.AddXY(px, difVal, lbl);
+                dea.AddXY(px, deaVal, lbl);
+                hist.AddXY(px, histVal, lbl);
+            }
+        }
+        List<ChartSeries> outList = new List<ChartSeries>();
+        outList.Add(dif);
+        outList.Add(dea);
+        outList.Add(hist);
+        return outList;
+    }
+
+    // Wilder 平滑相对强弱指数（RSI，范围 0..100）
+    public static ChartSeries RSI(ChartSeries source, int period = 14, string name = "", int color = 0) {
+        int p = period < 2 ? 14 : period;
+        string sName = name != "" ? name : ("RSI" + p.ToString());
+        ChartSeries res = new ChartSeries(sName, ChartKind.Line, color);
+        res.LineWidth = 1;
+        int n = source.Points.Count;
+        if (n == 0) { return res; }
+        double avgGain = 0.0;
+        double avgLoss = 0.0;
+        res.AddXY(source.Points[0].X, 50.0, source.Points[0].Label);
+        for (int i = 1; i < n; i = i + 1) {
+            double chg = ChartIndicators.PriceOf(source.Points[i]) - ChartIndicators.PriceOf(source.Points[i - 1]);
+            double gain = chg > 0.0 ? chg : 0.0;
+            double loss = chg < 0.0 ? -chg : 0.0;
+            if (i <= p) {
+                avgGain = avgGain + gain / (double)p;
+                avgLoss = avgLoss + loss / (double)p;
+            } else {
+                avgGain = (avgGain * (double)(p - 1) + gain) / (double)p;
+                avgLoss = (avgLoss * (double)(p - 1) + loss) / (double)p;
+            }
+            double rsi;
+            if (avgLoss <= 1e-12) { rsi = avgGain <= 1e-12 ? 50.0 : 100.0; }
+            else {
+                double rs = avgGain / avgLoss;
+                rsi = 100.0 - 100.0 / (1.0 + rs);
+            }
+            res.AddXY(source.Points[i].X, rsi, source.Points[i].Label);
+        }
+        return res;
+    }
+
+    // 随机指标（KDJ）：返回 [Line(K), Line(D), Line(J)]
+    public static List<ChartSeries> KDJ(ChartSeries source, int period = 9, int kSmooth = 3, int dSmooth = 3) {
+        int p = period < 2 ? 9 : period;
+        double ka = 1.0 / (double)(kSmooth > 0 ? kSmooth : 3);
+        double da = 1.0 / (double)(dSmooth > 0 ? dSmooth : 3);
+        ChartSeries sK = new ChartSeries("K", ChartKind.Line, unchecked((int)0xFF3B82F6U));
+        ChartSeries sD = new ChartSeries("D", ChartKind.Line, unchecked((int)0xFFF59E0BU));
+        ChartSeries sJ = new ChartSeries("J", ChartKind.Line, unchecked((int)0xFF8B5CF6U));
+        sK.LineWidth = 1; sD.LineWidth = 1; sJ.LineWidth = 1;
+        int n = source.Points.Count;
+        double kVal = 50.0;
+        double dVal = 50.0;
+        for (int i = 0; i < n; i = i + 1) {
+            int start = i - p + 1;
+            if (start < 0) { start = 0; }
+            double hi = source.Points[start].High != 0.0 ? source.Points[start].High : ChartIndicators.PriceOf(source.Points[start]);
+            double lo = source.Points[start].Low != 0.0 ? source.Points[start].Low : ChartIndicators.PriceOf(source.Points[start]);
+            for (int j = start; j <= i; j = j + 1) {
+                ChartPoint pt = source.Points[j];
+                double ph = pt.High != 0.0 ? pt.High : ChartIndicators.PriceOf(pt);
+                double pl = pt.Low != 0.0 ? pt.Low : ChartIndicators.PriceOf(pt);
+                if (ph > hi) { hi = ph; }
+                if (pl < lo) { lo = pl; }
+            }
+            double close = ChartIndicators.PriceOf(source.Points[i]);
+            double rsv = (hi - lo) > 1e-12 ? ((close - lo) / (hi - lo) * 100.0) : 50.0;
+            kVal = (1.0 - ka) * kVal + ka * rsv;
+            dVal = (1.0 - da) * dVal + da * kVal;
+            double jVal = 3.0 * kVal - 2.0 * dVal;
+            double px = source.Points[i].X;
+            string lbl = source.Points[i].Label;
+            sK.AddXY(px, kVal, lbl);
+            sD.AddXY(px, dVal, lbl);
+            sJ.AddXY(px, jVal, lbl);
+        }
+        List<ChartSeries> outList = new List<ChartSeries>();
+        outList.Add(sK); outList.Add(sD); outList.Add(sJ);
+        return outList;
+    }
+
+    // 成交量加权平均价（VWAP）
+    public static ChartSeries VWAP(ChartSeries source, string name = "VWAP", int color = 0) {
+        ChartSeries res = new ChartSeries(name != "" ? name : "VWAP", ChartKind.Line, color);
+        res.LineWidth = 1;
+        double cumPV = 0.0;
+        double cumV = 0.0;
+        for (int i = 0; i < source.Points.Count; i = i + 1) {
+            ChartPoint pt = source.Points[i];
+            double tp = (pt.High != 0.0 || pt.Low != 0.0)
+                ? ((pt.High + pt.Low + ChartIndicators.PriceOf(pt)) / 3.0)
+                : ChartIndicators.PriceOf(pt);
+            double vol = pt.Volume > 0.0 ? pt.Volume : 1.0;
+            cumPV = cumPV + tp * vol;
+            cumV = cumV + vol;
+            res.AddXY(pt.X, cumPV / cumV, pt.Label);
+        }
+        return res;
+    }
+
+    // 平均 K 线（Heikin-Ashi）变换，保留成交量与标签。
+    public static ChartSeries HeikinAshi(ChartSeries source, string name = "Heikin-Ashi") {
+        ChartSeries res = new ChartSeries(name != "" ? name : "Heikin-Ashi", ChartKind.Candlestick, source.Color);
+        double prevHaOpen = 0.0;
+        double prevHaClose = 0.0;
+        for (int i = 0; i < source.Points.Count; i = i + 1) {
+            ChartPoint pt = source.Points[i];
+            double o = pt.Open; double h = pt.High; double l = pt.Low; double c = pt.Close;
+            double haC = (o + h + l + c) * 0.25;
+            double haO = i == 0 ? ((o + c) * 0.5) : ((prevHaOpen + prevHaClose) * 0.5);
+            double haH = h;
+            if (haO > haH) { haH = haO; }
+            if (haC > haH) { haH = haC; }
+            double haL = l;
+            if (haO < haL) { haL = haO; }
+            if (haC < haL) { haL = haC; }
+            ChartPoint np = new ChartPoint(pt.X, haC, pt.Label);
+            np.Open = haO; np.High = haH; np.Low = haL; np.Close = haC;
+            np.Volume = pt.Volume;
+            res.Points.Add(np);
+            prevHaOpen = haO;
+            prevHaClose = haC;
+        }
+        return res;
+    }
+}

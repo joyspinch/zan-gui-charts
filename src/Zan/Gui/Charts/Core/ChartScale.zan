@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace Zan.Gui.Charts.Core;
 
-// 纯算法比例尺、坐标映射、色带插值与 LTTB 大数据降采样（零 GUI 依赖）。
+// 纯算法比例尺、坐标映射、色带插值、视口裁剪与大数据聚合降采样（零 GUI 依赖）。
 public static class ChartScale {
     public static void NiceRange(double rawMin, double rawMax, int tickCount, out double niceMin, out double niceMax, out double step) {
         if (tickCount < 2) { tickCount = 5; }
@@ -114,6 +114,128 @@ public static class ChartScale {
         if (t < 0.33) { return ChartScale.LerpColor(low, mid, t / 0.33); }
         if (t < 0.66) { return ChartScale.LerpColor(mid, warm, (t - 0.33) / 0.33); }
         return ChartScale.LerpColor(warm, hot, (t - 0.66) / 0.34);
+    }
+
+    // 根据缩放区间 [zoomStart, zoomEnd] 计算可见索引范围 [startIdx, endIdx)
+    public static void ComputeIndexWindow(int count, double zoomStart, double zoomEnd, out int startIdx, out int endIdx) {
+        if (count <= 0) { startIdx = 0; endIdx = 0; return; }
+        double zs = zoomStart < 0.0 ? 0.0 : (zoomStart > 1.0 ? 1.0 : zoomStart);
+        double ze = zoomEnd < zs ? zs : (zoomEnd > 1.0 ? 1.0 : zoomEnd);
+        startIdx = (int)Math.Floor((double)count * zs);
+        endIdx = (int)Math.Ceiling((double)count * ze);
+        if (startIdx < 0) { startIdx = 0; }
+        if (endIdx > count) { endIdx = count; }
+        if (endIdx <= startIdx) {
+            if (startIdx < count) { endIdx = startIdx + 1; }
+            else { startIdx = count - 1; endIdx = count; }
+        }
+    }
+
+    // 对有序 X 序列执行视口范围裁剪，避免对不可见区间重复计算与发射图元。
+    public static List<ChartPoint> SliceByX(List<ChartPoint> pts, double viewMinX, double viewMaxX, int padPoints = 1) {
+        int n = pts.Count;
+        if (n <= 4) { return pts; }
+        // 快速判断单调递增，支持 O(log N) 二分查找
+        bool sorted = pts[0].X <= pts[n - 1].X && pts[0].X <= pts[n / 2].X && pts[n / 2].X <= pts[n - 1].X;
+        if (sorted) {
+            int lo = 0; int hi = n;
+            while (lo < hi) {
+                int mid = (lo + hi) / 2;
+                if (pts[mid].X < viewMinX) { lo = mid + 1; } else { hi = mid; }
+            }
+            int s = lo - padPoints;
+            if (s < 0) { s = 0; }
+            lo = s; hi = n;
+            while (lo < hi) {
+                int mid = (lo + hi) / 2;
+                if (pts[mid].X <= viewMaxX) { lo = mid + 1; } else { hi = mid; }
+            }
+            int e = lo + padPoints;
+            if (e > n) { e = n; }
+            if (s == 0 && e == n) { return pts; }
+            List<ChartPoint> sliced = new List<ChartPoint>();
+            for (int i = s; i < e; i = i + 1) { sliced.Add(pts[i]); }
+            return sliced;
+        }
+        List<ChartPoint> filtered = new List<ChartPoint>();
+        for (int i = 0; i < n; i = i + 1) {
+            if (pts[i].X >= viewMinX && pts[i].X <= viewMaxX) { filtered.Add(pts[i]); }
+        }
+        return filtered.Count > 0 ? filtered : pts;
+    }
+
+    // K线 / OHLC 像素桶保真聚合（O(N)）：保留每桶首开、最高、最低、末收与成交量累加。
+    public static List<ChartPoint> DownsampleOhlcBuckets(List<ChartPoint> pts, int startIdx, int endIdx, int maxBuckets) {
+        int n = pts.Count;
+        if (startIdx < 0) { startIdx = 0; }
+        if (endIdx > n) { endIdx = n; }
+        int vis = endIdx - startIdx;
+        if (vis <= 0) { return new List<ChartPoint>(); }
+        if (maxBuckets < 2 || vis <= maxBuckets) {
+            if (startIdx == 0 && endIdx == n) { return pts; }
+            List<ChartPoint> exact = new List<ChartPoint>();
+            for (int i = startIdx; i < endIdx; i = i + 1) { exact.Add(pts[i]); }
+            return exact;
+        }
+        List<ChartPoint> outPts = new List<ChartPoint>();
+        double bucketSize = (double)vis / (double)maxBuckets;
+        for (int b = 0; b < maxBuckets; b = b + 1) {
+            int bs = startIdx + (int)Math.Floor((double)b * bucketSize);
+            int be = startIdx + (int)Math.Floor((double)(b + 1) * bucketSize);
+            if (b == maxBuckets - 1 || be > endIdx) { be = endIdx; }
+            if (be <= bs) { be = bs + 1; }
+            if (bs >= endIdx) { break; }
+            ChartPoint first = pts[bs];
+            ChartPoint last = pts[be - 1];
+            double hi = first.High;
+            double lo = first.Low;
+            double vol = 0.0;
+            for (int j = bs; j < be; j = j + 1) {
+                ChartPoint p = pts[j];
+                if (p.High > hi) { hi = p.High; }
+                if (p.Low < lo) { lo = p.Low; }
+                vol = vol + p.Volume;
+            }
+            ChartPoint agg = new ChartPoint((first.X + last.X) * 0.5, last.Close, last.Label != "" ? last.Label : first.Label);
+            agg.Open = first.Open;
+            agg.High = hi;
+            agg.Low = lo;
+            agg.Close = last.Close;
+            agg.Volume = vol;
+            outPts.Add(agg);
+        }
+        return outPts;
+    }
+
+    // 柱状图大数据集像素桶聚合（保留绝对值最大峰值的符号与均值趋势）。
+    public static List<ChartPoint> DownsampleBarBuckets(List<ChartPoint> pts, int startIdx, int endIdx, int maxBuckets) {
+        int n = pts.Count;
+        if (startIdx < 0) { startIdx = 0; }
+        if (endIdx > n) { endIdx = n; }
+        int vis = endIdx - startIdx;
+        if (vis <= 0) { return new List<ChartPoint>(); }
+        if (maxBuckets < 2 || vis <= maxBuckets) {
+            if (startIdx == 0 && endIdx == n) { return pts; }
+            List<ChartPoint> exact = new List<ChartPoint>();
+            for (int i = startIdx; i < endIdx; i = i + 1) { exact.Add(pts[i]); }
+            return exact;
+        }
+        List<ChartPoint> outPts = new List<ChartPoint>();
+        double bucketSize = (double)vis / (double)maxBuckets;
+        for (int b = 0; b < maxBuckets; b = b + 1) {
+            int bs = startIdx + (int)Math.Floor((double)b * bucketSize);
+            int be = startIdx + (int)Math.Floor((double)(b + 1) * bucketSize);
+            if (b == maxBuckets - 1 || be > endIdx) { be = endIdx; }
+            if (be <= bs) { be = bs + 1; }
+            if (bs >= endIdx) { break; }
+            double sumY = 0.0;
+            for (int j = bs; j < be; j = j + 1) { sumY = sumY + pts[j].Y; }
+            ChartPoint first = pts[bs];
+            ChartPoint last = pts[be - 1];
+            double avgY = sumY / (double)(be - bs);
+            outPts.Add(new ChartPoint((first.X + last.X) * 0.5, avgY, last.Label != "" ? last.Label : first.Label));
+        }
+        return outPts;
     }
 
     // LTTB (Largest-Triangle-Three-Buckets) 大数据保形降采样，O(N) 时间复杂度。

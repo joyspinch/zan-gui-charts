@@ -35,6 +35,37 @@ public class ChartModel {
     public bool ShowToolbox = false;
     public bool ShowDataView = false;
 
+    // 性能与缓存控制
+    public int DataVersion = 0;
+    public bool EnableBaseCache = true;
+    public int DownsampleThreshold = 2000;
+
+    // 金融 K 线 / OHLC 与成交量副图配置
+    public bool BullUpRed = false; // false=绿涨红跌(国际), true=红涨绿跌(A股)
+    public bool HollowBullCandle = false; // true=阳线空心描边
+    public int BullColor = 0; // 0=自动按主题与 BullUpRed 决定
+    public int BearColor = 0; // 0=自动按主题与 BullUpRed 决定
+    public bool ShowVolumeSubPlot = false; // K线/OHLC 下方内嵌成交量副图
+    public double VolumeHeightRatio = 0.24; // 成交量副图高度占比
+
+    public double GaugeMin = 0.0;
+    public double GaugeMax = 100.0;
+    public double GaugeValue = 0.0;
+
+    public void BumpDataVersion() {
+        this.DataVersion = this.DataVersion + 1;
+    }
+
+    public int ResolveBullColor(int successColor, int dangerColor) {
+        if (this.BullColor != 0) { return this.BullColor; }
+        return this.BullUpRed ? dangerColor : successColor;
+    }
+
+    public int ResolveBearColor(int successColor, int dangerColor) {
+        if (this.BearColor != 0) { return this.BearColor; }
+        return this.BullUpRed ? successColor : dangerColor;
+    }
+
     public bool HasSecondaryYAxis() {
         for (int i = 0; i < this.Series.Count; i = i + 1) {
             if (this.Series[i].Visible && this.Series[i].YAxisIndex == 1) { return true; }
@@ -49,10 +80,6 @@ public class ChartModel {
         this.AxisBreaks.Add(new AxisBreak(start, end, gapRatio));
         return this;
     }
-    public int DownsampleThreshold = 2000;
-    public double GaugeMin = 0.0;
-    public double GaugeMax = 100.0;
-    public double GaugeValue = 0.0;
 
     public int[] Palette = new int[] {
         unchecked((int)0xFF3B82F6U),

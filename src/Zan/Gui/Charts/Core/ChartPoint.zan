@@ -1,7 +1,7 @@
 
 namespace Zan.Gui.Charts.Core;
 
-// 通用数据点（同时覆盖折线/柱状/散点/气泡/K线 OHLC/箱线图/误差棒）。
+// 通用数据点（同时覆盖折线/柱状/散点/气泡/K线 OHLC+Volume/瀑布图/区间带/箱线图/误差棒）。
 public class ChartPoint {
     public double X;
     public double Y;
@@ -10,11 +10,13 @@ public class ChartPoint {
     public double High;
     public double Low;
     public double Close;
+    public double Volume;
     public double Q1;
     public double Median;
     public double Q3;
     public double ErrLow;
     public double ErrHigh;
+    public bool IsTotal;
     public string Label = "";
 
     public ChartPoint() { }
@@ -25,5 +27,3 @@ public class ChartPoint {
         this.Label = label != null ? label : "";
     }
 }
-
-

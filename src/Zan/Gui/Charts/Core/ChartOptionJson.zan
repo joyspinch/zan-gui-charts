@@ -39,15 +39,31 @@ public static class ChartOptionJson {
     private static ChartKind ParseKind(string t) {
         string k = t.ToLower().Trim();
         if (k == "bar") { return ChartKind.Bar; }
+        if (k == "stackedbar") { return ChartKind.StackedBar; }
+        if (k == "groupedbar") { return ChartKind.GroupedBar; }
+        if (k == "horizontalbar") { return ChartKind.HorizontalBar; }
         if (k == "area") { return ChartKind.Area; }
         if (k == "pie") { return ChartKind.Pie; }
         if (k == "donut") { return ChartKind.Donut; }
         if (k == "scatter") { return ChartKind.Scatter; }
+        if (k == "bubble") { return ChartKind.Bubble; }
+        if (k == "candlestick" || k == "kline" || k == "k") { return ChartKind.Candlestick; }
+        if (k == "ohlcbar" || k == "ohlc") { return ChartKind.OhlcBar; }
+        if (k == "waterfall") { return ChartKind.Waterfall; }
+        if (k == "rangearea" || k == "range") { return ChartKind.RangeArea; }
+        if (k == "depth") { return ChartKind.Depth; }
+        if (k == "boxplot") { return ChartKind.BoxPlot; }
+        if (k == "errorbar") { return ChartKind.ErrorBar; }
         if (k == "radar") { return ChartKind.Radar; }
         if (k == "gauge") { return ChartKind.Gauge; }
         if (k == "funnel") { return ChartKind.Funnel; }
         if (k == "heatmap") { return ChartKind.Heatmap; }
         if (k == "calendar") { return ChartKind.Calendar; }
+        if (k == "treemap") { return ChartKind.Treemap; }
+        if (k == "sunburst") { return ChartKind.Sunburst; }
+        if (k == "sankey") { return ChartKind.Sankey; }
+        if (k == "wordcloud") { return ChartKind.WordCloud; }
+        if (k == "geomap" || k == "map") { return ChartKind.GeoMap; }
         return ChartKind.Line;
     }
 
