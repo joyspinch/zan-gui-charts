@@ -79,6 +79,15 @@ public class ChartWidget : CustomWidget {
     private int hoverToolboxIdx = -1;
     private int hoverLegendIdx = -1;
     private int hoverZoomZone = 0;
+    private int lastHoverHitKey = -999999;
+    private int lastHoverZoneSig = -1;
+    // 供 PaintOverlay 在全局浮层绘制的悬停提示快照
+    private bool tipPending = false;
+    private string tipTitle = "";
+    private string tipDetail = "";
+    private int tipAx = 0;
+    private int tipAy = 0;
+    private int tipIdx = -1;
 
     private static int S(int dp, int scale) {
         int v = dp * scale / 100;
@@ -305,10 +314,15 @@ public class ChartWidget : CustomWidget {
     }
 
     public void SetExternalHoverNormX(double normX) {
-        if (normX < 0.0 || normX > 1.0) { this.hasHover = false; return; }
+        if (normX < 0.0 || normX > 1.0) {
+            this.hasHover = false;
+            this.tipPending = false;
+            return;
+        }
+        ChartRect plot = ChartLayout.ComputePlotRect(this.Model, 0, 0, this.lastWidth, this.lastHeight, this.lastScale);
         this.hasHover = true;
-        this.hoverX = (int)((double)this.lastWidth * normX);
-        this.hoverY = this.lastHeight / 2;
+        this.hoverX = plot.W > 0 ? (plot.X + (int)((double)plot.W * normX)) : (int)((double)this.lastWidth * normX);
+        this.hoverY = plot.H > 0 ? (plot.Y + plot.H / 2) : (this.lastHeight / 2);
     }
 
     public override int MeasureHeight(int maxWidthPx, int scale) {
@@ -318,17 +332,16 @@ public class ChartWidget : CustomWidget {
     public override void OnMouseMove(int localX, int localY, int widthPx, int heightPx, bool isDragging, int modifiers) {
         this.lastWidth = widthPx;
         this.lastHeight = heightPx;
+        bool wasHover = this.hasHover;
         this.hasHover = true;
         this.hoverX = localX;
         this.hoverY = localY;
 
         ChartLinkGroup? lg = this.LinkGroup;
-        if (lg != null && widthPx > 0) {
-            lg.BroadcastHover(this, (double)localX / (double)widthPx);
-        }
 
         if (this.brushing && isDragging) {
             this.brushCurX = localX;
+            this.lastHoverHitKey = -999999;
             return;
         }
         int zoomBarX = ChartWidget.S(56, this.lastScale);
@@ -351,6 +364,7 @@ public class ChartWidget : CustomWidget {
                 this.ZoomEnd = ns + span;
                 this.dragLastX = localX;
             }
+            this.lastHoverHitKey = -999999;
             if (lg != null) { lg.BroadcastZoom(this, this.ZoomStart, this.ZoomEnd); }
             return;
         }
@@ -365,6 +379,7 @@ public class ChartWidget : CustomWidget {
             this.ZoomStart = ns;
             this.ZoomEnd = ne;
             this.dragLastX = localX;
+            this.lastHoverHitKey = -999999;
             if (lg != null) { lg.BroadcastZoom(this, this.ZoomStart, this.ZoomEnd); }
             return;
         }
@@ -377,47 +392,118 @@ public class ChartWidget : CustomWidget {
         int tbStep = ChartWidget.S(46, this.lastScale);
         int tbTop = ChartWidget.S(8, this.lastScale);
         int tbBot = ChartWidget.S(30, this.lastScale);
+        bool zoneHit = false;
         if (this.Model.ShowToolbox && widthPx > ChartWidget.S(240, this.lastScale) && localY >= tbTop && localY <= tbBot && localX >= widthPx - tbW && tbStep > 0) {
             int bi = (localX - (widthPx - tbW)) / tbStep;
             if (bi >= 0 && bi < 4) {
                 this.hoverToolboxIdx = bi;
                 this.CursorKind = 1;
-                return;
+                zoneHit = true;
             }
         }
         int itemW = ChartWidget.S(96, this.lastScale);
         int legendPadL = ChartWidget.S(16, this.lastScale);
-        if (this.Model.ShowLegend && this.Model.Series.Count > 0 && itemW > 0
+        if (!zoneHit && this.Model.ShowLegend && this.Model.Series.Count > 0 && itemW > 0
             && localY >= this.lastLegendY && localY <= this.lastLegendY + this.lastLegendH && localX >= legendPadL) {
             int li = (localX - legendPadL) / itemW;
             if (li >= 0 && li < this.Model.Series.Count) {
                 this.hoverLegendIdx = li;
                 this.CursorKind = 1;
-                return;
+                zoneHit = true;
             }
         }
         int zoomHitH = ChartWidget.S(26, this.lastScale);
         int handleTol = ChartWidget.S(8, this.lastScale);
-        if (this.Model.ShowDataZoomSlider && localY >= heightPx - zoomHitH && zoomBarW > ChartWidget.S(20, this.lastScale)) {
+        if (!zoneHit && this.Model.ShowDataZoomSlider && localY >= heightPx - zoomHitH && zoomBarW > ChartWidget.S(20, this.lastScale)) {
             int x0 = zoomBarX + (int)((double)zoomBarW * this.ZoomStart);
             int x1 = zoomBarX + (int)((double)zoomBarW * this.ZoomEnd);
             if (Math.Abs(localX - x0) <= handleTol) {
                 this.hoverZoomZone = 1;
                 this.CursorKind = 3;
-                return;
-            }
-            if (Math.Abs(localX - x1) <= handleTol) {
+                zoneHit = true;
+            } else if (Math.Abs(localX - x1) <= handleTol) {
                 this.hoverZoomZone = 2;
                 this.CursorKind = 3;
-                return;
-            }
-            if (localX >= zoomBarX && localX <= zoomBarX + zoomBarW) {
+                zoneHit = true;
+            } else if (localX >= zoomBarX && localX <= zoomBarX + zoomBarW) {
                 this.hoverZoomZone = 3;
                 this.CursorKind = 6;
-                return;
+                zoneHit = true;
             }
         }
-        this.CursorKind = 5;
+        if (!zoneHit) { this.CursorKind = 5; }
+
+        // 按数据索引 / 盘口档位去重：同一根 K 线、同一档盘口或空白区内微移不触发全窗口 SyncAndPublish，消除 60-120Hz 悬停 CPU 尖峰
+        int zoneSig = (this.hoverToolboxIdx + 2) | ((this.hoverLegendIdx + 2) << 8) | (this.hoverZoomZone << 16);
+        int hitKey = -1;
+        if (ChartWidget.IsCartesianKind(this.Model.Kind)) {
+            ChartRect plot = ChartLayout.ComputePlotRect(this.Model, 0, 0, widthPx, heightPx, this.lastScale);
+            if (localX >= plot.X && localX <= plot.X + plot.W && localY >= plot.Y && localY <= plot.Y + plot.H && plot.W > 0) {
+                if (this.Model.Kind == ChartKind.Depth) {
+                    int dSi; int dPi; double dMinX; double dMaxX;
+                    if (FinancialRenderer.FindNearestDepthPoint(this.Model, plot, this.ZoomStart, this.ZoomEnd, localX, out dSi, out dPi, out dMinX, out dMaxX)) {
+                        hitKey = dSi * 1024 + dPi;
+                    }
+                } else {
+                    int totalPts = this.MaxPointCount();
+                    if (totalPts > 1 && this.Model.Kind != ChartKind.Scatter && this.Model.Kind != ChartKind.Bubble) {
+                        int sIdx = (int)(this.ZoomStart * (double)totalPts);
+                        int eIdx = (int)(this.ZoomEnd * (double)totalPts + 0.999);
+                        if (sIdx < 0) { sIdx = 0; }
+                        if (eIdx > totalPts) { eIdx = totalPts; }
+                        int visN = eIdx - sIdx;
+                        if (visN < 1) { visN = 1; }
+                        double rel = (double)(localX - plot.X) / (double)plot.W;
+                        int idx = sIdx + (int)(rel * (double)visN);
+                        if (idx < sIdx) { idx = sIdx; }
+                        if (idx >= eIdx) { idx = eIdx - 1; }
+                        hitKey = idx;
+                    } else {
+                        int stepPx = ChartWidget.S(8, this.lastScale);
+                        hitKey = ((localX - plot.X) / stepPx) * 4096 + ((localY - plot.Y) / stepPx);
+                    }
+                }
+            }
+        } else {
+            int stepPx = ChartWidget.S(8, this.lastScale);
+            hitKey = (localX / stepPx) * 4096 + (localY / stepPx);
+        }
+
+        if (wasHover && zoneSig == this.lastHoverZoneSig && hitKey == this.lastHoverHitKey) {
+            this.SuppressPublish = true;
+            return;
+        }
+        this.lastHoverZoneSig = zoneSig;
+        this.lastHoverHitKey = hitKey;
+        if (lg != null && widthPx > 0) {
+            if (hitKey >= 0 && ChartWidget.IsCartesianKind(this.Model.Kind)) {
+                ChartRect lPlot = ChartLayout.ComputePlotRect(this.Model, 0, 0, widthPx, heightPx, this.lastScale);
+                double lNorm = lPlot.W > 0 ? ((double)(localX - lPlot.X) / (double)lPlot.W) : ((double)localX / (double)widthPx);
+                if (lNorm < 0.0) { lNorm = 0.0; }
+                if (lNorm > 1.0) { lNorm = 1.0; }
+                lg.BroadcastHover(this, lNorm);
+            } else if (hitKey >= 0) {
+                lg.BroadcastHover(this, (double)localX / (double)widthPx);
+            } else {
+                lg.BroadcastHover(this, -1.0);
+            }
+        }
+    }
+
+    public override void OnMouseLeave() {
+        ChartLinkGroup? lg = this.LinkGroup;
+        if (!this.hasHover && this.hoverToolboxIdx < 0 && this.hoverLegendIdx < 0 && this.hoverZoomZone == 0) {
+            this.SuppressPublish = true;
+            return;
+        }
+        this.hasHover = false;
+        this.tipPending = false;
+        this.hoverToolboxIdx = -1;
+        this.hoverLegendIdx = -1;
+        this.hoverZoomZone = 0;
+        this.lastHoverHitKey = -999999;
+        this.lastHoverZoneSig = -1;
+        if (lg != null) { lg.BroadcastHover(this, -1.0); }
     }
 
     public override void OnMouseDown(int localX, int localY, int widthPx, int heightPx, int button, int modifiers) {
@@ -547,15 +633,18 @@ public class ChartWidget : CustomWidget {
         ctx.FillRoundRect(x, y, w, h, rad, theme.Surface);
         ctx.BorderRoundRect(x, y, w, h, rad, containerBorder);
 
+        bool hasToolbox = this.Model.ShowToolbox && w > ChartWidget.S(240, scale);
+        int titleW = w - (hasToolbox ? ChartWidget.S(210, scale) : ChartWidget.S(32, scale));
+        if (titleW < ChartWidget.S(40, scale)) { titleW = w - ChartWidget.S(16, scale); }
         int curY = y + ChartWidget.S(12, scale);
         if (this.Model.Title != "") {
             int tfs = ChartWidget.S(15, scale);
-            ctx.DrawText(x + ChartWidget.S(16, scale), curY, w - ChartWidget.S(210, scale), ChartWidget.S(22, scale), this.Model.Title, theme.Text, tfs, true, false);
+            ctx.DrawText(x + ChartWidget.S(16, scale), curY, titleW, ChartWidget.S(22, scale), this.Model.Title, theme.Text, tfs, true, false);
             curY = curY + ChartWidget.S(24, scale);
         }
         if (this.Model.Subtitle != "") {
             int sfs = ChartWidget.S(11, scale);
-            ctx.DrawText(x + ChartWidget.S(16, scale), curY, w - ChartWidget.S(210, scale), ChartWidget.S(16, scale), this.Model.Subtitle, theme.Muted, sfs, false, false);
+            ctx.DrawText(x + ChartWidget.S(16, scale), curY, titleW, ChartWidget.S(16, scale), this.Model.Subtitle, theme.Muted, sfs, false, false);
             curY = curY + ChartWidget.S(18, scale);
         }
 
@@ -574,7 +663,14 @@ public class ChartWidget : CustomWidget {
             int rightLim = x + w - ChartWidget.S(80, scale);
             for (int i = 0; i < this.Model.Series.Count; i = i + 1) {
                 ChartSeries s = this.Model.Series[i];
-                int col = s.Visible ? this.Model.ColorFor(i, s.Color) : theme.Muted;
+                int col = theme.Muted;
+                if (s.Visible) {
+                    if (s.Kind == ChartKind.Depth && s.Color == 0) {
+                        col = i == 0 ? this.Model.ResolveBullColor(theme.Success, theme.Danger) : this.Model.ResolveBearColor(theme.Success, theme.Danger);
+                    } else {
+                        col = this.Model.ColorFor(i, s.Color);
+                    }
+                }
                 ctx.FillRoundRect(lx, swY, swSz, swSz, swRad, col);
                 ctx.DrawText(lx + lblOffX, curY, lblW, lblH, s.Name, s.Visible ? theme.Text : theme.Muted, lfs, false, false);
                 lx = lx + stepX;
@@ -642,7 +738,7 @@ public class ChartWidget : CustomWidget {
         }
     }
 
-    private void PaintTooltip(PaintContext ctx, Theme theme, int x, int y, int w, int h, int scale,
+    private void PaintTooltip(PaintContext ctx, Theme theme, int boundX, int boundY, int boundW, int boundH, int scale,
                               string hTitle, string hDetail, int hAx, int hAy, int hIdx) {
         if (!this.Model.ShowTooltip || !this.hasHover || hTitle == "") { return; }
         int containerBorder = theme.ContainerBorder();
@@ -662,15 +758,21 @@ public class ChartWidget : CustomWidget {
                 if (cs.Visible && hIdx < cs.Points.Count) { multiRows = multiRows + 1; }
             }
         }
+        int maxTipW = boundW - offY * 2;
+        if (maxTipW < ChartWidget.S(80, scale)) { maxTipW = boundW; }
         if (multiRows >= 2) {
             int rowH = lineH;
             int tw = ChartWidget.S(176, scale);
+            if (tw > maxTipW) { tw = maxTipW; }
             int th = ChartWidget.S(26 + multiRows * 16, scale);
             int tx = hAx + offX;
             int ty = hAy - th - offY;
-            if (tx + tw > x + w - offY) { tx = hAx - tw - offX; }
-            if (ty < y + offY) { ty = hAy + offX; }
-            if (ty + th > y + h - offY) { ty = y + h - th - offY; }
+            if (tx + tw > boundX + boundW - offY) { tx = hAx - tw - offX; }
+            if (tx < boundX + offY) { tx = boundX + offY; }
+            if (tx + tw > boundX + boundW - offY) { tx = boundX + boundW - tw - offY; }
+            if (ty < boundY + offY) { ty = hAy + offX; }
+            if (ty + th > boundY + boundH - offY) { ty = boundY + boundH - th - offY; }
+            if (ty < boundY + offY) { ty = boundY + offY; }
             ctx.DropShadow(tx, ty, tw, th, tipRad, tipBlur, tipShadowY, theme.OverlayShadow);
             ctx.FillRoundRect(tx, ty, tw, th, tipRad, theme.Bg);
             ctx.BorderRoundRect(tx, ty, tw, th, tipRad, containerBorder);
@@ -694,14 +796,18 @@ public class ChartWidget : CustomWidget {
                 curRow = curRow + 1;
             }
         } else {
-            int twDp = hDetail.Length > 26 ? 228 : 156;
+            int twDp = (hDetail.Length > 26 || hTitle.Length > 22) ? 228 : 164;
             int tw = ChartWidget.S(twDp, scale);
+            if (tw > maxTipW) { tw = maxTipW; }
             int th = ChartWidget.S(44, scale);
             int tx = hAx + offX;
             int ty = hAy - th - offY;
-            if (tx + tw > x + w - offY) { tx = hAx - tw - offX; }
-            if (ty < y + offY) { ty = hAy + offX; }
-            if (ty + th > y + h - offY) { ty = y + h - th - offY; }
+            if (tx + tw > boundX + boundW - offY) { tx = hAx - tw - offX; }
+            if (tx < boundX + offY) { tx = boundX + offY; }
+            if (tx + tw > boundX + boundW - offY) { tx = boundX + boundW - tw - offY; }
+            if (ty < boundY + offY) { ty = hAy + offX; }
+            if (ty + th > boundY + boundH - offY) { ty = boundY + boundH - th - offY; }
+            if (ty < boundY + offY) { ty = boundY + offY; }
             ctx.DropShadow(tx, ty, tw, th, tipRad, tipBlur, tipShadowY, theme.OverlayShadow);
             ctx.FillRoundRect(tx, ty, tw, th, tipRad, theme.Bg);
             ctx.BorderRoundRect(tx, ty, tw, th, tipRad, containerBorder);
@@ -733,6 +839,7 @@ public class ChartWidget : CustomWidget {
     }
 
     public override void Paint(PaintContext ctx, Theme theme, int x, int y, int w, int h, int scale) {
+        this.tipPending = false;
         if (w <= 16 || h <= 16) { return; }
         this.lastWidth = w;
         this.lastHeight = h;
@@ -819,6 +926,20 @@ public class ChartWidget : CustomWidget {
         }
 
         this.PaintDynamicChrome(ctx, theme, plot, x, y, w, h, scale);
-        this.PaintTooltip(ctx, theme, x, y, w, h, scale, hTitle, hDetail, hAx, hAy, hIdx);
+        if (this.Model.ShowTooltip && this.hasHover && hTitle != "") {
+            this.tipPending = true;
+            this.tipTitle = hTitle;
+            this.tipDetail = hDetail;
+            this.tipAx = hAx;
+            this.tipAy = hAy;
+            this.tipIdx = hIdx;
+        }
+    }
+
+    public override void PaintOverlay(PaintContext overlayCtx, Theme theme, int x, int y, int w, int h, int winW, int winH, int scale) {
+        if (!this.tipPending) { return; }
+        int bw = winW > 0 ? winW : (x + w);
+        int bh = winH > 0 ? winH : (y + h);
+        this.PaintTooltip(overlayCtx, theme, 0, 0, bw, bh, scale, this.tipTitle, this.tipDetail, this.tipAx, this.tipAy, this.tipIdx);
     }
 }

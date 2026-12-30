@@ -302,6 +302,51 @@ public static class FinancialRenderer {
             hoverX, hoverY, out hoverTitle, out hoverDetail, out hoverAnchorX, out hoverAnchorY, out hoverIndex);
     }
 
+    // 盘口深度图（Bid / Ask）按真实价格 X 轴就近命中单档，避免误用系列索引导致左右错位或双行错配
+    public static bool FindNearestDepthPoint(ChartModel model, ChartRect plot, double zoomStart, double zoomEnd, int hoverX,
+                                             out int bestSeriesIdx, out int bestPtIdx, out double viewMinX, out double viewMaxX) {
+        bestSeriesIdx = -1;
+        bestPtIdx = -1;
+        viewMinX = 0.0;
+        viewMaxX = 1.0;
+        if (plot.W <= 0) { return false; }
+        double minX = 0.0; double maxX = 1.0; bool gotX = false;
+        for (int si = 0; si < model.Series.Count; si = si + 1) {
+            ChartSeries s = model.Series[si];
+            if (!s.Visible || s.Kind != ChartKind.Depth) { continue; }
+            for (int pi = 0; pi < s.Points.Count; pi = pi + 1) {
+                double px = s.Points[pi].X;
+                if (!gotX) { minX = px; maxX = px; gotX = true; }
+                else {
+                    if (px < minX) { minX = px; }
+                    if (px > maxX) { maxX = px; }
+                }
+            }
+        }
+        if (!gotX) { return false; }
+        double spanX = maxX - minX;
+        viewMinX = minX + spanX * zoomStart;
+        viewMaxX = minX + spanX * zoomEnd;
+        if (viewMaxX <= viewMinX) { viewMaxX = viewMinX + 1.0; }
+        double targetX = ChartScale.MapLinear((double)hoverX, (double)plot.X, (double)(plot.X + plot.W), viewMinX, viewMaxX);
+        double bestDx = 1e18;
+        for (int si = 0; si < model.Series.Count; si = si + 1) {
+            ChartSeries s = model.Series[si];
+            if (!s.Visible || s.Kind != ChartKind.Depth) { continue; }
+            for (int pi = 0; pi < s.Points.Count; pi = pi + 1) {
+                double px = s.Points[pi].X;
+                if (px < viewMinX || px > viewMaxX) { continue; }
+                double dx = Math.Abs(px - targetX);
+                if (dx < bestDx) {
+                    bestDx = dx;
+                    bestSeriesIdx = si;
+                    bestPtIdx = pi;
+                }
+            }
+        }
+        return bestSeriesIdx >= 0 && bestPtIdx >= 0;
+    }
+
     // O(1) 级快速悬停查询（使用已缓存的 niceMinY/niceMaxY/maxVol，十万点零循环直达）
     public static void HitTestCartesianCached(ChartModel model, ChartRect plot, double zoomStart, double zoomEnd,
                                               double niceMinY, double niceMaxY, double maxVol,
@@ -315,6 +360,20 @@ public static class FinancialRenderer {
         hoverIndex = -1;
         if (plot.W <= 0 || plot.H <= 0) { return; }
         if (hoverX < plot.X || hoverX > plot.X + plot.W || hoverY < plot.Y || hoverY > plot.Y + plot.H) { return; }
+
+        if (model.Kind == ChartKind.Depth) {
+            int bSi; int bPi; double vMinX; double vMaxX;
+            if (FinancialRenderer.FindNearestDepthPoint(model, plot, zoomStart, zoomEnd, hoverX, out bSi, out bPi, out vMinX, out vMaxX)) {
+                ChartSeries ds = model.Series[bSi];
+                ChartPoint dp = ds.Points[bPi];
+                hoverIndex = -1;
+                hoverTitle = ds.Name + " · " + ChartScale.FormatValue(dp.X);
+                hoverDetail = "累计挂单: " + ChartScale.FormatValue(dp.Y, model.YScale);
+                hoverAnchorX = (int)ChartScale.MapLinear(dp.X, vMinX, vMaxX, (double)plot.X, (double)(plot.X + plot.W));
+                hoverAnchorY = (int)ChartScale.MapValue(dp.Y, niceMinY, niceMaxY, (double)(plot.Y + plot.H), (double)plot.Y, model.YScale);
+            }
+            return;
+        }
 
         ChartRect pricePlot = plot;
         if (model.ShowVolumeSubPlot && FinancialRenderer.HasOhlcSeries(model) && maxVol > 0.0 && plot.H >= 80) {
