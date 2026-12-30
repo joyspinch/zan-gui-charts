@@ -335,6 +335,23 @@ public static class CartesianRenderer {
             }
         }
 
+        RenderSecondaryAxisAndMarks(ctx, theme, model, plot, scale, fs, axisCol, ticks, viewMinX, viewMaxX, niceMinY, niceMaxY);
+        if (hasHover && hoverTitle != "") {
+            ctx.DrawLine(hoverAnchorX, plot.Y, hoverAnchorX, plot.Y + plot.H, 1, ChartScale.WithAlpha(theme.Accent, 140));
+            ctx.DrawLine(plot.X, hoverAnchorY, plot.X + plot.W, hoverAnchorY, 1, ChartScale.WithAlpha(theme.Accent, 80));
+            ctx.FillCircle(hoverAnchorX, hoverAnchorY, 5, theme.Accent);
+        }
+
+        ctx.ResetClip();
+
+        if (!isHoriz && model.AxisBreaks.Count > 0) {
+            AxisBreakMapper.PaintBreakIndicators(ctx, theme, plot, niceMinY, niceMaxY, model.YScale, model.AxisBreaks);
+        }
+    }
+
+    private static void RenderSecondaryAxisAndMarks(PaintContext ctx, Theme theme, ChartModel model, ChartRect plot,
+                                                    int scale, int fs, int axisCol, int ticks,
+                                                    double viewMinX, double viewMaxX, double niceMinY, double niceMaxY) {
         // 次 Y 轴（右侧）刻度绘制
         bool hasY2 = model.HasSecondaryYAxis();
         double minY2 = 0.0; double maxY2 = 10.0; bool hasAnyY2 = false;
@@ -437,16 +454,5 @@ public static class CartesianRenderer {
             ctx.DrawText(px - 36, py - 20, 72, 16, lbl, mp.Color, fs, true, true);
         }
 
-        if (hasHover && hoverTitle != "") {
-            ctx.DrawLine(hoverAnchorX, plot.Y, hoverAnchorX, plot.Y + plot.H, 1, ChartScale.WithAlpha(theme.Accent, 140));
-            ctx.DrawLine(plot.X, hoverAnchorY, plot.X + plot.W, hoverAnchorY, 1, ChartScale.WithAlpha(theme.Accent, 80));
-            ctx.FillCircle(hoverAnchorX, hoverAnchorY, 5, theme.Accent);
-        }
-
-        ctx.ResetClip();
-
-        if (!isHoriz && model.AxisBreaks.Count > 0) {
-            AxisBreakMapper.PaintBreakIndicators(ctx, theme, plot, niceMinY, niceMaxY, model.YScale, model.AxisBreaks);
-        }
     }
 }

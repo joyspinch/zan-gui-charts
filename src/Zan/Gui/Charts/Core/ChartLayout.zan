@@ -3,37 +3,6 @@ using System.Collections.Generic;
 
 namespace Zan.Gui.Charts.Core;
 
-public struct ChartRect {
-    public int X;
-    public int Y;
-    public int W;
-    public int H;
-
-    public ChartRect(int x, int y, int w, int h) {
-        this.X = x;
-        this.Y = y;
-        this.W = w;
-        this.H = h;
-    }
-}
-
-public class LayoutNodeRect {
-    public string Name = "";
-    public double Value;
-    public int Color;
-    public int Depth;
-    public int X;
-    public int Y;
-    public int W;
-    public int H;
-}
-
-public class ForcePos {
-    public double X;
-    public double Y;
-    public double Vx;
-    public double Vy;
-}
 
 // 通用图表布局引擎（绘区计算、Treemap 切片布局、力导向图确定性弹簧布局、词云螺旋布局）。
 public static class ChartLayout {

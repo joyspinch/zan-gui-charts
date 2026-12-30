@@ -1,0 +1,87 @@
+using System.Collections.Generic;
+
+namespace Zan.Gui.Charts.Core;
+
+public class ChartModel {
+    public string Title = "";
+    public string Subtitle = "";
+    public ChartKind Kind = ChartKind.Line;
+    public ScaleKind XScale = ScaleKind.Band;
+    public ScaleKind YScale = ScaleKind.Linear;
+    public string XAxisTitle = "";
+    public string YAxisTitle = "";
+    public string Y2AxisTitle = "";
+
+    public List<string> Categories = new List<string>();
+    public List<ChartSeries> Series = new List<ChartSeries>();
+    public List<ChartMarkLine> MarkLines = new List<ChartMarkLine>();
+    public List<ChartMarkPoint> MarkPoints = new List<ChartMarkPoint>();
+    public List<ChartMarkArea> MarkAreas = new List<ChartMarkArea>();
+    public List<AxisBreak> AxisBreaks = new List<AxisBreak>();
+    public HierarchyNode? Root = null;
+    public List<GraphNode> Nodes = new List<GraphNode>();
+    public List<GraphEdge> Edges = new List<GraphEdge>();
+    public List<MatrixCell> Matrix = new List<MatrixCell>();
+    public List<string> MatrixRows = new List<string>();
+    public List<string> MatrixCols = new List<string>();
+    public List<GeoFeature> GeoFeatures = new List<GeoFeature>();
+
+    public bool ShowLegend = true;
+    public bool ShowGrid = true;
+    public bool ShowTooltip = true;
+    public bool ShowValues = false;
+    public bool EnableZoomPan = true;
+    public bool ShowDataZoomSlider = false;
+    public bool ShowToolbox = false;
+    public bool ShowDataView = false;
+
+    public bool HasSecondaryYAxis() {
+        for (int i = 0; i < this.Series.Count; i = i + 1) {
+            if (this.Series[i].Visible && this.Series[i].YAxisIndex == 1) { return true; }
+        }
+        return false;
+    }
+
+    public ChartModel AddMarkLine(ChartMarkLine ml) { this.MarkLines.Add(ml); return this; }
+    public ChartModel AddMarkPoint(ChartMarkPoint mp) { this.MarkPoints.Add(mp); return this; }
+    public ChartModel AddMarkArea(ChartMarkArea ma) { this.MarkAreas.Add(ma); return this; }
+    public ChartModel AddAxisBreak(double start, double end, double gapRatio = 0.06) {
+        this.AxisBreaks.Add(new AxisBreak(start, end, gapRatio));
+        return this;
+    }
+    public int DownsampleThreshold = 2000;
+    public double GaugeMin = 0.0;
+    public double GaugeMax = 100.0;
+    public double GaugeValue = 0.0;
+
+    public int[] Palette = new int[] {
+        unchecked((int)0xFF3B82F6U),
+        unchecked((int)0xFF10B981U),
+        unchecked((int)0xFFF59E0BU),
+        unchecked((int)0xFFEF4444U),
+        unchecked((int)0xFF8B5CF6U),
+        unchecked((int)0xFF06B6D4U),
+        unchecked((int)0xFFEC4899U),
+        unchecked((int)0xFF84CC16U),
+        unchecked((int)0xFFF97316U),
+        unchecked((int)0xFF6366F1U)
+    };
+
+    public int ColorFor(int index, int explicitColor = 0) {
+        if (explicitColor != 0) { return explicitColor; }
+        if (this.Palette.Length == 0) { return unchecked((int)0xFF3B82F6U); }
+        int i = index % this.Palette.Length;
+        if (i < 0) { i = i + this.Palette.Length; }
+        return this.Palette[i];
+    }
+
+    public ChartSeries AddSeries(string name, ChartKind kind, int color = 0) {
+        ChartSeries s = new ChartSeries(name, kind, color);
+        this.Series.Add(s);
+        return s;
+    }
+
+    public ChartSeries AddSeries(string name) {
+        return this.AddSeries(name, this.Kind, 0);
+    }
+}

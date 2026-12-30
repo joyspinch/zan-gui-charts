@@ -1,0 +1,36 @@
+
+namespace Zan.Gui.Charts.Core;
+
+// 参考线（水平 Y 值或垂直 X 索引，支持固定值或自动计算均值/最大值/最小值）
+public class ChartMarkLine {
+    public string Label = "";
+    public bool IsVertical = false;
+    public MarkValueKind ValueKind = MarkValueKind.Fixed;
+    public double Value = 0.0;
+    public int SeriesIndex = 0;
+    public int Color = unchecked((int)0xFFEF4444U);
+
+    public static ChartMarkLine Horizontal(string label, double value, int color = unchecked((int)0xFFEF4444U)) {
+        ChartMarkLine m = new ChartMarkLine();
+        m.Label = label; m.IsVertical = false; m.ValueKind = MarkValueKind.Fixed; m.Value = value; m.Color = color;
+        return m;
+    }
+
+    public static ChartMarkLine Vertical(string label, double xValue, int color = unchecked((int)0xFFF59E0BU)) {
+        ChartMarkLine m = new ChartMarkLine();
+        m.Label = label; m.IsVertical = true; m.ValueKind = MarkValueKind.Fixed; m.Value = xValue; m.Color = color;
+        return m;
+    }
+
+    public static ChartMarkLine Average(string label = "均值", int seriesIndex = 0, int color = unchecked((int)0xFF3B82F6U)) {
+        ChartMarkLine m = new ChartMarkLine();
+        m.Label = label; m.ValueKind = MarkValueKind.Average; m.SeriesIndex = seriesIndex; m.Color = color;
+        return m;
+    }
+
+    public static ChartMarkLine Max(string label = "峰值", int seriesIndex = 0, int color = unchecked((int)0xFF10B981U)) {
+        ChartMarkLine m = new ChartMarkLine();
+        m.Label = label; m.ValueKind = MarkValueKind.Max; m.SeriesIndex = seriesIndex; m.Color = color;
+        return m;
+    }
+}

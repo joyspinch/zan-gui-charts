@@ -1,0 +1,30 @@
+using System.Collections.Generic;
+
+namespace Zan.Gui.Charts.Core;
+
+public class HierarchyNode {
+    public string Name = "";
+    public double Value;
+    public int Color = 0;
+    public List<HierarchyNode> Children = new List<HierarchyNode>();
+
+    public HierarchyNode(string name, double value = 0.0, int color = 0) {
+        this.Name = name != null ? name : "";
+        this.Value = value;
+        this.Color = color;
+    }
+
+    public HierarchyNode AddChild(HierarchyNode child) {
+        this.Children.Add(child);
+        return this;
+    }
+
+    public double TotalValue() {
+        if (this.Children.Count == 0) { return this.Value > 0.0 ? this.Value : 0.0; }
+        double sum = 0.0;
+        for (int i = 0; i < this.Children.Count; i = i + 1) {
+            sum = sum + this.Children[i].TotalValue();
+        }
+        return sum > 0.0 ? sum : this.Value;
+    }
+}

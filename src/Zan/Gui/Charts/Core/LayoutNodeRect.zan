@@ -1,0 +1,13 @@
+
+namespace Zan.Gui.Charts.Core;
+
+public class LayoutNodeRect {
+    public string Name = "";
+    public double Value;
+    public int Color;
+    public int Depth;
+    public int X;
+    public int Y;
+    public int W;
+    public int H;
+}

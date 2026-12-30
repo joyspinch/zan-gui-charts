@@ -47,9 +47,3 @@ public enum ChartKind {
     Calendar = 33
 }
 
-public enum ScaleKind {
-    Linear = 0,
-    Log10 = 1,
-    Time = 2,
-    Band = 3
-}

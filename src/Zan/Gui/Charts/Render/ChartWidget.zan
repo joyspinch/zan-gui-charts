@@ -7,35 +7,6 @@ using Zan.Gui.Charts.Series;
 
 namespace Zan.Gui.Charts.Render;
 
-// 多图联动控制器（一个仪表盘中多个 ChartWidget 共享悬停与缩放区间）
-public class ChartLinkGroup {
-    public List<ChartWidget> Members = new List<ChartWidget>();
-
-    public ChartLinkGroup Add(ChartWidget w) {
-        if (!this.Members.Contains(w)) {
-            this.Members.Add(w);
-            w.LinkGroup = this;
-        }
-        return this;
-    }
-
-    public void BroadcastZoom(ChartWidget source, double zoomStart, double zoomEnd) {
-        for (int i = 0; i < this.Members.Count; i = i + 1) {
-            if (this.Members[i] != source) {
-                this.Members[i].ZoomStart = zoomStart;
-                this.Members[i].ZoomEnd = zoomEnd;
-            }
-        }
-    }
-
-    public void BroadcastHover(ChartWidget source, double normX) {
-        for (int i = 0; i < this.Members.Count; i = i + 1) {
-            if (this.Members[i] != source) {
-                this.Members[i].SetExternalHoverNormX(normX);
-            }
-        }
-    }
-}
 
 // 统一图表画布控件（Zan.Gui CustomWidget 实现）：
 // 自动继承 Theme 配色、支持全 34 种图表渲染、滚轮缩放、拖拽平移、Shift 框选局部放大、

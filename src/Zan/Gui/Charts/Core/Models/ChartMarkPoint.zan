@@ -1,0 +1,23 @@
+
+namespace Zan.Gui.Charts.Core;
+
+// 标注点（自动标出系列最大/最小值点，或指定数据点索引）
+public class ChartMarkPoint {
+    public string Label = "";
+    public MarkValueKind ValueKind = MarkValueKind.Max;
+    public int SeriesIndex = 0;
+    public int PointIndex = -1;
+    public int Color = unchecked((int)0xFF10B981U);
+
+    public static ChartMarkPoint Max(int seriesIndex = 0, string label = "Max", int color = unchecked((int)0xFF10B981U)) {
+        ChartMarkPoint p = new ChartMarkPoint();
+        p.SeriesIndex = seriesIndex; p.ValueKind = MarkValueKind.Max; p.Label = label; p.Color = color;
+        return p;
+    }
+
+    public static ChartMarkPoint Min(int seriesIndex = 0, string label = "Min", int color = unchecked((int)0xFFEF4444U)) {
+        ChartMarkPoint p = new ChartMarkPoint();
+        p.SeriesIndex = seriesIndex; p.ValueKind = MarkValueKind.Min; p.Label = label; p.Color = color;
+        return p;
+    }
+}

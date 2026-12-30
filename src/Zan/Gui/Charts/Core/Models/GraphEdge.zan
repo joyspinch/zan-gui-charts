@@ -1,0 +1,16 @@
+
+namespace Zan.Gui.Charts.Core;
+
+public class GraphEdge {
+    public int Source;
+    public int Target;
+    public double Weight = 1.0;
+    public string Label = "";
+
+    public GraphEdge(int source, int target, double weight = 1.0, string label = "") {
+        this.Source = source;
+        this.Target = target;
+        this.Weight = weight;
+        this.Label = label != null ? label : "";
+    }
+}

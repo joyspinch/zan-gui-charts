@@ -1,0 +1,16 @@
+
+namespace Zan.Gui.Charts.Core;
+
+public struct ChartRect {
+    public int X;
+    public int Y;
+    public int W;
+    public int H;
+
+    public ChartRect(int x, int y, int w, int h) {
+        this.X = x;
+        this.Y = y;
+        this.W = w;
+        this.H = h;
+    }
+}

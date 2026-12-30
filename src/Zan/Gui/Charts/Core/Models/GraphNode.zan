@@ -1,0 +1,17 @@
+
+namespace Zan.Gui.Charts.Core;
+
+public class GraphNode {
+    public string Id = "";
+    public string Label = "";
+    public double Value = 1.0;
+    public int Group = 0;
+    public int Color = 0;
+
+    public GraphNode(string id, string label = "", double value = 1.0, int group = 0) {
+        this.Id = id != null ? id : "";
+        this.Label = (label != null && label != "") ? label : this.Id;
+        this.Value = value;
+        this.Group = group;
+    }
+}

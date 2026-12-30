@@ -1,0 +1,19 @@
+
+namespace Zan.Gui.Charts.Core;
+
+// 标注区间（水平目标/告警带，或垂直时间段阴影带）
+public class ChartMarkArea {
+    public string Label = "";
+    public bool IsVertical = false;
+    public double Start = 0.0;
+    public double End = 0.0;
+    public int Color = unchecked((int)0x2610B981U);
+
+    public ChartMarkArea(string label, double start, double end, bool isVertical = false, int color = unchecked((int)0x2610B981U)) {
+        this.Label = label != null ? label : "";
+        this.Start = start;
+        this.End = end;
+        this.IsVertical = isVertical;
+        this.Color = color;
+    }
+}

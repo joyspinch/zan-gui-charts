@@ -1,0 +1,115 @@
+using System;
+using System.Collections.Generic;
+
+namespace Zan.Gui.Charts.Core;
+
+// 图表导出器（矢量 SVG + 数据 CSV）
+public static class ChartExport {
+    private static string HexRgb(int argb) {
+        int r = (argb >> 16) & 0xFF;
+        int g = (argb >> 8) & 0xFF;
+        int b = argb & 0xFF;
+        return "#" + ChartExport.ByteHex(r) + ChartExport.ByteHex(g) + ChartExport.ByteHex(b);
+    }
+
+    private static string ByteHex(int v) {
+        string digits = "0123456789ABCDEF";
+        return digits.Substring((v >> 4) & 0xF, 1) + digits.Substring(v & 0xF, 1);
+    }
+
+    private static string XmlEsc(string s) {
+        if (s == null) { return ""; }
+        return s.Replace("&", "&amp;").Replace("<", "&lt;").Replace(">", "&gt;").Replace("\"", "&quot;");
+    }
+
+    public static string ToCsv(ChartModel model) {
+        StringBuilder sb = new StringBuilder();
+        sb.Append("Category");
+        for (int si = 0; si < model.Series.Count; si = si + 1) {
+            sb.Append(",");
+            sb.Append(model.Series[si].Name);
+        }
+        sb.Append("\n");
+        int rows = model.Categories.Count;
+        for (int si = 0; si < model.Series.Count; si = si + 1) {
+            if (model.Series[si].Points.Count > rows) { rows = model.Series[si].Points.Count; }
+        }
+        for (int r = 0; r < rows; r = r + 1) {
+            string cat = r < model.Categories.Count ? model.Categories[r] : r.ToString();
+            sb.Append(cat);
+            for (int si = 0; si < model.Series.Count; si = si + 1) {
+                sb.Append(",");
+                if (r < model.Series[si].Points.Count) {
+                    sb.Append(ChartScale.FormatValue(model.Series[si].Points[r].Y));
+                }
+            }
+            sb.Append("\n");
+        }
+        return sb.ToString();
+    }
+
+    public static string ToSvg(ChartModel model, int width = 720, int height = 360) {
+        int w = width > 120 ? width : 720;
+        int h = height > 80 ? height : 360;
+        int px = 56; int py = 48; int pw = w - 80; int ph = h - 88;
+        StringBuilder sb = new StringBuilder();
+        sb.Append("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"").Append(w.ToString())
+          .Append("\" height=\"").Append(h.ToString()).Append("\" viewBox=\"0 0 ")
+          .Append(w.ToString()).Append(" ").Append(h.ToString()).Append("\">\n");
+        sb.Append("  <rect width=\"100%\" height=\"100%\" fill=\"#FFFFFF\" rx=\"8\"/>\n");
+        if (model.Title != "") {
+            sb.Append("  <text x=\"20\" y=\"28\" font-family=\"sans-serif\" font-size=\"15\" font-weight=\"bold\" fill=\"#0F172A\">")
+              .Append(ChartExport.XmlEsc(model.Title)).Append("</text>\n");
+        }
+        double minY = 0.0; double maxY = 10.0; bool first = true; int maxN = 1;
+        for (int si = 0; si < model.Series.Count; si = si + 1) {
+            ChartSeries s = model.Series[si];
+            if (!s.Visible) { continue; }
+            if (s.Points.Count > maxN) { maxN = s.Points.Count; }
+            for (int i = 0; i < s.Points.Count; i = i + 1) {
+                double yv = s.Points[i].Y;
+                if (first) { minY = yv; maxY = yv; first = false; }
+                else { if (yv < minY) { minY = yv; } if (yv > maxY) { maxY = yv; } }
+            }
+        }
+        if (minY > 0.0) { minY = 0.0; }
+        double nMin; double nMax; double step;
+        ChartScale.NiceRange(minY, maxY, 5, out nMin, out nMax, out step);
+        for (int ti = 0; ti <= 5; ti = ti + 1) {
+            int gy = py + ph - ph * ti / 5;
+            sb.Append("  <line x1=\"").Append(px.ToString()).Append("\" y1=\"").Append(gy.ToString())
+              .Append("\" x2=\"").Append((px + pw).ToString()).Append("\" y2=\"").Append(gy.ToString())
+              .Append("\" stroke=\"#E2E8F0\" stroke-width=\"1\"/>\n");
+        }
+        for (int si = 0; si < model.Series.Count; si = si + 1) {
+            ChartSeries s = model.Series[si];
+            if (!s.Visible || s.Points.Count == 0) { continue; }
+            string hex = ChartExport.HexRgb(model.ColorFor(si, s.Color));
+            if (s.Kind == ChartKind.Bar || s.Kind == ChartKind.GroupedBar || s.Kind == ChartKind.StackedBar) {
+                int slotW = pw / (s.Points.Count > 0 ? s.Points.Count : 1);
+                int bw = slotW * 6 / 10;
+                if (bw < 4) { bw = 4; }
+                for (int i = 0; i < s.Points.Count; i = i + 1) {
+                    int bx = px + i * slotW + (slotW - bw) / 2;
+                    int by = (int)ChartScale.MapLinear(s.Points[i].Y, nMin, nMax, (double)(py + ph), (double)py);
+                    int bh = py + ph - by;
+                    if (bh < 2) { bh = 2; }
+                    sb.Append("  <rect x=\"").Append(bx.ToString()).Append("\" y=\"").Append(by.ToString())
+                      .Append("\" width=\"").Append(bw.ToString()).Append("\" height=\"").Append(bh.ToString())
+                      .Append("\" fill=\"").Append(hex).Append("\" rx=\"2\"/>\n");
+                }
+            } else {
+                sb.Append("  <polyline fill=\"none\" stroke=\"").Append(hex).Append("\" stroke-width=\"2\" points=\"");
+                for (int i = 0; i < s.Points.Count; i = i + 1) {
+                    int sx = maxN > 1 ? (px + pw * i / (maxN - 1)) : (px + pw / 2);
+                    int sy = (int)ChartScale.MapLinear(s.Points[i].Y, nMin, nMax, (double)(py + ph), (double)py);
+                    if (i > 0) { sb.Append(" "); }
+                    sb.Append(sx.ToString()).Append(",").Append(sy.ToString());
+                }
+                sb.Append("\"/>\n");
+            }
+        }
+        sb.Append("</svg>\n");
+        return sb.ToString();
+    }
+}

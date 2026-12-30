@@ -1,0 +1,84 @@
+using System.Collections.Generic;
+using Zan.Gui;
+
+namespace Zan.Gui.Charts.Core;
+
+// 断轴坐标映射器与锯齿断轴指示器绘制器
+public static class AxisBreakMapper {
+    public static double MapY(double value, double minVal, double maxVal, double outBottom, double outTop,
+                              ScaleKind scale, List<AxisBreak> breaks) {
+        if (breaks == null || breaks.Count == 0 || scale != ScaleKind.Linear || maxVal <= minVal) {
+            return ChartScale.MapValue(value, minVal, maxVal, outBottom, outTop, scale);
+        }
+        double totalRaw = maxVal - minVal;
+        double removedSpan = 0.0;
+        double totalGapRatio = 0.0;
+        for (int i = 0; i < breaks.Count; i = i + 1) {
+            AxisBreak b = breaks[i];
+            double lo = b.Start > minVal ? b.Start : minVal;
+            double hi = b.End < maxVal ? b.End : maxVal;
+            if (hi > lo) {
+                removedSpan = removedSpan + (hi - lo);
+                totalGapRatio = totalGapRatio + b.GapRatio;
+            }
+        }
+        double activeRaw = totalRaw - removedSpan;
+        if (activeRaw <= 1e-9 || totalGapRatio >= 0.85) {
+            return ChartScale.MapValue(value, minVal, maxVal, outBottom, outTop, scale);
+        }
+        double activeRatio = 1.0 - totalGapRatio;
+
+        double clamped = value;
+        if (clamped < minVal) { clamped = minVal; }
+        if (clamped > maxVal) { clamped = maxVal; }
+
+        double accActive = clamped - minVal;
+        double accGap = 0.0;
+        for (int i = 0; i < breaks.Count; i = i + 1) {
+            AxisBreak b = breaks[i];
+            double lo = b.Start > minVal ? b.Start : minVal;
+            double hi = b.End < maxVal ? b.End : maxVal;
+            if (hi <= lo) { continue; }
+            if (clamped >= hi) {
+                accActive = accActive - (hi - lo);
+                accGap = accGap + b.GapRatio;
+            } else if (clamped > lo) {
+                double frac = (clamped - lo) / (hi - lo);
+                accActive = accActive - (clamped - lo);
+                accGap = accGap + b.GapRatio * frac;
+            }
+        }
+        double norm = (accActive / activeRaw) * activeRatio + accGap;
+        if (norm < 0.0) { norm = 0.0; }
+        if (norm > 1.0) { norm = 1.0; }
+        return outBottom + (outTop - outBottom) * norm;
+    }
+
+    public static void PaintBreakIndicators(PaintContext ctx, Theme theme, ChartRect plot,
+                                            double minVal, double maxVal, ScaleKind scale, List<AxisBreak> breaks) {
+        if (breaks == null || breaks.Count == 0 || scale != ScaleKind.Linear || maxVal <= minVal) { return; }
+        int bandBg = ChartScale.WithAlpha(theme.Surface, 220);
+        int zigCol = theme.Muted;
+        for (int i = 0; i < breaks.Count; i = i + 1) {
+            AxisBreak b = breaks[i];
+            if (b.End <= minVal || b.Start >= maxVal) { continue; }
+            double mid = (b.Start + b.End) * 0.5;
+            int my = (int)AxisBreakMapper.MapY(mid, minVal, maxVal, (double)(plot.Y + plot.H), (double)plot.Y, scale, breaks);
+            // 断轴浅色遮罩条与 Y 轴锯齿标记
+            ctx.FillRect(plot.X - 6, my - 4, plot.W + 6, 8, bandBg);
+            ctx.DrawLine(plot.X - 8, my - 3, plot.X + 4, my - 6, 1, zigCol);
+            ctx.DrawLine(plot.X - 8, my + 3, plot.X + 4, my, 1, zigCol);
+            int stepX = 16;
+            int curX = plot.X;
+            while (curX < plot.X + plot.W) {
+                int nx = curX + stepX / 2;
+                int nx2 = curX + stepX;
+                if (nx > plot.X + plot.W) { nx = plot.X + plot.W; }
+                if (nx2 > plot.X + plot.W) { nx2 = plot.X + plot.W; }
+                ctx.DrawLine(curX, my, nx, my - 3, 1, ChartScale.WithAlpha(zigCol, 150));
+                ctx.DrawLine(nx, my - 3, nx2, my, 1, ChartScale.WithAlpha(zigCol, 150));
+                curX = curX + stepX;
+            }
+        }
+    }
+}

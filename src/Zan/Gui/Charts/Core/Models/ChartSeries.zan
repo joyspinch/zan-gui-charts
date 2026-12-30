@@ -1,0 +1,68 @@
+using System.Collections.Generic;
+
+namespace Zan.Gui.Charts.Core;
+
+public class ChartSeries {
+    public string Name = "";
+    public ChartKind Kind = ChartKind.Line;
+    public int Color = 0; // 0 = 自动取主题调色板
+    public int LineWidth = 2;
+    public bool Smooth = false;
+    public bool FillArea = false;
+    public bool Visible = true;
+    public int YAxisIndex = 0;
+    public string StackGroup = "";
+    public List<ChartPoint> Points = new List<ChartPoint>();
+
+    public ChartSeries(string name, ChartKind kind = ChartKind.Line, int color = 0) {
+        this.Name = name != null ? name : "";
+        this.Kind = kind;
+        this.Color = color;
+    }
+
+    public ChartSeries Add(double y, string label = "") {
+        this.Points.Add(new ChartPoint((double)this.Points.Count, y, label));
+        return this;
+    }
+
+    public ChartSeries AddXY(double x, double y, string label = "") {
+        this.Points.Add(new ChartPoint(x, y, label));
+        return this;
+    }
+
+    public ChartSeries AddBubble(double x, double y, double size, string label = "") {
+        ChartPoint p = new ChartPoint(x, y, label);
+        p.Size = size;
+        this.Points.Add(p);
+        return this;
+    }
+
+    public ChartSeries AddOhlc(double open, double high, double low, double close, string label = "") {
+        ChartPoint p = new ChartPoint((double)this.Points.Count, close, label);
+        p.Open = open;
+        p.High = high;
+        p.Low = low;
+        p.Close = close;
+        this.Points.Add(p);
+        return this;
+    }
+
+    public ChartSeries AddBox(double min, double q1, double median, double q3, double max, string label = "") {
+        ChartPoint p = new ChartPoint((double)this.Points.Count, median, label);
+        p.Low = min;
+        p.Q1 = q1;
+        p.Median = median;
+        p.Q3 = q3;
+        p.High = max;
+        this.Points.Add(p);
+        return this;
+    }
+
+    public ChartSeries AddError(double y, double errLow, double errHigh, string label = "") {
+        ChartPoint p = new ChartPoint((double)this.Points.Count, y, label);
+        p.ErrLow = errLow;
+        p.ErrHigh = errHigh;
+        this.Points.Add(p);
+        return this;
+    }
+}

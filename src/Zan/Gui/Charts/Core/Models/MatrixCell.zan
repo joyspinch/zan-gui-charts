@@ -1,0 +1,16 @@
+
+namespace Zan.Gui.Charts.Core;
+
+public class MatrixCell {
+    public int Row;
+    public int Col;
+    public double Value;
+    public string Label = "";
+
+    public MatrixCell(int row, int col, double value, string label = "") {
+        this.Row = row;
+        this.Col = col;
+        this.Value = value;
+        this.Label = label != null ? label : "";
+    }
+}

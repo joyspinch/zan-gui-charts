@@ -1,0 +1,17 @@
+
+namespace Zan.Gui.Charts.Core;
+
+public class GeoFeature {
+    public string Name = "";
+    public double Value;
+    public double[] Lons = new double[0];
+    public double[] Lats = new double[0];
+    public int Color = 0;
+
+    public GeoFeature(string name, double value, double[] lons, double[] lats) {
+        this.Name = name != null ? name : "";
+        this.Value = value;
+        this.Lons = lons;
+        this.Lats = lats;
+    }
+}

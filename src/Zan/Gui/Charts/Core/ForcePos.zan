@@ -1,0 +1,9 @@
+
+namespace Zan.Gui.Charts.Core;
+
+public class ForcePos {
+    public double X;
+    public double Y;
+    public double Vx;
+    public double Vy;
+}
