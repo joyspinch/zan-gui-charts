@@ -1,0 +1,30 @@
+using Zan.Gui.Core;
+using Zan.Gui.Charts.Core;
+
+namespace Zan.Gui.Charts.Render;
+
+// 布局树中的图表。模型、缩放、动画和绘图缓存均由同一视图持有。
+public class Chart : Node {
+    public Chart() : base(NodeKind.Custom) {
+        this.Widget = new ChartWidget();
+    }
+
+    public Chart(ChartModel model) : base(NodeKind.Custom) {
+        this.Widget = new ChartWidget(model);
+    }
+
+    public Chart(ChartWidget view) : base(NodeKind.Custom) {
+        this.Widget = view;
+    }
+
+    public ChartWidget View { get { return (ChartWidget)this.Widget!; } }
+    public ChartModel Model { get { return this.View.Model; } }
+
+    // 使用窗口物理像素（ContextMenuEvent.X/Y），返回十字线对应的原始数据索引。
+    public bool HitTestCartesianIndex(int x, int y, out int index) {
+        index = -1;
+        if (!this.Visible || this.Disabled || this.Widget == null || this.W <= 16 || this.H <= 16
+            || x < this.X || y < this.Y || x >= this.X + this.W || y >= this.Y + this.H) { return false; }
+        return this.View.TryCartesianIndex(x - this.X, y - this.Y, this.W, this.H, out index);
+    }
+}

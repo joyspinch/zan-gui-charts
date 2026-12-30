@@ -1,13 +1,14 @@
 # Zan.Gui.Charts
 
-高性能原生图表控件包，基于 `Zan.Gui` `CustomWidget` 构建，覆盖 34 种图表类型、多图联动、断轴映射、平滑入场/切换过渡动画、键盘导航与多系列十字线对比 Tooltip。
+高性能原生图表控件包，通过 `Chart : Node` 直接加入 Zan.Gui 布局树，覆盖 38 种图表类型、多图联动、断轴映射、平滑入场/切换过渡动画、键盘导航与多系列十字线对比 Tooltip。
 
-## 支持图表类型（34 种）
+## 支持图表类型（38 种）
 
 - **笛卡尔系（12 种）**：`Line`、`Area`、`Bar`、`StackedBar`、`GroupedBar`、`HorizontalBar`、`Scatter`、`Bubble`、`Candlestick`、`BoxPlot`、`ErrorBar`、`PictorialBar`
 - **极坐标与仪表（8 种）**：`Pie`、`Donut`、`Rose`、`Radar`、`PolarBar`、`Gauge`、`Funnel`、`Chord`
 - **层级与流向（6 种）**：`Treemap`、`Sunburst`、`Tree`、`Sankey`、`Venn`、`WordCloud`
 - **矩阵、时序与地理（8 种）**：`Heatmap`、`Matrix`、`Parallel`、`ForceGraph`、`ThemeRiver`、`EventRiver`、`Calendar`、`GeoMap`
+- **金融扩展（4 种）**：`Waterfall`、`RangeArea`、`OhlcBar`、`Depth`
 
 ## 核心特性
 
@@ -26,6 +27,7 @@
 ## 快速示例
 
 ```csharp
+using Zan.Gui.Core;
 using Zan.Gui.Charts.Core;
 using Zan.Gui.Charts.Render;
 
@@ -38,6 +40,12 @@ model.AddAxisBreak(250.0, 900.0, 0.08);
 model.ShowToolbox = true;
 model.ShowDataZoomSlider = true;
 
-ChartWidget chart = new ChartWidget(model);
-chart.TriggerAnimation();
+Node root = new Node(NodeKind.Column);
+Chart chart = new Chart(model);
+root.Add(chart);
+chart.View.TriggerAnimation();
 ```
+
+`Chart` 支持节点样式、布局及 `OnContextMenu` 冒泡。可用 `new Chart()` 创建空图，或用 `new Chart(existingWidget)` 复用已有视图。通过 `chart.Model` 访问数据，`chart.View` 控制缩放、缓存与动画。联动组可直接调用 `group.Add(chart)`。
+
+`chart.HitTestCartesianIndex(e.X, e.Y, out index)` 接收窗口物理像素，按当前缩放返回十字线对应的数据索引。绘图区外、数据视图、深度图及非笛卡尔图返回 `false` 和 `-1`，仍可使用节点右键事件。

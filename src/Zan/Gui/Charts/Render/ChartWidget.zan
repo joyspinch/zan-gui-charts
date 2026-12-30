@@ -117,6 +117,16 @@ public class ChartWidget : CustomWidget {
             || k == ChartKind.Calendar || k == ChartKind.GeoMap);
     }
 
+    internal bool TryCartesianIndex(int x, int y, int width, int height, out int index) {
+        index = -1;
+        if (this.Model.ShowDataView || this.Model.Kind == ChartKind.Depth || !ChartWidget.IsCartesianKind(this.Model.Kind)) { return false; }
+        ChartRect plot = ChartLayout.ComputePlotRect(this.Model, 0, 0, width, height, this.lastScale);
+        string title; string detail; int ax; int ay;
+        FinancialRenderer.HitTestCartesian(this.Model, plot, this.ZoomStart, this.ZoomEnd,
+            x, y, out title, out detail, out ax, out ay, out index);
+        return index >= 0;
+    }
+
     private int ComputeCacheFlags() {
         int f = 0;
         if (this.Model.ShowLegend) { f = f | 1; }

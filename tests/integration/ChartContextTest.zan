@@ -1,0 +1,53 @@
+using System;
+using Zan.Gui;
+using Zan.Gui.Core;
+using Zan.Gui.Charts.Core;
+using Zan.Gui.Charts.Render;
+
+namespace Zan.Gui.Tests;
+
+class ChartContextTest {
+    static int Main() {
+        ChartModel model = new ChartModel();
+        model.Kind = ChartKind.Bar;
+        model.AddSeries("季", ChartKind.Bar).Add(20).Add(40).Add(60).Add(80);
+        Chart chart = new Chart(model);
+        ChartWidget existing = new ChartWidget(model);
+        Chart second = new Chart(existing);
+        ChartLinkGroup group = new ChartLinkGroup();
+        group.Add(chart).Add(second).Add(existing);
+        if (chart.Model != model || second.View != existing || group.Members.Count != 2) { return 1; }
+        Node root = new Node(NodeKind.Column);
+        root.Add(chart);
+        Window win = new Window();
+        win.Show = false;
+        win.SetRoot(root);
+        int hits = 0;
+        int fallback = 0;
+        root.OnContextMenu = (ContextMenuEvent e) => { fallback++; };
+        chart.OnContextMenu = (ContextMenuEvent e) => {
+            Chart? target = e.CurrentTarget as Chart;
+            int idx = -1;
+            if (target != null && target.HitTestCartesianIndex(e.X, e.Y, out idx) && idx == 2) {
+                hits++;
+                e.Handled = true;
+            }
+        };
+        int[] scales = new int[] { 100, 125, 150, 200 };
+        foreach (int scale in scales) {
+            win.Scale = scale;
+            chart.View.ZoomStart = 0.5;
+            win.SyncAndPublish();
+            hits = 0; fallback = 0;
+            chart.X = 30; chart.Y = 20; chart.W = 400 * scale / 100; chart.H = 240 * scale / 100;
+            win.HandleRightClick(30 + 120 * scale / 100, 20 + 100 * scale / 100, chart.SlotId);
+            win.HandleRightClick(chart.X + 1, chart.Y + 1, chart.SlotId);
+            if (hits != 1 || fallback != 1 || chart.View.ZoomStart != 0.5) { Console.WriteLine("FAIL chart context"); return 1; }
+        }
+        int index;
+        chart.Model.ShowDataView = true;
+        if (chart.HitTestCartesianIndex(chart.X + 200, chart.Y + 160, out index) || index != -1) { return 1; }
+        Console.WriteLine("PASS Chart node, zoom, link group and context routing");
+        return 0;
+    }
+}

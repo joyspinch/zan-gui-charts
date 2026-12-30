@@ -6,6 +6,10 @@ namespace Zan.Gui.Charts.Render;
 public class ChartLinkGroup {
     public List<ChartWidget> Members = new List<ChartWidget>();
 
+    public ChartLinkGroup Add(Chart chart) {
+        return this.Add(chart.View);
+    }
+
     public ChartLinkGroup Add(ChartWidget w) {
         if (!this.Members.Contains(w)) {
             this.Members.Add(w);
