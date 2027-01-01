@@ -19,7 +19,7 @@ public static class PolarRenderer {
         int cy = plot.Y + plot.H / 2;
         int rad = (plot.W < plot.H ? plot.W : plot.H) * 42 / 100;
         if (rad < 20) { rad = 20; }
-        int fs = 11 * scale / 100;
+        int fs = PixelGrid.Scale(11, scale);
         if (fs < 9) { fs = 9; }
 
         if (model.Kind == ChartKind.Pie || model.Kind == ChartKind.Donut || model.Kind == ChartKind.Rose) {
@@ -171,7 +171,7 @@ public static class PolarRenderer {
             int ny = gcy + (int)(Math.Sin(needleAng) * (double)(rad - thick));
             ctx.DrawLine(cx, gcy, nx, ny, 3, theme.Text);
             ctx.FillCircle(cx, gcy, 6, theme.Accent);
-            ctx.DrawText(cx - 50, gcy + rad / 3, 100, 24, ChartScale.FormatValue(model.GaugeValue), theme.Text, 18 * scale / 100, true, true);
+            ctx.DrawText(cx - 50, gcy + rad / 3, 100, 24, ChartScale.FormatValue(model.GaugeValue), theme.Text, PixelGrid.Scale(18, scale), true, true);
             return;
         }
 

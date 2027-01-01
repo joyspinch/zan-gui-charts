@@ -13,7 +13,7 @@ public static class GeoRenderer {
         hoverDetail = "";
         hoverAnchorX = hoverX;
         hoverAnchorY = hoverY;
-        int fs = 11 * scale / 100;
+        int fs = PixelGrid.Scale(11, scale);
         if (fs < 9) { fs = 9; }
 
         if (model.GeoFeatures.Count == 0) { return; }

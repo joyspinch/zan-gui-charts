@@ -7,26 +7,26 @@ namespace Zan.Gui.Charts.Core;
 // 通用图表布局引擎（绘区计算、Treemap 切片布局、力导向图确定性弹簧布局、词云螺旋布局）。
 public static class ChartLayout {
     public static ChartRect ComputePlotRect(ChartModel model, int x, int y, int w, int h, int scale) {
-        int padL = 56 * scale / 100;
-        int padR = 20 * scale / 100;
-        int padT = 18 * scale / 100;
-        int padB = 34 * scale / 100;
-        if (model.Title != "") { padT = padT + 26 * scale / 100; }
-        if (model.Subtitle != "") { padT = padT + 18 * scale / 100; }
-        if (model.ShowLegend && model.Series.Count > 0) { padT = padT + 24 * scale / 100; }
-        if (model.XAxisTitle != "") { padB = padB + 18 * scale / 100; }
-        if (model.YAxisTitle != "") { padL = padL + 16 * scale / 100; }
-        if (model.HasSecondaryYAxis()) { padR = padR + 42 * scale / 100; }
-        if (model.ShowDataZoomSlider) { padB = padB + 26 * scale / 100; }
+        int padL = PixelGrid.Scale(56, scale);
+        int padR = PixelGrid.Scale(20, scale);
+        int padT = PixelGrid.Scale(18, scale);
+        int padB = PixelGrid.Scale(34, scale);
+        if (model.Title != "") { padT = padT + PixelGrid.Scale(26, scale); }
+        if (model.Subtitle != "") { padT = padT + PixelGrid.Scale(18, scale); }
+        if (model.ShowLegend && model.Series.Count > 0) { padT = padT + PixelGrid.Scale(24, scale); }
+        if (model.XAxisTitle != "") { padB = padB + PixelGrid.Scale(18, scale); }
+        if (model.YAxisTitle != "") { padL = padL + PixelGrid.Scale(16, scale); }
+        if (model.HasSecondaryYAxis()) { padR = padR + PixelGrid.Scale(42, scale); }
+        if (model.ShowDataZoomSlider) { padB = padB + PixelGrid.Scale(26, scale); }
 
         if (model.Kind == ChartKind.Pie || model.Kind == ChartKind.Donut || model.Kind == ChartKind.Rose
             || model.Kind == ChartKind.Gauge || model.Kind == ChartKind.Radar || model.Kind == ChartKind.PolarBar
             || model.Kind == ChartKind.Funnel || model.Kind == ChartKind.Chord || model.Kind == ChartKind.Venn
             || model.Kind == ChartKind.Treemap || model.Kind == ChartKind.Sunburst || model.Kind == ChartKind.WordCloud
             || model.Kind == ChartKind.GeoMap) {
-            padL = 16 * scale / 100;
-            padR = 16 * scale / 100;
-            padB = 16 * scale / 100;
+            padL = PixelGrid.Scale(16, scale);
+            padR = PixelGrid.Scale(16, scale);
+            padB = PixelGrid.Scale(16, scale);
         }
         int pw = w - padL - padR;
         int ph = h - padT - padB;

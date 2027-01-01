@@ -131,27 +131,39 @@ public static class ChartScale {
         }
     }
 
+    // 对有序 X 序列执行 O(log N) 零拷贝索引范围计算；若无序返回 false。
+    public static bool SliceRangeByX(List<ChartPoint> pts, double viewMinX, double viewMaxX, int padPoints, out int startIdx, out int endIdx) {
+        int n = pts.Count;
+        startIdx = 0;
+        endIdx = n;
+        if (n <= 4) { return true; }
+        bool sorted = pts[0].X <= pts[n - 1].X && pts[0].X <= pts[n / 2].X && pts[n / 2].X <= pts[n - 1].X;
+        if (!sorted) { return false; }
+        int lo = 0; int hi = n;
+        while (lo < hi) {
+            int mid = (lo + hi) / 2;
+            if (pts[mid].X < viewMinX) { lo = mid + 1; } else { hi = mid; }
+        }
+        int s = lo - padPoints;
+        if (s < 0) { s = 0; }
+        lo = s; hi = n;
+        while (lo < hi) {
+            int mid = (lo + hi) / 2;
+            if (pts[mid].X <= viewMaxX) { lo = mid + 1; } else { hi = mid; }
+        }
+        int e = lo + padPoints;
+        if (e > n) { e = n; }
+        startIdx = s;
+        endIdx = e;
+        return true;
+    }
+
     // 对有序 X 序列执行视口范围裁剪，避免对不可见区间重复计算与发射图元。
     public static List<ChartPoint> SliceByX(List<ChartPoint> pts, double viewMinX, double viewMaxX, int padPoints = 1) {
         int n = pts.Count;
         if (n <= 4) { return pts; }
-        // 快速判断单调递增，支持 O(log N) 二分查找
-        bool sorted = pts[0].X <= pts[n - 1].X && pts[0].X <= pts[n / 2].X && pts[n / 2].X <= pts[n - 1].X;
-        if (sorted) {
-            int lo = 0; int hi = n;
-            while (lo < hi) {
-                int mid = (lo + hi) / 2;
-                if (pts[mid].X < viewMinX) { lo = mid + 1; } else { hi = mid; }
-            }
-            int s = lo - padPoints;
-            if (s < 0) { s = 0; }
-            lo = s; hi = n;
-            while (lo < hi) {
-                int mid = (lo + hi) / 2;
-                if (pts[mid].X <= viewMaxX) { lo = mid + 1; } else { hi = mid; }
-            }
-            int e = lo + padPoints;
-            if (e > n) { e = n; }
+        int s; int e;
+        if (ChartScale.SliceRangeByX(pts, viewMinX, viewMaxX, padPoints, out s, out e)) {
             if (s == 0 && e == n) { return pts; }
             List<ChartPoint> sliced = new List<ChartPoint>();
             for (int i = s; i < e; i = i + 1) { sliced.Add(pts[i]); }
@@ -238,18 +250,27 @@ public static class ChartScale {
         return outPts;
     }
 
-    // LTTB (Largest-Triangle-Three-Buckets) 大数据保形降采样，O(N) 时间复杂度。
-    public static List<ChartPoint> DownsampleLttb(List<ChartPoint> pts, int threshold) {
-        int n = pts.Count;
-        if (threshold < 3 || n <= threshold) { return pts; }
+    // LTTB (Largest-Triangle-Three-Buckets) 区间直采样，支持直接对 [startIdx, endIdx) 降采样而无需复制切片。
+    public static List<ChartPoint> DownsampleLttbRange(List<ChartPoint> pts, int startIdx, int endIdx, int threshold) {
+        int total = pts.Count;
+        if (startIdx < 0) { startIdx = 0; }
+        if (endIdx > total) { endIdx = total; }
+        int n = endIdx - startIdx;
+        if (n <= 0) { return new List<ChartPoint>(); }
+        if (threshold < 3 || n <= threshold) {
+            if (startIdx == 0 && endIdx == total) { return pts; }
+            List<ChartPoint> slice = new List<ChartPoint>();
+            for (int i = startIdx; i < endIdx; i = i + 1) { slice.Add(pts[i]); }
+            return slice;
+        }
         List<ChartPoint> outPts = new List<ChartPoint>();
-        outPts.Add(pts[0]);
+        outPts.Add(pts[startIdx]);
         double bucketSize = (double)(n - 2) / (double)(threshold - 2);
-        int a = 0;
+        int a = startIdx;
         for (int i = 0; i < threshold - 2; i = i + 1) {
-            int rangeStart = (int)Math.Floor((double)(i + 1) * bucketSize) + 1;
-            int rangeEnd = (int)Math.Floor((double)(i + 2) * bucketSize) + 1;
-            if (rangeEnd > n) { rangeEnd = n; }
+            int rangeStart = startIdx + (int)Math.Floor((double)(i + 1) * bucketSize) + 1;
+            int rangeEnd = startIdx + (int)Math.Floor((double)(i + 2) * bucketSize) + 1;
+            if (rangeEnd > endIdx) { rangeEnd = endIdx; }
             double avgX = 0.0;
             double avgY = 0.0;
             int cnt = rangeEnd - rangeStart;
@@ -261,9 +282,9 @@ public static class ChartScale {
             avgX = avgX / (double)cnt;
             avgY = avgY / (double)cnt;
 
-            int offs = (int)Math.Floor((double)i * bucketSize) + 1;
-            int to = (int)Math.Floor((double)(i + 1) * bucketSize) + 1;
-            if (to > n - 1) { to = n - 1; }
+            int offs = startIdx + (int)Math.Floor((double)i * bucketSize) + 1;
+            int to = startIdx + (int)Math.Floor((double)(i + 1) * bucketSize) + 1;
+            if (to > endIdx - 1) { to = endIdx - 1; }
             double ax = pts[a].X;
             double ay = pts[a].Y;
             double maxArea = -1.0;
@@ -278,7 +299,12 @@ public static class ChartScale {
             outPts.Add(pts[nextA]);
             a = nextA;
         }
-        outPts.Add(pts[n - 1]);
+        outPts.Add(pts[endIdx - 1]);
         return outPts;
+    }
+
+    // LTTB (Largest-Triangle-Three-Buckets) 大数据保形降采样，O(N) 时间复杂度。
+    public static List<ChartPoint> DownsampleLttb(List<ChartPoint> pts, int threshold) {
+        return ChartScale.DownsampleLttbRange(pts, 0, pts.Count, threshold);
     }
 }

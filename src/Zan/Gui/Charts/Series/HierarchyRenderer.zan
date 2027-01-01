@@ -14,7 +14,7 @@ public static class HierarchyRenderer {
         hoverDetail = "";
         hoverAnchorX = hoverX;
         hoverAnchorY = hoverY;
-        int fs = 11 * scale / 100;
+        int fs = PixelGrid.Scale(11, scale);
         if (fs < 9) { fs = 9; }
 
         if (model.Kind == ChartKind.Treemap) {
@@ -24,8 +24,9 @@ public static class HierarchyRenderer {
             ChartLayout.LayoutTreemap(root, model, plot.X, plot.Y, plot.W, plot.H, 0, 0, rects);
             for (int i = 0; i < rects.Count; i = i + 1) {
                 LayoutNodeRect r = rects[i];
-                ctx.FillRoundRect(r.X, r.Y, r.W, r.H, 4, r.Color);
-                ctx.BorderRoundRect(r.X, r.Y, r.W, r.H, 4, theme.Surface);
+                int rad4 = PixelGrid.Scale(4, scale);
+                ctx.FillRoundRect(r.X, r.Y, r.W, r.H, rad4, r.Color);
+                ctx.BorderRoundRect(r.X, r.Y, r.W, r.H, rad4, theme.Surface);
                 if (r.W >= 42 && r.H >= 20) {
                     ctx.DrawText(r.X + 4, r.Y + 2, r.W - 8, r.H - 4, r.Name, unchecked((int)0xFFFFFFFFU), fs, true, true);
                 }
@@ -100,7 +101,7 @@ public static class HierarchyRenderer {
                 ctx.DrawBezier(x0, y0, mx, y0, mx, y1, x1, y1, w, ChartScale.WithAlpha(model.ColorFor(ed.Source), 115), 20);
             }
             for (int i = 0; i < n; i = i + 1) {
-                ctx.FillRoundRect(nx[i], ny[i], nodeW, nh[i], 3, model.ColorFor(i, model.Nodes[i].Color));
+                ctx.FillRoundRect(nx[i], ny[i], nodeW, nh[i], PixelGrid.Scale(3, scale), model.ColorFor(i, model.Nodes[i].Color));
                 int lx = nx[i] + nodeW + 4;
                 if (lx + 60 > plot.X + plot.W) { lx = nx[i] - 64; }
                 ctx.DrawText(lx, ny[i], 60, nh[i], model.Nodes[i].Label, theme.Text, fs, false, false);

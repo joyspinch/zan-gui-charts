@@ -59,6 +59,7 @@ public partial class ChartWidget : CustomWidget {
     private double cacheMaxVol = 0.0;
 
     private bool hasHover = false;
+    private bool touchPinnedTooltip = false;
     private int hoverX = 0;
     private int hoverY = 0;
     private bool dragging = false;
@@ -90,7 +91,7 @@ public partial class ChartWidget : CustomWidget {
     private int tipIdx = -1;
 
     private static int S(int dp, int scale) {
-        int v = dp * scale / 100;
+        int v = PixelGrid.Scale(dp, scale);
         return (dp > 0 && v < 1) ? 1 : v;
     }
 
@@ -106,9 +107,22 @@ public partial class ChartWidget : CustomWidget {
 
     private void InitWidget() {
         this.WantsHover = true;
-        this.WantsWheel = true;
+        this.WantsTouchScroll = true;
+        this.WantsPinch = true;
+        this.WantsWheel = !PlatformHost.IsMobile();
         this.Focusable = true;
         this.CursorKind = 5; // CursorCrosshair
+    }
+
+    public override void CollectDirectDragRects(int widthPx, int heightPx, int scale, List<int> rects) {
+        if (!this.Model.ShowDataZoomSlider || widthPx <= 40 || heightPx <= 40) { return; }
+        int s = scale > 0 ? scale : 100;
+        int zoomHitH = ChartWidget.S(PlatformHost.IsMobile() ? 36 : 26, s);
+        if (zoomHitH > heightPx) { zoomHitH = heightPx; }
+        rects.Add(0);
+        rects.Add(heightPx - zoomHitH);
+        rects.Add(widthPx);
+        rects.Add(zoomHitH);
     }
 
     public void InvalidateCache() {
@@ -326,7 +340,7 @@ public partial class ChartWidget : CustomWidget {
     }
 
     public override int MeasureHeight(int maxWidthPx, int scale) {
-        return this.PreferredHeight * scale / 100;
+        return PixelGrid.Scale(this.PreferredHeight, scale);
     }
 
     public override void OnMouseMove(int localX, int localY, int widthPx, int heightPx, bool isDragging, int modifiers) {
@@ -388,10 +402,11 @@ public partial class ChartWidget : CustomWidget {
         this.hoverToolboxIdx = -1;
         this.hoverLegendIdx = -1;
         this.hoverZoomZone = 0;
+        bool mobile = PlatformHost.IsMobile();
         int tbW = ChartWidget.S(190, this.lastScale);
         int tbStep = ChartWidget.S(46, this.lastScale);
-        int tbTop = ChartWidget.S(8, this.lastScale);
-        int tbBot = ChartWidget.S(30, this.lastScale);
+        int tbTop = ChartWidget.S(mobile ? 4 : 8, this.lastScale);
+        int tbBot = ChartWidget.S(mobile ? 40 : 30, this.lastScale);
         bool zoneHit = false;
         if (this.Model.ShowToolbox && widthPx > ChartWidget.S(240, this.lastScale) && localY >= tbTop && localY <= tbBot && localX >= widthPx - tbW && tbStep > 0) {
             int bi = (localX - (widthPx - tbW)) / tbStep;
@@ -412,8 +427,8 @@ public partial class ChartWidget : CustomWidget {
                 zoneHit = true;
             }
         }
-        int zoomHitH = ChartWidget.S(26, this.lastScale);
-        int handleTol = ChartWidget.S(8, this.lastScale);
+        int zoomHitH = ChartWidget.S(mobile ? 36 : 26, this.lastScale);
+        int handleTol = ChartWidget.S(mobile ? 18 : 8, this.lastScale);
         if (!zoneHit && this.Model.ShowDataZoomSlider && localY >= heightPx - zoomHitH && zoomBarW > ChartWidget.S(20, this.lastScale)) {
             int x0 = zoomBarX + (int)((double)zoomBarW * this.ZoomStart);
             int x1 = zoomBarX + (int)((double)zoomBarW * this.ZoomEnd);
@@ -490,7 +505,26 @@ public partial class ChartWidget : CustomWidget {
         }
     }
 
+    public override void OnBlur() {
+        this.touchPinnedTooltip = false;
+        this.hasHover = false;
+        this.tipPending = false;
+        this.dragging = false;
+        this.draggingZoomBar = false;
+        this.brushing = false;
+        this.zoomDragMode = 0;
+        this.hoverToolboxIdx = -1;
+        this.hoverLegendIdx = -1;
+        this.hoverZoomZone = 0;
+        this.lastHoverHitKey = -999999;
+        this.lastHoverZoneSig = -1;
+    }
+
     public override void OnMouseLeave() {
+        if (this.touchPinnedTooltip && PlatformHost.IsMobile()) {
+            this.SuppressPublish = true;
+            return;
+        }
         ChartLinkGroup? lg = this.LinkGroup;
         if (!this.hasHover && this.hoverToolboxIdx < 0 && this.hoverLegendIdx < 0 && this.hoverZoomZone == 0) {
             this.SuppressPublish = true;
@@ -510,11 +544,12 @@ public partial class ChartWidget : CustomWidget {
         if (button != 0) { return; }
         this.lastWidth = widthPx;
         this.lastHeight = heightPx;
+        bool mobile = PlatformHost.IsMobile();
 
         int tbW = ChartWidget.S(190, this.lastScale);
         int tbStep = ChartWidget.S(46, this.lastScale);
-        int tbTop = ChartWidget.S(8, this.lastScale);
-        int tbBot = ChartWidget.S(30, this.lastScale);
+        int tbTop = ChartWidget.S(mobile ? 4 : 8, this.lastScale);
+        int tbBot = ChartWidget.S(mobile ? 40 : 30, this.lastScale);
         if (this.Model.ShowToolbox && localY >= tbTop && localY <= tbBot && localX >= widthPx - tbW && tbStep > 0) {
             int btnIdx = (localX - (widthPx - tbW)) / tbStep;
             if (btnIdx == 0) {
@@ -540,8 +575,8 @@ public partial class ChartWidget : CustomWidget {
 
         int barX = ChartWidget.S(56, this.lastScale);
         int barW = widthPx - ChartWidget.S(76, this.lastScale);
-        int zoomHitH = ChartWidget.S(26, this.lastScale);
-        int handleTol = ChartWidget.S(8, this.lastScale);
+        int zoomHitH = ChartWidget.S(mobile ? 36 : 26, this.lastScale);
+        int handleTol = ChartWidget.S(mobile ? 18 : 8, this.lastScale);
         if (this.Model.ShowDataZoomSlider && localY >= heightPx - zoomHitH && barW > ChartWidget.S(20, this.lastScale)) {
             int x0 = barX + (int)((double)barW * this.ZoomStart);
             int x1 = barX + (int)((double)barW * this.ZoomEnd);
@@ -563,6 +598,15 @@ public partial class ChartWidget : CustomWidget {
                 this.TriggerAnimation();
                 return;
             }
+        }
+
+        if (mobile) {
+            this.touchPinnedTooltip = true;
+            this.hasHover = true;
+            this.hoverX = localX;
+            this.hoverY = localY;
+            this.lastHoverHitKey = -999999;
+            return;
         }
 
         if (this.Model.EnableZoomPan && (modifiers & NativeEvent.ModShift) != 0) {
@@ -613,6 +657,27 @@ public partial class ChartWidget : CustomWidget {
         if (newSpan < 0.05) { newSpan = 0.05; }
         if (newSpan > 1.0) { newSpan = 1.0; }
         double pivot = (double)localX / (double)widthPx;
+        if (pivot < 0.0) { pivot = 0.0; }
+        if (pivot > 1.0) { pivot = 1.0; }
+        double anchor = this.ZoomStart + span * pivot;
+        double ns = anchor - newSpan * pivot;
+        double ne = ns + newSpan;
+        if (ns < 0.0) { ne = ne - ns; ns = 0.0; }
+        if (ne > 1.0) { ns = ns - (ne - 1.0); ne = 1.0; }
+        if (ns < 0.0) { ns = 0.0; }
+        this.ZoomStart = ns;
+        this.ZoomEnd = ne;
+        ChartLinkGroup? lg = this.LinkGroup;
+        if (lg != null) { lg.BroadcastZoom(this, this.ZoomStart, this.ZoomEnd); }
+    }
+
+    public override void OnPinchZoom(double scaleFactor, int centerLocalX, int centerLocalY, int widthPx, int heightPx) {
+        if (!this.Model.EnableZoomPan || scaleFactor <= 0.0 || widthPx <= 0) { return; }
+        double span = this.ZoomEnd - this.ZoomStart;
+        double newSpan = span / scaleFactor;
+        if (newSpan < 0.05) { newSpan = 0.05; }
+        if (newSpan > 1.0) { newSpan = 1.0; }
+        double pivot = (double)centerLocalX / (double)widthPx;
         if (pivot < 0.0) { pivot = 0.0; }
         if (pivot > 1.0) { pivot = 1.0; }
         double anchor = this.ZoomStart + span * pivot;

@@ -22,16 +22,30 @@ public static class CartesianRenderer {
                                           bool hasHover, int hoverX, int hoverY,
                                           out string hoverTitle, out string hoverDetail, out int hoverAnchorX, out int hoverAnchorY,
                                           out int hoverIndex) {
+        double unusedMinY; double unusedMaxY; double unusedVol;
+        CartesianRenderer.RenderWithProgressAndRange(ctx, theme, model, plot, scale, zoomStart, zoomEnd, animProgress,
+            hasHover, hoverX, hoverY, out hoverTitle, out hoverDetail, out hoverAnchorX, out hoverAnchorY, out hoverIndex,
+            out unusedMinY, out unusedMaxY, out unusedVol);
+    }
+
+    public static void RenderWithProgressAndRange(PaintContext ctx, Theme theme, ChartModel model, ChartRect plot, int scale,
+                                                  double zoomStart, double zoomEnd, double animProgress,
+                                                  bool hasHover, int hoverX, int hoverY,
+                                                  out string hoverTitle, out string hoverDetail, out int hoverAnchorX, out int hoverAnchorY,
+                                                  out int hoverIndex, out double outNiceMinY, out double outNiceMaxY, out double outMaxVol) {
         hoverTitle = "";
         hoverDetail = "";
         hoverAnchorX = hoverX;
         hoverAnchorY = hoverY;
         hoverIndex = -1;
+        outNiceMinY = 0.0;
+        outNiceMaxY = 10.0;
+        outMaxVol = 0.0;
         double ap = animProgress;
         if (ap < 0.05) { ap = 0.05; }
         if (ap > 1.0) { ap = 1.0; }
 
-        int fs = 11 * scale / 100;
+        int fs = PixelGrid.Scale(11, scale);
         if (fs < 9) { fs = 9; }
         int axisCol = theme.ContainerBorder();
         int gridCol = ChartScale.WithAlpha(axisCol, 110);
@@ -60,6 +74,9 @@ public static class CartesianRenderer {
 
         double niceMinY; double niceMaxY; double stepY;
         ChartScale.NiceRange(minY, maxY, 5, out niceMinY, out niceMaxY, out stepY);
+        outNiceMinY = niceMinY;
+        outNiceMaxY = niceMaxY;
+        outMaxVol = maxVol;
         double niceMinX = isScatter ? minX : 0.0;
         double niceMaxX = isScatter ? maxX : (maxCatCount > 1 ? (double)(maxCatCount - 1) : 1.0);
 
@@ -77,7 +94,7 @@ public static class CartesianRenderer {
             if (vr < 0.12) { vr = 0.12; }
             if (vr > 0.45) { vr = 0.45; }
             int volH = (int)((double)plot.H * vr);
-            int gap = 6 * scale / 100;
+            int gap = PixelGrid.Scale(6, scale);
             if (gap < 4) { gap = 4; }
             pricePlot = new ChartRect(plot.X, plot.Y, plot.W, plot.H - volH - gap);
             volPlot = new ChartRect(plot.X, plot.Y + plot.H - volH, plot.W, volH);
@@ -94,14 +111,14 @@ public static class CartesianRenderer {
             } else {
                 int gy = (int)AxisBreakMapper.MapY(tv, niceMinY, niceMaxY, (double)(pricePlot.Y + pricePlot.H), (double)pricePlot.Y, model.YScale, model.AxisBreaks);
                 if (model.ShowGrid) { ctx.DrawLine(pricePlot.X, gy, pricePlot.X + pricePlot.W, gy, 1, gridCol); }
-                ctx.DrawText(pricePlot.X - 52 * scale / 100, gy - 8, 46 * scale / 100, 16, ChartScale.FormatValue(tv, model.YScale), theme.Muted, fs, false, false);
+                ctx.DrawText(pricePlot.X - PixelGrid.Scale(52, scale), gy - 8, PixelGrid.Scale(46, scale), 16, ChartScale.FormatValue(tv, model.YScale), theme.Muted, fs, false, false);
             }
         }
         ctx.DrawLine(plot.X, plot.Y + plot.H, plot.X + plot.W, plot.Y + plot.H, 1, axisCol);
         ctx.DrawLine(plot.X, plot.Y, plot.X, plot.Y + plot.H, 1, axisCol);
         if (drawVolSub) {
             ctx.DrawLine(volPlot.X, volPlot.Y - 2, volPlot.X + volPlot.W, volPlot.Y - 2, 1, gridCol);
-            ctx.DrawText(volPlot.X - 52 * scale / 100, volPlot.Y, 46 * scale / 100, 16, "VOL", theme.Muted, fs, false, false);
+            ctx.DrawText(volPlot.X - PixelGrid.Scale(52, scale), volPlot.Y, PixelGrid.Scale(46, scale), 16, "VOL", theme.Muted, fs, false, false);
         }
 
         // X 轴分类标签（仅扫描可见区间，避免大数据全量遍历）
@@ -109,7 +126,9 @@ public static class CartesianRenderer {
             int c0; int c1;
             ChartScale.ComputeIndexWindow(maxCatCount, zoomStart, zoomEnd, out c0, out c1);
             int visCats = c1 - c0;
-            int maxLabels = plot.W / (52 * scale / 100);
+            int labelStep = PixelGrid.Scale(52, scale);
+            if (labelStep < 1) { labelStep = 1; }
+            int maxLabels = plot.W / labelStep;
             if (maxLabels < 2) { maxLabels = 2; }
             int stride = (visCats + maxLabels - 1) / maxLabels;
             if (stride < 1) { stride = 1; }
@@ -147,11 +166,11 @@ public static class CartesianRenderer {
             int col = model.ColorFor(si, s.Color);
 
             if (s.Kind == ChartKind.Candlestick || s.Kind == ChartKind.OhlcBar) {
-                FinancialRenderer.DrawCandlestickOrOhlc(ctx, theme, model, s, pricePlot, volPlot, drawVolSub, zoomStart, zoomEnd, niceMinY, niceMaxY, maxVol);
+                FinancialRenderer.DrawCandlestickOrOhlc(ctx, theme, model, s, pricePlot, volPlot, drawVolSub, zoomStart, zoomEnd, niceMinY, niceMaxY, maxVol, scale);
                 continue;
             }
             if (s.Kind == ChartKind.Waterfall) {
-                FinancialRenderer.DrawWaterfall(ctx, theme, model, s, pricePlot, zoomStart, zoomEnd, niceMinY, niceMaxY, ap, col);
+                FinancialRenderer.DrawWaterfall(ctx, theme, model, s, pricePlot, zoomStart, zoomEnd, niceMinY, niceMaxY, ap, col, scale);
                 continue;
             }
             if (s.Kind == ChartKind.RangeArea) {
@@ -166,12 +185,20 @@ public static class CartesianRenderer {
             List<ChartPoint> pts = s.Points;
             if (s.Kind == ChartKind.Line || s.Kind == ChartKind.Area) {
                 if (zoomStart > 0.0 || zoomEnd < 1.0) {
-                    pts = ChartScale.SliceByX(pts, viewMinX, viewMaxX, 1);
-                }
-                if (pts.Count > model.DownsampleThreshold) {
-                    pts = ChartScale.DownsampleLttb(pts, model.DownsampleThreshold);
+                    int sIdx; int eIdx;
+                    if (ChartScale.SliceRangeByX(pts, viewMinX, viewMaxX, 1, out sIdx, out eIdx)) {
+                        pts = ChartScale.DownsampleLttbRange(pts, sIdx, eIdx, model.DownsampleThreshold);
+                    } else {
+                        pts = ChartScale.SliceByX(pts, viewMinX, viewMaxX, 1);
+                        if (pts.Count > model.DownsampleThreshold) {
+                            pts = ChartScale.DownsampleLttb(pts, model.DownsampleThreshold);
+                        }
+                    }
+                } else if (pts.Count > model.DownsampleThreshold) {
+                    pts = ChartScale.DownsampleLttbRange(pts, 0, pts.Count, model.DownsampleThreshold);
                 }
                 int n = pts.Count;
+                if (n == 0) { continue; }
                 int[] xs = new int[n];
                 int[] ys = new int[n];
                 double baseY = (double)(pricePlot.Y + pricePlot.H);
@@ -196,17 +223,19 @@ public static class CartesianRenderer {
                 } else {
                     ctx.DrawPolyline(xs, ys, n, s.LineWidth, col);
                 }
-                for (int i = 0; i < n; i = i + 1) {
-                    if (n <= 40) { ctx.FillCircle(xs[i], ys[i], 3, col); }
-                    if (hasHover) {
-                        double d = Math.Abs((double)(xs[i] - hoverX)) + Math.Abs((double)(ys[i] - hoverY)) * 0.25;
-                        if (d < bestDist) {
-                            bestDist = d;
-                            hoverTitle = s.Name;
-                            hoverDetail = ChartScale.FormatValue(pts[i].Y, model.YScale);
-                            hoverAnchorX = xs[i];
-                            hoverAnchorY = ys[i];
-                            hoverIndex = i;
+                if (n <= 40 || hasHover) {
+                    for (int i = 0; i < n; i = i + 1) {
+                        if (n <= 40) { ctx.FillCircle(xs[i], ys[i], 3, col); }
+                        if (hasHover) {
+                            double d = Math.Abs((double)(xs[i] - hoverX)) + Math.Abs((double)(ys[i] - hoverY)) * 0.25;
+                            if (d < bestDist) {
+                                bestDist = d;
+                                hoverTitle = s.Name;
+                                hoverDetail = ChartScale.FormatValue(pts[i].Y, model.YScale);
+                                hoverAnchorX = xs[i];
+                                hoverAnchorY = ys[i];
+                                hoverIndex = i;
+                            }
                         }
                     }
                 }
@@ -222,7 +251,7 @@ public static class CartesianRenderer {
                     int rx = x0 < x1 ? x0 : x1;
                     int rw = x1 > x0 ? (x1 - x0) : (x0 - x1);
                     if (rw < 2) { rw = 2; }
-                    ctx.FillRoundRect(rx, by, rw, bh - 2, 3, col);
+                    ctx.FillRoundRect(rx, by, rw, bh - 2, PixelGrid.Scale(3, scale), col);
                     if (hasHover && hoverY >= by && hoverY <= by + bh) {
                         bestDist = 0.0;
                         hoverTitle = (i < model.Categories.Count ? model.Categories[i] : s.Name);
@@ -258,7 +287,7 @@ public static class CartesianRenderer {
                         ctx.FillPolygon(px, py, 3, col);
                     } else {
                         int rw = bw > 3 ? (bw - 2) : bw;
-                        ctx.FillRoundRect(bx, ry, rw, rh, bw >= 6 ? 3 : 1, col);
+                        ctx.FillRoundRect(bx, ry, rw, rh, bw >= 6 ? PixelGrid.Scale(3, scale) : PixelGrid.Scale(1, scale), col);
                     }
                     if (hasHover && hoverX >= bx && hoverX <= bx + bw) {
                         bestDist = 0.0;
@@ -377,7 +406,7 @@ public static class CartesianRenderer {
             for (int ti = 0; ti <= ticks; ti = ti + 1) {
                 double tv = nMin2 + (nMax2 - nMin2) * (double)ti / (double)ticks;
                 int gy = (int)ChartScale.MapLinear(tv, nMin2, nMax2, (double)(plot.Y + plot.H), (double)plot.Y);
-                ctx.DrawText(plot.X + plot.W + 4, gy - 8, 40 * scale / 100, 16, ChartScale.FormatValue(tv), theme.Muted, fs, false, false);
+                ctx.DrawText(plot.X + plot.W + 4, gy - 8, PixelGrid.Scale(40, scale), 16, ChartScale.FormatValue(tv), theme.Muted, fs, false, false);
             }
             ctx.SetClip(plot.X, plot.Y, plot.W, plot.H);
         }

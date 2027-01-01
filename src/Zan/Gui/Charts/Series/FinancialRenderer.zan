@@ -94,7 +94,8 @@ public static class FinancialRenderer {
 
     public static void DrawCandlestickOrOhlc(PaintContext ctx, Theme theme, ChartModel model, ChartSeries s,
                                              ChartRect pricePlot, ChartRect volPlot, bool drawVol,
-                                             double zoomStart, double zoomEnd, double niceMinY, double niceMaxY, double maxVol) {
+                                             double zoomStart, double zoomEnd, double niceMinY, double niceMaxY, double maxVol,
+                                             int scale = 100) {
         int totalN = s.Points.Count;
         if (totalN == 0) { return; }
         int i0; int i1;
@@ -134,22 +135,26 @@ public static class FinancialRenderer {
             bool bull = p.Close >= p.Open;
             int cCol = bull ? bullCol : bearCol;
 
+            int lw1 = PixelGrid.Scale(1, scale);
+            if (lw1 < 1) { lw1 = 1; }
+            int lw2 = PixelGrid.Scale(2, scale);
+            if (lw2 < 1) { lw2 = 1; }
             if (isOhlc) {
-                ctx.DrawLine(cx, yH, cx, yL, 1, cCol);
+                ctx.DrawLine(cx, yH, cx, yL, lw1, cCol);
                 int tick = halfW < 2 ? 2 : halfW;
-                ctx.DrawLine(cx - tick, yO, cx, yO, 2, cCol);
-                ctx.DrawLine(cx, yC, cx + tick, yC, 2, cCol);
+                ctx.DrawLine(cx - tick, yO, cx, yO, lw2, cCol);
+                ctx.DrawLine(cx, yC, cx + tick, yC, lw2, cCol);
             } else {
                 int top = yO < yC ? yO : yC;
                 int bot = yO > yC ? yO : yC;
                 int bh = bot - top;
                 if (bh < 2) { bh = 2; bot = top + 2; }
                 if (bull && model.HollowBullCandle && cw >= 4) {
-                    if (yH < top) { ctx.DrawLine(cx, yH, cx, top, 1, cCol); }
-                    if (yL > bot) { ctx.DrawLine(cx, bot, cx, yL, 1, cCol); }
-                    ctx.BorderRoundRect(cx - halfW, top, cw, bh, 1, cCol);
+                    if (yH < top) { ctx.DrawLine(cx, yH, cx, top, lw1, cCol); }
+                    if (yL > bot) { ctx.DrawLine(cx, bot, cx, yL, lw1, cCol); }
+                    ctx.BorderRoundRect(cx - halfW, top, cw, bh, lw1, cCol);
                 } else {
-                    ctx.DrawLine(cx, yH, cx, yL, 1, cCol);
+                    ctx.DrawLine(cx, yH, cx, yL, lw1, cCol);
                     ctx.FillRect(cx - halfW, top, cw, bh, cCol);
                 }
             }
@@ -164,7 +169,8 @@ public static class FinancialRenderer {
     }
 
     public static void DrawWaterfall(PaintContext ctx, Theme theme, ChartModel model, ChartSeries s, ChartRect plot,
-                                     double zoomStart, double zoomEnd, double niceMinY, double niceMaxY, double ap, int col) {
+                                     double zoomStart, double zoomEnd, double niceMinY, double niceMaxY, double ap, int col,
+                                     int scale = 100) {
         int totalN = s.Points.Count;
         if (totalN == 0) { return; }
         double[] starts = new double[totalN];
@@ -206,9 +212,11 @@ public static class FinancialRenderer {
             int rh = Math.Abs(y0 - y1);
             if (rh < 2) { rh = 2; }
             int bCol = p.IsTotal ? col : (p.Y >= 0.0 ? bullCol : bearCol);
-            ctx.FillRoundRect(bx, ry, bw, rh, 3, bCol);
+            int lw1 = PixelGrid.Scale(1, scale);
+            if (lw1 < 1) { lw1 = 1; }
+            ctx.FillRoundRect(bx, ry, bw, rh, PixelGrid.Scale(3, scale), bCol);
             if (k > 0) {
-                ctx.DrawLine(prevRightX, prevEndY, bx, y0, 1, connCol);
+                ctx.DrawLine(prevRightX, prevEndY, bx, y0, lw1, connCol);
             }
             prevRightX = bx + bw;
             prevEndY = y1;

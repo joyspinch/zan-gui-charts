@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using Zan.Gui;
 using Zan.Gui.Core;
-using Zan.Gui.Native;
 using Zan.Gui.Charts.Core;
 using Zan.Gui.Charts.Series;
 
@@ -272,15 +271,16 @@ public partial class ChartWidget {
                 PaintContext baseCtx = new PaintContext(this.baseCacheCmds);
                 this.PaintStaticChrome(baseCtx, theme, x, y, w, h, scale);
                 string uT; string uD; int uX; int uY; int uI;
-                this.DispatchPlot(baseCtx, theme, plot, scale, false, 0, 0, out uT, out uD, out uX, out uY, out uI);
                 if (isCart) {
-                    double rMinY; double rMaxY; double rMaxV; int rCats;
-                    FinancialRenderer.ComputeVisibleYRange(this.Model, this.ZoomStart, this.ZoomEnd, out rMinY, out rMaxY, out rMaxV, out rCats);
-                    double nMin; double nMax; double nStep;
-                    ChartScale.NiceRange(rMinY, rMaxY, 5, out nMin, out nMax, out nStep);
+                    double nMin; double nMax; double rMaxV;
+                    CartesianRenderer.RenderWithProgressAndRange(baseCtx, theme, this.Model, plot, scale,
+                        this.ZoomStart, this.ZoomEnd, this.AnimProgress, false, 0, 0,
+                        out uT, out uD, out uX, out uY, out uI, out nMin, out nMax, out rMaxV);
                     this.cacheNiceMinY = nMin;
                     this.cacheNiceMaxY = nMax;
                     this.cacheMaxVol = rMaxV;
+                } else {
+                    this.DispatchPlot(baseCtx, theme, plot, scale, false, 0, 0, out uT, out uD, out uX, out uY, out uI);
                 }
                 this.StoreCacheKey(x, y, w, h, scale, ptSum, visMask, flags, themeSig);
                 this.BaseCacheMisses = this.BaseCacheMisses + 1;

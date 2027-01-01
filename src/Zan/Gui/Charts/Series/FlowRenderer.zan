@@ -14,7 +14,7 @@ public static class FlowRenderer {
         hoverDetail = "";
         hoverAnchorX = hoverX;
         hoverAnchorY = hoverY;
-        int fs = 11 * scale / 100;
+        int fs = PixelGrid.Scale(11, scale);
         if (fs < 9) { fs = 9; }
 
         if (model.Kind == ChartKind.Calendar) {
@@ -42,7 +42,7 @@ public static class FlowRenderer {
                 int ry = plot.Y + dow * cell;
                 double v = model.Series[0].Points[i].Y;
                 int col = ChartScale.HeatColor((v - minV) / span);
-                ctx.FillRoundRect(rx + 1, ry + 1, cell - 2, cell - 2, 2, col);
+                ctx.FillRoundRect(rx + 1, ry + 1, cell - 2, cell - 2, PixelGrid.Scale(2, scale), col);
                 if (hasHover && hoverX >= rx && hoverX <= rx + cell && hoverY >= ry && hoverY <= ry + cell) {
                     hoverTitle = model.Series[0].Points[i].Label != "" ? model.Series[0].Points[i].Label : ("Day " + (i + 1).ToString());
                     hoverDetail = ChartScale.FormatValue(v);
@@ -79,7 +79,7 @@ public static class FlowRenderer {
                 int ry = plot.Y + c.Row * ch;
                 double t = (c.Value - minV) / span;
                 int col = ChartScale.HeatColor(t);
-                ctx.FillRoundRect(rx + 1, ry + 1, cw - 2, ch - 2, 3, col);
+                ctx.FillRoundRect(rx + 1, ry + 1, cw - 2, ch - 2, PixelGrid.Scale(3, scale), col);
                 if (cw >= 32 && ch >= 18) {
                     string txt = c.Label != "" ? c.Label : ChartScale.FormatValue(c.Value);
                     ctx.DrawText(rx, ry, cw, ch, txt, unchecked((int)0xFFFFFFFFU), fs, false, true);
