@@ -40,7 +40,7 @@ public static class ChartScale {
     }
 
     public static double MapLinear(double v, double d0, double d1, double r0, double r1) {
-        if (d1 == d0) { return (r0 + r1) * 0.5; }
+        if (Math.Abs(d1 - d0) <= 1e-12) { return (r0 + r1) * 0.5; }
         return r0 + (v - d0) / (d1 - d0) * (r1 - r0);
     }
 

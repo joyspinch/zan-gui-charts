@@ -180,8 +180,8 @@ public partial class ChartWidget : CustomWidget {
         if (!this.baseCacheValid) { return false; }
         return this.cacheX == x && this.cacheY == y && this.cacheW == w && this.cacheH == h
             && this.cacheScale == scale
-            && this.cacheZoomStart == this.ZoomStart && this.cacheZoomEnd == this.ZoomEnd
-            && this.cacheAnim == this.AnimProgress
+            && Math.Abs(this.cacheZoomStart - this.ZoomStart) <= 1e-9 && Math.Abs(this.cacheZoomEnd - this.ZoomEnd) <= 1e-9
+            && Math.Abs(this.cacheAnim - this.AnimProgress) <= 1e-9
             && this.cacheKind == (int)this.Model.Kind
             && this.cacheDataVer == this.Model.DataVersion
             && this.cacheSeriesCount == this.Model.Series.Count
